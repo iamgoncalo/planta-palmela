@@ -1,0 +1,8 @@
+sensor_id,node_id,grupo,zona,lat,lon,x_m,y_m,z_m,raio_m,thr_dbm,online,ultimo_dado_utc,cfg_ver,cfg_aplicada_no_no,estado
+PAL26-01,1,mercado,Mercado — ponta superior,38.5709829,-8.9033431,-48.83,-23.1,2.5,5,-75,False,2026-12-03T18:37:40.845+00:00,11545390,0,"[CONFIRMAR] ±3 m; suporte, altura e alimentação a confirmar no largo"
+PAL26-02,2,mercado,Mercado — ponta inferior,38.5707353,-8.9030162,-20.38,-50.59,2.5,5,-75,False,2026-12-03T18:19:52.66+00:00,10032228,0,"[CONFIRMAR] ±3 m; suporte, altura e alimentação a confirmar no largo"
+PAL26-03,3,presepio,Presépio — lado do público,38.5714019,-8.9028234,-3.6,23.41,2.5,5,-75,False,2026-12-03T18:21:19.213+00:00,5215272,0,"[CONFIRMAR] ±3 m; suporte, altura e alimentação a confirmar no largo"
+PAL26-04,4,rulotes,Árvores junto às rulotes de comida,38.571447,-8.9022146,49.38,28.42,2.5,5,-75,False,2026-12-03T18:24:30.245+00:00,3585031,0,"[CONFIRMAR] ±3 m; suporte, altura e alimentação a confirmar no largo"
+PAL26-05,5,arvore,Base da Árvore de Natal,38.5717781,-8.9020109,67.11,65.17,2.5,4,-75,False,2026-12-03T18:26:35.411+00:00,7936161,0,"[CONFIRMAR] ±3 m; suporte, altura e alimentação a confirmar no largo"
+PAL26-06,6,bosque,Dentro do Bosque,38.5716497,-8.9023483,37.75,50.92,2.5,5,-75,False,2026-12-03T18:34:49.673+00:00,14739521,0,"[CONFIRMAR] ±3 m; suporte, altura e alimentação a confirmar no largo"
+PAL26-07,7,teste,Teste — entre o Coreto e a Tenda [CONFIRMAR],38.57118,-8.902677,9.14,-1.22,1,5,-75,True,2026-12-05T10:19:12.935+00:00,15909644,15909644,[CONFIRMAR] posição real; no mapa fica junto ao palco só para visualização

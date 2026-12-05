@@ -1,0 +1,5 @@
+nivel,densidade_p_m2,area_util_m2,pessoas,nota
+confortável,0.5,5248,2624,circulação livre
+movimentado,1.0,5248,5248,circulação condicionada
+cheio,2.0,5248,10496,"limite de conforto em pé (Purple Guide, via base.md §8)"
+crítico,4.0,5248,20993,não admissível; alerta imediato

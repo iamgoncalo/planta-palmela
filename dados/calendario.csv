@@ -1,0 +1,60 @@
+inicio,fim,titulo,local,tipo,fonte,estado,alerta_min
+2026-12-05T10:00:00+00:00,2026-12-05T19:00:00+00:00,Recinto aberto (fim de semana/feriado),Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-05T10:00:00+00:00,2026-12-05T11:00:00+00:00,Inauguração com Fanfarra Diga Doo´s (arruada desde o Mercado Municipal),Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-05T10:00:00+00:00,2026-12-05T19:00:00+00:00,Casa do Pai Natal — animação (centros sociais),Casa do Pai Natal,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt) — dias listados no programa; restantes [CONFIRMAR],verificado,0
+2026-12-05T10:00:00+00:00,2026-12-23T19:00:00+00:00,Comboio de Natal — horários de partida/chegada,Comboio (partida/chegada),programa,—,confirmar,0
+2026-12-05T11:00:00+00:00,2026-12-05T12:00:00+00:00,Caju e Bambu (música e teatro),Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-05T15:00:00+00:00,2026-12-05T16:00:00+00:00,Mágico Zéfiro,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-05T16:00:00+00:00,2026-12-05T17:00:00+00:00,Oficina Gastronómica «Cozinha de Natal» (tenda),Tenda do recinto,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-05T17:00:00+00:00,2026-12-05T18:00:00+00:00,Quarteto de Cordas SFP «Loureiros»,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-06T10:00:00+00:00,2026-12-06T19:00:00+00:00,Recinto aberto (fim de semana/feriado),Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-06T10:00:00+00:00,2026-12-06T19:00:00+00:00,Casa do Pai Natal — animação (centros sociais),Casa do Pai Natal,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt) — dias listados no programa; restantes [CONFIRMAR],verificado,0
+2026-12-06T10:30:00+00:00,2026-12-06T11:30:00+00:00,Bardoada — Grupo do Sarrafo,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-06T11:00:00+00:00,2026-12-06T12:00:00+00:00,Circo Dallas,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-06T14:00:00+00:00,2026-12-06T15:00:00+00:00,Grupo Coral Ausentes do Alentejo,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-06T15:00:00+00:00,2026-12-06T16:00:00+00:00,Sociedade Filarmónica Humanitária,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-06T16:00:00+00:00,2026-12-06T17:00:00+00:00,Saxofones Conservatório Regional de Palmela,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-07T13:00:00+00:00,2026-12-07T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-08T10:00:00+00:00,2026-12-08T19:00:00+00:00,Recinto aberto (fim de semana/feriado),Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-08T10:00:00+00:00,2026-12-08T19:00:00+00:00,Casa do Pai Natal — animação (centros sociais),Casa do Pai Natal,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt) — dias listados no programa; restantes [CONFIRMAR],verificado,0
+2026-12-08T10:30:00+00:00,2026-12-08T11:30:00+00:00,Fanfarra Agarrat’ÓBrass,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-08T15:00:00+00:00,2026-12-08T16:00:00+00:00,Cante Novo,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-08T15:30:00+00:00,2026-12-08T16:30:00+00:00,Maganas,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-08T16:30:00+00:00,2026-12-08T17:30:00+00:00,Quarteto Metais Conservatório Regional,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-09T13:00:00+00:00,2026-12-09T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-10T13:00:00+00:00,2026-12-10T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-11T13:00:00+00:00,2026-12-11T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-11T16:00:00+00:00,2026-12-11T17:00:00+00:00,Oficina de Natal «Pintura em tecido» (tenda),Tenda do recinto,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-12T10:00:00+00:00,2026-12-12T19:00:00+00:00,Recinto aberto (fim de semana/feriado),Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-12T10:00:00+00:00,2026-12-12T19:00:00+00:00,Casa do Pai Natal — animação (centros sociais),Casa do Pai Natal,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt) — dias listados no programa; restantes [CONFIRMAR],verificado,0
+2026-12-12T10:30:00+00:00,2026-12-12T11:30:00+00:00,Fanfarra Diga Diga Doo´s,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-12T11:00:00+00:00,2026-12-12T12:00:00+00:00,Filipa Matos (animação de rua),Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-12T15:00:00+00:00,2026-12-12T16:00:00+00:00,Quarteto Metais SFP «Loureiros»,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-12T16:00:00+00:00,2026-12-12T17:00:00+00:00,Filipa Matos (animação de rua) + Oficina «Bolo Rei com Moscatel»,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-13T10:00:00+00:00,2026-12-13T19:00:00+00:00,Recinto aberto (fim de semana/feriado),Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-13T10:00:00+00:00,2026-12-13T19:00:00+00:00,Casa do Pai Natal — animação (centros sociais),Casa do Pai Natal,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt) — dias listados no programa; restantes [CONFIRMAR],verificado,0
+2026-12-13T10:30:00+00:00,2026-12-13T11:30:00+00:00,O Mágico das Crianças,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-13T11:30:00+00:00,2026-12-13T12:30:00+00:00,Coro SFP «Os Loureiros»,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-13T16:00:00+00:00,2026-12-13T17:00:00+00:00,Filipa Matos (animação de rua),Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-14T13:00:00+00:00,2026-12-14T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-15T13:00:00+00:00,2026-12-15T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-16T13:00:00+00:00,2026-12-16T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-16T16:00:00+00:00,2026-12-16T17:00:00+00:00,Oficina «Modelagem de Figuras de Natal» (tenda),Tenda do recinto,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-17T13:00:00+00:00,2026-12-17T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-18T13:00:00+00:00,2026-12-18T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-18T16:00:00+00:00,2026-12-18T17:00:00+00:00,Oficina «Decorações para Árvore de Natal» (tenda),Tenda do recinto,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-19T10:00:00+00:00,2026-12-19T19:00:00+00:00,Recinto aberto (fim de semana/feriado),Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-19T10:00:00+00:00,2026-12-19T19:00:00+00:00,Casa do Pai Natal — animação (centros sociais),Casa do Pai Natal,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt) — dias listados no programa; restantes [CONFIRMAR],verificado,0
+2026-12-19T10:30:00+00:00,2026-12-19T11:30:00+00:00,Violoncelos Conservatório Regional,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-19T15:00:00+00:00,2026-12-19T16:00:00+00:00,Coro SF Humanitária,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-19T16:00:00+00:00,2026-12-19T17:00:00+00:00,Quarteto Cordas SFP «Loureiros» + Oficina «Bolachas de Natal»,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-19T16:30:00+00:00,2026-12-19T17:30:00+00:00,Círio dos Olhos de Água,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-20T10:00:00+00:00,2026-12-20T19:00:00+00:00,Recinto aberto (fim de semana/feriado),Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-20T10:00:00+00:00,2026-12-20T19:00:00+00:00,Casa do Pai Natal — animação (centros sociais),Casa do Pai Natal,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt) — dias listados no programa; restantes [CONFIRMAR],verificado,0
+2026-12-20T11:00:00+00:00,2026-12-20T12:00:00+00:00,Caju e Bambu,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-20T15:00:00+00:00,2026-12-20T16:00:00+00:00,Clarinetes de Santiago,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-20T16:00:00+00:00,2026-12-20T17:00:00+00:00,Oficina «Doces de Natal» (tenda),Tenda do recinto,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-20T17:00:00+00:00,2026-12-20T18:00:00+00:00,Quarteto Metais SFP «Loureiros»,Largo de São João,programa,programa_vivaonatalpalmela.pdf (cm-palmela.pt),verificado,15
+2026-12-21T13:00:00+00:00,2026-12-21T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-22T13:00:00+00:00,2026-12-22T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
+2026-12-23T13:00:00+00:00,2026-12-23T19:00:00+00:00,Recinto aberto,Largo de São João,horario,cm-palmela.pt (agenda e notícia 23/11/2026) + email CM 27/10/2026,verificado,0
