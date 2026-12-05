@@ -214,7 +214,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261205-c20';
+const BUILD='20261205-c21';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
@@ -630,7 +630,7 @@ function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':
 function drawConta(){const has=!!TOKEN(),d=LIVE||{};const llm={gemini:'Google Gemini (gratuito)',openrouter:'OpenRouter (modelo gratuito primeiro)',dados:'Respostas calculadas diretamente dos dados'}[d.llm]||'–';
   $('#dbody').innerHTML=`<div class="kv2"><span>Tipo</span><b>${has?'Administração · pode mudar pesos, regras e calibrar':'Visitante · só ver e perguntar'}</b><span>Assistente</span><b>${esc(llm)}</b><span>Versão</span><b>${esc(BUILD)}</b></div>
    <div style="display:flex;gap:8px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button type="button" class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button type="button" class="btn2" id="to">Sair</button>':''}</div><div class="nota" style="margin:0">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div>
-   ${has?`<div class="fwb"><button type="button" class="btn" onclick="pdf()">RelatóriA PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><a class="btn2" href="dados/palmela_fxyzt.json" download style="color:inherit;text-decoration:none">JSON</a></div>`:''}`;
+   ${has?`<div class="fwb"><button type="button" class="btn" onclick="pdf()">RelatóriA PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><button type="button" class="btn2" onclick="fxJson()">JSON</button></div>`:''}`;
   $('#ts').onclick=async()=>{const v=$('#tok').value.trim();if(!v)return;const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':v},body:JSON.stringify({scope:'validar'})}).catch(()=>null);
     if(r&&r.status===401){$('#tst').className='stt no';$('#tst').textContent='Token inválido: não gravado.';return}localStorage.setItem('palmela_admin',v);localStorage.setItem('palmela_modo','admin');paintModo();LIVE=null;tick();loadCom();DEFTAB='apis';viewDef()};
   const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');localStorage.setItem('palmela_modo','user');paintModo();LIVE=null;tick();DEFTAB='conta';viewDef()}}
@@ -952,6 +952,9 @@ async function viewAgenda(){const pn=$('#pn');pn.innerHTML=head('Agenda','Progra
   $('#ag').innerHTML=Object.keys(por).length?Object.keys(por).slice(0,10).map(d=>`<h4 class="h4">${esc(dmTxt(d))}</h4>${por[d].map(e=>`<div class="ae"><span class="tn">${hm(e.inicio)}</span><div><b>${esc(e.titulo)}</b>${e.local?`<small>${esc(e.local)}${e.tipo==='fora'?' · fora do Largo':''}</small>`:''}</div></div>`).join('')}`).join(''):'<div class="stt">Sem eventos marcados.</div>'}
 function paintChatModo(){const b=document.querySelector('#nav button[data-v="chat"]');if(b){b.innerHTML=isAdm()?'Chat<span class="cadm-t"> · ADMIN</span>':'Chat';b.classList.toggle('cadm',isAdm())}}
 
+
+// c21: JSON FXYZT servido só pela rota de administração
+async function fxJson(){try{const r=await fetch(API+'/fxyzt',{headers:{'x-admin-token':TOKEN()},cache:'no-store'});if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=u;a.download='palmela_fxyzt.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){alert('Não foi possível descarregar (só administrador).')}}
 </script>
 </body>
 </html>
