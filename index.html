@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600&display=swap">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205-c5">
-<link rel="apple-touch-icon" href="planta_folha.png?v=20261205-c5">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205-c6">
+<link rel="apple-touch-icon" href="planta_folha.png?v=20261205-c6">
 <title>Viva o Natal · Palmela — Planta Smart Homes</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -198,7 +198,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 260 110" aria-hidden="true"><g fill="#6a8d55">\n<path d="M279.54,94.14c-14.24,1.61-32.14,13.38-53.52,12.37-11.890-.54-23.62-3.76-34.45-9.6-1-.54-1.99-1.1-2.97-1.67.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1.92-.62,1.83-1.210,2.77-1.77,11.43-7.11,24.2-11.05,37.02-11.65,20.87-.96,36.82,11.79,50.35,12.77.14,0,.14.14.02.16Z"/>\n<path d="M188.42,131.65h-3.96l-.32-2.03c-.02-.06-.02-.1-.04-.16-1.04-4.58-2.33-8.42-3.9-11.65-7.93-16.450-22.15-16.83-37.04-17.21-20.65-.52-41.98-1.06-41.79-48.12v-1.57l1.61-.1c1.99-.14,4.48-.18,6.69-.08,35.33,1.63,59.15,24.84,70.92,52.12.24.52.46,1.06.66,1.59,1.79,4.26,3.270,8.64,4.42,13.03.06.6.16,1.21.28,1.83.34,2.13,2.19,10.08,2.39,11.71.02.22.06.42.08.64Z"/>\n<path d="M193.48,92.17s.06-.02.08-.04c3.7-1.73,7.49-2.01,9.98,1.06,0,0-6.28,7.61-11.97,3.72-4.16-2.84-8.38,9.36-5.64,20.59.14.59,2.38,13.74,2.36,13.86l-3.86-.94c-.04.18-.06-.2-.18-.54-.02-.12-.06-.26-.14-.44-1.04-4.58-2.33-8.42-3.9-11.65-.8-4.48-.66-9.12,1.06-13.36.42-1.06.94-2.09,1.55-3.09,1.13-1.81,3.27-4.12,5.79-6.11.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1"/>\n</g></svg>';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261205-c5';
+const BUILD='20261205-c6';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
@@ -306,15 +306,17 @@ const head=(t,p)=>`<div class="ph"><h2>${t}<button class="x" onclick="openView('
 const tx=s=>String(s??'').replace(/\[CONFIRMAR\]/gi,'').replace(/simula[çc][ãa]o/gi,'estimativa').replace(/´/g,"'").replace(/\s{2,}/g,' ').trim();
 const pc=v=>String(v).replace('.',',');
 let CHK=null,REL=null;
-async function jget(p){const r=await fetch(API+p,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-async function adm(path,body){try{const r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return{ok:r.ok&&j.ok!==false,j,motivo:j.texto||j.error||(r.ok?'':'HTTP '+r.status)}}catch(e){return{ok:false,j:{},motivo:'sem rede'}}}
+class Falha extends Error{}
+const msgErro=e=>e instanceof Falha?e.message:'erro inesperado no navegador; nada foi dado como feito';
+async function jget(p){let r;try{r=await fetch(API+p,{cache:'no-store'})}catch(e){throw new Falha('sem ligação ao servidor')}if(!r.ok)throw new Falha('o servidor respondeu com erro ('+r.status+')');try{return await r.json()}catch(e){throw new Falha('resposta inválida do servidor')}}
+async function admReq(path,body){try{const r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return{ok:r.ok&&j.ok!==false,j,motivo:j.texto||j.error||(r.ok?'':'HTTP '+r.status)}}catch(e){return{ok:false,j:{},motivo:'sem rede'}}}
 function confirmar(titulo,texto){return new Promise(ok=>{const m=$('#mdl');m.innerHTML=`<div class="bx" role="dialog" aria-modal="true"><h3>Tens a certeza?</h3><p><b>${esc(titulo)}</b>${texto?'<br>'+esc(texto):''}</p><div class="bt"><button type="button" class="btn2" id="mdl-n">Cancelar</button><button type="button" class="btn" id="mdl-s">Confirmar</button></div></div>`;m.classList.add('open');
   const f=v=>{document.removeEventListener('keydown',kd,true);m.classList.remove('open');m.innerHTML='';ok(v)};const kd=e=>{if(e.key==='Escape'){e.preventDefault();f(false)}};document.addEventListener('keydown',kd,true);
   $('#mdl-n').onclick=()=>f(false);$('#mdl-s').onclick=()=>f(true);m.onclick=e=>{if(e.target===m)f(false)};$('#mdl-n').focus()})}
 let TT=null;
 function toast(c,t){const el=$('#toast');clearTimeout(TT);el.className='gl '+c;el.innerHTML=`<span class="tl2"><b>${c==='ok'?'FEITA':c==='no'?'NÃO aplicada':'A aplicar…'}</b>${t?' · '+esc(tx(t)):''}</span><button type="button" class="x" aria-label="Fechar" id="toast-x">✕</button>`;el.style.display='block';$('#toast-x').onclick=()=>{el.style.display='none'};
   if(c!=='wa')TT=setTimeout(()=>{el.style.display='none'},c==='ok'?9000:16000)}
-async function recarregar(){const[l,c,r]=await Promise.all([jget('/live'),jget('/checks?site='+BUILD),jget('/relatorio?f=1')]);if(!l.sensors||!c.verificacoes||!r.geral)throw new Error('não consegui reler o estado');LIVE=l;CHK=c;REL=r;render();return{live:l,checks:c,rel:r}}
+async function recarregar(){const[l,c,r]=await Promise.all([jget('/live'),jget('/checks?site='+BUILD),jget('/relatorio?f=1')]);if(!l.sensors||!c.verificacoes||!r.geral)throw new Falha('não consegui reler o estado no servidor');LIVE=l;CHK=c;REL=r;render();return{live:l,checks:c,rel:r}}
 // pede confirmação, grava no servidor, relê live + checks + relatório e só então marca FEITA
 async function aplicar(o){if(!TOKEN()){toast('no','falta o token de administração (Definições › Conta)');return false}
   if(!await confirmar(o.titulo,o.texto)){toast('no','cancelada por ti, nada foi alterado');return false}
@@ -324,7 +326,7 @@ async function aplicar(o){if(!TOKEN()){toast('no','falta o token de administraç
     const rel=await recarregar();const mot=o.verificar?await o.verificar(rel,r):null;
     if(mot){toast('no',mot);return false}
     toast('ok',(o.ok||r.texto||o.titulo)+' · servidor, relatório e verificações reconfirmados');return true}
-  catch(e){toast('no',(e&&e.message)||'sem rede');return false}}
+  catch(e){toast('no',msgErro(e));return false}}
 const subOk=(p,a,pre='')=>{for(const k of Object.keys(p)){const v=p[k],w=a==null?undefined:a[k];if(v&&typeof v==='object'&&!Array.isArray(v)){const m=subOk(v,w,pre+k+'.');if(m)return m}else if(Array.isArray(v)){if(JSON.stringify(v)!==JSON.stringify(w))return 'o servidor ficou com outra ordem'}else if(typeof v==='number'){if(!(Number(w)>=v-1e-6&&Number(w)<=v+1e-6))return `${pre+k}: o servidor ficou com ${w}`}else if(v!==w)return `${pre+k}: o servidor ficou com ${w}`}return null};
 const verMeta=p=>r=>subOk(p,r.live.meta);
 // lista ordenável (alça de 6 pontos, rato e toque)
@@ -411,7 +413,7 @@ function paintStatus(){const b=$('#sb'),c=CHK;if(!b||!c)return;const adm=!!TOKEN
   $$('[data-fonte]').forEach(x=>x.onclick=()=>escolherFonte(x.dataset.fonte));
   $$('[data-fw]').forEach(x=>x.onclick=()=>fwAcao(+x.dataset.fw,'baixar'));$$('[data-fc]').forEach(x=>x.onclick=()=>fwAcao(+x.dataset.fc,'copiar'))}
 async function escolherFonte(id){const r=document.querySelector(`input[name="du-${id}"]:checked`);if(!r)return;const bt=+r.value;
-  await aplicar({titulo:`Contar só o arranque ${bt} no sensor ${id.slice(-2)}`,texto:'Os totais passam a usar só essas leituras. O histórico mantém as duas fontes marcadas.',fazer:()=>adm('/sensor',{escolher_fonte:{sensor_id:id,boots:bt}}),
+  await aplicar({titulo:`Contar só o arranque ${bt} no sensor ${id.slice(-2)}`,texto:'Os totais passam a usar só essas leituras. O histórico mantém as duas fontes marcadas.',fazer:()=>admReq('/sensor',{escolher_fonte:{sensor_id:id,boots:bt}}),
     verificar:rel=>{const s=rel.live.sensors.find(x=>x.sensor_id===id);return s&&s.duplicado&&s.duplicado.escolhido===bt?null:'o servidor não ficou com a fonte escolhida'}});if(VIEW==='sensores'&&SUB==='status')paintStatus()}
 async function copiar(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
 async function fwAcao(n,modo){let fw=null;
@@ -433,7 +435,7 @@ function drawSmart(){const sm=LIVE.smart||{regimes:[],on:true,ramp_min:10,media_
       const el=document.querySelector('[data-m="'+r.id+'"]');const mult=Number(el?el.value:r.mult);
       return{id:r.id,nome:r.nome,nome_en:r.nome_en,janelas,de:janelas[0]&&janelas[0].de,ate:janelas.length&&janelas[janelas.length-1].ate,mult,pesos:r.pesos||{}}})});
   const save=async(body,okm)=>{if(!TOKEN())return toast('no','falta o token de administração (Definições › Conta)');
-    await aplicar({titulo:okm||'Gravar a Smart Calibration',texto:'',fazer:()=>adm('/sensor',{scope:'all',key:'*',smart:body}),verificar:r=>{const x=r.live.smart||{};return x.on!==body.on?'o servidor não ficou com o estado pedido':null}});
+    await aplicar({titulo:okm||'Gravar a Smart Calibration',texto:'',fazer:()=>admReq('/sensor',{scope:'all',key:'*',smart:body}),verificar:r=>{const x=r.live.smart||{};return x.on!==body.on?'o servidor não ficou com o estado pedido':null}});
     if(VIEW==='sensores'&&SUB==='smart')drawSmart()};
   $$('input[data-m]').forEach(i=>i.oninput=()=>{const b=document.querySelector('[data-mv="'+i.dataset.m+'"]');if(b)b.textContent=String(Number(i.value)).replace('.',',')});
   $('#sm-on').onclick=()=>{const b=pack();b.on=!b.on;save(b,b.on?'Ligar a Smart Calibration':'Desligar a Smart Calibration')};
@@ -450,7 +452,7 @@ function drawPesos(){const adm=!!TOKEN();const ids=LIVE.sensors.map(s=>s.sensor_
   PESO_REF=pesos;
   $$('input[data-w]').forEach(i=>{i.oninput=()=>applyPesosUI(rescalePesos(PESO_REF,i.dataset.w,+i.value));i.onclick=e=>e.stopPropagation();
     i.onchange=async()=>{const id=i.dataset.w,next=rescalePesos(PESO_REF,id,+i.value),pn=pctPesos(next,ids),pa=pctPesos(PESO_REF,ids);
-      await aplicar({titulo:`Mudar o peso do sensor ${id.slice(-2)} de ${pa[id]} % para ${pn[id]} %`,texto:'Os outros sensores ajustam-se para a soma continuar nos 100 %.',fazer:()=>adm('/sensor',{pesos:next}),
+      await aplicar({titulo:`Mudar o peso do sensor ${id.slice(-2)} de ${pa[id]} % para ${pn[id]} %`,texto:'Os outros sensores ajustam-se para a soma continuar nos 100 %.',fazer:()=>admReq('/sensor',{pesos:next}),
         verificar:r=>{const q=r.live.pesos_pct||{};for(const k of ids)if(q[k]!==pn[k])return `o servidor ficou com ${q[k]} % no sensor ${k.slice(-2)}`;return Object.values(q).reduce((a,v)=>a+v,0)===100?null:'a soma não deu 100 %'}});
       if(VIEW==='sensores'&&SUB==='estado')drawPesos()}})}
 async function savePesos(pesos){const el=$('#wst');if(!el)return;el.className='stt wa';el.textContent='a gravar os 7 pesos…';try{const{ok,j}=await post({pesos});el.className='stt '+(ok?'ok':'no');el.textContent=ok?'Pesos gravados ✓ (7) · soma 100 %':'Não gravado: '+(j.texto||j.error||'erro');if(ok)await tick()}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
@@ -476,8 +478,8 @@ function drawCalibVals(){const F={radius_m:v=>nf(v,1)+' m',thr_dbm:v=>v+' dBm',p
 function setStt(t,c){const el=$('#cst');if(el){el.textContent=t;el.className='stt '+(c||'')}}
 async function saveCalib(){if(!TOKEN())return setStt('Não gravado: falta o token de administração (Definições).','no');if(!Object.keys(DRAFT).length)return setStt('Nada para gravar.','wa');
   const body={scope:SEL.scope,...(SEL.scope==='sensor'?{keys:SEL.keys}:{key:SEL.keys[0]}),...DRAFT};if(SEL.scope!=='sensor'){delete body.lat;delete body.lon}
-  const ids=selIds(),d=DRAFT,alvo=SEL.scope==='all'?'todos os sensores':SEL.scope==='group'?'o grupo '+SEL.keys[0]:'o sensor '+SEL.keys.map(k=>k.slice(-2)).join(', ');
-  const ok=await aplicar({titulo:'Gravar a calibração em '+alvo,texto:Object.keys(d).filter(k=>k!=='perfil').map(k=>k+' = '+d[k]).join(' · ')+(d.perfil?' · perfil por hora':''),fazer:()=>adm('/sensor',body),
+  const ids=selIds(),d=DRAFT,alvo=SEL.scope==='all'?'em todos os sensores':SEL.scope==='group'?'no grupo '+SEL.keys[0]:(SEL.keys.length>1?'nos sensores ':'no sensor ')+SEL.keys.map(k=>k.slice(-2)).join(', ');
+  const ok=await aplicar({titulo:'Gravar a calibração '+alvo,texto:Object.keys(d).filter(k=>k!=='perfil').map(k=>k+' = '+d[k]).join(' · ')+(d.perfil?' · perfil por hora':''),fazer:()=>admReq('/sensor',body),
     verificar:r=>{const q=SEL.scope==='sensor'?['radius_m','thr_dbm','pct','mult','div','offset']:['radius_m','thr_dbm'];for(const id of ids){const x=r.live.sensors.find(z=>z.sensor_id===id);if(!x)continue;for(const k of q)if(d[k]!==undefined&&Math.abs(Number(x[k])-Number(d[k]))>0.011)return `${k} ficou ${x[k]} em ${id.slice(-2)}`}
       if(d.mult_total!==undefined&&Math.abs(Number(r.live.mult_total)-Number(d.mult_total))>0.011)return 'o multiplicador do total ficou '+r.live.mult_total;return null}});
   if(ok){DRAFT={};PROF=null;PEND={ids,t0:Date.now()};drawCalib();pendCheck()}else drawCalib()}
@@ -502,7 +504,7 @@ const MR={
  alertas:{n:'Alertas e integridade',d:'Quais as falhas que geram alerta e entram nas verificações.',tgs:[['Falhas de comunicação',['alertas','lacunas']],['Sensor congelado',['alertas','congelado']],['Divergência entre contagem e total',['alertas','diverg']],['Rede fraca',['alertas','rede']]],it:[]}};
 let OMET=null,OPROP=null;
 const NMET={sa:'Recozimento simulado',tabu:'Pesquisa tabu',de:'Evolução diferencial'};
-async function metaMudar(patch,desc,texto){const ok=await aplicar({titulo:desc,texto:texto||'',fazer:()=>adm('/sensor',{meta:patch}),verificar:verMeta(patch)});if(DEFTAB==='meta')drawMeta();return ok}
+async function metaMudar(patch,desc,texto){const ok=await aplicar({titulo:desc,texto:texto||'',fazer:()=>admReq('/sensor',{meta:patch}),verificar:verMeta(patch)});if(DEFTAB==='meta')drawMeta();return ok}
 function drawMeta(){const box=$('#dbody');if(!box||!LIVE||!LIVE.meta)return;const M=LIVE.meta,adm_=!!TOKEN();OMET=OMET||M.metodo||'sa';
   const lin=(LIVE.cobertura_linhas||[]);
   box.innerHTML=`<div class="nota" style="margin-top:0">Arrasta pelos 6 pontos para mudar a prioridade das regras. Cada alteração pede confirmação e só fica «FEITA» depois de o servidor a confirmar.${adm_?'':' Entra em Definições › Conta para alterar.'}</div><div id="mlist" class="mlist">`+
@@ -526,14 +528,14 @@ function drawMeta(){const box=$('#dbody');if(!box||!LIVE||!LIVE.meta)return;cons
   $('#m-cal').onclick=calibrarMeta}
 async function calibrarMeta(){const bt=$('#m-cal'),res=$('#m-res');if(!TOKEN()){res.innerHTML='<div class="stt no">Entra em Definições › Conta primeiro.</div>';return}
   bt.disabled=true;OPROP=null;res.innerHTML=`<div class="stt wa">A correr ${NMET[OMET]} nos dados gravados…</div>`;
-  try{const r=await adm('/otimizar',{metodo:OMET});if(!r.ok){res.innerHTML=`<div class="stt no">Não foi possível calibrar: ${esc(tx(r.motivo||'erro'))}</div>`;bt.disabled=false;return}OPROP=r.j}catch(e){res.innerHTML='<div class="stt no">Sem rede.</div>'}
+  try{const r=await admReq('/otimizar',{metodo:OMET});if(!r.ok){res.innerHTML=`<div class="stt no">Não foi possível calibrar: ${esc(tx(r.motivo||'erro'))}</div>`;bt.disabled=false;return}OPROP=r.j}catch(e){res.innerHTML='<div class="stt no">Sem rede.</div>'}
   bt.disabled=false;pintaProp()}
 const PL={dwell_min:['Permanência',v=>nf(v)+' min'],reentrada:['Reentrada',v=>'×'+pc(nf(v,2))],mediana_n:['Mediana móvel',v=>nf(v)+' leituras'],aparada_pct:['Média aparada',v=>nf(v)+' %'],lim60_pct:['Máximo em 1 min',v=>nf(v)+' %']};
 function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=Object.keys(PL);
   res.innerHTML=`<div class="prop"><b>Proposta · ${esc(d.metodo_nome||NMET[d.metodo]||'')}</b><div class="tr th" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)"><span>Parâmetro</span><span>Agora</span><span>Proposta</span></div>`+ks.map(k=>`<div class="tr" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)"><span>${PL[k][0]}</span><span class="tn">${PL[k][1](d.atual[k])}</span><b class="tn ${d.atual[k]!==d.proposta[k]?'ok':''}">${PL[k][1](d.proposta[k])}</b></div>`).join('')+`<div class="ln">Pontuação do objetivo (menor é melhor): <b class="tn">${pc(nf(d.J_atual,3))}</b> → <b class="tn">${pc(nf(d.J_proposta,3))}</b> · ${d.avaliacoes} avaliações em ${d.ms} ms · ${d.minutos_usados} minutos de ${d.sensores_usados} sensor(es)</div><div class="nota" style="margin:0">${esc(tx(d.aviso||''))}</div><div class="fwb"><button type="button" class="btn" id="m-ap">Aplicar proposta</button><button type="button" class="btn2" id="m-ds">Descartar</button></div></div>`;
   $('#m-ds').onclick=()=>{OPROP=null;res.innerHTML=''};
   $('#m-ap').onclick=async()=>{const p=d.proposta,patch={dwell_min:p.dwell_min,reentrada:p.reentrada,mediana_n:p.mediana_n,aparada:{pct:p.aparada_pct},lim60:{pct:p.lim60_pct},metodo:d.metodo};
-    const ok=await aplicar({titulo:`Aplicar a proposta de ${d.metodo_nome||NMET[d.metodo]}`,texto:ks.filter(k=>d.atual[k]!==p[k]).map(k=>`${PL[k][0]}: ${PL[k][1](d.atual[k])} → ${PL[k][1](p[k])}`).join('\n')||'Sem diferenças face ao que já está.',fazer:()=>adm('/sensor',{meta:patch}),verificar:verMeta(patch)});if(ok)OPROP=null;if(DEFTAB==='meta')drawMeta()}}
+    const ok=await aplicar({titulo:`Aplicar a proposta de ${d.metodo_nome||NMET[d.metodo]}`,texto:ks.filter(k=>d.atual[k]!==p[k]).map(k=>`${PL[k][0]}: ${PL[k][1](d.atual[k])} → ${PL[k][1](p[k])}`).join('\n')||'Sem diferenças face ao que já está.',fazer:()=>admReq('/sensor',{meta:patch}),verificar:verMeta(patch)});if(ok)OPROP=null;if(DEFTAB==='meta')drawMeta()}}
 // ---------- Definições (Conta · APIs · Metaheurísticas) ----------
 let DEFTAB=null;
 function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
@@ -564,7 +566,7 @@ function drawApis(){const L=$('#alist');if(!L)return;if(!APIS){L.innerHTML='<div
   const send=async body=>{if(!TOKEN())return msg('Não gravado: entra primeiro com o token de administração.','no');
     const nm=id=>(lista.find(x=>x.id===id)||{}).nome||id;let titulo,texto='';
     if(body.ordem){titulo='Mudar a ordem das APIs';texto='Nova ordem: '+body.ordem.map(nm).join(' → ')}else if(body.desligar_todos){titulo='Desligar todas as APIs';texto='O assistente passa a responder só a partir dos dados.'}else if(body.chave){titulo='Gravar a chave de '+nm(body.provider);texto='A chave fica só no servidor e nunca volta a aparecer.'}else titulo=(body.ativo?'Ligar ':'Desligar ')+nm(body.provider);
-    const ok=await aplicar({titulo,texto,fazer:()=>adm('/apis',body),verificar:async()=>{const a=await jget('/apis');APIS=a;const Lx=a.lista||[];
+    const ok=await aplicar({titulo,texto,fazer:()=>admReq('/apis',body),verificar:async()=>{const a=await jget('/apis');APIS=a;const Lx=a.lista||[];
       if(body.ordem){const o=Lx.slice().sort((x,y)=>x.ordem-y.ordem).map(x=>x.id).filter(id=>body.ordem.includes(id));return JSON.stringify(o)===JSON.stringify(body.ordem)?null:'o servidor ficou com outra ordem'}
       if(body.desligar_todos)return Lx.some(x=>x.ativo)?'ainda há APIs ligadas':null;const q=Lx.find(x=>x.id===body.provider);if(body.chave)return q&&q.estado!=='sem_chave'?null:'a chave não ficou gravada';return q&&q.ativo===body.ativo?null:'o servidor ficou com outro estado'}});
     msg('','');drawApis()};
