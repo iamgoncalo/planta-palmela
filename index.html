@@ -106,9 +106,18 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
   .sr,.sh{grid-template-columns:10px 1fr 38px 96px 40px;gap:6px;padding:4px 6px}
   #v3{bottom:112px;right:10px}
   .kp b{font-size:17px}.kp{padding:7px 9px}
-  :root{--chh:150px}#cd{height:70px!important}
+  :root{--chh:150px}.defsys{display:none}.ar{padding:5px 6px;gap:7px}.ar .lo{width:24px;height:24px}.ar [data-k]{padding:4px 7px!important;font-size:11px!important}#cd{height:70px!important}
 }
 .ag{display:none}
+.ar{display:grid;grid-template-columns:12px 14px 28px 1fr auto auto 34px;gap:9px;align-items:center;padding:7px 8px;border-radius:13px;background:var(--g2)}
+.ar .hd{color:var(--mu);cursor:grab;font-size:12px;letter-spacing:-2px}.ar .lo{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+.ar .nm{font-weight:650;font-size:13px}.ar .nm small{display:block;font-weight:500;font-size:11px;color:var(--mu)}
+.tg{width:34px;height:20px;border-radius:10px;background:#3a4741;position:relative;transition:.2s}.tg::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.tg.on{background:var(--ac)}.tg.on::after{left:16px}
+.ar .hd{display:flex;color:#6f7f77;cursor:grab;touch-action:none}.ar .num{width:14px;font-size:12px;color:var(--mu);text-align:center}.ar.arr{opacity:.45}.ar.alvo{box-shadow:inset 0 2px 0 var(--ac)}.ar{transition:box-shadow .15s,opacity .15s}
+.setas{display:flex;gap:4px;opacity:0;transition:opacity .15s}.ar:hover .setas,.ar:focus-within .setas{opacity:1}.setas button{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.08);font-size:12px}.setas button:disabled{opacity:.3}
+@media (hover:none){.setas{display:none}}
+.bdg{font-size:11px;font-weight:650;padding:3px 9px;border-radius:9px;background:rgba(61,220,151,.15);color:var(--ac2)}
+
 </style>
 </head>
 <body>
@@ -276,13 +285,46 @@ function pendCheck(){if(!PEND||!LIVE)return;const S=LIVE.sensors.filter(s=>PEND.
 // ---------- definições ----------
 function viewDef(){const pn=$('#pn'),has=!!TOKEN(),d=LIVE||{};const llm={gemini:'Google Gemini (gratuito)',openrouter:'OpenRouter (modelo gratuito primeiro)',dados:'Respostas calculadas diretamente dos dados'}[d.llm]||'–';
   pn.innerHTML=head('Definições')+`<div class="pb"><div><h4 style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:8px">Conta</h4><div class="kv"><span>Tipo</span><b>${has?'Administração · pode mudar pesos e calibrar':'Visitante · só ver e perguntar'}</b></div>
-   <div style="display:flex;gap:8px;margin-top:10px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button class="btn2" id="to">Sair</button>':''}</div><div style="font-size:11px;color:var(--mu);margin-top:6px">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div></div>
-   <div><h4 style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:8px">Assistente</h4><div class="kv"><span>Motor</span><b>${llm}</b><span>Chaves</span><b>só no servidor, nunca nesta página</b></div></div>
-   <div><h4 style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:8px">Sistema</h4><div class="kv tn"><span>Leituras</span><b>${nf(d.rows_total)} no total · ${nf(d.rows_1h)} na última hora</b><span>Recinto</span><b>${nf(d.recinto_m2)} m² · referência ${nf(d.lotacao_referencia?.confortavel)} / ${nf(d.lotacao_referencia?.movimentado)} / ${nf(d.lotacao_referencia?.cheio)} pessoas</b><span>API</span><b>${esc(d.api)}</b></div></div>
+   <div style="display:flex;gap:8px;margin-top:10px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button class="btn2" id="to">Sair</button>':''}</div><div class="defsys" style="font-size:11px;color:var(--mu);margin-top:6px">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div></div>
+   <div><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:15px">APIs</b><div style="font-size:11.5px;color:var(--mu)">Arrasta para mudar a ordem · desliga o que não usas</div></div><span class="bdg" id="abdg">a testar…</span></div>
+   <div id="alist" style="display:flex;flex-direction:column;gap:6px;margin-top:9px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--mu)"><span id="achain">Se falhar: …</span><button class="btn2" id="aoff" style="padding:5px 10px;font-size:11.5px">Desligar todos</button></div><div class="stt" id="ast"></div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button class="btn" onclick="pdf()">Relatório PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><a class="btn2" href="dados/palmela_fxyzt.json" download style="color:inherit;text-decoration:none">JSON</a></div></div>`;
   $('#ts').onclick=async()=>{const v=$('#tok').value.trim();if(!v)return;const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':v},body:JSON.stringify({scope:'validar'})}).catch(()=>null);
     const j=r?await r.json().catch(()=>({})):{};if(r&&r.status===401){$('#tst').className='stt no';$('#tst').textContent='Token inválido: não gravado.';return}localStorage.setItem('palmela_admin',v);viewDef();$('#tst').className='stt ok';$('#tst').textContent='Token aceite e guardado neste dispositivo ✓'};
-  const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');viewDef()}}
+  const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');viewDef()};loadApis()}
+
+// ---------- APIs (estado real testado no servidor; chaves nunca chegam ao browser) ----------
+const LOGO={gemini:['G','#4285f4'],openrouter:['OR','#6467f2'],openai:['AI','#10a37f'],xai:['X','#222'],anthropic:['C','#d97757']};
+let APIS=null;
+async function loadApis(){try{APIS=await (await fetch(API+'/apis')).json()}catch(e){APIS=null}drawApis()}
+const GRIP='<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/><circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></g></svg>';
+const PREF=()=>{try{return JSON.parse(localStorage.getItem('palmela_apis')||'{}')}catch(e){return{}}};
+function ordemApis(){const ids=APIS.lista.map(a=>a.id),o=(PREF().ordem||[]).filter(x=>ids.includes(x));return[...o,...ids.filter(x=>!o.includes(x))]}
+const ligadoA=a=>a.estado==='ligada'&&(PREF().ativos?.[a.id]??true);
+function drawApis(){const L=$('#alist');if(!L)return;if(!APIS){L.innerHTML='<div class="stt no">Não foi possível testar os fornecedores agora.</div>';return}
+  const ord=ordemApis(),by=Object.fromEntries(APIS.lista.map(a=>[a.id,a])),lig=ord.map(i=>by[i]).filter(ligadoA);
+  $('#abdg').textContent=lig.length?`Gravado · ${lig.length} ativo${lig.length===1?'':'s'}`:'Nenhum ativo · responde a partir dos dados';
+  L.innerHTML=ord.map((id,i)=>{const a=by[id],[l,c]=LOGO[id]||['?','#555'],on=ligadoA(a);const cls=a.estado==='sem_chave'?'pi':a.estado!=='ligada'?'cai':on?'on':'pi';const st=a.estado==='ligada'&&!on?'Chave gravada · desligada':a.texto;
+    return `<div class="ar" draggable="true" data-id="${id}"><span class="hd">${GRIP}</span><b class="tn num">${i+1}</b><span class="lo" style="background:${c}">${l}</span><div class="nm">${esc(a.nome)}<small><span class="dot ${cls}" style="width:6px;height:6px;margin-right:5px;vertical-align:1px"></span>${esc(st)}</small></div><span class="setas"><button data-up="${id}" ${i===0?'disabled':''} aria-label="subir">↑</button><button data-dn="${id}" ${i===ord.length-1?'disabled':''} aria-label="descer">↓</button></span><button class="btn2" style="padding:5px 9px;font-size:11.5px" data-k="${id}">${a.estado==='sem_chave'?'Adicionar chave':'Mudar chave'}</button><button class="tg ${on?'on':''}" data-t="${id}" aria-label="ligar/desligar ${esc(a.nome)}"></button></div>`}).join('');
+  $('#achain').textContent='Se falhar: '+[...lig.map(a=>a.nome),'resposta a partir dos dados'].join(' → ');
+  const msg=(t,c)=>{$('#ast').textContent=t;$('#ast').className='stt '+c};
+  const servidor=async body=>{if(!TOKEN())return' · entra com o token para gravar no servidor';try{const r=await fetch(API+'/apis',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json();return j.ok?' · gravado no servidor ✓':' · servidor: '+(j.texto||'não gravado').split(' / ')[0].replace(/^não gravado: /,'ainda não grava (')+(j.ok?'':')')}catch(e){return' · servidor sem rede'}};
+  const gravar=async(p,m,body)=>{localStorage.setItem('palmela_apis',JSON.stringify(p));drawApis();const el=$('#alist .ar');msg('Gravado neste dispositivo ✓ · '+m,'ok');const sv=await servidor(body);msg('Gravado neste dispositivo ✓ · '+m+sv,sv.includes('✓')?'ok':'wa')};
+  const mover=(id,alvo)=>{const o=ordemApis(),i=o.indexOf(id);if(i<0||alvo<0||alvo>=o.length||i===alvo)return;o.splice(i,1);o.splice(alvo,0,id);const p=PREF();p.ordem=o;gravar(p,o.map(x=>by[x].nome.split(' ')[0]).join(' → '),{ordem:o})};
+  const pos=id=>ordemApis().indexOf(id);
+  $$('[data-up]').forEach(b=>b.onclick=()=>mover(b.dataset.up,pos(b.dataset.up)-1));$$('[data-dn]').forEach(b=>b.onclick=()=>mover(b.dataset.dn,pos(b.dataset.dn)+1));
+  let arr=null;$$('.ar').forEach(r=>{r.addEventListener('dragstart',e=>{arr=r.dataset.id;r.classList.add('arr');try{e.dataTransfer.setData('text/plain',arr);e.dataTransfer.effectAllowed='move'}catch(x){}});
+    r.addEventListener('dragend',()=>{r.classList.remove('arr');$$('.alvo').forEach(x=>x.classList.remove('alvo'))});
+    r.addEventListener('dragover',e=>{e.preventDefault();$$('.alvo').forEach(x=>x!==r&&x.classList.remove('alvo'));r.classList.add('alvo')});
+    r.addEventListener('drop',e=>{e.preventDefault();let id=arr;try{id=id||e.dataTransfer.getData('text/plain')}catch(x){}if(id&&id!==r.dataset.id)mover(id,pos(r.dataset.id));arr=null});
+    // toque (telemóvel): arrastar pela pega
+    const h=r.querySelector('.hd');h.addEventListener('touchstart',e=>{arr=r.dataset.id;r.classList.add('arr')},{passive:true});
+    h.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0],el=document.elementFromPoint(t.clientX,t.clientY)?.closest('.ar');$$('.alvo').forEach(x=>x!==el&&x.classList.remove('alvo'));if(el&&el!==r)el.classList.add('alvo')},{passive:false});
+    h.addEventListener('touchend',()=>{const el=$('.ar.alvo');r.classList.remove('arr');$$('.alvo').forEach(x=>x.classList.remove('alvo'));if(arr&&el&&el.dataset.id!==arr)mover(arr,pos(el.dataset.id));arr=null})});
+  $$('[data-t]').forEach(b=>b.onclick=()=>{const a=by[b.dataset.t];if(a.estado==='sem_chave')return msg(`Falta a chave de ${a.nome}: adiciona-a primeiro.`,'no');if(a.estado!=='ligada')return msg(`A chave de ${a.nome} foi recusada pelo fornecedor: muda-a primeiro.`,'no');
+    const p=PREF();p.ativos=p.ativos||{};p.ativos[a.id]=!ligadoA(a);gravar(p,`${a.nome} ${p.ativos[a.id]?'ligado':'desligado'}`,{provider:a.id,ativo:p.ativos[a.id]})});
+  $$('[data-k]').forEach(b=>b.onclick=async()=>{if(!TOKEN())return msg('Não gravado: entra primeiro com o token de administração.','no');const k=prompt('Chave de '+by[b.dataset.k].nome+' (fica só no servidor e nunca volta a aparecer):');if(!k||!k.trim())return;const sv=await servidor({provider:b.dataset.k,chave:k.trim()});msg(sv.includes('✓')?'Chave gravada no servidor ✓':'Não gravado'+sv.replace(' · servidor:',':'),sv.includes('✓')?'ok':'no');if(sv.includes('✓'))loadApis()});
+  $('#aoff').onclick=()=>{const p=PREF();p.ativos={};for(const a of APIS.lista)p.ativos[a.id]=false;gravar(p,'todos desligados',{desligar_todos:true})}}
 // ---------- assistente ----------
 const MSG=[];
 function viewChat(){const pn=$('#pn');pn.innerHTML=head('Assistente','Responde só com dados reais da base de dados')+`<div class="pb"><div id="msgs">${MSG.length?'':'<div class="m b">Pergunta o que quiseres sobre o recinto.</div>'}</div><div class="sug">${['Quantas pessoas agora?','Pessoas por hora hoje','Quantas pessoas às 10h?','Que sensores estão a comunicar?'].map(s=>`<button class="chip" onclick="ask('${s}')">${s}</button>`).join('')}</div></div>`;
