@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600&display=swap">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205-c11">
-<link rel="apple-touch-icon" href="planta_folha.png?v=20261205-c11">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205-c12">
+<link rel="apple-touch-icon" href="planta_folha.png?v=20261205-c12">
 <title>Viva o Natal · Palmela — Planta Smart Homes</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -184,22 +184,17 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 .rr{display:grid;grid-template-columns:1.4fr .7fr .7fr .7fr .9fr .7fr .8fr;gap:4px;font-size:10.5px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}.rr span{min-width:0;white-space:nowrap}.rr.rh{color:var(--mu);font-size:9.5px}
 .prp{margin-top:6px;display:flex;flex-direction:column;gap:4px}.prp .pl{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}.prp .pd{font-size:12.5px}.prp .pw2{font-size:12px;color:#f0b44c}
 .prp .pq{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}.prp .pq span{font-size:12.5px;font-weight:600;flex:1 1 100%}.prp .pr{font-size:12.5px;font-weight:600;margin-top:2px}.prp .pr.ok{color:var(--ac2)}.prp .pr.no{color:var(--bad)}
+.hf{font-size:12px;color:var(--mu);padding:4px 0;overflow-wrap:anywhere}.hf b{color:var(--tx)}#rvb{width:100%;margin-top:6px;white-space:normal;overflow-wrap:anywhere}
+.logo img{height:33px;width:auto;display:block}#brand .logo img{height:26px}.av img,#msgs .av2 img{width:100%;height:100%;object-fit:contain;display:block}
+.vd2{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);padding:2px 2px 6px}.dt{width:8px;height:8px;border-radius:50%;background:#8a948c;display:inline-block;flex:none}.dt.ok{background:#3dd997}.dt.wa{background:#d69628}
+.bks{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px}.bk{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,2.4fr);gap:2px 8px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.035);font-size:12px;min-width:0}.bk>b{grid-row:span 2;align-self:start}.bk>span{min-width:0;overflow-wrap:anywhere}.bk.bt{background:rgba(97,128,92,.18)}.bk.off{opacity:.6}.bk.off>b{grid-row:auto}
+.zs{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--mu);min-width:0}.zc{white-space:nowrap}.zc b{color:var(--tx)}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <header id="top" class="gl">
-  <div id="brand"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 381 296" role="img" aria-label="Planta Smart Homes">
-  <style>.t{font-family:Urbanist,sans-serif}.c4{fill:#28351c;font-size:59.15px;font-weight:500}.c2{fill:#61805c;font-size:28.45px;font-weight:600}.c1{fill:#4a3521;font-size:28.15px;font-weight:600}.c5{fill:#6a8d55}</style>
-  <g>
-    <path class="c5" d="M279.54,94.14c-14.24,1.61-32.14,13.38-53.52,12.37-11.890-.54-23.62-3.76-34.45-9.6-1-.54-1.99-1.1-2.97-1.67.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1.92-.62,1.83-1.210,2.77-1.77,11.43-7.11,24.2-11.05,37.02-11.65,20.87-.96,36.82,11.79,50.35,12.77.14,0,.14.14.02.16Z"/>
-    <path class="c5" d="M188.42,131.65h-3.96l-.32-2.03c-.02-.06-.02-.1-.04-.16-1.04-4.58-2.33-8.42-3.9-11.65-7.93-16.450-22.15-16.83-37.04-17.21-20.65-.52-41.98-1.06-41.79-48.12v-1.57l1.61-.1c1.99-.14,4.48-.18,6.69-.08,35.33,1.63,59.15,24.84,70.92,52.12.24.52.46,1.06.66,1.59,1.79,4.26,3.270,8.64,4.42,13.03.06.6.16,1.21.28,1.83.34,2.13,2.19,10.08,2.39,11.71.02.22.06.42.08.64Z"/>
-    <path class="c5" d="M193.48,92.17s.06-.02.08-.04c3.7-1.73,7.49-2.01,9.98,1.06,0,0-6.28,7.61-11.97,3.72-4.16-2.84-8.38,9.36-5.64,20.59.14.59,2.38,13.74,2.36,13.86l-3.86-.94c-.04.18-.06-.2-.18-.54-.02-.12-.06-.26-.14-.44-1.04-4.58-2.33-8.42-3.9-11.65-.8-4.48-.66-9.12,1.06-13.36.42-1.06.94-2.09,1.55-3.09,1.13-1.81,3.27-4.12,5.79-6.11.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1"/>
-  </g>
-  <text class="t c4" x="105.7" y="189.49">planta</text>
-  <text class="t c2" x="108.77" y="233.49">smart</text>
-  <text class="t c1" x="190.68" y="233.79">homes</text>
-</svg></span><div class="word">Viva o Natal<small>Palmela · Largo de São João</small></div></div>
+  <div id="brand"><span class="logo"><img src="planta_logo.png" alt="Planta Smart Homes"></span><div class="word">Viva o Natal<small>Palmela · Largo de São João</small></div></div>
   <div id="big"><b id="tot" class="tn">–</b><span>pessoas<br>agora</span></div>
   <div id="ons"><span class="dot pi" id="ond"></span><div><b id="onn" class="tn">–</b> a comunicar<div id="clock" class="tn">–</div></div></div>
 </header>
@@ -211,9 +206,9 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 <form id="chat" class="gl" autocomplete="off"><input id="q" placeholder="Pergunta ao assistente… ex.: pessoas às 10h" maxlength="300"><button aria-label="Enviar">↑</button></form>
 <script>
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
-const LEAF_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 260 110" aria-hidden="true"><g fill="#6a8d55">\n<path d="M279.54,94.14c-14.24,1.61-32.14,13.38-53.52,12.37-11.890-.54-23.62-3.76-34.45-9.6-1-.54-1.99-1.1-2.97-1.67.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1.92-.62,1.83-1.210,2.77-1.77,11.43-7.11,24.2-11.05,37.02-11.65,20.87-.96,36.82,11.79,50.35,12.77.14,0,.14.14.02.16Z"/>\n<path d="M188.42,131.65h-3.96l-.32-2.03c-.02-.06-.02-.1-.04-.16-1.04-4.58-2.33-8.42-3.9-11.65-7.93-16.450-22.15-16.83-37.04-17.21-20.65-.52-41.98-1.06-41.79-48.12v-1.57l1.61-.1c1.99-.14,4.48-.18,6.69-.08,35.33,1.63,59.15,24.84,70.92,52.12.24.52.46,1.06.66,1.59,1.79,4.26,3.270,8.64,4.42,13.03.06.6.16,1.21.28,1.83.34,2.13,2.19,10.08,2.39,11.71.02.22.06.42.08.64Z"/>\n<path d="M193.48,92.17s.06-.02.08-.04c3.7-1.73,7.49-2.01,9.98,1.06,0,0-6.28,7.61-11.97,3.72-4.16-2.84-8.38,9.36-5.64,20.59.14.59,2.38,13.74,2.36,13.86l-3.86-.94c-.04.18-.06-.2-.18-.54-.02-.12-.06-.26-.14-.44-1.04-4.58-2.33-8.42-3.9-11.65-.8-4.48-.66-9.12,1.06-13.36.42-1.06.94-2.09,1.55-3.09,1.13-1.81,3.27-4.12,5.79-6.11.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1"/>\n</g></svg>';
+const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261205-c11';
+const BUILD='20261205-c12';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
@@ -393,7 +388,7 @@ function drawRel(){const b=$('#rb');if(!b||!REL)return;const g=REL.geral||{};
       <div class="nota">${esc(tx(g.criterio||''))}</div>
       <div class="nota">Agora: ${esc(ag)} pessoas (${LIVE?LIVE.sensors.filter(s=>s.online).length:0} de ${LIVE?LIVE.sensors.length:7} sensores a comunicar). O estado completo está em Verificações.</div>`}
   else if(RTAB==='dias'){const G='grid-template-columns:minmax(0,.8fr) repeat(4,minmax(0,1fr))',lac=d=>{const m=(REL.minutos||[]).find(x=>x.dia===d.dia);const L=((m&&m.lacunas)||[]).filter(l=>l.min>=5).map(l=>`${hm(l.de)}–${hm(l.ate)}`);const f=(d.horas_em_falta||[]).map(hh2);return (L.length?'Sem leituras: '+L.join(', ')+'. ':'')+(f.length?'Horas sem dados: '+f.join(', ')+'.':'')};
-    b.innerHTML=((REL.dias||[]).length?`<div class="tr th" style="${G}"><span>Dia</span><span>Média</span><span>Máximo</span><span>Visitantes</span><span>Horas</span></div>`+REL.dias.map(d=>`<div class="tr" style="${G}"><b>${esc(d.rotulo)}</b><span class="tn">${ni(d.media)}</span><span class="tn">${ni(d.pico)} às ${hh2(d.hora_pico)}</span><span class="tn">${visR(d)}</span><span class="tn">${d.horas_com_dados}</span></div>${lac(d)?`<div class="nota" style="margin:0 0 4px">${esc(lac(d))}</div>`:''}`).join(''):'<div class="stt">Ainda sem dias com dados.</div>')
+    b.innerHTML=((REL.dias||[]).length?`<div class="tr th" style="${G}"><span>Dia</span><span>Média</span><span>Máximo</span><span>Visitas</span><span>Horas</span></div>`+REL.dias.map(d=>`<div class="tr" style="${G}"><b>${esc(d.rotulo)}</b><span class="tn">${ni(d.media)}</span><span class="tn">${ni(d.pico)} às ${hh2(d.hora_pico)}</span><span class="tn">${visR(d)}</span><span class="tn">${d.horas_com_dados}</span></div>${lac(d)?`<div class="nota" style="margin:0 0 4px">${esc(lac(d))}</div>`:''}${blocosHtml(d)}`).join(''):'<div class="stt">Ainda sem dias com dados.</div>')
      +((REL.dias_futuros||[]).length?`<h4 class="h4">Ainda não aconteceu</h4>`+REL.dias_futuros.map(d=>`<div class="tr" style="grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr)"><b>${esc(d.rotulo)}</b><span>ainda não aconteceu · abre ${esc(d.abre)}–${esc(d.fecha)}</span></div>`).join(''):'')
      +((REL.instalacao||[]).length?`<h4 class="h4">Testes de instalação (antes do evento)</h4>`+REL.instalacao.map(d=>`<div class="tr blk"><b>${esc(d.rotulo)} · testes de bancada</b><span>${Object.entries(d.leituras||{}).map(([k,v])=>k.slice(-2)+': '+v).join(' · ')} leituras</span><small>Não entram nos totais do evento.</small></div>`).join(''):'')
      +((REL.leituras_por_dia||[]).length?`<h4 class="h4">Leituras gravadas por dia</h4>`+REL.leituras_por_dia.map(d=>`<div class="tr" style="grid-template-columns:minmax(0,.7fr) minmax(0,.8fr) minmax(0,2fr)"><b>${esc(d.rotulo)}</b><span class="tn">${nf(d.total)}</span><span>${Object.entries(d.por_sensor).map(([k,v])=>k.slice(-2)+' '+nf(v)).join(' · ')}</span></div>`).join(''):'')
@@ -418,10 +413,17 @@ async function drawMin(){const b=$('#rb');const md=(REL.minutos||[]).find(m=>m.d
   if(RTAB!=='minutos')return;const N=30,R=MINS.rows,pg=Math.max(1,Math.ceil(R.length/N));MPAGE=Math.min(MPAGE,pg-1);const sl=R.slice(MPAGE*N,MPAGE*N+N);
   b.innerHTML=diaChips()+jan+(R.length?`<div class="tr th" style="grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)"><span>Minuto</span><span>Pessoas</span><span>Regime</span></div>`+sl.map(r=>`<div class="tr" style="grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)"><b class="tn">${hm(r.t)}</b><span class="tn">${r.faixa&&r.faixa!==String(ni(r.pessoas))?esc(r.faixa):ni(r.pessoas)}</span><span>${esc(r.regime||'')}</span></div>`).join('')+`<div class="pag"><button type="button" class="btn2" id="mp" ${MPAGE===0?'disabled':''}>‹ Antes</button><span class="tn">Página ${MPAGE+1} de ${pg} · ${R.length} minutos</span><button type="button" class="btn2" id="mn" ${MPAGE>=pg-1?'disabled':''}>Depois ›</button></div>`:'<div class="stt">Sem registos neste dia.</div>');
   bindDia(drawRel);const p=$('#mp'),n=$('#mn');if(p)p.onclick=()=>{MPAGE--;drawMin()};if(n)n.onclick=()=>{MPAGE++;drawMin()}}
+const znc=z=>String(z||'').split(' — ')[0].replace(/ junto.*$/,'').replace(/^Dentro do /,'').replace(/^Base da /,'');
+function notasN(c){return c?(c.verificacoes||[]).filter(v=>v.estado!=='ok').length:0}
+function notasTxt(c){const n=notasN(c);return n===0?'Tudo em ordem':n===1?'1 nota':n+' notas'}
+function blocosHtml(d){const bl=d.blocos||[];if(!bl.length)return '';
+  const zs=a=>(a||[]).filter(z=>z.media!=null).map(z=>`<span class="zc">${esc(znc(z.zona))} <b class="tn">${z.media}</b></span>`).join('');
+  return `<div class="bks"><div class="bk bt"><b>TOTAL do dia</b><span class="tn">${d.total_dia&&d.total_dia.media!=null?ni(d.total_dia.media)+' em média · pico '+ni(d.total_dia.pico):'–'}</span><div class="zs">${zs(d.zonas_dia)}</div></div>`
+   +bl.map(b=>b.total==null?`<div class="bk off"><b class="tn">${b.id}</b><span>${esc(b.estado||'sem dados')}</span></div>`:`<div class="bk"><b class="tn">${b.id}</b><span class="tn">TOTAL ${b.total}${b.pico>b.total?' · pico '+b.pico:''}${b.horas<b.de_horas?' · '+b.horas+' de '+b.de_horas+' h':''}</span><div class="zs">${zs(b.zonas)}</div></div>`).join('')+`</div>`}
 function verdictoTxt(c){return c?(c.veredicto==='tudo_forte'?'Tudo forte':c.veredicto==='atencao'?'Atenção':'Problemas'):'–'}
 function drawVerif(b){const c=CHK;if(!c){b.innerHTML='<div class="stt">A carregar…</div>';return}
   const cl=c.veredicto==='tudo_forte'?'ok':c.veredicto==='atencao'?'wa':'no';
-  b.innerHTML=`<div class="vd ${cl}"><b>${verdictoTxt(c)}</b><span>${esc(tx(c.resumo||''))}</span></div>`+(c.verificacoes||[]).map(v=>`<div class="tr blk ck"><span class="${v.estado==='ok'?'ok':v.estado==='atencao'?'wa':'no'}"><b>${v.estado==='ok'?'✓':v.estado==='atencao'?'!':'✗'} ${esc(tx(v.nome))}</b></span><span>${esc(tx(v.texto))}</span></div>`).join('')+((c.recomendacoes||[]).length?`<h4 class="h4">Recomendações</h4>`+c.recomendacoes.map(r=>`<div class="tr blk"><span>${esc(tx(r.texto||r))}</span></div>`).join(''):'')}
+  b.innerHTML=`<div class="vd2"><i class="dt ${cl}"></i><span>${notasTxt(c)}</span></div>`+(c.verificacoes||[]).map(v=>`<div class="tr blk ck"><span class="${v.estado==='ok'?'ok':v.estado==='atencao'?'wa':'no'}"><b>${v.estado==='ok'?'✓':v.estado==='atencao'?'!':'✗'} ${esc(tx(v.nome))}</b></span><span>${esc(tx(v.texto))}</span></div>`).join('')+((c.recomendacoes||[]).length?`<h4 class="h4">Recomendações</h4>`+c.recomendacoes.map(r=>`<div class="tr blk"><span>${esc(tx(r.texto||r))}</span></div>`).join(''):'')}
 
 function terrHtml(){const T=REL&&REL.territorio;if(!T||!T.modo)return '';
   return `<h4 class="h4">Território e cobertura</h4><div class="nota" style="margin:0">${esc(tx(T.modo))}.</div>`+(T.raios||[]).map(r=>`<div class="tr" style="grid-template-columns:minmax(0,.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)"><b>${esc(r.id.slice(-2))}</b><span>${estLbl(r.estado)}</span><span class="tn">${r.raio_efetivo_m!=null?'raio '+nf(r.raio_efetivo_m,0)+' m':'sem área'}</span><span class="tn">peso ${(T.pesos_ativos||{})[r.id]??0} %</span></div>`).join('')+((T.linhas||[]).length?'<div class="nota" style="margin:0">'+T.linhas.map(esc).join('<br>')+'</div>':'')+(T.foco?`<div class="nota" style="margin:0">Foco de evento no sensor ${esc(T.foco.sensor_id.slice(-2))}: ×${pc(nf(T.foco.fator,1))} até ${hm(T.foco.ate)}.</div>`:'')}
@@ -450,7 +452,7 @@ function paintStatus(){const b=$('#sb'),c=CHK;if(!b||!c)return;const adm=!!TOKEN
   const cl=c.veredicto==='tudo_forte'?'ok':c.veredicto==='atencao'?'wa':'no';
   const dup=(c.sensores||[]).filter(s=>s.duplicado&&s.duplicado.detetado);
   const hist=(c.historico||[]).slice().sort((a,b)=>Date.parse(b.t)-Date.parse(a.t)).slice(0,8);
-  b.innerHTML=`<div class="vd ${cl}"><b>${verdictoTxt(c)}</b><span>${esc(tx(c.resumo||''))}</span></div>`+
+  b.innerHTML=`<div class="vd2"><i class="dt ${cl}"></i><span>${notasTxt(c)}</span></div>`+
    dup.map(s=>{const d=s.duplicado;return `<div class="alr"><b class="no">Dois emissores com o mesmo ID (${esc(s.id.slice(-2))})</b><span>Chegam leituras de ${d.grupos.length} arranques diferentes a alternar. Escolhe quais contam; o histórico guarda as duas, marcadas, e os totais ao vivo usam só a escolhida.</span>${d.grupos.map(g=>`<label class="rd"><input type="radio" name="du-${esc(s.id)}" value="${g.boots}" ${g.boots===d.escolhido?'checked':''}><span>arranque ${g.boots} · fw ${esc(g.fw||'–')} · ${g.n} leituras · último ${hm(g.ultimo)}${g.boots===d.escolhido?' · a contar':''}</span></label>`).join('')}${adm?`<button type="button" class="btn2" data-fonte="${esc(s.id)}">Contar só o escolhido</button>`:'<small>Só a administração pode escolher.</small>'}</div>`}).join('')+
    (c.sensores||[]).map(s=>{const k=cal[s.id]||{},n=s.id.slice(-2),on=s.estado==='ligado',des=s.estado==='desativado',pef=(LIVE&&LIVE.pesos_efetivos_pct||{})[s.id];
      const lnRede=on?`Rede <b>${esc(s.rede||'–')}</b>${s.rssi_dbm!=null?' · '+s.rssi_dbm+' dBm':''} · fw ${esc(s.fw||'–')} · último contacto ${idade(s.idade_s)} · falhas nas últimas 24 h: ${s.falhas_24h??0}`:des?'Desativado pela administração: peso ativo 0 %, não conta nos totais; os vizinhos cobrem a área. Reativa quando o sensor estiver pronto.':s.estado==='caiu'?`Sem comunicação desde ${hrel(s.ultimo)}. Verifica alimentação e Wi-Fi no local; se repetir, troca a placa.`:`Ainda sem comunicação${s.ultimo?' (último teste '+hrel(s.ultimo)+')':''}: por instalar.`;
@@ -532,27 +534,29 @@ async function post(body){const r=await fetch(API+'/sensor',{method:'POST',heade
 async function savePeso(id,v){const el=$('#wst');el.className='stt wa';el.textContent=`a gravar o peso de ${id.slice(-2)}…`;try{const{ok,j}=await post({scope:'sensor',key:id,peso:v});el.className='stt '+(ok?'ok':'no');el.textContent=ok?`Peso de ${id.slice(-2)} = ${nf(v,2)} · ${j.texto} ✓ · o total ajusta-se gradualmente`:'Não gravado: '+(j.texto||j.error||'erro')}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
 function baseRow(){const cfg=LIVE.config;if(SEL.scope==='all')return cfg.find(c=>c.scope==='all')||{};if(SEL.scope==='group')return cfg.find(c=>c.scope==='group'&&c.key===SEL.keys[0])||{};return cfg.find(c=>c.scope==='sensor'&&c.key===SEL.keys[0])||{}}
 function cur(k){if(DRAFT[k]!==undefined)return DRAFT[k];const r=baseRow(),e=r.extra||{},s=LIVE.sensors.find(x=>x.sensor_id===selIds()[0])||{};
-  if(k==='mult_total')return DRAFT.mult_total??LIVE.mult_total??1;if(['pct','mult','div'].includes(k))return e[k]??({pct:100,mult:1,div:1})[k];if(k==='offset')return r.offset??0;return r[k]??s[k]??({radius_m:5,thr_dbm:-75})[k]}
+  if(k==='mult')return(SEL.scope==='sensor'&&s.mult!=null)?s.mult:(e.mult??1);if(k==='offset')return r.offset??0;return r[k]??s[k]??({radius_m:5,thr_dbm:-75})[k]}
 const ctl=(k,l,mn,mx,st,f=v=>v)=>`<div class="ctl"><label>${l}<b class="tn" id="v-${k}">${f(cur(k))}</b></label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${cur(k)}"></div>`;
 function drawCalib(){const S=LIVE.sensors,groups=[...new Set(S.map(s=>s.grupo).filter(Boolean))],r=baseRow(),e=r.extra||{};PROF=PROF||(Array.isArray(e.perfil)?e.perfil.slice():Array(24).fill(1));
   const nowH=+new Date().toLocaleString('en-GB',{...TZ,hour:'numeric',hour12:false})%24;
   $('#sb').innerHTML=`<div class="chips"><button class="chip ${SEL.scope==='all'?'sel':''}" data-sc="all:*">Todos</button>${groups.map(g=>`<button class="chip ${SEL.scope==='group'&&SEL.keys[0]===g?'sel':''}" data-sc="group:${g}">${g}</button>`).join('')}${S.map(s=>`<button class="chip ${SEL.scope==='sensor'&&SEL.keys.includes(s.sensor_id)?'sel':''}" data-sc="sensor:${s.sensor_id}">${s.sensor_id.slice(-2)}</button>`).join('')}</div>
-   <div class="grid">${ctl('radius_m','Raio','0.5','30','0.5',v=>nf(v,1)+' m')}${ctl('thr_dbm','Limiar','-95','-50','1',v=>v+' dBm')}${ctl('pct','Percentagem','10','300','1',v=>v+' %')}${ctl('offset','Offset','-20','20','0.5',v=>(v>0?'+':'')+v)}${ctl('mult','Multiplicar','0.1','5','0.05',v=>'×'+nf(v,2))}${ctl('div','Dividir','0.1','5','0.05',v=>'÷'+nf(v,2))}${ctl('mult_total','Multiplicador do total','0.05','2','0.05',v=>'×'+nf(v,2))}</div>
+   <div class="grid">${ctl('radius_m','Raio','0.5','30','0.5',v=>nf(v,1)+' m')}${ctl('thr_dbm','Limiar','-95','-50','1',v=>v+' dBm')}${ctl('offset','Offset','-20','20','0.5',v=>(v>0?'+':'')+v)}${ctl('mult','Multiplicador','0.2','8','0.05',v=>'×'+nf(v,2))}</div>
+   <div class="hf">${(()=>{const sm=LIVE.smart;return sm&&sm.on?`Ajuste por horário <b class="tn">×${nf(sm.mult,2)}</b> (${esc(sm.nome||sm.regime)}) · automático, igual para todos os sensores`:'Ajuste por horário desligado'})()}</div>
    <div><label style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu)">Perfil por hora (arrasta) <span>${SEL.scope==='sensor'&&SEL.keys.length===1?'coordenadas: arrasta o sensor no mapa':''}</span></label><div id="prof">${PROF.map((v,i)=>`<i class="${i===nowH?'now':''}" style="height:${Math.min(100,v/2*100)}%" title="${i}h ×${v}"></i>`).join('')}</div></div>
-   <div style="display:flex;gap:10px;align-items:center;margin-top:auto"><button class="btn" id="sv" style="flex:1">Gravar ${SEL.scope==='all'?'em todos':SEL.scope==='group'?'no grupo '+SEL.keys[0]:'em '+SEL.keys.map(k=>k.slice(-2)).join(', ')}</button><button class="btn2" id="rv">Repor</button></div><div class="stt" id="cst"></div>`;
+   <div style="display:flex;gap:10px;align-items:center;margin-top:auto"><button class="btn" id="sv" style="flex:1">Gravar ${SEL.scope==='all'?'em todos':SEL.scope==='group'?'no grupo '+SEL.keys[0]:'em '+SEL.keys.map(k=>k.slice(-2)).join(', ')}</button><button class="btn2" id="rv">Repor</button></div>${LIVE.calib_anterior?`<button type="button" class="btn2" id="rvb">Reverter para o anterior (${hm(LIVE.calib_anterior.t)})</button>`:''}<div class="stt" id="cst"></div>`;
   $$('[data-sc]').forEach(c=>c.onclick=e=>{const[sc,k]=c.dataset.sc.split(':');if(sc==='sensor'&&e.shiftKey&&SEL.scope==='sensor')SEL.keys=SEL.keys.includes(k)?SEL.keys.filter(x=>x!==k):[...SEL.keys,k];else SEL={scope:sc,keys:[k]};if(!SEL.keys.length)SEL={scope:'all',keys:['*']};DRAFT={};PROF=null;drawCalib();drawMap()});
   $$('input[data-k]').forEach(i=>i.oninput=()=>{const k=i.dataset.k,v=+i.value;DRAFT[k]=v;drawCalibVals();if(k==='radius_m'){DRAFT.thr_dbm=raio2db(v);const t=document.querySelector('input[data-k=thr_dbm]');t.value=DRAFT.thr_dbm}drawCalibVals();drawMap();setStt('alterações por gravar','wa')});
   const pr=$('#prof');const setP=ev=>{const b=pr.getBoundingClientRect(),i=Math.max(0,Math.min(23,Math.floor((ev.clientX-b.left)/b.width*24))),v=Math.max(.1,Math.min(2,Math.round((1-(ev.clientY-b.top)/b.height)*2*20)/20));PROF[i]=v;DRAFT.perfil=PROF.slice();pr.children[i].style.height=v/2*100+'%';setStt(`perfil ${i}h ×${v} por gravar`,'wa')};
   pr.onpointerdown=ev=>{pr.setPointerCapture(ev.pointerId);setP(ev);pr.onpointermove=setP};pr.onpointerup=()=>pr.onpointermove=null;
-  $('#sv').onclick=saveCalib;$('#rv').onclick=()=>{DRAFT={};PROF=null;drawCalib();drawMap();setStt('')};if(PEND)pendCheck()}
-function drawCalibVals(){const F={radius_m:v=>nf(v,1)+' m',thr_dbm:v=>v+' dBm',pct:v=>v+' %',offset:v=>(v>0?'+':'')+v,mult:v=>'×'+nf(v,2),div:v=>'÷'+nf(v,2),mult_total:v=>'×'+nf(v,2)};for(const k in F){const el=$('#v-'+k);if(el)el.textContent=F[k](cur(k))}}
+  $('#sv').onclick=saveCalib;{const rb=$('#rvb');if(rb)rb.onclick=revCalib}$('#rv').onclick=()=>{DRAFT={};PROF=null;drawCalib();drawMap();setStt('')};if(PEND)pendCheck()}
+async function revCalib(){const c=LIVE.calib_anterior;if(!c)return;const dt=(c.diff||[]).map(d=>d.sensor.slice(-2)+' '+d.campo+' '+nf(d.para,2)+' → '+nf(d.de,2)).join(' · ');await aplicar({titulo:'Reverter para a calibração anterior',texto:dt||'sem diferenças',fazer:()=>admReq('/sensor',{reverter:true}),verificar:r=>r.live.calib_anterior?'ainda há um valor anterior guardado':null});drawCalib()}
+function drawCalibVals(){const F={radius_m:v=>nf(v,1)+' m',thr_dbm:v=>v+' dBm',offset:v=>(v>0?'+':'')+v,mult:v=>'×'+nf(v,2)};for(const k in F){const el=$('#v-'+k);if(el)el.textContent=F[k](cur(k))}}
 function setStt(t,c){const el=$('#cst');if(el){el.textContent=t;el.className='stt '+(c||'')}}
 async function saveCalib(){if(!TOKEN())return setStt('Não gravado: falta o token de administração (Definições).','no');if(!Object.keys(DRAFT).length)return setStt('Nada para gravar.','wa');
-  const body={scope:SEL.scope,...(SEL.scope==='sensor'?{keys:SEL.keys}:{key:SEL.keys[0]}),...DRAFT};if(SEL.scope!=='sensor'){delete body.lat;delete body.lon}
+  const body={scope:SEL.scope,...(SEL.scope==='sensor'?{keys:SEL.keys}:{key:SEL.keys[0]}),...DRAFT};if(SEL.scope==='sensor'&&body.mult!==undefined){body.mult_efetivo=body.mult;delete body.mult}if(SEL.scope!=='sensor'){delete body.lat;delete body.lon}
   const ids=selIds(),d=DRAFT,alvo=SEL.scope==='all'?'em todos os sensores':SEL.scope==='group'?'no grupo '+SEL.keys[0]:(SEL.keys.length>1?'nos sensores ':'no sensor ')+SEL.keys.map(k=>k.slice(-2)).join(', ');
-  const ok=await aplicar({titulo:'Gravar a calibração '+alvo,texto:Object.keys(d).filter(k=>k!=='perfil').map(k=>k+' = '+d[k]).join(' · ')+(d.perfil?' · perfil por hora':''),fazer:()=>admReq('/sensor',body),
-    verificar:r=>{const q=SEL.scope==='sensor'?['radius_m','thr_dbm','pct','mult','div','offset']:['radius_m','thr_dbm'];for(const id of ids){const x=r.live.sensors.find(z=>z.sensor_id===id);if(!x)continue;for(const k of q)if(d[k]!==undefined&&Math.abs(Number(x[k])-Number(d[k]))>0.011)return `${k} ficou ${x[k]} em ${id.slice(-2)}`}
-      if(d.mult_total!==undefined&&Math.abs(Number(r.live.mult_total)-Number(d.mult_total))>0.011)return 'o multiplicador do total ficou '+r.live.mult_total;return null}});
+  const ok=await aplicar({titulo:'Gravar a calibração '+alvo,texto:Object.keys(d).filter(k=>k!=='perfil').map(k=>(k==='mult'?'multiplicador':k)+' = '+d[k]).join(' · ')+(d.perfil?' · perfil por hora':''),fazer:()=>admReq('/sensor',body),
+    verificar:r=>{const q=SEL.scope==='sensor'?['radius_m','thr_dbm','mult','offset']:['radius_m','thr_dbm'];for(const id of ids){const x=r.live.sensors.find(z=>z.sensor_id===id);if(!x)continue;for(const k of q)if(d[k]!==undefined&&Math.abs(Number(x[k])-Number(d[k]))>0.011)return `${k} ficou ${x[k]} em ${id.slice(-2)}`}
+      return null}});
   if(ok){DRAFT={};PROF=null;PEND={ids,t0:Date.now()};drawCalib();pendCheck()}else drawCalib()}
 function pendCheck(){if(!PEND||!LIVE)return;const S=LIVE.sensors.filter(s=>PEND.ids.includes(s.sensor_id));const on=S.filter(s=>s.online),ok=on.filter(s=>s.cfg_sincronizada===true);const pi=S.length-on.length;
   const sec=Math.round((Date.now()-PEND.t0)/1000);const extra=pi?` · ${pi} por instalar (aplica quando ligar)`:'';let t,c;
@@ -737,10 +741,10 @@ async function pdf(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/
     draw(head,true,[232,240,228]);rows.forEach(r=>draw(r,false));y+=2};
   // capa
   doc.setDrawColor(210,214,208);doc.setFillColor(255,255,255);doc.roundedRect(L0,y-4,34,28,3,3,'FD');
-  try{const img=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='planta_logo.png'});if(img)doc.addImage(img,'PNG',L0+2,y-2,30,24.5)}catch(e){}
+  try{const img=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='planta_logo.png'});if(img)doc.addImage(img,'PNG',L0+5.02,y-2,23.96,24.5)}catch(e){}
   doc.setFont('helvetica','bold');doc.setFontSize(19);col(40,53,28);doc.text('Relatório do evento',L0+42,y+6);doc.setFontSize(13);col(97,128,92);doc.text('Viva o Natal · Palmela 2026 · Largo de São João',L0+42,y+13);
   doc.setFont('helvetica','normal');doc.setFontSize(9);col(110,120,114);doc.text(T('Planta Smart Homes · gerado a '+new Date().toLocaleString('pt-PT',TZ)+' (hora de Lisboa) · só dados reais'),L0+42,y+19.5);col(0,0,0);y+=32;
-  const vc=chk.veredicto==='tudo_forte'?[61,160,110]:chk.veredicto==='atencao'?[214,150,40]:[205,80,80];doc.setFont('helvetica','bold');doc.setFontSize(9.5);const vl=doc.splitTextToSize(T(verdictoTxt(chk)+' · '+(chk.resumo||'')),W-6),vh=4+vl.length*4.4;doc.setFillColor(...vc);doc.roundedRect(L0,y-4.5,W,vh,2,2,'F');col(255,255,255);vl.forEach((ln,i)=>doc.text(ln,L0+3,y+1+i*4.4));col(0,0,0);y+=vh+2;
+  {const vc=chk.veredicto==='tudo_forte'?[61,160,110]:chk.veredicto==='atencao'?[214,150,40]:[150,155,150];doc.setFillColor(...vc);doc.circle(L0+1.6,y-1,1.1,'F');doc.setFont('helvetica','normal');doc.setFontSize(8.6);col(110,120,114);doc.text(T(notasTxt(chk)+(notasN(chk)?' · detalhes em Verificações':'')),L0+5,y);col(0,0,0);y+=6}
   const g=rel.geral||{};
   doc.setFont('helvetica','bold');doc.setFontSize(11);col(40,53,28);
   const kp=[['Máximo em simultâneo',g.pico?ni(g.pico.pessoas)+' às '+hh2(g.pico.hora)+'h':'-'],['Média presente',g.presenca_media!=null?ni(g.presenca_media)+' pessoas':'-'],['Visitantes diferentes',visR(g)],['Sensores ativos',(g.sensores_ativos??'-')+' de '+(g.sensores_total??'-')]];
@@ -750,6 +754,8 @@ async function pdf(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/
   h2('Por dia');
   table(['Dia','Média','Máximo (hora)','Visitantes','Horas com dados'],dias.map(d=>[d.rotulo,String(ni(d.media)),ni(d.pico)+' às '+hh2(d.hora_pico),visR(d),String(d.horas_com_dados)]),[28,30,42,38,40]);
   if(!dias.length)p('Ainda sem dias com dados.');
+  for(const d of dias){if(!(d.blocos||[]).length)continue;p('Dia '+d.rotulo+' · TOTAL do dia: '+(d.total_dia&&d.total_dia.media!=null?ni(d.total_dia.media)+' em média, pico '+ni(d.total_dia.pico):'-')+(d.zonas_dia?' · '+d.zonas_dia.filter(z=>z.media!=null).map(z=>znc(z.zona)+' '+z.media).join(', '):''),9,true);
+    table(['Bloco','TOTAL','Por área'],d.blocos.map(b=>b.total==null?[b.id,'-',b.estado||'sem dados']:[b.id,String(b.total)+(b.pico>b.total?' (pico '+b.pico+')':'')+(b.horas<b.de_horas?' · '+b.horas+'/'+b.de_horas+' h':''),b.zonas.filter(z=>z.media!=null).map(z=>znc(z.zona)+' '+z.media).join(' · ')||'-']),[20,42,116])}
   for(const d of dias){const m=(rel.minutos||[]).find(x=>x.dia===d.dia),L=((m&&m.lacunas)||[]).filter(l=>l.min>=5).map(l=>hm(l.de)+'-'+hm(l.ate));const f=(d.horas_em_falta||[]).map(hh2);if(L.length||f.length)p(d.rotulo+': '+(L.length?'sem leituras '+L.join(', ')+'. ':'')+(f.length?'horas sem dados '+f.join(', ')+'.':''),8.6)}
   if((rel.dias_futuros||[]).length){p('Ainda não aconteceu',9.5,true);table(['Dia','Estado','Horário'],rel.dias_futuros.map(d=>[d.rotulo,'ainda não aconteceu',d.abre+'-'+d.fecha]),[30,70,78])}
   if((rel.instalacao||[]).length){p('Testes de instalação (antes do evento; não entram nos totais)',9.5,true);table(['Dia','Leituras por sensor'],rel.instalacao.map(d=>[d.rotulo,Object.entries(d.leituras||{}).map(([k,v])=>k.slice(-2)+': '+v).join(' · ')]),[30,148])}
