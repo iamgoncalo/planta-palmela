@@ -194,16 +194,16 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 .v2g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;margin-top:8px}.v2g4{grid-template-columns:repeat(4,minmax(0,1fr))}.v2g label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--mu);min-width:0;overflow-wrap:anywhere;line-height:1.25}
 .v2g input,.v2g select,.v2t input{width:100%;min-width:0;background:rgba(255,255,255,.07);border:1px solid var(--ln);border-radius:9px;padding:6px 6px;color:var(--tx);font:inherit;font-size:12.5px}
 .v2t{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:5px;margin-top:8px;align-items:center;font-size:10.5px;color:var(--mu)}.v2t5{grid-template-columns:30px repeat(4,minmax(0,1fr))}.v2t3{grid-template-columns:30px repeat(2,minmax(0,1fr))}.v2t b{color:var(--tx);font-size:12px}.v2t span{text-align:center}
-.etq{font-size:9px;line-height:1;color:var(--mu,#8b8b8b);opacity:.75;font-weight:400;letter-spacing:.02em;margin-left:3px;align-self:flex-end}</style>
+.etq{font-size:9px;line-height:1;color:var(--mu,#8b8b8b);opacity:.75;font-weight:400;letter-spacing:.02em;margin-left:3px;align-self:flex-end}.modo{font:700 11px/1 inherit;letter-spacing:.08em;padding:6px 9px;border-radius:7px;border:1px solid var(--ln,#444);background:transparent;color:var(--mu,#999);cursor:pointer;flex:0 0 auto}.modo.adm{background:#f5a524;color:#111;border-color:#f5a524}body.adm header{box-shadow:inset 0 -3px 0 #f5a524}#big{position:relative}#etq{position:absolute;left:0;top:100%;margin:1px 0 0;white-space:nowrap}@media(max-width:480px){.modo{padding:5px 6px;font-size:10px}}</style>
 </head>
 <body>
 <div id="map"></div>
 <header id="top" class="gl">
   <div id="brand"><span class="logo"><img src="planta_logo.png" alt="Planta Smart Homes"></span><div class="word">Viva o Natal<small>Palmela · Largo de São João</small></div></div>
   <div id="big"><b id="tot" class="tn">–</b><small id="etq" class="etq"></small><span>pessoas<br>agora</span></div>
-  <div id="ons"><span class="dot pi" id="ond"></span><div><b id="onn" class="tn">–</b> a comunicar<div id="clock" class="tn">–</div></div></div>
+  <button type="button" id="modo" class="modo" onclick="trocaModo()">USER</button><div id="ons"><span class="dot pi" id="ond"></span><div><b id="onn" class="tn">–</b> a comunicar<div id="clock" class="tn">–</div></div></div>
 </header>
-<nav id="nav" class="gl"><button data-v="mapa" class="sel">Mapa</button><button data-v="relatorio">Relatório</button><button data-v="sensores">Sensores</button><button data-v="chat">Chat</button><button data-v="definicoes">Definições</button></nav>
+<nav id="nav" class="gl"><button data-v="mapa" class="sel">Mapa</button><button data-v="sensores">Sensores</button><button data-v="chat">Chat</button><button data-v="definicoes">Definições</button></nav>
 <section id="com" class="gl"><h4><span>Comunicação com os sensores</span><span>últimas 24 h</span></h4><div id="crs"></div><div class="tlx tn" id="tlx"></div></section>
 <aside id="pn" class="gl"></aside>
 <div id="v3" class="gl"><button data-p="0" class="sel">2D</button><button data-p="60">3D</button></div>
@@ -213,13 +213,13 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261205-c18';
+const BUILD='20261205-c19';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
 let MSG=loadMsg();
 document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='chat')return;e.preventDefault();const inp=f.querySelector('#q');const q=(inp&&inp.value||'').trim();if(!q)return;if(inp)inp.value='';ask(q)},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ask],#chat-clear,.sug .chip');if(!b)return;if(b.id==='chat-clear'){e.preventDefault();if(confirm('Apagar esta conversa? Não se recupera.')){MSG=[];saveMsg();if(typeof VIEW!=='undefined'&&VIEW==='chat')viewChat()}return}e.preventDefault();const q=(b.dataset.ask||b.textContent||'').trim();if(q)ask(q)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ask],#chat-clear,.sug .chip');if(!b)return;if(b.id==='chat-clear'){e.preventDefault();if(confirm('Apagar esta conversa? Não se recupera.')){apagaConversa();if(typeof VIEW!=='undefined'&&VIEW==='chat')viewChat()}return}e.preventDefault();const q=(b.dataset.ask||b.textContent||'').trim();if(q)ask(q)},true);
 async function verSite(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.build&&j.build!==BUILD){const u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.href)}}catch(e){}}
 setInterval(verSite,20000);verSite();
 const TZ={timeZone:'Europe/Lisbon'};
@@ -238,7 +238,7 @@ function applyPesosUI(pesos){const ids=Object.keys(pesos),pct=pctPesos(pesos,ids
 const idade=s=>s==null?'nunca':s<60?`há ${s} s`:s<3600?`há ${Math.round(s/60)} min`:s<172800?`há ${Math.round(s/3600)} h`:`há ${Math.round(s/86400)} dias`;
 const dur=ms=>{const m=Math.round(ms/60000);return m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TOKEN=()=>localStorage.getItem('palmela_admin')||'';
+const TOKEN=()=>localStorage.getItem('palmela_modo')==='admin'?(localStorage.getItem('palmela_admin')||''):'';
 let LIVE=null,COM=null,VIEW='mapa',SUB='estado',SEL=null,DRAFT={},PROF=null,PEND=null,DAY=null,HOURS=null,DAYS=null,SHOWN=null,FX=[];
 const RIR=[[5,-65],[10,-75],[15,-82],[20,-86],[25,-90],[60,-93]];
 const raio2db=r=>{if(r<=5)return Math.round(Math.min(-55,-65+(5-r)*2));for(let i=1;i<RIR.length;i++)if(r<=RIR[i][0]){const[a,b]=RIR[i-1],[c,d]=RIR[i];return Math.round(b+(d-b)*(r-a)/(c-a))}return -93};
@@ -313,19 +313,19 @@ function terrPaint(){const T=TERR,mp=map;if(!T||!mp.getSource('terr'))return;con
   mp.getSource('terr').setData(fc(feats))}
 function drawCob(){const el=$('#cob');if(!el)return;const l=(LIVE&&LIVE.cobertura_linhas)||[];if(!l.length){el.style.display='none';return}el.innerHTML='<b>Cobertura inteligente</b>'+l.slice(0,3).map(x=>'<div>'+esc(x.texto)+'</div>').join('')+(l.length>3?'<div>… e mais '+(l.length-3)+'</div>':'');el.style.display=matchMedia('(max-width:760px)').matches?'none':'block'}
 // ---------- comunicação 24 h ----------
-async function loadCom(){try{COM=await (await fetch(API+'/comms',{cache:'no-store'})).json();drawCom()}catch(e){}}
+async function loadCom(){if(!TOKEN()){COM=null;return}try{const r=await fetch(API+'/comms',{cache:'no-store',headers:{'x-admin-token':TOKEN()}});COM=r.ok?await r.json():null;drawCom()}catch(e){}}
 setInterval(loadCom,30000);loadCom();
-function drawCom(){if(!LIVE)return;const box=$('#crs');const cm=Object.fromEntries((COM?.sensores||[]).map(s=>[s.sensor_id,s]));
+function drawCom(){paintModo();if(!LIVE||!TOKEN()){const b=$('#crs');if(b)b.innerHTML='';const x=$('#tlx');if(x)x.innerHTML='';return}const box=$('#crs');const cm=Object.fromEntries((COM?.sensores||[]).map(s=>[s.sensor_id,s]));
   box.innerHTML=LIVE.sensors.map(s=>{const c=cm[s.sensor_id]||{};const b=c.barras||[];const bars=b.length?b.filter((_,i)=>i%2===0).map((x,i)=>{const y=Math.max(x,b[i*2+1]||0);return `<i class="${y>.6?'f':y>0?'p':''}"></i>`}).join(''):'<i></i>'.repeat(48);
-    let st;if(s.estado==='ligado'){const desde=c.a_enviar_desde?` · há ${dur(Date.now()-Date.parse(c.a_enviar_desde))}`:'';st=`<b>a comunicar</b> · ${idade(s.age_s)}${s.last?.rede?' · '+esc(s.last.rede):''}${s.last?.ap_rssi!=null?' · '+s.last.ap_rssi+' dBm':''}${desde}`}
+    let st;if(s.estado==='ligado'){const desde=c.a_enviar_desde?` · há ${dur(Date.now()-Date.parse(c.a_enviar_desde))}`:'';st=`<b>a comunicar</b> · ${idade(s.last_ts?Math.max(0,Math.round((Date.now()-Date.parse(s.last_ts))/1000)):s.age_s)}${s.last?.rede?' · '+esc(s.last.rede):''}${s.last?.ap_rssi!=null?' · '+s.last.ap_rssi+' dBm':''}${desde}`}
     else if(s.estado==='caiu')st=`<b style="color:var(--bad)">sem sinal</b> · último ${hm(s.last_ts)}`;else if(s.estado==='desativado')st='desativado (peso 0 %)';else st=`por instalar${s.last_ts?' · último teste '+dm(s.last_ts):''}`;
-    return `<div class="cr" data-id="${s.sensor_id}" title="${esc(s.zona||'')}"><span class="dot ${s.estado==='ligado'&&s.v2&&s.v2.subtitulo?'fr':s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><span class="id">${s.sensor_id.slice(-2)}</span><span class="st">${st}</span><span class="ag">${s.estado==='ligado'?idade(s.age_s).replace('há ',''):s.estado==='caiu'?'caiu':'—'}</span><div class="tl">${bars}</div></div>`}).join('');
-  if(COM){const a=Date.parse(COM.desde),z=Date.parse(COM.ate);$('#tlx').innerHTML=[0,2,4].map(i=>`<span>${hm(a+(z-a)*i/4)}</span>`).join('')}
+    return `<div class="cr" data-id="${s.sensor_id}" title="${esc(s.zona||'')}"><span class="dot ${s.estado==='ligado'&&s.v2&&s.v2.subtitulo?'fr':s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><span class="id">${s.sensor_id.slice(-2)}</span><span class="st">${st}</span><span class="ag">${s.estado==='ligado'?idade(s.last_ts?Math.max(0,Math.round((Date.now()-Date.parse(s.last_ts))/1000)):s.age_s).replace('há ',''):s.estado==='caiu'?'caiu':'—'}</span><div class="tl">${bars}</div></div>`}).join('');
+  {const a=COM?Date.parse(COM.desde):NaN,z=COM?Date.parse(COM.ate):NaN;$('#tlx').innerHTML=isFinite(a)&&isFinite(z)?[0,2,4].map(i=>`<span>${hm(a+(z-a)*i/4)}</span>`).join(''):''}
   $$('.cr').forEach(r=>r.onclick=()=>pickSensor(r.dataset.id))}
 // ---------- vistas ----------
 $$('#nav button').forEach(b=>b.onclick=()=>openView(b.dataset.v));
 function openView(v){VIEW=v;history.replaceState(null,'','#'+v);$$('#nav button').forEach(x=>x.classList.toggle('sel',x.dataset.v===v));
-  const pn=$('#pn');pn.classList.toggle('open',v!=='mapa');if(v==='relatorio')viewRelatorio();if(v==='sensores')viewSensores();if(v==='definicoes')viewDef();if(v==='chat')viewChat()}
+  const pn=$('#pn');pn.classList.toggle('open',v!=='mapa');if(v==='relatorio'){if(TOKEN())viewRelatorio();else viewRelPub()}if(v==='sensores')viewSensores();if(v==='definicoes')viewDef();if(v==='chat')viewChat()}
 const head=(t,p)=>`<div class="ph"><h2>${t}<button class="x" onclick="openView('mapa')" aria-label="Fechar">✕</button></h2>${p?`<p>${p}</p>`:''}</div>`;
 // ---------- confirmação, estado e verificação (FEITA só depois de reler o servidor) ----------
 const tx=s=>String(s??'').replace(/\[CONFIRMAR\]/gi,'').replace(/simula[çc][ãa]o/gi,'estimativa').replace(/´/g,"'").replace(/\s{2,}/g,' ').trim();
@@ -378,7 +378,7 @@ const hh2=h=>String(h).padStart(2,'0')+':00';
 const estLbl=e=>e==='ligado'?'ligado':e==='caiu'?'sem sinal':e==='desativado'?'desativado':'por instalar';
 const estTxt=s=>s.estado==='caiu'?'sem sinal'+(s.age_s!=null?' · '+idade(s.age_s):''):s.estado==='desativado'?'desativado':'por instalar';
 async function viewRelatorio(){if(!TOKEN())return viewRelPub();const pn=$('#pn');
-  pn.innerHTML=head('Relatório','Passado do evento · só dados reais · hora de Lisboa')+`<div class="pb"><div class="chips" id="rt">${RTABS.map(([k,n])=>`<button type="button" class="chip ${k===RTAB?'sel':''}" data-rt="${k}">${n}</button>`).join('')}</div><div class="sc" id="rb"><div class="stt wa">a calcular o relatório…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do relatório do evento">Perguntar ao assistente</button></div></div>`;
+  pn.innerHTML=head('RelatóriA','Interno · dados reais (Plano A) · hora de Lisboa')+`<div class="pb"><div class="chips" id="rt">${RTABS.map(([k,n])=>`<button type="button" class="chip ${k===RTAB?'sel':''}" data-rt="${k}">${n}</button>`).join('')}</div><div class="sc" id="rb"><div class="stt wa">a calcular o relatório…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do relatório do evento">Perguntar ao assistente</button></div></div>`;
   $$('#rt .chip').forEach(c=>c.onclick=()=>{RTAB=c.dataset.rt;$$('#rt .chip').forEach(x=>x.classList.toggle('sel',x===c));drawRel()});$('#rpdf').onclick=()=>pdf();
   let ok=false;for(let i=0;i<4&&!ok;i++){try{[REL,CHK]=await Promise.all([jget('/relatorio'),jget('/checks?site='+BUILD)]);ok=!!(REL&&REL.geral)}catch(e){ok=false}if(!ok)await new Promise(r=>setTimeout(r,1500*(i+1)))}
   if(!ok){$('#rb').innerHTML='<div class="stt no">Não foi possível calcular o relatório agora.</div><button type="button" class="btn2" id="rtry">Tentar de novo</button>';$('#rtry').onclick=()=>viewRelatorio();return}
@@ -442,7 +442,7 @@ function drawAlertasRel(b){const A=REL&&REL.alertas,ac=acoesLer(),hs=((CHK&&CHK.
 // ---------- sensores ----------
 const selIds=()=>!LIVE||!SEL?[]:SEL.scope==='all'?LIVE.sensors.map(s=>s.sensor_id):SEL.scope==='group'?LIVE.sensors.filter(s=>s.grupo===SEL.keys[0]).map(s=>s.sensor_id):SEL.keys;
 function pickSensor(id){SEL={scope:'sensor',keys:[id]};DRAFT={};PROF=null;openView('sensores')}
-function viewSensores(){if(!LIVE)return;const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
+function viewSensores(){if(!LIVE)return;if(!TOKEN()&&SUB!=='estado')SUB='estado';const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
   pn.innerHTML=head('Sensores','Total da praça = K × soma (peso ativo × pessoas da zona) · pesos ativos somam 100 %'+(LIVE.v2&&LIVE.v2.on&&LIVE.v2.regime_nome?' · '+LIVE.v2.regime_nome:''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button>${TOKEN()?`<button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button>`:''}</div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
   $$('.seg button').forEach(b=>b.onclick=()=>{SUB=b.dataset.s;viewSensores()});
   if(SUB==='estado')drawPesos();else if(SUB==='status')drawStatus();else if(SUB==='smart')drawSmartV2();else{drawCalib();v2NotaCalib()}}
@@ -493,7 +493,7 @@ const rn=(v,d)=>v==null?'–':(RAWD&&RAWD.modo==='admin'?nf(v,d??2):String(Math.
 function rawBloco(id){const s=RAWD&&(RAWD.sensores||[]).find(x=>x.id===id);if(!s)return '';const p=s.canonico,n=id.slice(-2),ok1=s.verificacoes.pesos_somam,ok2=s.verificacoes.calibracao_aplicada;
   const ult=s.ultimo?`${hms(s.ultimo)} · ${idade(s.idade_s)}`:'sem leituras';
   const ck=(ok,t)=>`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}</span>`;
-  const cadeia=p?[['contagem limpa',nf(p.contagem_limpa,1)],['÷ div. raio '+(p.raio||''),'÷'+nf(p.div_raio,2)],['÷ div. onda','÷'+nf(p.div_onda,2)],['× ganho','×'+nf(p.ganho,2)],['× proximidade','×'+nf(p.f_prox,2)],['= pessoas/zona',nf(p.pess_zona,2)],['× W (peso ativo)',nf(p.w_uso_pct,1)+' %'],['× K','×'+nf(p.k,2)],['travões',p.travao||'—'],['= CONTA do sensor',String(p.conta)],['total da praça',String(p.total)]]:null;
+  const cadeia=p?[['leitura Wi-Fi / BT',`${p.wifi??'–'} / ${p.bt??'–'}`],['dispositivos = máx(Wi-Fi, BT)',String(p.dispositivos??'–')],['ecrã do sensor = disp. × '+(p.fator_ecra??'–')+' (fator antigo do aparelho; não entra no cálculo)',String(p.ecra_sensor??'–')],['contagem limpa (média aparada, 8 leituras)',nf(p.contagem_limpa,1)],['÷ div. raio '+(p.raio||''),'÷'+nf(p.div_raio,2)],['÷ div. onda','÷'+nf(p.div_onda,2)],['× ganho','×'+nf(p.ganho,2)],['× proximidade','×'+nf(p.f_prox,2)],['× travão do sensor','×'+nf(travF(p),3)],['= pessoas na zona (Plano A)',nf(p.pess_zona,2)],['zona real (× K × peso base)',nf(p.zona_real,1)+' estimativA'],['× W (peso ativo)',nf(p.w_uso_pct,1)+' %'],['× K','×'+nf(p.k,2)],['= CONTA do sensor (parte do total)',String(p.conta)],['total da praça (Plano A)',String(p.total)]]:null;
   const linhas=(s.leituras||[]).map(l=>`<div class="rr"><span class="tn">${hms(l.ts).slice(0,8)}</span><span class="tn">${l.wifi??'–'}</span><span class="tn">${l.ble??'–'}</span><span class="tn">${l.dispositivos}</span><span class="tn">${rn(l.rssi_dbm,1)}</span><span class="tn">${l.limiar_dbm??'–'}</span><span class="tn">${l.raio_m??'–'}</span></div>`).join('');
   return `<details class="rw" data-id="${esc(id)}" ${RAWOPEN.has(id)?'open':''}><summary><span>${s.ativo?'<b class="ok">ativo</b>':'<b>inativo</b>'} · última medição ${esc(ult)}</span><span class="rk">${ck(ok1,'pesos 100 %')} ${ck(ok2,'calibração aplicada')}</span></summary>
    ${cadeia?`<div class="chn">${cadeia.map(c=>`<div><small>${esc(c[0])}</small><b class="tn">${esc(c[1])}</b></div>`).join('')}</div>`:'<div class="ln">Sem leitura recente para calibrar.</div>'}
@@ -524,9 +524,9 @@ let PESO_REF={},PBASE=false;
 function drawPesos(){const adm=!!TOKEN();const ids=LIVE.sensors.map(s=>s.sensor_id);
   const raw={};for(const s of LIVE.sensors)raw[s.sensor_id]=s.peso_manual!=null?s.peso_manual:s.peso;
   const pesos=normPesos(raw,ids),pb=LIVE.pesos_pct||pctPesos(pesos,ids),pef=LIVE.pesos_efetivos_pct||pb,pct=PBASE?pb:pef;
-  $('#sb').innerHTML=`<div class="sh"><span></span><span>sensor</span><span style="text-align:right">pess.</span><span>peso</span><span style="text-align:right">conta</span></div>`+LIVE.sensors.map(s=>`<div class="sr ${s.estado!=='ligado'?'off':''} ${selIds().includes(s.sensor_id)&&SEL.scope==='sensor'?'sel':''}" data-id="${s.sensor_id}"><span class="dot ${s.estado==='ligado'&&s.v2&&s.v2.subtitulo?'fr':s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><div class="n"><span data-share>${s.sensor_id.slice(-2)} · ${pct[s.sensor_id]||0} %</span><small>${esc(s.zona||s.grupo)} · ${subTxt(s)}</small></div><div class="v tn" data-p>${s.online?String(ni(s.pessoas)):'–'}</div><div class="pw">${adm&&PBASE?`<input type="range" min="0" max="1" step="0.01" value="${pesos[s.sensor_id]}" data-w="${s.sensor_id}">`:''}<b class="tn" data-wv>${pct[s.sensor_id]||0} %</b></div><div class="v tn" data-c style="color:var(--ac2)">${s.online?String(ni(s.contributo)):'–'}</div></div>`).join('')+
+  $('#sb').innerHTML=`<div class="sh"><span></span><span>sensor</span><span style="text-align:right">${adm?'zona A':'pess.'}</span><span>peso</span><span style="text-align:right">conta</span></div>`+LIVE.sensors.map(s=>`<div class="sr ${s.estado!=='ligado'?'off':''} ${selIds().includes(s.sensor_id)&&SEL.scope==='sensor'?'sel':''}" data-id="${s.sensor_id}"><span class="dot ${s.estado==='ligado'&&s.v2&&s.v2.subtitulo?'fr':s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><div class="n"><span data-share>${s.sensor_id.slice(-2)} · ${pct[s.sensor_id]||0} %</span><small>${esc(s.zona||s.grupo)} · ${subTxt(s)}</small></div><div class="v tn" data-p>${s.online?pessV(s):'–'}</div><div class="pw">${adm&&PBASE?`<input type="range" min="0" max="1" step="0.01" value="${pesos[s.sensor_id]}" data-w="${s.sensor_id}">`:''}<b class="tn" data-wv>${pct[s.sensor_id]||0} %</b></div><div class="v tn" data-c style="color:var(--ac2)">${s.online?String(ni(s.contributo)):'–'}</div></div>`).join('')+
   `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)" id="soma">Soma 100 %</span><b class="tn" id="stot" style="font-size:20px">${String(ni(LIVE.people_total_est))}</b></div>${adm?`<button type="button" class="btn2" id="pbt">${PBASE?'Fechar peso base':'Editar peso base'}</button>`:''}<div class="nota">${PBASE?'Peso base (quando todos ligados): serve só para repartir; o que conta é o peso ativo.':'Pesos ativos: só contam os sensores com sinal (até 180 s) e somam 100 %; os outros ficam a 0 %.'}</div><div class="stt" id="wst">${adm?'':'Para mudar pesos e calibrar, entra em Definições.'}</div>`;
-  $$('.sr').forEach(r=>r.onclick=e=>{if(e.target.matches('input'))return;SEL={scope:'sensor',keys:[r.dataset.id]};DRAFT={};PROF=null;SUB='calib';viewSensores()});
+  $$('.sr').forEach(r=>r.onclick=e=>{if(e.target.matches('input'))return;if(!TOKEN())return;SEL={scope:'sensor',keys:[r.dataset.id]};DRAFT={};PROF=null;SUB='calib';viewSensores()});
   PESO_REF=pesos;{const b=$('#pbt');if(b)b.onclick=()=>{PBASE=!PBASE;drawPesos()}}
   $$('input[data-w]').forEach(i=>{i.oninput=()=>applyPesosUI(rescalePesos(PESO_REF,i.dataset.w,+i.value));i.onclick=e=>e.stopPropagation();
     i.onchange=async()=>{const id=i.dataset.w,next=rescalePesos(PESO_REF,id,+i.value),pn=pctPesos(next,ids),pa=pctPesos(PESO_REF,ids);
@@ -534,7 +534,7 @@ function drawPesos(){const adm=!!TOKEN();const ids=LIVE.sensors.map(s=>s.sensor_
         verificar:r=>{const q=r.live.pesos_pct||{};for(const k of ids)if(q[k]!==pn[k])return `o servidor ficou com ${q[k]} % no sensor ${k.slice(-2)}`;return Object.values(q).reduce((a,v)=>a+v,0)===100?null:'a soma não deu 100 %'}});
       if(VIEW==='sensores'&&SUB==='estado')drawPesos()}})}
 async function savePesos(pesos){const el=$('#wst');if(!el)return;el.className='stt wa';el.textContent='a gravar os 7 pesos…';try{const{ok,j}=await post({pesos});el.className='stt '+(ok?'ok':'no');el.textContent=ok?'Pesos gravados ✓ (7) · soma 100 %':'Não gravado: '+(j.texto||j.error||'erro');if(ok)await tick()}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
-function updSensores(){if(SUB==='estado'&&$('#sb')&&!document.activeElement?.matches('input[type=range]')){for(const s of LIVE.sensors){const r=document.querySelector(`.sr[data-id="${s.sensor_id}"]`);if(!r)continue;r.querySelector('[data-p]').textContent=s.online?String(ni(s.pessoas)):'–';r.querySelector('[data-c]').textContent=s.online?String(ni(s.contributo)):'–';r.querySelector('.n small').textContent=subTxt(s);if(!PBASE){const pe=LIVE.pesos_efetivos_pct||{};const sh=r.querySelector('[data-share]');if(sh)sh.textContent=s.sensor_id.slice(-2)+' · '+(pe[s.sensor_id]||0)+' %';const wv=r.querySelector('[data-wv]');if(wv)wv.textContent=(pe[s.sensor_id]||0)+' %';r.classList.toggle('off',s.estado!=='ligado')}}const t=$('#stot');if(t)t.textContent=LIVE.people_total_est}}
+function updSensores(){if(SUB==='estado'&&$('#sb')&&!document.activeElement?.matches('input[type=range]')){for(const s of LIVE.sensors){const r=document.querySelector(`.sr[data-id="${s.sensor_id}"]`);if(!r)continue;r.querySelector('[data-p]').textContent=s.online?pessV(s):'–';r.querySelector('[data-c]').textContent=s.online?String(ni(s.contributo)):'–';r.querySelector('.n small').textContent=subTxt(s);if(!PBASE){const pe=LIVE.pesos_efetivos_pct||{};const sh=r.querySelector('[data-share]');if(sh)sh.textContent=s.sensor_id.slice(-2)+' · '+(pe[s.sensor_id]||0)+' %';const wv=r.querySelector('[data-wv]');if(wv)wv.textContent=(pe[s.sensor_id]||0)+' %';r.classList.toggle('off',s.estado!=='ligado')}}const t=$('#stot');if(t)t.textContent=LIVE.people_total_est}}
 async function post(body){const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return{ok:r.ok&&j.ok,j,r}}
 async function savePeso(id,v){const el=$('#wst');el.className='stt wa';el.textContent=`a gravar o peso de ${id.slice(-2)}…`;try{const{ok,j}=await post({scope:'sensor',key:id,peso:v});el.className='stt '+(ok?'ok':'no');el.textContent=ok?`Peso de ${id.slice(-2)} = ${nf(v,2)} · ${j.texto} ✓ · o total ajusta-se gradualmente`:'Não gravado: '+(j.texto||j.error||'erro')}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
 function baseRow(){const cfg=LIVE.config;if(SEL.scope==='all')return cfg.find(c=>c.scope==='all')||{};if(SEL.scope==='group')return cfg.find(c=>c.scope==='group'&&c.key===SEL.keys[0])||{};return cfg.find(c=>c.scope==='sensor'&&c.key===SEL.keys[0])||{}}
@@ -622,17 +622,17 @@ function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=O
 // ---------- Definições (Conta · APIs · Metaheurísticas) ----------
 let DEFTAB=null;
 function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
-  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['planos','Planos A/X/Z'],['apis','APIs'],['meta','Metaheurísticas'],['alertas','Alertas']]:[['conta','Conta']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
+  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','RelatórioX'],['rela','RelatóriA'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas']]:[['conta','Conta'],['relx','RelatórioX']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
   $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
-  if(!has&&DEFTAB!=='conta')DEFTAB='conta';if(DEFTAB==='planos'){drawPlanosDef();return}
+  if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='planos'){drawPlanosDef();return}if(DEFTAB==='relx'){DEFTAB='conta';viewRelPub();return}if(DEFTAB==='rela'){DEFTAB='conta';viewRelatorio();return}
   if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else if(DEFTAB==='alertas')drawAlertasDef();else drawMeta()}
 function drawConta(){const has=!!TOKEN(),d=LIVE||{};const llm={gemini:'Google Gemini (gratuito)',openrouter:'OpenRouter (modelo gratuito primeiro)',dados:'Respostas calculadas diretamente dos dados'}[d.llm]||'–';
   $('#dbody').innerHTML=`<div class="kv2"><span>Tipo</span><b>${has?'Administração · pode mudar pesos, regras e calibrar':'Visitante · só ver e perguntar'}</b><span>Assistente</span><b>${esc(llm)}</b><span>Versão</span><b>${esc(BUILD)}</b></div>
    <div style="display:flex;gap:8px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button type="button" class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button type="button" class="btn2" id="to">Sair</button>':''}</div><div class="nota" style="margin:0">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div>
-   <div class="fwb"><button type="button" class="btn" onclick="pdf()">Relatório PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><a class="btn2" href="dados/palmela_fxyzt.json" download style="color:inherit;text-decoration:none">JSON</a></div>`;
+   ${has?`<div class="fwb"><button type="button" class="btn" onclick="pdf()">RelatóriA PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><a class="btn2" href="dados/palmela_fxyzt.json" download style="color:inherit;text-decoration:none">JSON</a></div>`:''}`;
   $('#ts').onclick=async()=>{const v=$('#tok').value.trim();if(!v)return;const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':v},body:JSON.stringify({scope:'validar'})}).catch(()=>null);
-    if(r&&r.status===401){$('#tst').className='stt no';$('#tst').textContent='Token inválido: não gravado.';return}localStorage.setItem('palmela_admin',v);DEFTAB='apis';viewDef()};
-  const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');DEFTAB='conta';viewDef()}}
+    if(r&&r.status===401){$('#tst').className='stt no';$('#tst').textContent='Token inválido: não gravado.';return}localStorage.setItem('palmela_admin',v);localStorage.setItem('palmela_modo','admin');paintModo();LIVE=null;tick();loadCom();DEFTAB='apis';viewDef()};
+  const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');localStorage.setItem('palmela_modo','user');paintModo();LIVE=null;tick();DEFTAB='conta';viewDef()}}
 function drawApisTab(){$('#dbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="font-size:15px">APIs</b><div class="nota" style="margin:0">Arrasta para mudar a ordem · desliga o que não usas</div></div><span class="bdg" id="abdg">a testar…</span></div><div id="alist" style="display:flex;flex-direction:column;gap:6px"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--mu)"><span id="achain">Se falhar: …</span><button type="button" class="btn2" id="aoff" style="padding:5px 10px;font-size:11.5px">Desligar todos</button></div><div class="stt" id="ast"></div>`;loadApis()}
 
 // ---------- Definições › Alertas ----------
@@ -859,7 +859,7 @@ function paintV2(){const b=$('#sb'),C=V2.config,E=V2.estado||{},adm=!!TOKEN(),id
   const ac=$('#v2-sa-ac');if(ac)ac.onclick=()=>post({aceitar_sa:true},'Aceitar a proposta do recozimento',Object.keys(pr.ganhos).filter(i=>Math.abs(pr.ganhos[i]-(pr.atuais[i]||1))>=0.005).map(i=>i.slice(-2)+': ×'+v2n(pr.atuais[i]||1)+' → ×'+v2n(pr.ganhos[i])).join('\n'));
   $('#v2-sa-go').onclick=async()=>{const bt=$('#v2-sa-go');bt.disabled=true;bt.textContent='A correr…';try{await fetch(API+'/sa?f=1',{headers:{'x-admin-token':TOKEN()}})}catch(e){}V2=null;if(VIEW==='sensores'&&SUB==='smart')drawSmartV2()}}
 function v2NotaCalib(){const b=$('#sb');if(b)b.insertAdjacentHTML('afterbegin','<div class="nota">Raio e limiar (dBm) vêm do regime Smart (R1 a R9) e chegam aos sensores sozinhos. Para os mudar, usa o separador Smart.</div>')}
-const subTxt=s=>s.v2&&s.v2.subtitulo?s.v2.subtitulo:s.estado==='ligado'?'a comunicar · '+idade(s.age_s):estTxt(s);
+const subTxt=s=>!TOKEN()?'zona do recinto':s.v2_passos&&s.v2&&!s.v2.subtitulo&&s.estado==='ligado'?`ecrã do sensor ${s.v2_passos.ecra_sensor??'–'} (${s.v2_passos.dispositivos??'–'} disp. × ${s.v2_passos.fator_ecra??'–'}) · zona real ${nf(s.v2_passos.zona_real,1)} · conta ${s.contributo}`:s.v2&&s.v2.subtitulo?s.v2.subtitulo:s.estado==='ligado'?'a comunicar · '+idade(s.age_s):estTxt(s);
 // ---------- Estado › linha Wi-Fi por sensor (sem passwords) ----------
 const WIFI_M={OK:'ligado',MUNPALMELA_NOT_VISIBLE_2GHZ:'MUNPALMELA não visível em 2,4 GHz',WRONG_PASSWORD:'password errada',NO_INTERNET:'rede sem internet',HTTP_ERR:'erro HTTP',NO_KNOWN_NETWORK_VISIBLE:'nenhuma rede conhecida visível',ALL_IN_BACKOFF:'redes em pausa',CONNECT_FAILED:'ligação recusada',START:'a arrancar'};
 function wifiLn(id){const s=(LIVE&&LIVE.sensors||[]).find(x=>x.sensor_id===id),w=s&&s.wifi;if(!w)return '';
@@ -868,15 +868,15 @@ function wifiLn(id){const s=(LIVE&&LIVE.sensors||[]).find(x=>x.sensor_id===id),w
 
 
 // ---------- t471u/t473u: vista pública só X/Z, etiqueta discreta, verdade total no admin ----------
-const ETQ=()=>!LIVE?'':LIVE.modo==='admin'?'estimativA':(LIVE.etiqueta||'');
+const ETQ=()=>!LIVE?'':LIVE.modo==='admin'?('estimativA'+(LIVE.planos&&LIVE.planos.total!=null?` · púb. ${LIVE.planos.total}`:'')):(LIVE.etiqueta||'');
 function paintEtq(){const e=$('#etq');if(e){const t=ETQ();if(e.textContent!==t)e.textContent=t}}
 const FXP=['08-10','10-12','12-15','15-17','17-19','19-21','21-00','00-04','04-08'];
 const dmTxt=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Lisbon'})}catch(e){return d}};
 let RPUB=null,RPDAY=null;
 async function viewRelPub(){const pn=$('#pn');
-  pn.innerHTML=head('Relatório','Faixas horárias · hora de Lisboa')+`<div class="pb"><div class="chips" id="rpd"></div><div class="sc" id="rb"><div class="stt wa">a preparar…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do dia por faixas horárias">Perguntar ao assistente</button></div></div>`;
+  pn.innerHTML=head('RelatórioX','9 faixas horárias · hora de Lisboa')+`<div class="pb"><div class="chips" id="rpd"></div><div class="sc" id="rb"><div class="stt wa">a preparar…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do dia por faixas horárias">Perguntar ao assistente</button></div></div>`;
   $('#rpdf').onclick=()=>pdfPub();
-  try{RPUB=await jget('/relatorio')}catch(e){$('#rb').innerHTML='<div class="stt no">Não foi possível ler o relatório agora.</div>';return}
+  try{RPUB=await jget('/relatorio?x=1')}catch(e){$('#rb').innerHTML='<div class="stt no">Não foi possível ler o relatório agora.</div>';return}
   const ds=(RPUB.dias||[]).map(d=>d.dia);if(!RPDAY||!ds.includes(RPDAY))RPDAY=ds[ds.length-1]||null;
   $('#rpd').innerHTML=ds.map(d=>`<button type="button" class="chip ${d===RPDAY?'sel':''}" data-pd="${d}">${esc(dmTxt(d))}</button>`).join('');
   $$('#rpd .chip').forEach(c=>c.onclick=()=>{RPDAY=c.dataset.pd;viewRelPub()});drawRelPub()}
@@ -886,7 +886,7 @@ function drawRelPub(){const b=$('#rb');if(!b||!RPUB)return;const d=(RPUB.dias||[
   if(!d){b.innerHTML='<div class="stt">Ainda sem faixas completas para mostrar.</div>';return}
   b.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px">${FXP.map(id=>{const f=d.faixas.find(x=>x.faixa===id);return f?faixaCard(f,false):`<div class="card" style="padding:8px 10px;opacity:.6"><b>${id.replace('-','–')}</b> <span class="nota">sem registo</span></div>`}).join('')}</div>`}
 async function pdfPub(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')}catch(e){alert('Não foi possível gerar o PDF (sem rede).');return}
-  const r=RPUB||await jget('/relatorio');const T=s=>String(s).replace(/[—–]/g,'-').replace(/[^\x00-\xff]/g,'');const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});let y=16;
+  const r=RPUB||await jget('/relatorio?x=1');const T=s=>String(s).replace(/[—–]/g,'-').replace(/[^\x00-\xff]/g,'');const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});let y=16;
   doc.setFontSize(14);doc.text('Viva o Natal Palmela 2026 - Largo de Sao Joao',16,y);y+=7;doc.setFontSize(9);doc.text(T('Relatório por faixas horárias (hora de Lisboa) · gerado '+new Date().toLocaleString('pt-PT',{timeZone:'Europe/Lisbon'})),16,y);y+=8;
   for(const d of r.dias||[]){if(y>260){doc.addPage();y=16}doc.setFontSize(11);doc.text(T(dmTxt(d.dia)),16,y);y+=6;doc.setFontSize(8);
     for(const f of d.faixas){if(y>275){doc.addPage();y=16}doc.text(T(`${f.faixa}  TOTAL ${f.total}  pico ${f.pico}  ${f.etiqueta||''}`),18,y);y+=4;doc.text(T(f.zonas.map(z=>z.id+' '+(z.media??'-')).join('  ')),22,y);y+=4;doc.text(T(f.areas.map(a=>a.nome+' '+(a.media??'-')).join('  ')),22,y);y+=5}y+=2}
@@ -913,6 +913,23 @@ async function drawPlanosDef(){const b=$('#dbody');b.innerHTML='<div class="stt 
      ${w.ultimas_falhas.length?`<div class="nota" style="margin:2px 0 0">falhas: ${w.ultimas_falhas.map(f=>hms(f.ts).slice(0,5)+' '+esc(f.motivo)).join(' · ')}</div>`:''}</div>`}).join('')}</div>`;
   $('#zmp').onchange=async e=>{const on=e.target.checked;if(!confirm('Tens a certeza?'))return(e.target.checked=!on);const r=await fetch(API+'/plano?cfg=1',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify({z_marca_publica:on})});alert(r.ok?'FEITA':'NÃO gravado')}}
 
+
+// ---------- t478u: modo USER / ADMIN, painel de comunicação interno, relatórios em Definições ----------
+function isAdm(){return !!TOKEN()}
+function paintModo(){const b=$('#modo');if(!b)return;const a=isAdm();b.textContent=a?'ADMIN':'USER';b.className=a?'modo adm':'modo';document.body.classList.toggle('adm',a);const c=$('#com');if(c)c.style.display=a?'':'none';const o=$('#ons');if(o)o.style.visibility=a?'':'hidden'}
+async function trocaModo(){
+  if(isAdm()){localStorage.setItem('palmela_modo','user');COM=null;LIVE=null;paintModo();await tick();openView(VIEW==='definicoes'?'definicoes':'mapa');return}
+  let t=localStorage.getItem('palmela_admin')||'';
+  if(!t){t=(prompt('Token de administração')||'').trim();if(!t)return}
+  const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':t},body:JSON.stringify({scope:'validar'})}).catch(()=>null);
+  if(!r||r.status===401||r.status===429){localStorage.removeItem('palmela_admin');localStorage.setItem('palmela_modo','user');alert('Token inválido: continuas em USER.');paintModo();return}
+  localStorage.setItem('palmela_admin',t);localStorage.setItem('palmela_modo','admin');LIVE=null;paintModo();await tick();loadCom();openView(VIEW)}
+function apagaConversa(){MSG=[];try{localStorage.removeItem('palmela_chat');localStorage.removeItem('palmela_cid')}catch(e){}}
+// valor por sensor: admin vê a zona real (Plano A); público vê o valor da zona publicado
+const pessV=s=>isAdm()&&s.v2_passos&&s.v2_passos.zona_real!=null?String(ni(s.v2_passos.zona_real)):String(ni(s.pessoas));
+const travF=p=>{const b=p.contagem_limpa/p.div_raio/p.div_onda*p.ganho*p.f_prox;return b>0?p.pess_zona/b:1};
+
+paintModo();
 </script>
 </body>
 </html>
