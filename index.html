@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600&display=swap">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205-c3">
-<link rel="apple-touch-icon" href="planta_folha.png?v=20261205-c3">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205-c4">
+<link rel="apple-touch-icon" href="planta_folha.png?v=20261205-c4">
 <title>Viva o Natal · Palmela — Planta Smart Homes</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -41,11 +41,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* comunicação sempre visível */
 #com{position:fixed;left:16px;bottom:18px;width:400px;padding:12px 14px 10px;z-index:5}
 #com h4,.ph h4{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:650;display:flex;justify-content:space-between;margin-bottom:6px}
-.cr{display:grid;grid-template-columns:10px 20px 1fr 118px;align-items:center;gap:8px;height:27px;cursor:pointer;border-radius:8px}
+.cr{display:grid;grid-template-columns:10px 20px minmax(0,1fr) 118px;align-items:center;gap:8px;min-height:27px;padding:2px 0;cursor:pointer;border-radius:8px}
 .cr:hover{background:var(--g2)}
-.cr .id{font-weight:700;font-size:12px}.cr .st{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cr .st b{color:var(--tx);font-weight:600}
+.cr .id{font-weight:700;font-size:12px}.cr .st{font-size:10.5px;line-height:1.25;color:var(--mu);white-space:normal;min-width:0}.cr .st b{color:var(--tx);font-weight:600}
 .tl{display:flex;gap:1px;height:12px;align-items:stretch}.tl i{flex:1;border-radius:1px;background:rgba(255,255,255,.07)}.tl i.p{background:rgba(61,220,151,.45)}.tl i.f{background:var(--ac)}
-.tlx{display:flex;justify-content:space-between;font-size:9.5px;color:var(--mu);margin:2px 0 0 40px;padding-left:calc(100% - 158px)}
+.tlx{display:flex;justify-content:space-between;font-size:9px;color:var(--mu);margin:2px 0 0 auto;width:118px}
 /* painel lateral */
 #pn{position:fixed;right:16px;top:70px;bottom:84px;width:440px;z-index:6;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 30px));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 #pn.open{transform:none}
@@ -106,26 +106,69 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
   #chat{left:10px;right:10px;bottom:12px;width:auto;min-width:0;transform:none}
   #com{left:10px;right:10px;top:74px;bottom:auto;width:auto;padding:7px 8px}
   #com h4,.tlx{display:none}
-  #crs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .cr{display:flex;flex-direction:column;gap:3px;height:auto;padding:4px 2px}.cr .st{display:none}.cr .tl{width:100%;height:8px}.cr .id{font-size:11px}.cr .ag{display:block!important;font-size:9.5px;color:var(--mu)}
+  #crs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .cr{display:flex;flex-direction:column;gap:3px;height:auto;padding:4px 2px;min-width:0}.cr .st{display:none}.cr .tl{width:100%;height:8px}.cr .id{font-size:11px}.cr .ag{display:block!important;font-size:9.5px;color:var(--mu)}
   #pn{left:8px;right:8px;width:auto;top:142px;bottom:112px;transform:translateY(calc(100% + 140px))}
   #pn.open{transform:none}
   .ph{padding:10px 14px 8px}.ph h2{font-size:15px}.pb{padding:10px 12px;gap:9px}
   .sr,.sh{grid-template-columns:10px 1fr 38px 96px 40px;gap:6px;padding:4px 6px}
   #v3{bottom:112px;right:10px}
   .kp b{font-size:17px}.kp{padding:7px 9px}
-  :root{--chh:150px}.defsys{display:none}.lt{display:none}.ar [data-k]{text-transform:capitalize;white-space:nowrap}.ar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ar .nm small{overflow:hidden;text-overflow:ellipsis}.kv{display:none}.ar{padding:5px 6px;gap:7px}.ar .lo{width:24px;height:24px}.ar [data-k]{padding:4px 7px!important;font-size:11px!important}#cd{height:70px!important}
+  :root{--chh:150px}.defsys{display:none}.lt{display:none}.ar [data-k]{text-transform:capitalize}.ar .nm{min-width:0}.ar .nm small{white-space:normal}.kv{display:none}.ar{padding:5px 6px;gap:7px}.ar .lo{width:24px;height:24px}.ar [data-k]{padding:4px 7px!important;font-size:11px!important}#cd{height:70px!important}
 }
 .ag{display:none}
 .ar{display:grid;grid-template-columns:12px 14px 28px 1fr auto auto 34px;gap:9px;align-items:center;padding:7px 8px;border-radius:13px;background:var(--g2)}
 .ar .hd{color:var(--mu);cursor:grab;font-size:12px;letter-spacing:-2px}.ar .lo{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
 .ar .nm{font-weight:650;font-size:13px}.ar .nm small{display:block;font-weight:500;font-size:11px;color:var(--mu)}
-.tg{width:34px;height:20px;border-radius:10px;background:#3a4741;position:relative;transition:.2s}.tg::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.tg.on{background:var(--ac)}.tg.on::after{left:16px}
+.tg{flex:none;width:34px;height:20px;border-radius:10px;background:#3a4741;position:relative;transition:.2s}.tg::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.tg.on{background:var(--ac)}.tg.on::after{left:16px}
 .ar .hd{display:flex;color:#6f7f77;cursor:grab;touch-action:none}.ar .num{width:14px;font-size:12px;color:var(--mu);text-align:center}.ar.arr{opacity:.45}.ar.alvo{box-shadow:inset 0 2px 0 var(--ac)}.ar{transition:box-shadow .15s,opacity .15s}
 .setas{display:flex;gap:4px;opacity:0;transition:opacity .15s}.ar:hover .setas,.ar:focus-within .setas{opacity:1}.setas button{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.08);font-size:12px}.setas button:disabled{opacity:.3}
 @media (hover:none){.setas{display:none}}
 .bdg{font-size:11px;font-weight:650;padding:3px 9px;border-radius:9px;background:rgba(61,220,151,.15);color:var(--ac2)}
 
+.kv2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:12.5px}.kv2 span{color:var(--mu)}
+.rowt{display:flex;justify-content:space-between;align-items:center;gap:10px}.rowt>div{min-width:0}
+/* v5: confirmação, estado, relatório, metaheurísticas */
+#pn{overflow-wrap:anywhere}
+.sc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:9px;padding-right:3px;scrollbar-width:thin}
+.bar{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.h4{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:650;margin:6px 0 0}
+.nota{font-size:11.5px;color:var(--mu);line-height:1.4;margin-top:2px}
+.nar p{font-size:13px;line-height:1.45;margin:0 0 8px}
+.tr{display:grid;gap:6px 10px;padding:6px 9px;border-radius:10px;background:var(--g2);font-size:12px;align-items:start}
+.tr.th{background:none;color:var(--mu);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding-bottom:0}
+.tr.blk{display:flex;flex-direction:column;gap:2px}.tr.blk small{color:var(--mu);font-size:10.5px}
+.pag{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mu)}.pag button:disabled{opacity:.35}
+.vd{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;font-size:12.5px}.vd b{font-size:15px}.vd.ok{background:rgba(61,220,151,.14);color:var(--ac2)}.vd.wa{background:rgba(255,181,71,.14);color:#ffd9a0}.vd.no{background:rgba(255,107,107,.15);color:#ffb3b3}
+.alr{display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:12px;background:rgba(255,181,71,.09);border:1px solid rgba(255,181,71,.25);font-size:12px}
+.rd{display:flex;gap:8px;align-items:flex-start;font-size:12px}.rd input{margin-top:2px;accent-color:var(--ac)}
+.sc2{display:flex;flex-direction:column;gap:4px;padding:9px 11px;border-radius:13px;background:var(--g2);font-size:12px}
+.sh2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sh2 .zn{color:var(--mu);flex:1;min-width:0}
+.pill{font-size:10.5px;font-weight:650;padding:2px 8px;border-radius:9px;background:rgba(255,255,255,.08);color:var(--mu)}.pill.ok{background:rgba(61,220,151,.16);color:var(--ac2)}.pill.no{background:rgba(255,107,107,.16);color:#ffb3b3}
+.ln{font-size:11.8px;line-height:1.4;color:#d4ddd8}.ln b{color:var(--tx)}.ln.cob{color:var(--ac2)}
+.fwb{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.fwb .btn2,.fwb .btn{padding:7px 11px;font-size:12px}
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mr{border-radius:14px;background:var(--g2);padding:8px 9px;transition:box-shadow .15s,opacity .15s}.mr.arr{opacity:.45}.mr.alvo{box-shadow:inset 0 2px 0 var(--ac)}
+.mh{display:grid;grid-template-columns:14px 14px minmax(0,1fr) auto auto;gap:8px;align-items:start}.mh .nm{font-weight:650;font-size:13px}.mh .nm small{display:block;font-weight:500;font-size:11px;color:var(--mu);line-height:1.35;margin-top:2px}
+.mh .hd{display:flex;color:#6f7f77;cursor:grab;touch-action:none;margin-top:2px}.mh .num{font-size:12px;color:var(--mu);text-align:center;margin-top:1px}
+.mh .setas{margin-top:-1px}.mh .tg{margin-top:1px}
+.mb{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:8px 0 2px 22px}.mb.off .ctl,.ctl.off{opacity:.5}
+.mb .btn2{grid-column:1/-1;justify-self:start}.cobl{grid-column:1/-1;font-size:11.5px;color:var(--ac2);display:flex;flex-direction:column;gap:2px}
+.tgl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;grid-column:1/-1}
+.tg.sm{width:28px;height:16px;vertical-align:-3px;margin-left:4px}.tg.sm::after{width:12px;height:12px}.tg.sm.on::after{left:14px}
+.ctl label span{display:inline-flex;align-items:center;gap:2px}
+.cal{display:flex;flex-direction:column;gap:8px;padding:11px;border-radius:14px;border:1px solid var(--ln)}
+.prop{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:rgba(61,220,151,.07)}
+#mdl{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.58);padding:16px}#mdl.open{display:flex}
+#mdl .bx{width:min(400px,100%);padding:18px;border-radius:20px;background:#121c18;border:1px solid var(--ln);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+#mdl h3{font-size:18px;margin-bottom:8px}#mdl p{color:#d4ddd8;font-size:13px;line-height:1.45;margin-bottom:16px;overflow-wrap:anywhere}#mdl .bt{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:92px;z-index:70;width:min(540px,calc(100% - 20px));display:none;padding:11px 44px 11px 14px;font-size:12.5px;line-height:1.4}
+#toast .x{position:absolute;right:8px;top:8px}#toast.ok{border-color:rgba(61,220,151,.6)}#toast.no{border-color:rgba(255,107,107,.7)}#toast.wa{border-color:rgba(255,181,71,.6)}
+#toast.ok b{color:var(--ac)}#toast.no b{color:var(--bad)}#toast.wa b{color:var(--wa)}
+#cob{position:fixed;left:16px;top:96px;width:400px;padding:8px 12px;z-index:4;font-size:11.5px;color:var(--ac2);display:none;line-height:1.4}
+#cob b{color:var(--mu);font-size:10px;letter-spacing:.08em;text-transform:uppercase;display:block}
+.seg{flex-wrap:wrap}
+@media (max-width:760px){#cob{display:none}.mb{grid-template-columns:1fr;margin-left:0}.mh{grid-template-columns:14px 14px minmax(0,1fr) auto}.mh .setas{display:none}#toast{top:128px}}
 </style>
 </head>
 <body>
@@ -145,16 +188,17 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
   <div id="big"><b id="tot" class="tn">–</b><span>pessoas<br>agora</span></div>
   <div id="ons"><span class="dot pi" id="ond"></span><div><b id="onn" class="tn">–</b> a comunicar<div id="clock" class="tn">–</div></div></div>
 </header>
-<nav id="nav" class="gl"><button data-v="mapa" class="sel">Mapa</button><button data-v="hora">Por hora</button><button data-v="sensores">Sensores</button><button data-v="chat">Chat</button><button data-v="definicoes">Definições</button></nav>
+<nav id="nav" class="gl"><button data-v="mapa" class="sel">Mapa</button><button data-v="relatorio">Relatório</button><button data-v="sensores">Sensores</button><button data-v="chat">Chat</button><button data-v="definicoes">Definições</button></nav>
 <section id="com" class="gl"><h4><span>Comunicação com os sensores</span><span>últimas 24 h</span></h4><div id="crs"></div><div class="tlx tn" id="tlx"></div></section>
 <aside id="pn" class="gl"></aside>
 <div id="v3" class="gl"><button data-p="0" class="sel">2D</button><button data-p="60">3D</button></div>
+<div id="mdl"></div><div id="toast" class="gl"></div><div id="cob" class="gl"></div>
 <form id="chat" class="gl" autocomplete="off"><input id="q" placeholder="Pergunta ao assistente… ex.: pessoas às 10h" maxlength="300"><button aria-label="Enviar">↑</button></form>
 <script>
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 260 110" aria-hidden="true"><g fill="#6a8d55">\n<path d="M279.54,94.14c-14.24,1.61-32.14,13.38-53.52,12.37-11.890-.54-23.62-3.76-34.45-9.6-1-.54-1.99-1.1-2.97-1.67.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1.92-.62,1.83-1.210,2.77-1.77,11.43-7.11,24.2-11.05,37.02-11.65,20.87-.96,36.82,11.79,50.35,12.77.14,0,.14.14.02.16Z"/>\n<path d="M188.42,131.65h-3.96l-.32-2.03c-.02-.06-.02-.1-.04-.16-1.04-4.58-2.33-8.42-3.9-11.65-7.93-16.450-22.15-16.83-37.04-17.21-20.65-.52-41.98-1.06-41.79-48.12v-1.57l1.61-.1c1.99-.14,4.48-.18,6.69-.08,35.33,1.63,59.15,24.84,70.92,52.12.24.52.46,1.06.66,1.59,1.79,4.26,3.270,8.64,4.42,13.03.06.6.16,1.21.28,1.83.34,2.13,2.19,10.08,2.39,11.71.02.22.06.42.08.64Z"/>\n<path d="M193.48,92.17s.06-.02.08-.04c3.7-1.73,7.49-2.01,9.98,1.06,0,0-6.28,7.61-11.97,3.72-4.16-2.84-8.38,9.36-5.64,20.59.14.59,2.38,13.74,2.36,13.86l-3.86-.94c-.04.18-.06-.2-.18-.54-.02-.12-.06-.26-.14-.44-1.04-4.58-2.33-8.42-3.9-11.65-.8-4.48-.66-9.12,1.06-13.36.42-1.06.94-2.09,1.55-3.09,1.13-1.81,3.27-4.12,5.79-6.11.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1"/>\n</g></svg>';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261205-c3';
+const BUILD='20261205-c4';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
@@ -194,9 +238,11 @@ const rect=(lon,lat,dx,dy,rot=0)=>{const t=-rot*Math.PI/180;return[[-1,-1],[1,-1
 const fc=f=>({type:'FeatureCollection',features:f});
 const COL=rgbp=>{const[r,g,b,p]=(rgbp||'200,200,200,1').split(',').map(Number);return `rgba(${r},${g},${b},${p??1})`};
 if(map)map.on('load',()=>{
-  for(const s of ['fx','cov','wave','ppl','ppl3'])map.addSource(s,{type:'geojson',data:fc([])});
+  for(const s of ['fx','cov','covx','wave','ppl','ppl3'])map.addSource(s,{type:'geojson',data:fc([])});
   map.addLayer({id:'fx',type:'fill',source:'fx',paint:{'fill-color':['get','c'],'fill-opacity':.42}});
   map.addLayer({id:'fx3',type:'fill-extrusion',source:'fx',layout:{visibility:'none'},paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.85}});
+  map.addLayer({id:'covx',type:'fill',source:'covx',paint:{'fill-color':'#3ddc97','fill-opacity':.05}});
+  map.addLayer({id:'covxl',type:'line',source:'covx',paint:{'line-color':'#3ddc97','line-width':1,'line-opacity':.35,'line-dasharray':[2,3]}});
   map.addLayer({id:'cov',type:'fill',source:'cov',paint:{'fill-color':['case',['get','on'],'#3ddc97','#6b7a73'],'fill-opacity':['case',['get','on'],.14,.05]}});
   map.addLayer({id:'covl',type:'line',source:'cov',paint:{'line-color':['case',['get','on'],'#3ddc97','#6b7a73'],'line-width':['case',['get','sel'],2.6,1.1],'line-opacity':['case',['get','on'],.95,.45]}});
   map.addLayer({id:'wave',type:'line',source:'wave',paint:{'line-color':'#3ddc97','line-width':1.6,'line-opacity':['get','o']}});
@@ -219,6 +265,7 @@ function drawMap(){const d=LIVE;if(!d)return;const sel=selIds();
     const el=m.getElement();el.classList.toggle('pi',s.estado!=='ligado');
     el.querySelector('.bb').innerHTML=s.estado==='ligado'?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(s.pessoas))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <small>${s.estado==='caiu'?'sem sinal':'por instalar'}</small>`;
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
+  map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
   map.getSource('cov')?.setData(fc(d.sensors.filter(s=>s.lat!=null).map(s=>({type:'Feature',properties:{on:s.online,sel:sel.includes(s.sensor_id)},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,rad(s))]}}))))}
 const rad=s=>(selIds().includes(s.sensor_id)&&DRAFT.radius_m)?DRAFT.radius_m:s.radius_m;
 const crowd={};
@@ -235,10 +282,11 @@ async function tick(){if(busy)return;busy=true;try{const d=await (await fetch(AP
 function render(){const d=LIVE;const tot=$('#tot');const v=String(d.people_total_est);if(tot.textContent!==v){tot.textContent=v;tot.style.color='var(--ac2)';setTimeout(()=>tot.style.color='',500)}
   const on=d.sensors.filter(s=>s.online).length;$('#onn').textContent=`${on}/${d.sensors.length}`;$('#ond').className='dot '+(on?'on':'pi');
   $('#clock').textContent=`${hms(d.at)} · Lisboa`;const lab=$('#big span');if(lab)lab.innerHTML=(d.people_faixa&&d.people_faixa!==String(d.people_total_est))?(esc(d.people_faixa)+'<br>pessoas'):'pessoas<br>agora';
-  drawMap();drawCom();
+  drawMap();drawCom();drawCob();
   if(VIEW==='sensores')updSensores();
   if(PEND)pendCheck()}
 setInterval(tick,1000);tick();
+function drawCob(){const el=$('#cob');if(!el)return;const l=(LIVE&&LIVE.cobertura_linhas)||[];if(!l.length){el.style.display='none';return}el.innerHTML='<b>Cobertura inteligente</b>'+l.slice(0,3).map(x=>'<div>'+esc(x.texto)+'</div>').join('')+(l.length>3?'<div>… e mais '+(l.length-3)+'</div>':'');el.style.display=matchMedia('(max-width:760px)').matches?'none':'block'}
 // ---------- comunicação 24 h ----------
 async function loadCom(){try{COM=await (await fetch(API+'/comms',{cache:'no-store'})).json();drawCom()}catch(e){}}
 setInterval(loadCom,30000);loadCom();
@@ -247,46 +295,136 @@ function drawCom(){if(!LIVE)return;const box=$('#crs');const cm=Object.fromEntri
     let st;if(s.estado==='ligado'){const desde=c.a_enviar_desde?` · há ${dur(Date.now()-Date.parse(c.a_enviar_desde))}`:'';st=`<b>a comunicar</b> · ${idade(s.age_s)}${s.last?.rede?' · '+esc(s.last.rede):''}${s.last?.ap_rssi!=null?' · '+s.last.ap_rssi+' dBm':''}${desde}`}
     else if(s.estado==='caiu')st=`<b style="color:var(--bad)">sem sinal</b> · último ${hm(s.last_ts)}`;else st=`por instalar${s.last_ts?' · último teste '+dm(s.last_ts):''}`;
     return `<div class="cr" data-id="${s.sensor_id}" title="${esc(s.zona||'')}"><span class="dot ${s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><span class="id">${s.sensor_id.slice(-2)}</span><span class="st">${st}</span><span class="ag">${s.estado==='ligado'?idade(s.age_s).replace('há ',''):s.estado==='caiu'?'caiu':'—'}</span><div class="tl">${bars}</div></div>`}).join('');
-  if(COM){const a=Date.parse(COM.desde),z=Date.parse(COM.ate);$('#tlx').innerHTML=[0,1,2,3,4].map(i=>`<span>${hm(a+(z-a)*i/4)}</span>`).join('')}
+  if(COM){const a=Date.parse(COM.desde),z=Date.parse(COM.ate);$('#tlx').innerHTML=[0,2,4].map(i=>`<span>${hm(a+(z-a)*i/4)}</span>`).join('')}
   $$('.cr').forEach(r=>r.onclick=()=>pickSensor(r.dataset.id))}
 // ---------- vistas ----------
 $$('#nav button').forEach(b=>b.onclick=()=>openView(b.dataset.v));
 function openView(v){VIEW=v;history.replaceState(null,'','#'+v);$$('#nav button').forEach(x=>x.classList.toggle('sel',x.dataset.v===v));
-  const pn=$('#pn');pn.classList.toggle('open',v!=='mapa');if(v==='hora')viewHora();if(v==='sensores')viewSensores();if(v==='definicoes')viewDef();if(v==='chat')viewChat()}
+  const pn=$('#pn');pn.classList.toggle('open',v!=='mapa');if(v==='relatorio')viewRelatorio();if(v==='sensores')viewSensores();if(v==='definicoes')viewDef();if(v==='chat')viewChat()}
 const head=(t,p)=>`<div class="ph"><h2>${t}<button class="x" onclick="openView('mapa')" aria-label="Fechar">✕</button></h2>${p?`<p>${p}</p>`:''}</div>`;
-// ---------- por hora ----------
-async function viewHora(){const pn=$('#pn');const hoje=dLx(Date.now());DAY=DAY||hoje;
-  pn.innerHTML=head('Pessoas por hora','Pessoas ao longo do dia (média ponderada dos sensores ligados; pesos somam 100 %), só com leituras reais · hora de Lisboa')+`<div class="pb"><div class="chips" id="dch"></div><div class="kpis" id="hk"></div><div><canvas id="ch" style="height:var(--chh,190px)"></canvas><div class="lg" style="margin-top:6px"><span><i style="background:var(--ac)"></i>com dados</span><span><i style="background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 2px,transparent 2px 5px)"></i>sem dados</span></div></div><div><h4 style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:6px">Por dia</h4><canvas id="cd" style="height:90px"></canvas></div><div style="display:flex;gap:8px;margin-top:auto"><button class="btn" onclick="pdf()">Descarregar relatório PDF</button><button class="btn2" onclick="ask('pessoas por hora hoje')">Perguntar</button></div></div>`;
-  try{DAYS=await (await fetch(API+'/distil?gran=day&h=960')).json()}catch(e){DAYS={total:[]}}
-  const ds=[...new Set([...(DAYS.total||[]).map(x=>dLx(x.t)),hoje])].sort().slice(-6);
-  $('#dch').innerHTML=ds.map(d=>`<button class="chip ${d===DAY?'sel':''}" data-d="${d}">${d===hoje?'Hoje':new Date(d+'T12:00:00Z').toLocaleDateString('pt-PT',{weekday:'short',day:'2-digit',month:'2-digit'})}</button>`).join('');
-  $$('#dch .chip').forEach(c=>c.onclick=()=>{DAY=c.dataset.d;viewHora()});
-  try{const a=new Date(DAY+'T00:00:00Z'),z=new Date(a.getTime()+864e5);HOURS=await (await fetch(API+`/distil?gran=hour&desde=${a.toISOString()}&ate=${new Date(Math.min(z,Date.now())).toISOString()}`)).json()}catch(e){HOURS={total:[]}}
-  drawHora()}
-function drawHora(){const tot=HOURS?.total||[];const by={};for(const x of tot)by[+new Date(x.t).toLocaleString('en-GB',{...TZ,hour:'numeric',hour12:false})%24]=x;
-  const vals=Object.values(by).map(x=>x.pessoas);const pk=Object.entries(by).sort((a,b)=>b[1].pessoas-a[1].pessoas)[0];
-  $('#hk').innerHTML=`<div class="kp"><b class="tn">${vals.length?String(ni(Math.max(...vals))):'–'}</b><span>pico${pk?' às '+String(pk[0]).padStart(2,'0')+':00':''}</span></div><div class="kp"><b class="tn">${vals.length?String(ni(vals.reduce((a,b)=>a+b,0)/vals.length)):'–'}</b><span>média das horas</span></div><div class="kp"><b class="tn">${vals.length}/24</b><span>horas com dados</span></div>`;
-  const c=$('#ch'),W=c.width=c.clientWidth*2,H=c.height=c.clientHeight*2,x=c.getContext('2d');const mx=Math.max(1,...vals)*1.15,bw=W/24,top=34,bot=H-34;
-  x.font='600 20px -apple-system,Inter,sans-serif';x.textAlign='center';
-  for(let h=0;h<24;h++){const X=h*bw+3,w=bw-6,r=by[h];
-    if(r){const hh=(r.pessoas/mx)*(bot-top);const g=x.createLinearGradient(0,bot-hh,0,bot);g.addColorStop(0,'#5ef0b0');g.addColorStop(1,'rgba(61,220,151,.35)');x.fillStyle=g;x.beginPath();x.roundRect(X,bot-hh,w,hh,6);x.fill();x.fillStyle='#f1f5f2';x.fillText(String(ni(r.pessoas)),X+w/2,bot-hh-8)}
+// ---------- confirmação, estado e verificação (FEITA só depois de reler o servidor) ----------
+const tx=s=>String(s??'').replace(/\[CONFIRMAR\]/gi,'').replace(/simula[çc][ãa]o/gi,'estimativa').replace(/´/g,"'").replace(/\s{2,}/g,' ').trim();
+const pc=v=>String(v).replace('.',',');
+let CHK=null,REL=null;
+async function jget(p){const r=await fetch(API+p,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function adm(path,body){try{const r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return{ok:r.ok&&j.ok!==false,j,motivo:j.texto||j.error||(r.ok?'':'HTTP '+r.status)}}catch(e){return{ok:false,j:{},motivo:'sem rede'}}}
+function confirmar(titulo,texto){return new Promise(ok=>{const m=$('#mdl');m.innerHTML=`<div class="bx" role="dialog" aria-modal="true"><h3>Tens a certeza?</h3><p><b>${esc(titulo)}</b>${texto?'<br>'+esc(texto):''}</p><div class="bt"><button type="button" class="btn2" id="mdl-n">Cancelar</button><button type="button" class="btn" id="mdl-s">Confirmar</button></div></div>`;m.classList.add('open');
+  const f=v=>{document.removeEventListener('keydown',kd,true);m.classList.remove('open');m.innerHTML='';ok(v)};const kd=e=>{if(e.key==='Escape'){e.preventDefault();f(false)}};document.addEventListener('keydown',kd,true);
+  $('#mdl-n').onclick=()=>f(false);$('#mdl-s').onclick=()=>f(true);m.onclick=e=>{if(e.target===m)f(false)};$('#mdl-n').focus()})}
+let TT=null;
+function toast(c,t){const el=$('#toast');clearTimeout(TT);el.className='gl '+c;el.innerHTML=`<span class="tl2"><b>${c==='ok'?'FEITA':c==='no'?'NÃO aplicada':'A aplicar…'}</b>${t?' · '+esc(tx(t)):''}</span><button type="button" class="x" aria-label="Fechar" id="toast-x">✕</button>`;el.style.display='block';$('#toast-x').onclick=()=>{el.style.display='none'};
+  if(c!=='wa')TT=setTimeout(()=>{el.style.display='none'},c==='ok'?9000:16000)}
+async function recarregar(){const[l,c,r]=await Promise.all([jget('/live'),jget('/checks?site='+BUILD),jget('/relatorio?f=1')]);if(!l.sensors||!c.verificacoes||!r.geral)throw new Error('não consegui reler o estado');LIVE=l;CHK=c;REL=r;render();return{live:l,checks:c,rel:r}}
+// pede confirmação, grava no servidor, relê live + checks + relatório e só então marca FEITA
+async function aplicar(o){if(!TOKEN()){toast('no','falta o token de administração (Definições › Conta)');return false}
+  if(!await confirmar(o.titulo,o.texto)){toast('no','cancelada por ti, nada foi alterado');return false}
+  toast('wa',o.titulo);
+  try{const r=await o.fazer();if(!r||!r.ok){toast('no',(r&&r.motivo)||'o servidor recusou');return false}
+    if(o.leve){toast('ok',o.ok||r.texto||o.titulo);return true}
+    const rel=await recarregar();const mot=o.verificar?await o.verificar(rel,r):null;
+    if(mot){toast('no',mot);return false}
+    toast('ok',(o.ok||r.texto||o.titulo)+' · servidor, relatório e verificações reconfirmados');return true}
+  catch(e){toast('no',(e&&e.message)||'sem rede');return false}}
+const subOk=(p,a,pre='')=>{for(const k of Object.keys(p)){const v=p[k],w=a==null?undefined:a[k];if(v&&typeof v==='object'&&!Array.isArray(v)){const m=subOk(v,w,pre+k+'.');if(m)return m}else if(Array.isArray(v)){if(JSON.stringify(v)!==JSON.stringify(w))return 'o servidor ficou com outra ordem'}else if(typeof v==='number'){if(!(Number(w)>=v-1e-6&&Number(w)<=v+1e-6))return `${pre+k}: o servidor ficou com ${w}`}else if(v!==w)return `${pre+k}: o servidor ficou com ${w}`}return null};
+const verMeta=p=>r=>subOk(p,r.live.meta);
+// lista ordenável (alça de 6 pontos, rato e toque)
+function sortable(box,itemSel,onMove){const ids=()=>[...box.querySelectorAll(itemSel)].map(x=>x.dataset.id);let arr=null;
+  box.querySelectorAll(itemSel).forEach(r=>{const h=r.querySelector('.hd');if(!h)return;
+    h.addEventListener('pointerdown',()=>{r.draggable=true});const fim=()=>{r.draggable=false;r.classList.remove('arr');box.querySelectorAll('.alvo').forEach(x=>x.classList.remove('alvo'))};
+    r.addEventListener('dragstart',e=>{arr=r.dataset.id;r.classList.add('arr');try{e.dataTransfer.setData('text/plain',arr);e.dataTransfer.effectAllowed='move'}catch(x){}});
+    r.addEventListener('dragend',fim);h.addEventListener('pointerup',()=>{if(!arr)r.draggable=false});
+    r.addEventListener('dragover',e=>{e.preventDefault();box.querySelectorAll('.alvo').forEach(x=>x!==r&&x.classList.remove('alvo'));r.classList.add('alvo')});
+    r.addEventListener('drop',e=>{e.preventDefault();const id=arr;fim();arr=null;if(id&&id!==r.dataset.id){const o=ids(),i=o.indexOf(id),j=o.indexOf(r.dataset.id);o.splice(i,1);o.splice(j,0,id);onMove(o)}});
+    h.addEventListener('touchstart',()=>{arr=r.dataset.id;r.classList.add('arr')},{passive:true});
+    h.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0],el=document.elementFromPoint(t.clientX,t.clientY)?.closest(itemSel);box.querySelectorAll('.alvo').forEach(x=>x!==el&&x.classList.remove('alvo'));if(el&&el!==r)el.classList.add('alvo')},{passive:false});
+    h.addEventListener('touchend',()=>{const el=box.querySelector(itemSel+'.alvo'),id=arr;fim();arr=null;if(id&&el&&el.dataset.id!==id){const o=ids(),i=o.indexOf(id),j=o.indexOf(el.dataset.id);o.splice(i,1);o.splice(j,0,id);onMove(o)}})});
+  box.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const o=ids(),i=o.indexOf(b.dataset.id),j=i+(+b.dataset.mv);if(j<0||j>=o.length)return;o.splice(i,1);o.splice(j,0,b.dataset.id);onMove(o)})}
+
+// ---------- relatório (passado do evento; dados reais) ----------
+let RTAB='resumo',RDAY=null,MINS=null,MPAGE=0;
+const RTABS=[['resumo','Resumo'],['dias','Dias'],['horas','Horas'],['minutos','Minutos'],['shows','Espetáculos'],['zonas','Zonas'],['verif','Verificações']];
+const hh2=h=>String(h).padStart(2,'0')+':00';
+const estLbl=e=>e==='ligado'?'ligado':e==='caiu'?'sem sinal':'por instalar';
+async function viewRelatorio(){const pn=$('#pn');
+  pn.innerHTML=head('Relatório','Passado do evento · só dados reais · hora de Lisboa')+`<div class="pb"><div class="chips" id="rt">${RTABS.map(([k,n])=>`<button type="button" class="chip ${k===RTAB?'sel':''}" data-rt="${k}">${n}</button>`).join('')}</div><div class="sc" id="rb"><div class="stt wa">a calcular o relatório…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do relatório do evento">Perguntar ao assistente</button></div></div>`;
+  $$('#rt .chip').forEach(c=>c.onclick=()=>{RTAB=c.dataset.rt;$$('#rt .chip').forEach(x=>x.classList.toggle('sel',x===c));drawRel()});$('#rpdf').onclick=()=>pdf();
+  try{[REL,CHK]=await Promise.all([jget('/relatorio'),jget('/checks?site='+BUILD)])}catch(e){$('#rb').innerHTML='<div class="stt no">Não foi possível calcular o relatório agora. Tenta de novo daqui a pouco.</div>';return}
+  const ds=(REL.dias||[]).map(d=>d.dia);if(!RDAY||!ds.includes(RDAY))RDAY=ds[ds.length-1]||dLx(Date.now());drawRel()}
+function relDias(){return(REL.dias||[]).map(d=>d.dia)}
+function diaChips(){return `<div class="chips">${relDias().map(d=>`<button type="button" class="chip ${d===RDAY?'sel':''}" data-rd="${d}">${esc((REL.dias.find(x=>x.dia===d)||{}).rotulo||d)}</button>`).join('')}</div>`}
+function bindDia(f){$$('[data-rd]').forEach(c=>c.onclick=()=>{RDAY=c.dataset.rd;MPAGE=0;MINS=null;f()})}
+function drawRel(){const b=$('#rb');if(!b||!REL)return;const g=REL.geral||{};
+  if(RTAB==='resumo'){const ag=LIVE?(LIVE.people_faixa||String(LIVE.people_total_est)):'–';
+    b.innerHTML=`<div class="kpis"><div class="kp"><b class="tn">${g.visitantes!=null?'≈ '+ni(g.visitantes):'–'}</b><span>visitantes distintos</span></div><div class="kp"><b class="tn">${g.presenca_media!=null?ni(g.presenca_media):'–'}</b><span>presença média</span></div><div class="kp"><b class="tn">${g.pico?ni(g.pico.pessoas):'–'}</b><span>pico${g.pico?' · '+esc(g.pico.dia)+' '+hh2(g.pico.hora):''}</span></div></div>
+      <div class="nar">${(REL.narrativa||[]).map(p=>`<p>${esc(tx(p))}</p>`).join('')||'<p>Ainda sem registos suficientes.</p>'}</div>
+      <div class="nota"><b>Critério.</b> ${esc(tx(g.criterio||''))}</div>
+      <div class="nota">Agora: ${esc(ag)} pessoas (${LIVE?LIVE.sensors.filter(s=>s.online).length:0} de ${LIVE?LIVE.sensors.length:7} sensores a comunicar). O estado completo está em Verificações.</div>`}
+  else if(RTAB==='dias'){b.innerHTML=(REL.dias||[]).length?`<div class="tr th" style="grid-template-columns:minmax(0,.8fr) repeat(4,minmax(0,1fr))"><span>Dia</span><span>Média</span><span>Pico</span><span>Visitantes</span><span>Horas</span></div>`+REL.dias.map(d=>`<div class="tr" style="grid-template-columns:minmax(0,.8fr) repeat(4,minmax(0,1fr))"><b>${esc(d.rotulo)}</b><span class="tn">${ni(d.media)}</span><span class="tn">${ni(d.pico)} às ${hh2(d.hora_pico)}</span><span class="tn">≈ ${ni(d.visitantes)}</span><span class="tn">${d.horas_com_dados}</span></div>`).join('')+`<div class="nota">Só aparecem dias com registos reais. Visitantes = presença × 60 ÷ permanência ÷ reentrada.</div>`:'<div class="stt">Ainda sem dias com dados.</div>'}
+  else if(RTAB==='horas'){const hs=(REL.horas||[]).filter(h=>h.dia===RDAY);
+    b.innerHTML=diaChips()+`<div><canvas id="rch" style="height:var(--chh,170px)"></canvas></div>`+(hs.length?hs.map(h=>`<div class="tr" style="grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1.3fr)"><b class="tn">${hh2(h.h)}</b><span class="tn">${ni(h.pessoas)} pessoas</span><span>≈ ${ni(h.visitantes)} visitantes${h.zona?' · '+esc(h.zona.nome):''}</span></div>`).join(''):'<div class="stt">Sem registos neste dia.</div>');bindDia(drawRel);chartHoras($('#rch'),hs)}
+  else if(RTAB==='minutos'){drawMin()}
+  else if(RTAB==='shows'){const sh=REL.espetaculos||[];
+    b.innerHTML=sh.length?sh.map(s=>`<div class="tr blk"><b>${esc(tx(s.titulo))}</b><span>${dm(s.inicio)} · ${hm(s.inicio)}–${hm(s.fim)} · ${esc(s.local||'')}</span><span>${s.pessoas_media!=null?`<b class="tn">${ni(s.pessoas_media)}</b> pessoas em média · pico <b class="tn">${ni(s.pessoas_pico)}</b>`:'sem registos de sensores neste horário'}</span><small>Fonte: ${esc(s.fonte||'programa oficial')}</small></div>`).join('')+'<div class="nota">Só espetáculos do programa oficial guardado. Horários sem espetáculo ficam «sem espetáculo registado».</div>':'<div class="stt">Sem espetáculo registado.</div>'}
+  else if(RTAB==='zonas'){b.innerHTML=`<div class="tr th" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.7fr)"><span>Zona</span><span>Estado</span><span>Média</span><span>Pico</span></div>`+(REL.zonas||[]).map(z=>`<div class="tr" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.7fr)"><span><b>${esc(z.id.slice(-2))}</b> ${esc(z.zona)}</span><span class="${z.estado==='ligado'?'ok':''}">${estLbl(z.estado)}</span><span class="tn">${z.media!=null?ni(z.media):'–'}</span><span class="tn">${z.pico?ni(z.pico.pessoas):'–'}</span></div>`).join('')+'<div class="nota">Onde não há sensor ativo não se estima nada: aparece «–».</div>'}
+  else drawVerif(b)}
+function chartHoras(c,rows){if(!c)return;const W=c.width=c.clientWidth*2,H=c.height=c.clientHeight*2,x=c.getContext('2d');const by={};for(const r of rows)by[r.h]=r;const mx=Math.max(1,...rows.map(r=>r.pessoas))*1.15,bw=W/24,top=34,bot=H-34;x.font='600 20px -apple-system,Inter,sans-serif';x.textAlign='center';
+  for(let h=0;h<24;h++){const X=h*bw+3,w=bw-6,r=by[h];if(r){const hh=(r.pessoas/mx)*(bot-top);const g=x.createLinearGradient(0,bot-hh,0,bot);g.addColorStop(0,'#5ef0b0');g.addColorStop(1,'rgba(61,220,151,.35)');x.fillStyle=g;x.beginPath();x.roundRect(X,bot-hh,w,hh,6);x.fill();x.fillStyle='#f1f5f2';x.fillText(String(ni(r.pessoas)),X+w/2,bot-hh-8)}
     else{x.save();x.beginPath();x.rect(X,bot-18,w,18);x.clip();x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=2;for(let k=-20;k<w+20;k+=8){x.beginPath();x.moveTo(X+k,bot);x.lineTo(X+k+18,bot-18);x.stroke()}x.restore()}
-    if(h%3===0){x.fillStyle='#93a69c';x.fillText(String(h).padStart(2,'0'),X+w/2,H-8)}}
-  const cd=$('#cd'),W2=cd.width=cd.clientWidth*2,H2=cd.height=cd.clientHeight*2,y=cd.getContext('2d');const dt=(DAYS?.total||[]);y.font='600 19px -apple-system,Inter,sans-serif';y.textAlign='center';
-  if(!dt.length){y.fillStyle='#93a69c';y.fillText('Ainda sem dias com dados',W2/2,H2/2);return}
-  const m2=Math.max(1,...dt.map(d=>d.pessoas))*1.2,bw2=Math.min(90,W2/dt.length);dt.forEach((d,i)=>{const X=i*bw2+6,w=bw2-12,hh=d.pessoas/m2*(H2-60);y.fillStyle=dLx(d.t)===DAY?'#5ef0b0':'rgba(98,199,255,.7)';y.beginPath();y.roundRect(X,H2-30-hh,w,hh,6);y.fill();y.fillStyle='#f1f5f2';y.fillText(String(ni(d.pessoas)),X+w/2,H2-36-hh);y.fillStyle='#93a69c';y.fillText(dm(d.t),X+w/2,H2-6)})}
+    if(h%3===0){x.fillStyle='#93a69c';x.fillText(String(h).padStart(2,'0'),X+w/2,H-8)}}}
+async function drawMin(){const b=$('#rb');const md=(REL.minutos||[]).find(m=>m.dia===RDAY);
+  const jan=md?`<div class="nota">${md.pico?`Pico às ${esc(md.pico.hora)} (${ni(md.pico.pessoas)}) · `:''}${md.subida?`maior subida ${esc(md.subida.de)}→${esc(md.subida.ate)} (${ni(md.subida.de_p)}→${ni(md.subida.para_p)}) · `:''}${md.queda?`maior queda ${esc(md.queda.de)}→${esc(md.queda.ate)} (${ni(md.queda.de_p)}→${ni(md.queda.para_p)})`:''}${(md.lacunas||[]).length?'<br>Sem registos: '+md.lacunas.map(l=>hm(l.de)+'–'+hm(l.ate)).join(', '):''}</div>`:'<div class="nota">Janelas de pico/queda só para os dias mais recentes.</div>';
+  b.innerHTML=diaChips()+jan+'<div class="stt wa">a calcular minuto a minuto…</div>';bindDia(drawRel);
+  if(!MINS||MINS.dia!==RDAY){try{const a=new Date(RDAY+'T00:00:00Z'),z=new Date(Math.min(a.getTime()+864e5,Date.now()));const d=await jget(`/distil?gran=minute&desde=${a.toISOString()}&ate=${z.toISOString()}`);MINS={dia:RDAY,rows:d.total||[]};MPAGE=0}catch(e){if($('#rb'))b.innerHTML=diaChips()+'<div class="stt no">Não foi possível calcular os minutos.</div>';bindDia(drawRel);return}}
+  if(RTAB!=='minutos')return;const N=30,R=MINS.rows,pg=Math.max(1,Math.ceil(R.length/N));MPAGE=Math.min(MPAGE,pg-1);const sl=R.slice(MPAGE*N,MPAGE*N+N);
+  b.innerHTML=diaChips()+jan+(R.length?`<div class="tr th" style="grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)"><span>Minuto</span><span>Pessoas</span><span>Regime</span></div>`+sl.map(r=>`<div class="tr" style="grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)"><b class="tn">${hm(r.t)}</b><span class="tn">${r.faixa&&r.faixa!==String(ni(r.pessoas))?esc(r.faixa):ni(r.pessoas)}</span><span>${esc(r.regime||'')}</span></div>`).join('')+`<div class="pag"><button type="button" class="btn2" id="mp" ${MPAGE===0?'disabled':''}>‹ Antes</button><span class="tn">Página ${MPAGE+1} de ${pg} · ${R.length} minutos</span><button type="button" class="btn2" id="mn" ${MPAGE>=pg-1?'disabled':''}>Depois ›</button></div>`:'<div class="stt">Sem registos neste dia.</div>');
+  bindDia(drawRel);const p=$('#mp'),n=$('#mn');if(p)p.onclick=()=>{MPAGE--;drawMin()};if(n)n.onclick=()=>{MPAGE++;drawMin()}}
+function verdictoTxt(c){return c?(c.veredicto==='tudo_forte'?'Tudo forte':c.veredicto==='atencao'?'Atenção':'Problemas'):'–'}
+function drawVerif(b){const c=CHK;if(!c){b.innerHTML='<div class="stt">A carregar…</div>';return}
+  const cl=c.veredicto==='tudo_forte'?'ok':c.veredicto==='atencao'?'wa':'no';
+  b.innerHTML=`<div class="vd ${cl}"><b>${verdictoTxt(c)}</b><span>${esc(tx(c.resumo||''))}</span></div>`+(c.verificacoes||[]).map(v=>`<div class="tr blk ck"><span class="${v.estado==='ok'?'ok':v.estado==='atencao'?'wa':'no'}"><b>${v.estado==='ok'?'✓':v.estado==='atencao'?'!':'✗'} ${esc(tx(v.nome))}</b></span><span>${esc(tx(v.texto))}</span></div>`).join('')+((c.recomendacoes||[]).length?`<h4 class="h4">Recomendações</h4>`+c.recomendacoes.map(r=>`<div class="tr blk"><span>${esc(tx(r.texto||r))}</span></div>`).join(''):'')}
+
 // ---------- sensores ----------
 const selIds=()=>!LIVE||!SEL?[]:SEL.scope==='all'?LIVE.sensors.map(s=>s.sensor_id):SEL.scope==='group'?LIVE.sensors.filter(s=>s.grupo===SEL.keys[0]).map(s=>s.sensor_id):SEL.keys;
 function pickSensor(id){SEL={scope:'sensor',keys:[id]};DRAFT={};PROF=null;openView('sensores')}
 function viewSensores(){if(!LIVE)return;const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
-  pn.innerHTML=head('Sensores','Total = multiplicador × média ponderada dos sensores ligados (pesos somam 100 %)'+(LIVE.smart&&LIVE.smart.on?' · '+LIVE.smart.nome:''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart Calibration</button></div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0"></div></div>`;
+  pn.innerHTML=head('Sensores','Total = multiplicador × média ponderada dos sensores ligados (pesos somam 100 %)'+(LIVE.smart&&LIVE.smart.on?' · '+LIVE.smart.nome:''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button><button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button></div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
   $$('.seg button').forEach(b=>b.onclick=()=>{SUB=b.dataset.s;viewSensores()});
-  if(SUB==='estado')drawPesos();else if(SUB==='smart')drawSmart();else drawCalib()}
+  if(SUB==='estado')drawPesos();else if(SUB==='status')drawStatus();else if(SUB==='smart')drawSmart();else drawCalib()}
+
+// ---------- estado dos sensores (ativo / por instalar, rede, calibração, alertas, firmware, duplicados) ----------
+async function drawStatus(){const b=$('#sb');b.innerHTML='<div class="stt wa">a ler o estado dos sensores…</div>';
+  try{CHK=await jget('/checks?site='+BUILD)}catch(e){if(VIEW==='sensores'&&SUB==='status')b.innerHTML='<div class="stt no">Não foi possível ler o estado agora.</div>';return}
+  if(VIEW==='sensores'&&SUB==='status')paintStatus()}
+const hrel=t=>t?dm(t)+' '+hm(t):'nunca';
+function paintStatus(){const b=$('#sb'),c=CHK;if(!b||!c)return;const adm=!!TOKEN();const cal=Object.fromEntries((c.calibracao||[]).map(x=>[x.id,x]));const cob=Object.fromEntries((c.cobertura_linhas||[]).map(x=>[x.id,x.texto]));
+  const cl=c.veredicto==='tudo_forte'?'ok':c.veredicto==='atencao'?'wa':'no';
+  const dup=(c.sensores||[]).filter(s=>s.duplicado&&s.duplicado.detetado);
+  const hist=(c.historico||[]).slice().sort((a,b)=>Date.parse(b.t)-Date.parse(a.t)).slice(0,8);
+  b.innerHTML=`<div class="vd ${cl}"><b>${verdictoTxt(c)}</b><span>${esc(tx(c.resumo||''))}</span></div>`+
+   dup.map(s=>{const d=s.duplicado;return `<div class="alr"><b class="no">Dois emissores com o mesmo ID (${esc(s.id.slice(-2))})</b><span>Chegam leituras de ${d.grupos.length} arranques diferentes a alternar. Escolhe quais contam; o histórico guarda as duas, marcadas, e os totais ao vivo usam só a escolhida.</span>${d.grupos.map(g=>`<label class="rd"><input type="radio" name="du-${esc(s.id)}" value="${g.boots}" ${g.boots===d.escolhido?'checked':''}><span>arranque ${g.boots} · fw ${esc(g.fw||'–')} · ${g.n} leituras · último ${hm(g.ultimo)}${g.boots===d.escolhido?' · a contar':''}</span></label>`).join('')}${adm?`<button type="button" class="btn2" data-fonte="${esc(s.id)}">Contar só o escolhido</button>`:'<small>Só a administração pode escolher.</small>'}</div>`}).join('')+
+   (c.sensores||[]).map(s=>{const k=cal[s.id]||{},n=s.id.slice(-2),on=s.estado==='ligado';
+     const lnRede=on?`Rede <b>${esc(s.rede||'–')}</b>${s.rssi_dbm!=null?' · '+s.rssi_dbm+' dBm':''} · fw ${esc(s.fw||'–')} · último contacto ${idade(s.idade_s)} · falhas nas últimas 24 h: ${s.falhas_24h??0}`:s.estado==='caiu'?`Sem comunicação desde ${hrel(s.ultimo)}. Verifica alimentação e Wi-Fi no local; se repetir, troca a placa.`:`Ainda sem comunicação${s.ultimo?' (último teste '+hrel(s.ultimo)+')':''}: por instalar.`;
+     const lnCal=`Calibração em vigor: raio ${nf(k.raio_m,1)} m · limiar ${k.limiar_dbm} dBm · fator ×${pc(nf(k.fator,2))} · offset ${nf(k.offset,1)} · peso ${k.peso_pct??0} % · v${k.versao}${on?(k.aplicada?' · aplicada na placa ✓':' · a aguardar a placa'):''}`;
+     return `<div class="sc2" data-id="${esc(s.id)}"><div class="sh2"><span class="dot ${on?'on':s.estado==='caiu'?'cai':'pi'}"></span><b>${n}</b><span class="zn">${esc(s.zona||'')}</span><span class="pill ${on?'ok':s.estado==='caiu'?'no':''}">${on?'ativo':s.estado==='caiu'?'sem sinal':'por instalar'}</span></div><div class="ln">${lnRede}</div><div class="ln">${lnCal}</div>${cob[s.id]?`<div class="ln cob">${esc(cob[s.id])}</div>`:''}${adm?`<div class="fwb"><button type="button" class="btn2" data-fw="${n}">Descarregar código</button><button type="button" class="btn2" data-fc="${n}">Copiar comando</button></div>`:''}</div>`}).join('')+
+   ((c.recomendacoes||[]).length?`<h4 class="h4">Recomendações</h4>`+c.recomendacoes.map(r=>`<div class="alr"><span>${esc(tx(r.texto||r))}</span></div>`).join(''):'')+
+   `<h4 class="h4">Histórico de alterações</h4>`+(hist.length?hist.map(h=>`<div class="ln"><b class="tn">${hrel(h.t)}</b> · ${esc(tx(h.texto))}</div>`).join(''):'<div class="ln">Sem alterações registadas desde que o registo foi ligado.</div>')+(adm?'<div class="nota">Descarregar código e Copiar comando: só administração. O pacote tem as palavras-passe do Wi-Fi, por isso fica num armazenamento privado e o link expira em 5 minutos.</div>':'<div class="nota">Entra em Definições para descarregar o código dos sensores.</div>');
+  $$('[data-fonte]').forEach(x=>x.onclick=()=>escolherFonte(x.dataset.fonte));
+  $$('[data-fw]').forEach(x=>x.onclick=()=>fwAcao(+x.dataset.fw,'baixar'));$$('[data-fc]').forEach(x=>x.onclick=()=>fwAcao(+x.dataset.fc,'copiar'))}
+async function escolherFonte(id){const r=document.querySelector(`input[name="du-${id}"]:checked`);if(!r)return;const bt=+r.value;
+  await aplicar({titulo:`Contar só o arranque ${bt} no sensor ${id.slice(-2)}`,texto:'Os totais passam a usar só essas leituras. O histórico mantém as duas fontes marcadas.',fazer:()=>adm('/sensor',{escolher_fonte:{sensor_id:id,boots:bt}}),
+    verificar:rel=>{const s=rel.live.sensors.find(x=>x.sensor_id===id);return s&&s.duplicado&&s.duplicado.escolhido===bt?null:'o servidor não ficou com a fonte escolhida'}});if(VIEW==='sensores'&&SUB==='status')paintStatus()}
+async function copiar(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
+async function fwAcao(n,modo){let fw=null;
+  await aplicar({titulo:modo==='baixar'?`Descarregar o código do sensor ${String(n).padStart(2,'0')}`:`Copiar o comando de instalação do sensor ${String(n).padStart(2,'0')}`,texto:'O pacote contém as palavras-passe do Wi-Fi: só para ti. O link é privado e expira em 5 minutos.',leve:true,ok:modo==='baixar'?'descarga do código iniciada':'comando copiado para a área de transferência',
+    fazer:async()=>{const r=await fetch(API+'/fw?n='+n,{headers:{'x-admin-token':TOKEN()}});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)return{ok:false,motivo:j.texto||'o servidor recusou o pedido'};fw=j;
+      if(modo==='baixar'){const a=document.createElement('a');a.href=j.url;a.download='planta-palmela-firmware.tgz';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return{ok:true}}
+      if(!await copiar(j.comando))return{ok:false,motivo:'o navegador não deixou copiar'};return{ok:true}}})}
 
 function drawSmart(){const sm=LIVE.smart||{regimes:[],on:true,ramp_min:10,media_min:5,auto_calendario:true};
   const next=sm.proximo?hm(sm.proximo):'';
   const jan=r=>(r.janelas&&r.janelas.length?r.janelas:[{de:r.de,ate:r.ate}]).filter(j=>j&&j.de&&j.ate).map(j=>j.de+'-'+j.ate).join(', ');
-  $('#sb').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Agora: ${sm.on?(esc(sm.nome)||'—'):'desligada'}</b><div style="font-size:12px;color:var(--mu)">${sm.on?(next?'A seguir '+(esc(sm.proximo_nome||''))+' às '+next:'Sem mudança a seguir')+' · transições em '+(sm.ramp_min||10)+' min, média '+(sm.media_min||5)+' min.':'Valem os pesos manuais da calibração.'}</div></div><button class="tg ${sm.on?'on':''}" id="sm-on" aria-label="ligar ou desligar"></button></div>
+  $('#sb').innerHTML=`<div class="rowt"><div><b>Agora: ${sm.on?(esc(sm.nome)||'—'):'desligada'}</b><div style="font-size:12px;color:var(--mu)">${sm.on?(next?'A seguir '+(esc(sm.proximo_nome||''))+' às '+next:'Sem mudança a seguir')+' · transições em '+(sm.ramp_min||10)+' min, média '+(sm.media_min||5)+' min.':'Valem os pesos manuais da calibração.'}</div></div><button type="button" class="tg ${sm.on?'on':''}" id="sm-on" aria-label="ligar ou desligar"></button></div>
+    <div class="rowt"><div><b>Cobertura inteligente</b><div style="font-size:12px;color:var(--mu)">Sensor em falta: o peso e a área passam aos vizinhos${(LIVE.cobertura_linhas||[]).length?' · '+esc(LIVE.cobertura_linhas[0].texto)+((LIVE.cobertura_linhas.length>1)?' (+'+(LIVE.cobertura_linhas.length-1)+')':''):''}</div></div><button type="button" class="tg ${LIVE.meta&&LIVE.meta.cobertura&&LIVE.meta.cobertura.on?'on':''}" id="sm-cob" aria-label="ligar ou desligar a cobertura inteligente"></button></div>
     <div id="regs" style="display:flex;flex-direction:column;gap:6px">${(sm.regimes||[]).map(r=>`<div class="rg" data-id="${r.id}"><div class="nm">${esc(r.nome)} <small>${esc(r.nome_en||'')}</small></div><input type="text" data-j="${r.id}" value="${esc(jan(r))}" aria-label="horas de ${esc(r.nome)}"><div><label style="display:flex;justify-content:space-between;font-size:11px;color:var(--mu)">× <b class="tn" data-mv="${r.id}">${String(r.mult).replace('.',',')}</b></label><input type="range" min="0.05" max="2" step="0.05" value="${r.mult}" data-m="${r.id}"></div></div>`).join('')}</div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:auto"><button class="btn" id="sm-sv" style="flex:1">Gravar</button><button class="btn2" id="sm-cal">Repor do calendário</button></div><div class="stt" id="cst"></div>`;
   const pack=()=>({on:$('#sm-on').classList.contains('on'),ramp_min:sm.ramp_min||10,media_min:sm.media_min||5,auto_calendario:false,
@@ -294,19 +432,27 @@ function drawSmart(){const sm=LIVE.smart||{regimes:[],on:true,ramp_min:10,media_
       const janelas=txt.split(',').map(x=>x.trim()).map(x=>{const m=x.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);return m?{de:m[1],ate:m[2]}:null}).filter(Boolean);
       const el=document.querySelector('[data-m="'+r.id+'"]');const mult=Number(el?el.value:r.mult);
       return{id:r.id,nome:r.nome,nome_en:r.nome_en,janelas,de:janelas[0]&&janelas[0].de,ate:janelas.length&&janelas[janelas.length-1].ate,mult,pesos:r.pesos||{}}})});
-  const save=async(body,okm)=>{if(!TOKEN())return setStt('Não gravado: entra em Definições com o token.','no');setStt('a gravar…','wa');
-    try{const{ok,j}=await post({scope:'all',key:'*',smart:body});if(!ok)return setStt('Não gravado: '+(j.texto||j.error||'erro'),'no');setStt((okm||j.texto||'gravado')+' ✓','ok');await tick();if(VIEW==='sensores'&&SUB==='smart')drawSmart()}catch(e){setStt('Não gravado: sem rede','no')}};
+  const save=async(body,okm)=>{if(!TOKEN())return toast('no','falta o token de administração (Definições › Conta)');
+    await aplicar({titulo:okm||'Gravar a Smart Calibration',texto:'',fazer:()=>adm('/sensor',{scope:'all',key:'*',smart:body}),verificar:r=>{const x=r.live.smart||{};return x.on!==body.on?'o servidor não ficou com o estado pedido':null}});
+    if(VIEW==='sensores'&&SUB==='smart')drawSmart()};
   $$('input[data-m]').forEach(i=>i.oninput=()=>{const b=document.querySelector('[data-mv="'+i.dataset.m+'"]');if(b)b.textContent=String(Number(i.value)).replace('.',',')});
-  $('#sm-on').onclick=()=>{$('#sm-on').classList.toggle('on');const b=pack();b.on=$('#sm-on').classList.contains('on');save(b,b.on?'Smart Calibration ligada':'Smart Calibration desligada')};
+  $('#sm-on').onclick=()=>{const b=pack();b.on=!b.on;save(b,b.on?'Ligar a Smart Calibration':'Desligar a Smart Calibration')};
+  $('#sm-cob').onclick=()=>{const on=!(LIVE.meta&&LIVE.meta.cobertura&&LIVE.meta.cobertura.on);metaMudar({cobertura:{on}},(on?'Ligar':'Desligar')+' a compensação espacial (cobertura inteligente)','Sem compensação, o total só usa os sensores ligados e os seus próprios pesos.').then(()=>{if(VIEW==='sensores'&&SUB==='smart')drawSmart()})};
   $('#sm-cal').onclick=()=>{const b=pack();b.auto_calendario=true;b.regimes=(b.regimes||[]).map(r=>({id:r.id,nome:r.nome,nome_en:r.nome_en,mult:r.mult,pesos:r.pesos,janelas:[]}));save(b,'Horários do calendário')};
   $('#sm-sv').onclick=()=>save(pack(),'gravado')}
+let PESO_REF={};
 function drawPesos(){const adm=!!TOKEN();const ids=LIVE.sensors.map(s=>s.sensor_id);
   const raw={};for(const s of LIVE.sensors)raw[s.sensor_id]=s.peso_manual!=null?s.peso_manual:s.peso;
   const pesos=normPesos(raw,ids),pct=LIVE.pesos_pct||pctPesos(pesos,ids);
   $('#sb').innerHTML=`<div class="sh"><span></span><span>sensor</span><span style="text-align:right">pess.</span><span>peso</span><span style="text-align:right">conta</span></div>`+LIVE.sensors.map(s=>`<div class="sr ${selIds().includes(s.sensor_id)&&SEL.scope==='sensor'?'sel':''}" data-id="${s.sensor_id}"><span class="dot ${s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><div class="n"><span data-share>${s.sensor_id.slice(-2)} · ${pct[s.sensor_id]||0} %</span><small>${esc(s.zona||s.grupo)} · ${s.estado==='ligado'?'a comunicar · '+idade(s.age_s):s.estado==='caiu'?'sem sinal':'por instalar'}</small></div><div class="v tn" data-p>${s.online?String(ni(s.pessoas)):'–'}</div><div class="pw">${adm?`<input type="range" min="0" max="1" step="0.01" value="${pesos[s.sensor_id]}" data-w="${s.sensor_id}">`:''}<b class="tn" data-wv>${pct[s.sensor_id]||0} %</b></div><div class="v tn" data-c style="color:var(--ac2)">${s.online?String(ni(s.contributo)):'–'}</div></div>`).join('')+
   `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)" id="soma">Soma 100 %</span><b class="tn" id="stot" style="font-size:20px">${String(ni(LIVE.people_total_est))}</b></div><div class="stt" id="wst">${adm?'':'Para mudar pesos e calibrar, entra em Definições.'}</div>`;
   $$('.sr').forEach(r=>r.onclick=e=>{if(e.target.matches('input'))return;SEL={scope:'sensor',keys:[r.dataset.id]};DRAFT={};PROF=null;SUB='calib';viewSensores()});
-  $$('input[data-w]').forEach(i=>{let tm;i.oninput=()=>{const next=rescalePesos(pesosUI(),i.dataset.w,+i.value);applyPesosUI(next);clearTimeout(tm);tm=setTimeout(()=>savePesos(next),450)};i.onclick=e=>e.stopPropagation()})}
+  PESO_REF=pesos;
+  $$('input[data-w]').forEach(i=>{i.oninput=()=>applyPesosUI(rescalePesos(PESO_REF,i.dataset.w,+i.value));i.onclick=e=>e.stopPropagation();
+    i.onchange=async()=>{const id=i.dataset.w,next=rescalePesos(PESO_REF,id,+i.value),pn=pctPesos(next,ids),pa=pctPesos(PESO_REF,ids);
+      await aplicar({titulo:`Mudar o peso do sensor ${id.slice(-2)} de ${pa[id]} % para ${pn[id]} %`,texto:'Os outros sensores ajustam-se para a soma continuar nos 100 %.',fazer:()=>adm('/sensor',{pesos:next}),
+        verificar:r=>{const q=r.live.pesos_pct||{};for(const k of ids)if(q[k]!==pn[k])return `o servidor ficou com ${q[k]} % no sensor ${k.slice(-2)}`;return Object.values(q).reduce((a,v)=>a+v,0)===100?null:'a soma não deu 100 %'}});
+      if(VIEW==='sensores'&&SUB==='estado')drawPesos()}})}
 async function savePesos(pesos){const el=$('#wst');if(!el)return;el.className='stt wa';el.textContent='a gravar os 7 pesos…';try{const{ok,j}=await post({pesos});el.className='stt '+(ok?'ok':'no');el.textContent=ok?'Pesos gravados ✓ (7) · soma 100 %':'Não gravado: '+(j.texto||j.error||'erro');if(ok)await tick()}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
 function updSensores(){if(SUB==='estado'&&$('#sb')&&!document.activeElement?.matches('input[type=range]')){for(const s of LIVE.sensors){const r=document.querySelector(`.sr[data-id="${s.sensor_id}"]`);if(!r)continue;r.querySelector('[data-p]').textContent=s.online?String(ni(s.pessoas)):'–';r.querySelector('[data-c]').textContent=s.online?String(ni(s.contributo)):'–';r.querySelector('.n small').textContent=s.estado==='ligado'?'a comunicar · '+idade(s.age_s):s.estado==='caiu'?'sem sinal':'por instalar'}const t=$('#stot');if(t)t.textContent=LIVE.people_total_est}}
 async function post(body){const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return{ok:r.ok&&j.ok,j,r}}
@@ -330,8 +476,11 @@ function drawCalibVals(){const F={radius_m:v=>nf(v,1)+' m',thr_dbm:v=>v+' dBm',p
 function setStt(t,c){const el=$('#cst');if(el){el.textContent=t;el.className='stt '+(c||'')}}
 async function saveCalib(){if(!TOKEN())return setStt('Não gravado: falta o token de administração (Definições).','no');if(!Object.keys(DRAFT).length)return setStt('Nada para gravar.','wa');
   const body={scope:SEL.scope,...(SEL.scope==='sensor'?{keys:SEL.keys}:{key:SEL.keys[0]}),...DRAFT};if(SEL.scope!=='sensor'){delete body.lat;delete body.lon}
-  setStt('a gravar…','wa');try{const{ok,j}=await post(body);if(!ok)return setStt('Não gravado: '+(j.texto||j.error||'erro'),'no');
-    const ids=selIds();DRAFT={};PROF=null;PEND={ids,t0:Date.now(),n:j.gravadas};await tick();drawCalib();pendCheck()}catch(e){setStt('Não gravado: sem rede','no')}}
+  const ids=selIds(),d=DRAFT,alvo=SEL.scope==='all'?'todos os sensores':SEL.scope==='group'?'o grupo '+SEL.keys[0]:'o sensor '+SEL.keys.map(k=>k.slice(-2)).join(', ');
+  const ok=await aplicar({titulo:'Gravar a calibração em '+alvo,texto:Object.keys(d).filter(k=>k!=='perfil').map(k=>k+' = '+d[k]).join(' · ')+(d.perfil?' · perfil por hora':''),fazer:()=>adm('/sensor',body),
+    verificar:r=>{const q=SEL.scope==='sensor'?['radius_m','thr_dbm','pct','mult','div','offset']:['radius_m','thr_dbm'];for(const id of ids){const x=r.live.sensors.find(z=>z.sensor_id===id);if(!x)continue;for(const k of q)if(d[k]!==undefined&&Math.abs(Number(x[k])-Number(d[k]))>0.011)return `${k} ficou ${x[k]} em ${id.slice(-2)}`}
+      if(d.mult_total!==undefined&&Math.abs(Number(r.live.mult_total)-Number(d.mult_total))>0.011)return 'o multiplicador do total ficou '+r.live.mult_total;return null}});
+  if(ok){DRAFT={};PROF=null;PEND={ids,t0:Date.now()};drawCalib();pendCheck()}else drawCalib()}
 function pendCheck(){if(!PEND||!LIVE)return;const S=LIVE.sensors.filter(s=>PEND.ids.includes(s.sensor_id));const on=S.filter(s=>s.online),ok=on.filter(s=>s.cfg_sincronizada===true);const pi=S.length-on.length;
   const sec=Math.round((Date.now()-PEND.t0)/1000);const extra=pi?` · ${pi} por instalar (aplica quando ligar)`:'';let t,c;
   if(!on.length){t=`Gravado ✓ (${S.length} sensor${S.length>1?'es':''}) · nenhum está ligado agora; aplica-se quando ligar`;c='ok';PEND=null}
@@ -340,15 +489,65 @@ function pendCheck(){if(!PEND||!LIVE)return;const S=LIVE.sensors.filter(s=>PEND.
   else{t=`Gravado ✓ · a aguardar a placa (${ok.length}/${on.length}) · ${sec} s${extra}`;c='wa'}
   setStt(t,c);const w=$('#wst');if(w&&SUB==='estado'&&c!=='wa'){}}
 // ---------- definições ----------
-function viewDef(){const pn=$('#pn'),has=!!TOKEN(),d=LIVE||{};const llm={gemini:'Google Gemini (gratuito)',openrouter:'OpenRouter (modelo gratuito primeiro)',dados:'Respostas calculadas diretamente dos dados'}[d.llm]||'–';
-  pn.innerHTML=head('Definições')+`<div class="pb"><div><h4 class="defsys" style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:8px">Conta</h4><div class="kv"><span>Tipo</span><b>${has?'Administração · pode mudar pesos e calibrar':'Visitante · só ver e perguntar'}</b></div>
-   <div style="display:flex;gap:8px;margin-top:10px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button class="btn2" id="to">Sair</button>':''}</div><div class="defsys" style="font-size:11px;color:var(--mu);margin-top:6px">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div></div>
-   <div><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:15px">APIs</b><div style="font-size:11.5px;color:var(--mu)">Arrasta para mudar a ordem · desliga o que não usas</div></div><span class="bdg" id="abdg">a testar…</span></div>
-   <div id="alist" style="display:flex;flex-direction:column;gap:6px;margin-top:9px"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--mu)"><span id="achain">Se falhar: …</span><button class="btn2" id="aoff" style="padding:5px 10px;font-size:11.5px">Desligar todos</button></div><div class="stt" id="ast"></div></div>
-   <div class="defsys" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button class="btn" onclick="pdf()">Relatório PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><a class="btn2" href="dados/palmela_fxyzt.json" download style="color:inherit;text-decoration:none">JSON</a></div></div>`;
+// ---------- Definições › Metaheurísticas ----------
+const getp=(o,p)=>p.reduce((a,k)=>a==null?undefined:a[k],o);
+const mkp=(p,v)=>p.reduceRight((a,k)=>({[k]:a}),v);
+const MR={
+ cobertura:{n:'Compensação espacial',d:'Se um sensor está em falta, o peso e a área passam aos vizinhos mais próximos, aos poucos. Os pesos continuam a somar 100 %.',tg:['cobertura','on'],it:[{p:['cobertura','cap'],l:'Limite de compensação',mn:1,mx:3,st:.1,f:v=>'×'+pc(nf(v,1))},{p:['cobertura','raio_max_m'],l:'Alcance máximo',mn:20,mx:400,st:10,f:v=>nf(v)+' m'}]},
+ permanencia:{n:'Permanência e reentrada',d:'Regra dos dados anónimos: cada pessoa fica cerca de 30 min e quem volta na mesma hora conta uma vez. Serve para os visitantes distintos do relatório.',it:[{p:['dwell_min'],l:'Permanência',mn:5,mx:120,st:1,f:v=>nf(v)+' min'},{p:['reentrada'],l:'Reentrada',mn:1,mx:2,st:.01,f:v=>'×'+pc(nf(v,2))}]},
+ regimes:{n:'Regimes',d:'Calmo, Crescimento, Pico e Pós-espetáculo, cada um com janelas e multiplicador. As janelas e os multiplicadores editam-se em Sensores › Smart.',tg:['regimes','on'],it:[],lnk:true},
+ antiqueda:{n:'Bloqueio anti-queda a zero',d:'Depois de uma leitura positiva, a contagem não cai a zero durante alguns segundos.',tg:['antiqueda','on'],it:[{p:['antiqueda','s'],l:'Duração',mn:1,mx:30,st:1,f:v=>nf(v)+' s'}]},
+ oscilacao:{n:'Limites de oscilação',d:'Variação máxima permitida em 20 s e em 1 minuto, para evitar saltos bruscos.',it:[{p:['lim20','pct'],l:'Máximo em 20 s',mn:5,mx:80,st:1,f:v=>nf(v)+' %',on:['lim20','on']},{p:['lim60','pct'],l:'Máximo em 1 min',mn:5,mx:100,st:1,f:v=>nf(v)+' %',on:['lim60','on']}]},
+ robusta:{n:'Médias robustas',d:'Mediana móvel e média aparada (winsorizada) para ignorar picos isolados.',it:[{p:['mediana_n'],l:'Mediana móvel',mn:1,mx:15,st:1,f:v=>nf(v)+' leituras'},{p:['aparada','pct'],l:'Média aparada',mn:0,mx:40,st:1,f:v=>nf(v)+' %',on:['aparada','on']}]},
+ alertas:{n:'Alertas e integridade',d:'Quais as falhas que geram alerta e entram nas verificações.',tgs:[['Falhas de comunicação',['alertas','lacunas']],['Sensor congelado',['alertas','congelado']],['Divergência entre contagem e total',['alertas','diverg']],['Rede fraca',['alertas','rede']]],it:[]}};
+let OMET=null,OPROP=null;
+const NMET={sa:'Recozimento simulado',tabu:'Pesquisa tabu',de:'Evolução diferencial'};
+async function metaMudar(patch,desc,texto){const ok=await aplicar({titulo:desc,texto:texto||'',fazer:()=>adm('/sensor',{meta:patch}),verificar:verMeta(patch)});if(DEFTAB==='meta')drawMeta();return ok}
+function drawMeta(){const box=$('#dbody');if(!box||!LIVE||!LIVE.meta)return;const M=LIVE.meta,adm_=!!TOKEN();OMET=OMET||M.metodo||'sa';
+  const lin=(LIVE.cobertura_linhas||[]);
+  box.innerHTML=`<div class="nota" style="margin-top:0">Arrasta pelos 6 pontos para mudar a prioridade das regras. Cada alteração pede confirmação e só fica «FEITA» depois de o servidor a confirmar.${adm_?'':' Entra em Definições › Conta para alterar.'}</div><div id="mlist" class="mlist">`+
+  (M.ordem||[]).filter(k=>MR[k]).map((k,i,all)=>{const r=MR[k];const on=r.tg?getp(M,r.tg):true;
+    const items=r.it.map((x,j)=>{const v=getp(M,x.p);const act=x.on?getp(M,x.on):true;return `<div class="ctl ${act?'':'off'}"><label><span>${x.l}${x.on?` <button type="button" class="tg sm ${act?'on':''}" data-mt="${k}|${j}" aria-label="ligar ou desligar ${x.l}"></button>`:''}</span><b class="tn" id="mv-${k}-${j}">${x.f(v)}</b></label><input type="range" data-ms="${k}|${j}" min="${x.mn}" max="${x.mx}" step="${x.st}" value="${v}" ${adm_?'':'disabled'}></div>`}).join('');
+    const tgs=(r.tgs||[]).map(([l,p],j)=>`<div class="tgl"><span>${l}</span><button type="button" class="tg ${getp(M,p)?'on':''}" data-ma="${k}|${j}" aria-label="ligar ou desligar ${l}"></button></div>`).join('');
+    const cobl=k==='cobertura'?`<div class="cobl">${lin.length?lin.map(x=>`<div>${esc(x.texto)}</div>`).join(''):'Todos os sensores instalados estão a comunicar.'}</div>`:'';
+    return `<div class="mr" data-id="${k}"><div class="mh"><span class="hd" aria-label="arrastar para mudar a prioridade">${GRIP}</span><b class="tn num">${i+1}</b><div class="nm">${r.n}<small>${r.d}</small></div><span class="setas"><button type="button" data-id="${k}" data-mv="-1" ${i===0?'disabled':''} aria-label="subir">↑</button><button type="button" data-id="${k}" data-mv="1" ${i===all.length-1?'disabled':''} aria-label="descer">↓</button></span>${r.tg?`<button type="button" class="tg ${on?'on':''}" data-mg="${k}" aria-label="ligar ou desligar ${r.n}"></button>`:'<span class="pill">sempre</span>'}</div>${items||tgs||r.lnk?`<div class="mb ${on?'':'off'}">${items}${tgs}${r.lnk?'<button type="button" class="btn2" id="m-smart">Abrir Smart Calibration</button>':''}${cobl}</div>`:''}</div>`}).join('')+`</div>
+  <div class="cal"><h4 class="h4" style="margin:0">Calibrar com os dados registados</h4><div class="nota" style="margin:0">Escolhe o método e carrega em Calibrar: corre mesmo nas últimas 24 h de leituras e mostra a proposta antes de aplicar. Não há contagem manual de referência, por isso mede suavidade, fidelidade, permanência e coerência entre sensores.</div>
+  <div class="chips">${Object.entries(NMET).map(([k,n])=>`<button type="button" class="chip ${k===OMET?'sel':''}" data-mm="${k}">${n}</button>`).join('')}</div>
+  <button type="button" class="btn" id="m-cal" ${adm_?'':'disabled'}>Calibrar</button><div id="m-res"></div></div>`;
+  if(OPROP)pintaProp();
+  $$('[data-ms]').forEach(i=>{const[k,j]=i.dataset.ms.split('|'),x=MR[k].it[+j];i.oninput=()=>{$('#mv-'+k+'-'+j).textContent=x.f(+i.value)};
+    i.onchange=()=>{const v=+i.value,ant=getp(M,x.p);metaMudar(mkp(x.p,v),`Mudar ${x.l.toLowerCase()} de ${x.f(ant)} para ${x.f(v)}`)}});
+  $$('[data-mt]').forEach(b=>b.onclick=()=>{const[k,j]=b.dataset.mt.split('|'),x=MR[k].it[+j],cur=getp(M,x.on);metaMudar(mkp(x.on,!cur),`${cur?'Desligar':'Ligar'}: ${x.l.toLowerCase()}`)});
+  $$('[data-mg]').forEach(b=>b.onclick=()=>{const k=b.dataset.mg,cur=getp(M,MR[k].tg);metaMudar(mkp(MR[k].tg,!cur),`${cur?'Desligar':'Ligar'}: ${MR[k].n.toLowerCase()}`,k==='cobertura'?'Sem compensação, o total só usa os sensores ligados e os seus próprios pesos.':'')});
+  $$('[data-ma]').forEach(b=>b.onclick=()=>{const[k,j]=b.dataset.ma.split('|'),[l,p]=MR[k].tgs[+j],cur=getp(M,p);metaMudar(mkp(p,!cur),`${cur?'Desligar':'Ligar'} o alerta: ${l.toLowerCase()}`)});
+  const sm=$('#m-smart');if(sm)sm.onclick=()=>{SUB='smart';openView('sensores')};
+  sortable($('#mlist'),'.mr',o=>metaMudar({ordem:o},'Mudar a prioridade das regras','Nova ordem: '+o.map(k=>MR[k].n).join(' → ')));
+  $$('[data-mm]').forEach(c=>c.onclick=()=>{OMET=c.dataset.mm;$$('[data-mm]').forEach(x=>x.classList.toggle('sel',x===c))});
+  $('#m-cal').onclick=calibrarMeta}
+async function calibrarMeta(){const bt=$('#m-cal'),res=$('#m-res');if(!TOKEN()){res.innerHTML='<div class="stt no">Entra em Definições › Conta primeiro.</div>';return}
+  bt.disabled=true;OPROP=null;res.innerHTML=`<div class="stt wa">A correr ${NMET[OMET]} nos dados gravados…</div>`;
+  try{const r=await adm('/otimizar',{metodo:OMET});if(!r.ok){res.innerHTML=`<div class="stt no">Não foi possível calibrar: ${esc(tx(r.motivo||'erro'))}</div>`;bt.disabled=false;return}OPROP=r.j}catch(e){res.innerHTML='<div class="stt no">Sem rede.</div>'}
+  bt.disabled=false;pintaProp()}
+const PL={dwell_min:['Permanência',v=>nf(v)+' min'],reentrada:['Reentrada',v=>'×'+pc(nf(v,2))],mediana_n:['Mediana móvel',v=>nf(v)+' leituras'],aparada_pct:['Média aparada',v=>nf(v)+' %'],lim60_pct:['Máximo em 1 min',v=>nf(v)+' %']};
+function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=Object.keys(PL);
+  res.innerHTML=`<div class="prop"><b>Proposta · ${esc(d.metodo_nome||NMET[d.metodo]||'')}</b><div class="tr th" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)"><span>Parâmetro</span><span>Agora</span><span>Proposta</span></div>`+ks.map(k=>`<div class="tr" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)"><span>${PL[k][0]}</span><span class="tn">${PL[k][1](d.atual[k])}</span><b class="tn ${d.atual[k]!==d.proposta[k]?'ok':''}">${PL[k][1](d.proposta[k])}</b></div>`).join('')+`<div class="ln">Pontuação do objetivo (menor é melhor): <b class="tn">${pc(nf(d.J_atual,3))}</b> → <b class="tn">${pc(nf(d.J_proposta,3))}</b> · ${d.avaliacoes} avaliações em ${d.ms} ms · ${d.minutos_usados} minutos de ${d.sensores_usados} sensor(es)</div><div class="nota" style="margin:0">${esc(tx(d.aviso||''))}</div><div class="fwb"><button type="button" class="btn" id="m-ap">Aplicar proposta</button><button type="button" class="btn2" id="m-ds">Descartar</button></div></div>`;
+  $('#m-ds').onclick=()=>{OPROP=null;res.innerHTML=''};
+  $('#m-ap').onclick=async()=>{const p=d.proposta,patch={dwell_min:p.dwell_min,reentrada:p.reentrada,mediana_n:p.mediana_n,aparada:{pct:p.aparada_pct},lim60:{pct:p.lim60_pct},metodo:d.metodo};
+    const ok=await aplicar({titulo:`Aplicar a proposta de ${d.metodo_nome||NMET[d.metodo]}`,texto:ks.filter(k=>d.atual[k]!==p[k]).map(k=>`${PL[k][0]}: ${PL[k][1](d.atual[k])} → ${PL[k][1](p[k])}`).join('\n')||'Sem diferenças face ao que já está.',fazer:()=>adm('/sensor',{meta:patch}),verificar:verMeta(patch)});if(ok)OPROP=null;if(DEFTAB==='meta')drawMeta()}}
+// ---------- Definições (Conta · APIs · Metaheurísticas) ----------
+let DEFTAB=null;
+function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
+  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${[['conta','Conta'],['apis','APIs'],['meta','Metaheurísticas']].map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
+  $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
+  if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else drawMeta()}
+function drawConta(){const has=!!TOKEN(),d=LIVE||{};const llm={gemini:'Google Gemini (gratuito)',openrouter:'OpenRouter (modelo gratuito primeiro)',dados:'Respostas calculadas diretamente dos dados'}[d.llm]||'–';
+  $('#dbody').innerHTML=`<div class="kv2"><span>Tipo</span><b>${has?'Administração · pode mudar pesos, regras e calibrar':'Visitante · só ver e perguntar'}</b><span>Assistente</span><b>${esc(llm)}</b><span>Versão</span><b>${esc(BUILD)}</b></div>
+   <div style="display:flex;gap:8px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button type="button" class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button type="button" class="btn2" id="to">Sair</button>':''}</div><div class="nota" style="margin:0">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div>
+   <div class="fwb"><button type="button" class="btn" onclick="pdf()">Relatório PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><a class="btn2" href="dados/palmela_fxyzt.json" download style="color:inherit;text-decoration:none">JSON</a></div>`;
   $('#ts').onclick=async()=>{const v=$('#tok').value.trim();if(!v)return;const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':v},body:JSON.stringify({scope:'validar'})}).catch(()=>null);
-    const j=r?await r.json().catch(()=>({})):{};if(r&&r.status===401){$('#tst').className='stt no';$('#tst').textContent='Token inválido: não gravado.';return}localStorage.setItem('palmela_admin',v);viewDef();$('#tst').className='stt ok';$('#tst').textContent='Token aceite e guardado neste dispositivo ✓'};
-  const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');viewDef()};loadApis()}
+    if(r&&r.status===401){$('#tst').className='stt no';$('#tst').textContent='Token inválido: não gravado.';return}localStorage.setItem('palmela_admin',v);DEFTAB='apis';viewDef()};
+  const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');DEFTAB='conta';viewDef()}}
+function drawApisTab(){$('#dbody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="font-size:15px">APIs</b><div class="nota" style="margin:0">Arrasta para mudar a ordem · desliga o que não usas</div></div><span class="bdg" id="abdg">a testar…</span></div><div id="alist" style="display:flex;flex-direction:column;gap:6px"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--mu)"><span id="achain">Se falhar: …</span><button type="button" class="btn2" id="aoff" style="padding:5px 10px;font-size:11.5px">Desligar todos</button></div><div class="stt" id="ast"></div>`;loadApis()}
 
 // ---------- APIs (estado real testado no servidor; chaves nunca chegam ao browser) ----------
 const LOGO={gemini:['G','#4285f4'],openrouter:['OR','#6467f2'],openai:['AI','#10a37f'],xai:['X','#222'],anthropic:['C','#d97757']};
@@ -362,7 +561,13 @@ function drawApis(){const L=$('#alist');if(!L)return;if(!APIS){L.innerHTML='<div
     return `<div class="ar" draggable="true" data-id="${a.id}"><span class="hd">${GRIP}</span><b class="tn num">${i+1}</b><span class="lo" style="background:${c}">${l}</span><div class="nm">${esc(a.nome)}<small><span class="dot ${cls}" style="width:6px;height:6px;margin-right:5px;vertical-align:1px"></span>${esc(a.texto)}</small></div><span class="setas"><button data-up="${a.id}" ${i===0?'disabled':''} aria-label="subir">↑</button><button data-dn="${a.id}" ${i===lista.length-1?'disabled':''} aria-label="descer">↓</button></span><button class="btn2" style="padding:5px 9px;font-size:11.5px" data-k="${a.id}"><span class="lt">${a.estado==='sem_chave'?'Adicionar ':'Mudar '}</span>chave</button><button class="tg ${a.ativo?'on':''}" data-t="${a.id}" aria-label="ligar/desligar ${esc(a.nome)}"></button></div>`}).join('');
   $('#achain').textContent='Se falhar: '+(APIS.cadeia||[...lig.map(a=>a.nome),'resposta a partir dos dados']).join(' → ');
   const msg=(t,c)=>{$('#ast').textContent=t;$('#ast').className='stt '+(c||'')};
-  const send=async body=>{if(!TOKEN())return msg('Não gravado: entra primeiro com o token de administração.','no');msg('a gravar…','wa');try{const r=await fetch(API+'/apis',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json();if(!r.ok||!j.ok)return msg(j.texto||'Não gravado','no');msg((j.texto||'gravado')+' ✓','ok');await loadApis()}catch(e){msg('Não gravado: sem rede','no')}};
+  const send=async body=>{if(!TOKEN())return msg('Não gravado: entra primeiro com o token de administração.','no');
+    const nm=id=>(lista.find(x=>x.id===id)||{}).nome||id;let titulo,texto='';
+    if(body.ordem){titulo='Mudar a ordem das APIs';texto='Nova ordem: '+body.ordem.map(nm).join(' → ')}else if(body.desligar_todos){titulo='Desligar todas as APIs';texto='O assistente passa a responder só a partir dos dados.'}else if(body.chave){titulo='Gravar a chave de '+nm(body.provider);texto='A chave fica só no servidor e nunca volta a aparecer.'}else titulo=(body.ativo?'Ligar ':'Desligar ')+nm(body.provider);
+    const ok=await aplicar({titulo,texto,fazer:()=>adm('/apis',body),verificar:async()=>{const a=await jget('/apis');APIS=a;const Lx=a.lista||[];
+      if(body.ordem){const o=Lx.slice().sort((x,y)=>x.ordem-y.ordem).map(x=>x.id).filter(id=>body.ordem.includes(id));return JSON.stringify(o)===JSON.stringify(body.ordem)?null:'o servidor ficou com outra ordem'}
+      if(body.desligar_todos)return Lx.some(x=>x.ativo)?'ainda há APIs ligadas':null;const q=Lx.find(x=>x.id===body.provider);if(body.chave)return q&&q.estado!=='sem_chave'?null:'a chave não ficou gravada';return q&&q.ativo===body.ativo?null:'o servidor ficou com outro estado'}});
+    msg('','');drawApis()};
   const ids=()=>[...$$('.ar')].map(x=>x.dataset.id);
   const mover=(id,alvo)=>{const o=ids(),i=o.indexOf(id);if(i<0||alvo<0||alvo>=o.length||i===alvo)return;o.splice(i,1);o.splice(alvo,0,id);send({ordem:o})};
   const pos=id=>ids().indexOf(id);
@@ -377,7 +582,7 @@ function drawApis(){const L=$('#alist');if(!L)return;if(!APIS){L.innerHTML='<div
   $$('[data-t]').forEach(b=>b.onclick=()=>{const a=lista.find(x=>x.id===b.dataset.t);if(a.estado==='sem_chave')return msg('Falta a chave de '+a.nome+': adiciona-a primeiro.','no');if(a.estado!=='ligada'&&a.estado!=='erro')return msg('A chave de '+a.nome+' foi recusada pelo fornecedor: muda-a primeiro.','no');send({provider:a.id,ativo:!a.ativo})});
   $$('[data-k]').forEach(b=>b.onclick=()=>{if(!TOKEN())return msg('Não gravado: entra primeiro com o token de administração.','no');const k=prompt('Chave de '+(lista.find(x=>x.id===b.dataset.k)||{}).nome+' (fica só no servidor e nunca volta a aparecer):');if(k&&k.trim())send({provider:b.dataset.k,chave:k.trim()})});
   $('#aoff').onclick=()=>send({desligar_todos:true})}
-function viewChat(){const pn=$('#pn');pn.innerHTML=head('<span class="av">'+LEAF_SVG+'</span>Assistente Planta','Pergunta o que quiseres sobre o recinto.')+`<div class="pb"><div id="msgs">${MSG.length?'':'<div class="m b">Pergunta o que quiseres sobre o recinto.</div>'}</div><div class="sug">${['Quantas pessoas agora?','Pessoas por hora hoje','Quantas pessoas às 10h?','Que sensores estão a comunicar?'].map(s=>`<button type="button" class="chip" data-ask="${s.replace(/"/g,'&quot;')}">${s}</button>`).join('')}</div><button type="button" class="btn2" id="chat-clear" style="align-self:flex-start">Apagar conversa</button></div>`;
+function viewChat(){const pn=$('#pn');pn.innerHTML=head('<span class="av">'+LEAF_SVG+'</span>Assistente Planta','Pergunta o que quiseres sobre o recinto.')+`<div class="pb"><div id="msgs">${MSG.length?'':'<div class="m b">Pergunta o que quiseres sobre o recinto.</div>'}</div><div class="sug">${['Quantas pessoas agora?','Resumo do relatório','Estado dos sensores','Quantas pessoas às 10h?'].map(s=>`<button type="button" class="chip" data-ask="${s.replace(/"/g,'&quot;')}">${s}</button>`).join('')}</div><button type="button" class="btn2" id="chat-clear" style="align-self:flex-start">Apagar conversa</button></div>`;
   const b=$('#msgs');for(const m of MSG.slice(-8)){const d=document.createElement('div');d.className='m '+m.w;d.textContent=m.t;if(m.e){const e=document.createElement('em');e.textContent=m.e;d.appendChild(e)}b.appendChild(d)}}
 async function ask(q){q=String(q||'').trim();if(!q)return;MSG.push({w:'u',t:q});openView('chat');const tmp={w:'b',t:'…'};MSG.push(tmp);viewChat();
   const hist=MSG.filter(m=>m&&m.t&&m.t!=='…'&&m!==tmp).slice(-6).map(m=>({papel:m.w==='u'?'user':'assistente',texto:String(m.t).slice(0,500)}));
@@ -386,43 +591,71 @@ async function ask(q){q=String(q||'').trim();if(!q)return;MSG.push({w:'u',t:q});
     for(const a of j.actions||[])if(a.type==='show_sensor'){const s=LIVE?.sensors.find(x=>x.sensor_id===a.id);if(s?.lat&&map)map.flyTo({center:[s.lon,s.lat],zoom:19.2})}}
   catch(e){tmp.t='Não consegui falar com o assistente (sem rede). / Could not reach the assistant.'}
   saveMsg();viewChat()}
-// ---------- relatório PDF (gerado no navegador com os dados reais) ----------
+// ---------- relatório PDF histórico (gerado no navegador com os dados reais do servidor) ----------
 function loadJs(src){return new Promise((ok,ko)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function pdf(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')}catch(e){alert('Não foi possível gerar o PDF (sem rede).');return}
-  const L=LIVE;const hoje=dLx(Date.now());const a=new Date(hoje+'T00:00:00Z');
-  const [hr,dy,cm]=await Promise.all([fetch(API+`/distil?gran=hour&desde=${a.toISOString()}`).then(r=>r.json()).catch(()=>({total:[]})),fetch(API+'/distil?gran=day&h=960').then(r=>r.json()).catch(()=>({total:[]})),fetch(API+'/comms').then(r=>r.json()).catch(()=>null)]);
-  const T=s=>String(s??'–').replace(/Σ/g,'soma').replace(/[—–]/g,'-').replace(/×/g,'x').replace(/÷/g,'/').replace(/[^\x00-\xff]/g,'');
-  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});let y=16;const L0=16;
-  try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='planta_logo.png'});if(img){doc.addImage(img,'PNG',L0,8,28,22);y=34}}catch(e){}
-  const h1=t=>{doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(40,53,28);doc.text(T(t),L0+ (y>30?0:0),y);doc.setTextColor(0);y+=8};
-  const h2=t=>{if(y>262){doc.addPage();y=18}y+=3;doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(97,128,92);doc.text(T(t),L0,y);doc.setTextColor(0);y+=6};
-  const p=(t,sz=9.5)=>{doc.setFont('helvetica','normal');doc.setFontSize(sz);for(const ln of doc.splitTextToSize(T(t),178)){if(y>282){doc.addPage();y=18}doc.text(ln,L0,y);y+=4.6}};
-  const row=(cols,w,b)=>{if(y>282){doc.addPage();y=18}doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(8.5);let x=L0;cols.forEach((c,i)=>{doc.text(T(c),x,y);x+=w[i]});y+=4.6};
-  const nowN=L.people_faixa||String(ni(L.people_total_est));
-  h1('Viva o Natal - Palmela 2026');
-  p('Planta Smart Homes - relatorio gerado a '+new Date().toLocaleString('pt-PT',TZ)+' (hora de Lisboa). So dados reais; horas sem leituras ficam vazias. Numeros inteiros.',9);
-  h2('Quantas pessoas ha agora');
-  p('Neste momento ha '+nowN+' pessoas no recinto. '+(L.smart&&L.smart.on?('Regime em vigor: '+L.smart.nome+'. '):'')+'Sensores a comunicar: '+L.sensors.filter(s=>s.online).length+' de '+L.sensors.length+'.');
-  const onde=L.sensors.filter(s=>s.online&&s.pessoas>0).map(s=>ni(s.contributo)+' no '+(s.zona||s.sensor_id));
-  if(onde.length)p('Onde: '+onde.join(', ')+'.');
-  h2('Pessoas por hora - hoje ('+dm(Date.now())+')');
-  const byH={};for(const x of hr.total||[])byH[+new Date(x.t).toLocaleString('en-GB',{...TZ,hour:'numeric',hour12:false})%24]=x;
-  const mx=Math.max(1,...Object.values(byH).map(x=>x.pessoas));const cy=y+30;doc.setFontSize(7);
-  for(let h=0;h<24;h++){const x=L0+h*7.4;const r=byH[h];if(r){const hh=r.pessoas/mx*26;doc.setFillColor(106,141,85);doc.rect(x,cy-hh,5.6,hh,'F');doc.setTextColor(40,53,28);doc.text(String(ni(r.pessoas)),x+2.8,cy-hh-1,{align:'center'})}else{doc.setDrawColor(200);doc.line(x,cy,x+5.6,cy)}doc.setTextColor(120);doc.text(String(h).padStart(2,'0'),x+2.8,cy+3.5,{align:'center'})}
-  y=cy+8;doc.setTextColor(0);
-  p(Object.keys(byH).length?Object.entries(byH).sort((a,b)=>+a[0]-b[0]).map(([h,r])=>`${String(h).padStart(2,'0')}:00 - ${r.faixa||ni(r.pessoas)} pessoas (${r.sensores} sensor${r.sensores>1?'es':''})`).join(' | '):'Sem leituras hoje.',8.5);
-  h2('Ao longo dos dias');
-  p((dy.total||[]).length?(dy.total||[]).map(d=>`${dm(d.t)}: ${d.faixa||ni(d.pessoas)} pessoas`).join(' | '):'Sem dias com dados.',8.5);
-  h2('Sensores');row(['Sensor','Zona','Estado','Pessoas','Peso','Conta','Raio','Limiar','Ultimo contacto','Rede'],[16,40,20,14,12,12,12,14,26,22],1);
-  for(const s of L.sensors)row([s.sensor_id,s.zona||s.grupo,s.estado==='ligado'?'ligado':s.estado==='caiu'?'sem sinal':'por instalar',s.online?String(ni(s.pessoas)):'-',(s.peso_pct!=null?String(s.peso_pct)+' %':Math.round((Number(s.peso)||0)*100)+' %'),s.online?String(ni(s.contributo)):'-',String(ni(s.radius_m))+' m',s.thr_dbm+' dBm',s.last_ts?dm(s.last_ts)+' '+hm(s.last_ts):'nunca',s.last?.rede||'-'],[16,40,20,14,12,12,12,14,26,22]);
-  h2('Calibracao em vigor');row(['Sensor','Raio','Limiar','Offset','Peso','Versao','Placa aplicou'],[22,18,20,16,14,24,30],1);
-  for(const s of L.sensors)row([s.sensor_id,String(ni(s.radius_m))+' m',s.thr_dbm+' dBm',String(ni(s.offset)),(s.peso_pct!=null?String(s.peso_pct)+' %':Math.round((Number(s.peso)||0)*100)+' %'),'v'+s.cfg_ver,s.online?(s.cfg_sincronizada?'sim':'ainda nao'):'-'],[22,18,20,16,14,24,30]);
-  if(L.smart){h2('Smart Calibration');p(L.smart.on?('Ligada. Regime agora: '+(L.smart.nome||'-')+'. Multiplicador: '+String(L.smart.mult).replace('.',',')+'. Transicao em '+(L.smart.ramp_min||10)+' min, media '+(L.smart.media_min||5)+' min.'):'Desligada: valem os pesos manuais.');}
-  h2('Comunicacao nas ultimas 24 h');for(const c of cm?.sensores||[])p(`${c.sensor_id}: ${c.minutos_com_dados_24h} min com dados (${ni(c.cobertura_24h)} %)${c.falhas_24h?.length?' - falhas: '+c.falhas_24h.map(f=>hm(f.de)+'-'+hm(f.ate)).join(', '):''}`,8.5);
-  h2('Alertas');p(L.alertas.length?L.alertas.map(a=>'- '+a.texto).join('\n'):'Sem alertas.');
-  doc.save(`palmela_relatorio_${hoje}.pdf`)}
+  let rel,chk,live;try{[rel,chk,live]=await Promise.all([jget('/relatorio?f=1'),jget('/checks?site='+BUILD),jget('/live')])}catch(e){alert('Não foi possível ler os dados do servidor para o PDF.');return}
+  REL=rel;CHK=chk;LIVE=live;
+  const dias=rel.dias||[],mins={};
+  for(const d of dias.slice(-2)){try{const a=new Date(d.dia+'T00:00:00Z'),z=new Date(Math.min(a.getTime()+864e5,Date.now()));mins[d.dia]=(await jget(`/distil?gran=minute&desde=${a.toISOString()}&ate=${z.toISOString()}`)).total||[]}catch(e){mins[d.dia]=null}}
+  const T=s=>tx(s).replace(/Σ/g,'soma').replace(/[—–‑]/g,'-').replace(/≈/g,'~').replace(/→/g,'->').replace(/✓/g,'ok').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xff]/g,'');
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const L0=16,W=178;let y=16;
+  const need=h=>{if(y+h>283){doc.addPage();y=18}};
+  const col=(r,g,b)=>doc.setTextColor(r,g,b);
+  const h2=t=>{need(16);y+=4;doc.setFont('helvetica','bold');doc.setFontSize(12);col(97,128,92);doc.text(T(t),L0,y);doc.setDrawColor(200,214,196);doc.line(L0,y+1.6,L0+W,y+1.6);col(0,0,0);y+=7};
+  const p=(t,sz=9.5,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);for(const ln of doc.splitTextToSize(T(t),W)){need(5);doc.text(ln,L0,y);y+=sz*0.5}y+=1.2};
+  const sum=a=>a.reduce((x,z)=>x+z,0);
+  const table=(head,rows,w)=>{const fs=8.2;const draw=(cols,bold,fill)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(fs);const cells=cols.map((c,i)=>doc.splitTextToSize(T(c),w[i]-2));const hgt=Math.max(...cells.map(c=>c.length))*3.9+2;need(hgt+1);
+      if(fill){doc.setFillColor(...fill);doc.rect(L0,y-3.5,sum(w),hgt,'F')}let x=L0;cells.forEach((c,i)=>{doc.text(c,x+1,y);x+=w[i]});y+=hgt;doc.setDrawColor(230,236,228);doc.line(L0,y-3.5,L0+sum(w),y-3.5)};
+    draw(head,true,[232,240,228]);rows.forEach(r=>draw(r,false));y+=2};
+  // capa
+  doc.setDrawColor(210,214,208);doc.setFillColor(255,255,255);doc.roundedRect(L0,y-4,34,28,3,3,'FD');
+  try{const img=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='planta_logo.png'});if(img)doc.addImage(img,'PNG',L0+2,y-2,30,24.5)}catch(e){}
+  doc.setFont('helvetica','bold');doc.setFontSize(19);col(40,53,28);doc.text('Relatório do evento',L0+42,y+6);doc.setFontSize(13);col(97,128,92);doc.text('Viva o Natal · Palmela 2026 · Largo de São João',L0+42,y+13);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);col(110,120,114);doc.text(T('Planta Smart Homes · gerado a '+new Date().toLocaleString('pt-PT',TZ)+' (hora de Lisboa) · só dados reais'),L0+42,y+19.5);col(0,0,0);y+=32;
+  const vc=chk.veredicto==='tudo_forte'?[61,160,110]:chk.veredicto==='atencao'?[214,150,40]:[205,80,80];doc.setFillColor(...vc);doc.roundedRect(L0,y-4.5,W,9,2,2,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);col(255,255,255);doc.text(T(verdictoTxt(chk)+' · '+(chk.resumo||'')),L0+3,y+1.2);col(0,0,0);y+=11;
+  const g=rel.geral||{};
+  doc.setFont('helvetica','bold');doc.setFontSize(11);col(40,53,28);
+  const kp=[['Visitantes distintos',g.visitantes!=null?'~ '+ni(g.visitantes):'-'],['Presença média',g.presenca_media!=null?ni(g.presenca_media)+' pessoas':'-'],['Pico',g.pico?ni(g.pico.pessoas)+' · '+g.pico.dia+' '+hh2(g.pico.hora):'-'],['Dias / horas com dados',(g.dias||0)+' / '+(g.horas_com_dados||0)]];
+  const kw=W/4;kp.forEach((k,i)=>{doc.setFillColor(243,247,241);doc.roundedRect(L0+i*kw,y-4,kw-2,15,2,2,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);col(40,53,28);doc.text(T(k[1]),L0+i*kw+2,y+2.5);doc.setFont('helvetica','normal');doc.setFontSize(7.5);col(110,120,114);doc.text(T(k[0]),L0+i*kw+2,y+8)});col(0,0,0);y+=17;
+  h2('Resumo');for(const n of rel.narrativa||[])p('• '+n);
+  p('Critério: '+(g.criterio||''),8.2);
+  h2('Total geral e por dia');p(`Desde o início do evento: cerca de ${g.visitantes!=null?ni(g.visitantes):'-'} visitantes distintos, com presença média de ${g.presenca_media!=null?ni(g.presenca_media):'-'} pessoas e pico de ${g.pico?ni(g.pico.pessoas):'-'}.`);
+  table(['Dia','Média','Pico (hora)','Visitantes ~','Horas com dados'],dias.map(d=>[d.rotulo,String(ni(d.media)),ni(d.pico)+' às '+hh2(d.hora_pico),String(ni(d.visitantes)),String(d.horas_com_dados)]),[28,30,42,38,40]);
+  if(!dias.length)p('Ainda sem dias com dados.');
+  h2('Por hora');
+  for(const d of dias.slice(-4)){const hs=(rel.horas||[]).filter(h=>h.dia===d.dia);need(52);p(d.rotulo,9.5,true);
+    const mx=Math.max(1,...hs.map(h=>h.pessoas)),by={};hs.forEach(h=>by[h.h]=h);const base=y+30;doc.setFontSize(7);
+    for(let h=0;h<24;h++){const x=L0+h*7.4,r=by[h];if(r){const hh=r.pessoas/mx*24;doc.setFillColor(106,141,85);doc.rect(x,base-hh,5.6,hh,'F');col(40,53,28);doc.text(String(ni(r.pessoas)),x+2.8,base-hh-1,{align:'center'})}else{doc.setDrawColor(205);doc.line(x,base,x+5.6,base)}col(120,120,120);doc.text(String(h).padStart(2,'0'),x+2.8,base+3.6,{align:'center'})}
+    col(0,0,0);y=base+8;
+    table(['Hora','Pessoas','Visitantes ~','Zona com mais presença'],hs.map(h=>[hh2(h.h),String(ni(h.pessoas)),String(ni(h.visitantes)),h.zona?h.zona.nome:'-']),[22,30,36,90])}
+  if(!dias.length)p('Sem registos por hora.');
+  h2('Minuto a minuto e janelas relevantes');
+  for(const m of (rel.minutos||[])){p(m.rotulo+' · '+m.minutos_com_dados+' minutos com dados',9.5,true);
+    const l=[];if(m.pico)l.push(`pico às ${m.pico.hora} (${ni(m.pico.pessoas)} pessoas)`);if(m.subida)l.push(`maior subida ${m.subida.de}-${m.subida.ate} (${ni(m.subida.de_p)} -> ${ni(m.subida.para_p)})`);if(m.queda)l.push(`maior queda ${m.queda.de}-${m.queda.ate} (${ni(m.queda.de_p)} -> ${ni(m.queda.para_p)})`);(m.lacunas||[]).forEach(z=>l.push(`sem registos ${hm(z.de)}-${hm(z.ate)} (${z.min} min)`));
+    p(l.length?l.join('; ')+'.':'Sem variações relevantes.',8.8);
+    const R=mins[m.dia];if(R&&R.length){doc.setFont('courier','normal');doc.setFontSize(7.4);const per=6,cw=W/per;for(let i=0;i<R.length;i+=per){need(4);R.slice(i,i+per).forEach((r,k)=>doc.text(`${hm(r.t)} ${String(ni(r.pessoas)).padStart(3,' ')}`,L0+k*cw,y));y+=3.5}y+=2;doc.setFont('helvetica','normal')}
+    else p('(minuto a minuto indisponível agora)',8)}
+  h2('Por espetáculo (programa oficial)');
+  const sh=(rel.espetaculos||[]);
+  if(sh.length){table(['Espetáculo','Horário','Média','Pico','Fonte'],sh.map(s=>[s.titulo,dm(s.inicio)+' '+hm(s.inicio)+'-'+hm(s.fim),s.pessoas_media!=null?String(ni(s.pessoas_media)):'sem registos',s.pessoas_pico!=null?String(ni(s.pessoas_pico)):'-',(s.fonte||'programa oficial')]),[66,34,20,16,42]);p('Só espetáculos do programa oficial guardado. Horas sem espetáculo ficam «sem espetáculo registado».',8.2)}else p('Sem espetáculo registado.');
+  h2('Por zona e sensor');
+  table(['Sensor','Zona','Estado','Média','Pico','Peso'],(rel.zonas||[]).map(z=>[z.id.slice(-2),z.zona,estLbl(z.estado),z.media!=null?String(ni(z.media)):'-',z.pico?String(ni(z.pico.pessoas)):'-',(z.peso_pct??0)+' %']),[16,70,28,20,20,24]);
+  p('Zonas sem sensor ativo não são estimadas; a compensação pelos vizinhos só afeta o total, nunca inventa valores por zona.',8.2);
+  h2('Estado dos sensores e calibração');
+  const cal=Object.fromEntries((chk.calibracao||[]).map(x=>[x.id,x]));
+  table(['Sensor','Estado','Rede / último contacto','Calibração em vigor'],(chk.sensores||[]).map(s=>{const k=cal[s.id]||{};return [s.id.slice(-2)+' '+(s.zona||''),s.estado==='ligado'?'ativo':s.estado==='caiu'?'sem sinal':'por instalar',s.estado==='ligado'?(s.rede||'-')+(s.rssi_dbm!=null?' '+s.rssi_dbm+' dBm':'')+' · fw '+(s.fw||'-')+' · '+idade(s.idade_s):'sem comunicação'+(s.ultimo?' · '+hrel(s.ultimo):''),`raio ${nf(k.raio_m,1)} m, limiar ${k.limiar_dbm} dBm, fator x${pc(nf(k.fator,2))}, offset ${nf(k.offset,1)}, peso ${k.peso_pct??0} %, v${k.versao}`]}),[34,22,52,70]);
+  for(const c of chk.cobertura_linhas||[])p('Cobertura: '+c.texto,8.6);
+  const hist=(chk.historico||[]).slice().sort((a,b)=>Date.parse(b.t)-Date.parse(a.t)).slice(0,15);
+  p('Calibrações e alterações registadas',9.5,true);if(hist.length)table(['Quando','O quê'],hist.map(h=>[hrel(h.t),h.texto]),[34,144]);else p('Sem alterações registadas desde que o registo foi ligado.',8.6);
+  h2('Verificações');
+  table(['Estado','Verificação','Resultado'],(chk.verificacoes||[]).map(v=>[v.estado==='ok'?'OK':v.estado==='atencao'?'AVISO':v.estado==='aviso'?'AVISO':'ERRO',v.nome,v.texto]),[18,56,104]);
+  if((chk.recomendacoes||[]).length){p('Recomendações',9.5,true);for(const r of chk.recomendacoes)p('• '+(r.texto||r),8.8)}
+  h2('Agora (nota breve)');p(`Neste momento: ${live.people_faixa||live.people_total_est} pessoas no recinto; ${live.sensors.filter(s=>s.online).length} de ${live.sensors.length} sensores a comunicar.`,9);
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);col(130,138,133);doc.text(T('Planta Smart Homes · Viva o Natal Palmela 2026 · relatório histórico'),L0,291);doc.text(`${i} / ${n}`,L0+W,291,{align:'right'})}
+  doc.save(`palmela_relatorio_${dLx(Date.now())}.pdf`)}
 
-const h0=location.hash.slice(1);if(['hora','sensores','definicoes','chat'].includes(h0))setTimeout(()=>openView(h0),700);
+const h0=location.hash.slice(1).replace('hora','relatorio');if(['relatorio','sensores','definicoes','chat'].includes(h0))setTimeout(()=>openView(h0),700);
 </script>
 </body>
 </html>
