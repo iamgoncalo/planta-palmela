@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600&display=swap">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205-c4">
-<link rel="apple-touch-icon" href="planta_folha.png?v=20261205-c4">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205-c5">
+<link rel="apple-touch-icon" href="planta_folha.png?v=20261205-c5">
 <title>Viva o Natal · Palmela — Planta Smart Homes</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -198,7 +198,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 260 110" aria-hidden="true"><g fill="#6a8d55">\n<path d="M279.54,94.14c-14.24,1.61-32.14,13.38-53.52,12.37-11.890-.54-23.62-3.76-34.45-9.6-1-.54-1.99-1.1-2.97-1.67.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1.92-.62,1.83-1.210,2.77-1.77,11.43-7.11,24.2-11.05,37.02-11.65,20.87-.96,36.82,11.79,50.35,12.77.14,0,.14.14.02.16Z"/>\n<path d="M188.42,131.65h-3.96l-.32-2.03c-.02-.06-.02-.1-.04-.16-1.04-4.58-2.33-8.42-3.9-11.65-7.93-16.450-22.15-16.83-37.04-17.21-20.65-.52-41.98-1.06-41.79-48.12v-1.57l1.61-.1c1.99-.14,4.48-.18,6.69-.08,35.33,1.63,59.15,24.84,70.92,52.12.24.52.46,1.06.66,1.59,1.79,4.26,3.270,8.64,4.42,13.03.06.6.16,1.21.28,1.83.34,2.13,2.19,10.08,2.39,11.71.02.22.06.42.08.64Z"/>\n<path d="M193.48,92.17s.06-.02.08-.04c3.7-1.73,7.49-2.01,9.98,1.06,0,0-6.28,7.61-11.97,3.72-4.16-2.84-8.38,9.36-5.64,20.59.14.59,2.38,13.74,2.36,13.86l-3.86-.94c-.04.18-.06-.2-.18-.54-.02-.12-.06-.26-.14-.44-1.04-4.58-2.33-8.42-3.9-11.65-.8-4.48-.66-9.12,1.06-13.36.42-1.06.94-2.09,1.55-3.09,1.13-1.81,3.27-4.12,5.79-6.11.22-.16.44-.34.66-.5.04-.04.08-.06.12-.1"/>\n</g></svg>';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261205-c4';
+const BUILD='20261205-c5';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
@@ -618,7 +618,7 @@ async function pdf(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/
   doc.setFont('helvetica','bold');doc.setFontSize(11);col(40,53,28);
   const kp=[['Visitantes distintos',g.visitantes!=null?'~ '+ni(g.visitantes):'-'],['Presença média',g.presenca_media!=null?ni(g.presenca_media)+' pessoas':'-'],['Pico',g.pico?ni(g.pico.pessoas)+' · '+g.pico.dia+' '+hh2(g.pico.hora):'-'],['Dias / horas com dados',(g.dias||0)+' / '+(g.horas_com_dados||0)]];
   const kw=W/4;kp.forEach((k,i)=>{doc.setFillColor(243,247,241);doc.roundedRect(L0+i*kw,y-4,kw-2,15,2,2,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);col(40,53,28);doc.text(T(k[1]),L0+i*kw+2,y+2.5);doc.setFont('helvetica','normal');doc.setFontSize(7.5);col(110,120,114);doc.text(T(k[0]),L0+i*kw+2,y+8)});col(0,0,0);y+=17;
-  h2('Resumo');for(const n of rel.narrativa||[])p('• '+n);
+  h2('Resumo');for(const n of rel.narrativa||[])p('- '+n);
   p('Critério: '+(g.criterio||''),8.2);
   h2('Total geral e por dia');p(`Desde o início do evento: cerca de ${g.visitantes!=null?ni(g.visitantes):'-'} visitantes distintos, com presença média de ${g.presenca_media!=null?ni(g.presenca_media):'-'} pessoas e pico de ${g.pico?ni(g.pico.pessoas):'-'}.`);
   table(['Dia','Média','Pico (hora)','Visitantes ~','Horas com dados'],dias.map(d=>[d.rotulo,String(ni(d.media)),ni(d.pico)+' às '+hh2(d.hora_pico),String(ni(d.visitantes)),String(d.horas_com_dados)]),[28,30,42,38,40]);
@@ -638,7 +638,7 @@ async function pdf(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/
     else p('(minuto a minuto indisponível agora)',8)}
   h2('Por espetáculo (programa oficial)');
   const sh=(rel.espetaculos||[]);
-  if(sh.length){table(['Espetáculo','Horário','Média','Pico','Fonte'],sh.map(s=>[s.titulo,dm(s.inicio)+' '+hm(s.inicio)+'-'+hm(s.fim),s.pessoas_media!=null?String(ni(s.pessoas_media)):'sem registos',s.pessoas_pico!=null?String(ni(s.pessoas_pico)):'-',(s.fonte||'programa oficial')]),[66,34,20,16,42]);p('Só espetáculos do programa oficial guardado. Horas sem espetáculo ficam «sem espetáculo registado».',8.2)}else p('Sem espetáculo registado.');
+  if(sh.length){table(['Espetáculo','Horário','Média','Pico','Fonte'],sh.map(s=>[s.titulo,dm(s.inicio)+' '+hm(s.inicio)+'-'+hm(s.fim),s.pessoas_media!=null?String(ni(s.pessoas_media)):'sem registos',s.pessoas_pico!=null?String(ni(s.pessoas_pico)):'-',/pdf|cm-palmela/i.test(s.fonte||'')?'Programa oficial (cm-palmela.pt)':(s.fonte||'programa oficial')]),[66,34,20,16,42]);p('Só espetáculos do programa oficial guardado. Horas sem espetáculo ficam «sem espetáculo registado».',8.2)}else p('Sem espetáculo registado.');
   h2('Por zona e sensor');
   table(['Sensor','Zona','Estado','Média','Pico','Peso'],(rel.zonas||[]).map(z=>[z.id.slice(-2),z.zona,estLbl(z.estado),z.media!=null?String(ni(z.media)):'-',z.pico?String(ni(z.pico.pessoas)):'-',(z.peso_pct??0)+' %']),[16,70,28,20,20,24]);
   p('Zonas sem sensor ativo não são estimadas; a compensação pelos vizinhos só afeta o total, nunca inventa valores por zona.',8.2);
@@ -650,7 +650,7 @@ async function pdf(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/
   p('Calibrações e alterações registadas',9.5,true);if(hist.length)table(['Quando','O quê'],hist.map(h=>[hrel(h.t),h.texto]),[34,144]);else p('Sem alterações registadas desde que o registo foi ligado.',8.6);
   h2('Verificações');
   table(['Estado','Verificação','Resultado'],(chk.verificacoes||[]).map(v=>[v.estado==='ok'?'OK':v.estado==='atencao'?'AVISO':v.estado==='aviso'?'AVISO':'ERRO',v.nome,v.texto]),[18,56,104]);
-  if((chk.recomendacoes||[]).length){p('Recomendações',9.5,true);for(const r of chk.recomendacoes)p('• '+(r.texto||r),8.8)}
+  if((chk.recomendacoes||[]).length){p('Recomendações',9.5,true);for(const r of chk.recomendacoes)p('- '+(r.texto||r),8.8)}
   h2('Agora (nota breve)');p(`Neste momento: ${live.people_faixa||live.people_total_est} pessoas no recinto; ${live.sensors.filter(s=>s.online).length} de ${live.sensors.length} sensores a comunicar.`,9);
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);col(130,138,133);doc.text(T('Planta Smart Homes · Viva o Natal Palmela 2026 · relatório histórico'),L0,291);doc.text(`${i} / ${n}`,L0+W,291,{align:'right'})}
   doc.save(`palmela_relatorio_${dLx(Date.now())}.pdf`)}
