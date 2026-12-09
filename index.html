@@ -726,7 +726,7 @@ async function ask(q){q=String(q||'').trim();if(!q)return;MSG.push({w:'u',t:q});
       MSG.splice(MSG.indexOf(tmp),1)}catch(e){tmp.t='Sem rede: não consegui preparar a proposta.';saveMsg();viewChat();return}}
   const tmp={w:'b',t:'…'};MSG.push(tmp);viewChat();
   const hist=MSG.filter(m=>m&&m.t&&m.t!=='…'&&m!==tmp&&!m.prop).slice(-6).map(m=>({papel:m.w==='u'?'user':'assistente',texto:String(m.t).slice(0,500)}));
-  try{const r=await fetch(API+'/bot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q,cid:CID,historico:hist})});const j=await r.json();tmp.t=tx(j.text||'Sem resposta.');
+  try{const r=await fetch(API+'/bot',{method:'POST',headers:{'content-type':'application/json',...(TOKEN()?{'x-admin-token':TOKEN()}:{})},body:JSON.stringify({q,cid:CID,historico:hist})});const j=await r.json();tmp.t=tx(j.text||'Sem resposta.');
     tmp.e=j.aviso?String(j.aviso).slice(0,110):'';const c=cartao(q,tmp.t);if(c){tmp.card={n:c.n,l:c.l,s:c.s};if(c.spark){try{const d=await jget('/distil?gran=minute&h=1');const v=(d.total||[]).map(x=>x.pessoas);if(v.length>=3)tmp.card.serie=v.slice(-40)}catch(e){}}}
     for(const a of j.actions||[])if(a.type==='show_sensor'){const s=LIVE?.sensors.find(x=>x.sensor_id===a.id);if(s?.lat&&map)map.flyTo({center:[s.lon,s.lat],zoom:19.2})}}
   catch(e){tmp.t='Sem rede: não consegui falar com o assistente.'}
