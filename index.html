@@ -93,7 +93,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 .mk .bb{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 6px;border-radius:12px;background:rgba(10,18,15,.88);border:1px solid rgba(255,255,255,.12);font:700 12px var(--f);color:#fff;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .mk .bb small{font-weight:500;color:var(--mu);font-size:10.5px}
 .mk .bb .c{font-size:15px;font-weight:780;color:var(--ac2)}
-.mk.pi .bb{opacity:.55;padding:2px 7px}.mk.pi .bb .c{display:none}
+.mk.pi .bb{opacity:.8;padding:2px 7px}
 .mk .pin{width:2px;height:10px;background:rgba(255,255,255,.5)}
 .maplibregl-ctrl-attrib{font-size:10px;background:rgba(0,0,0,.45)!important;color:#aaa}.maplibregl-ctrl-attrib a{color:#ccc}
 #v3{position:fixed;right:16px;bottom:84px;display:flex;padding:3px;z-index:5}
@@ -214,7 +214,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261209-c29';
+const BUILD='20261209-c30';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
@@ -280,7 +280,7 @@ function drawMap(){const d=LIVE;if(!d)return;const sel=selIds();
       m=markers[s.sensor_id]=new maplibregl.Marker({element:el,anchor:'bottom',draggable:true}).setLngLat([s.lon,s.lat]).addTo(map);
       m.on('dragend',()=>{const p=m.getLngLat();SEL={scope:'sensor',keys:[s.sensor_id]};DRAFT={lat:+p.lat.toFixed(7),lon:+p.lng.toFixed(7)};SUB='calib';openView('sensores');setStt('posição nova por gravar','wa')})}
     const el=m.getElement();el.classList.toggle('pi',s.estado!=='ligado');
-    el.querySelector('.bb').innerHTML=(!TOKEN()||s.estado==='ligado')?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(s.pessoas))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <small>${estTxt(s)}</small>`;
+    el.querySelector('.bb').innerHTML=(!TOKEN()||s.estado==='ligado')?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(s.pessoas))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(s.pessoas))}</span><small>${estTxt(s)}</small>`;   // t556u: admin mostra o número estimado junto ao estado
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
   map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
   map.getSource('cov')?.setData(fc(d.sensors.filter(s=>s.lat!=null).map(s=>({type:'Feature',properties:{on:s.online,sel:sel.includes(s.sensor_id)},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,rad(s))]}}))))}
