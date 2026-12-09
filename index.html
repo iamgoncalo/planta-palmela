@@ -214,7 +214,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261209-c24';
+const BUILD='20261209-c25';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
@@ -307,6 +307,7 @@ let TERR=null,TERRT=0;
 const TCOL=['#5ab0ff','#ffb454','#c792ea','#3ddc97','#ff6b81','#f6e05e','#6ee7f2'];
 function terrSet(force){const mp=(typeof map!=='undefined')?map:null;if(!mp||!mp.getSource||!mp.getSource('terr'))return;const now=Date.now();
   if(!force&&TERR&&now-TERRT<25000){terrPaint();return}if(TERRT&&now-TERRT<4000&&!force)return;TERRT=now;
+  if(!TOKEN()){const g=LIVE&&LIVE.cobertura_grelha;if(g&&g.grelha){TERR=g;terrPaint()}return}   // t520u: público usa a grelha do /live (sem raios nem limiares por sensor)
   jget('/territorio').then(r=>{if(r&&r.territorio&&r.territorio.grelha){TERR=r.territorio;terrPaint()}}).catch(()=>{})}
 function terrPaint(){const T=TERR,mp=map;if(!T||!mp.getSource('terr'))return;const K=111320,cl=Math.cos(T.lat0*Math.PI/180);const P=(x,y)=>[T.lon0+x/(K*cl),T.lat0+y/K];const feats=[];
   for(let j=0;j<T.rows;j++){let i=0;while(i<T.cols){const ch=T.grelha[j*T.cols+i];let e=i;while(e<T.cols&&T.grelha[j*T.cols+e]===ch)e++;
@@ -965,7 +966,7 @@ function drawRelPub(){const b=$('#rb');if(!b||!RPUB)return;const d=(RPUB.dias||[
   const kp=`<div class="kpis">${hoje?`<div class="kp"><b class="tn">${Z.tot??'–'}</b><small>agora${et(Z.tag)}</small></div>`:''}<div class="kp"><b class="tn">${pico?pico.pico:'–'}</b><small>pico${pico?' · '+String(pico.h).padStart(2,'0')+'h':''}</small></div><div class="kp"><b class="tn">${med??'–'}</b><small>média por hora</small></div></div>`;
   const ch=hs.length?`<h4 class="h4">Por hora</h4><div class="hbars">${hs.map(h=>`<div class="hb"><span class="tn">${String(h.h).padStart(2,'0')}h</span><i style="width:${Math.max(2,Math.round((h.media||0)/mx*100))}%"></i><b class="tn">${h.media??'–'}</b></div>`).join('')}</div>`:'<div class="stt">Ainda sem horas registadas neste dia.</div>';
   const fx=d?`<h4 class="h4">Faixas do dia</h4><div class="ftab">${d.faixas.map(f=>`<span class="tn">${esc(f.faixa.replace('-','–'))}</span><b class="tn">${f.total??'–'}</b><small class="tn">pico ${f.pico??'–'}</small>`).join('')}</div>`:'';
-  const zs=hoje&&LIVE?`<h4 class="h4">Zonas e sensores</h4><div class="zl">${LIVE.sensors.map(s=>{const [ct,rd,cm]=contactoDe(s),z='Z'+s.sensor_id.slice(-2);return `<div class="zr"><div class="zt"><b>${esc(s.zona||z)}</b><span class="tn">${Z.z[z]??'–'} pess.</span></div><div class="zd">sensor ${s.sensor_id.slice(-2)} · raio ${s.radius_m??'–'} m · limiar ${s.thr_dbm??'–'} dBm · último contacto: ${esc(ct)}${rd?' · rede '+esc(rd):''}${cm?' · comunicação '+esc(cm):''}</div></div>`}).join('')}</div>
+  const zs=hoje&&LIVE?`<h4 class="h4">Zonas e sensores</h4><div class="zl">${LIVE.sensors.map(s=>{const [ct,rd,cm]=contactoDe(s),z='Z'+s.sensor_id.slice(-2);return `<div class="zr"><div class="zt"><b>${esc(s.zona||z)}</b><span class="tn">${Z.z[z]??'–'} pess.</span></div><div class="zd">sensor ${s.sensor_id.slice(-2)}${TOKEN()&&s.radius_m!=null?` · raio ${s.radius_m} m · limiar ${s.thr_dbm??'–'} dBm`:''} · último contacto: ${esc(ct)}${rd?' · rede '+esc(rd):''}${cm?' · comunicação '+esc(cm):''}</div></div>`}).join('')}</div>
     ${Z.areas.length?`<div class="nota">Áreas agora: ${Z.areas.map(a=>esc(a.nome)+' '+a.pessoas).join(' · ')}</div>`:''}`:'';
   b.innerHTML=kp+ch+fx+zs+'<div class="nota">Valores estimados por zona, em números inteiros, hora de Lisboa.</div>'}
 async function viewAgenda(){const pn=$('#pn');pn.innerHTML=head('Agenda','Programa Viva o Natal · hora de Lisboa')+`<div class="pb"><div class="sc" id="ag"><div class="stt wa">a ler…</div></div></div>`;
@@ -981,7 +982,10 @@ async function fxJson(){try{const r=await fetch(API+'/fxyzt',{headers:{'x-admin-
 
 // t499u: enquadrar o Largo inteiro ao abrir e manter as etiquetas dentro do ecrã
 let FIT_OK=false;
-function fixPills(){const W=innerWidth;for(const k in markers){const b=markers[k].getElement().querySelector('.bb');if(!b)continue;b.style.transform='';const r=b.getBoundingClientRect();let dx=0;if(r.right>W-6)dx=W-6-r.right;if(r.left+dx<6)dx=6-r.left;if(dx)b.style.transform='translateX('+Math.round(dx)+'px)'}}
+function fixPills(){const W=innerWidth;for(const k in markers){const b=markers[k].getElement().querySelector('.bb');if(!b)continue;b.style.transform='';b.style.marginBottom='';}
+  if(innerWidth<600){const ks=Object.keys(markers),R={};const rd=()=>{for(const k of ks){const b=markers[k].getElement().querySelector('.bb');if(b)R[k]=b.getBoundingClientRect()}};rd();
+    for(let it=0;it<4;it++){for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=R[ks[i]],c=R[ks[j]];if(!a||!c)continue;if(a.left<c.right+3&&c.left<a.right+3&&a.top<c.bottom+3&&c.top<a.bottom+3){const up=a.top<=c.top?ks[i]:ks[j],ru=R[up],other=up===ks[i]?c:a;const dy=Math.ceil(ru.bottom-other.top+5);const bu=markers[up].getElement().querySelector('.bb');const cur=parseFloat(bu.style.marginBottom)||0;bu.style.marginBottom=(cur+dy)+'px'}}rd()}}
+  for(const k in markers){const b=markers[k].getElement().querySelector('.bb');if(!b)continue;const r=b.getBoundingClientRect();let dx=0;if(r.right>W-6)dx=W-6-r.right;if(r.left+dx<6)dx=6-r.left;if(dx)b.style.transform='translateX('+Math.round(dx)+'px)'}}
 function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).filter(s=>s.lat!=null&&/^PAL26-0[1-7]$/.test(s.sensor_id));if(S.length<2)return;const lo=S.map(s=>s.lon),la=S.map(s=>s.lat),m=innerWidth<600;map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:m?{top:130,bottom:190,left:60,right:60}:{top:130,bottom:130,left:160,right:160},maxZoom:19.2,duration:0});FIT_OK=true}
 {const _dm=drawMap;drawMap=function(){const r=_dm.apply(this,arguments);try{fitLargo();requestAnimationFrame(fixPills)}catch(e){}return r}}
 if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
