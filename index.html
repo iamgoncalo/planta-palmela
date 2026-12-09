@@ -214,7 +214,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261209-c23-preview';
+const BUILD='20261209-c23';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40)))}catch(e){}}
