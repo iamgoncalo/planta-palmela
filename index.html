@@ -975,6 +975,13 @@ function paintChatModo(){const b=document.querySelector('#nav button[data-v="cha
 
 // c21: JSON FXYZT servido só pela rota de administração
 async function fxJson(){try{const r=await fetch(API+'/fxyzt',{headers:{'x-admin-token':TOKEN()},cache:'no-store'});if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=u;a.download='palmela_fxyzt.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){alert('Não foi possível descarregar (só administrador).')}}
+
+// t499u: enquadrar o Largo inteiro ao abrir e manter as etiquetas dentro do ecrã
+let FIT_OK=false;
+function fixPills(){const W=innerWidth;for(const k in markers){const b=markers[k].getElement().querySelector('.bb');if(!b)continue;b.style.transform='';const r=b.getBoundingClientRect();let dx=0;if(r.right>W-6)dx=W-6-r.right;if(r.left+dx<6)dx=6-r.left;if(dx)b.style.transform='translateX('+Math.round(dx)+'px)'}}
+function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).filter(s=>s.lat!=null&&/^PAL26-0[1-7]$/.test(s.sensor_id));if(S.length<2)return;const lo=S.map(s=>s.lon),la=S.map(s=>s.lat),m=innerWidth<600;map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:m?{top:130,bottom:190,left:60,right:60}:{top:130,bottom:130,left:160,right:160},maxZoom:19.2,duration:0});FIT_OK=true}
+{const _dm=drawMap;drawMap=function(){const r=_dm.apply(this,arguments);try{fitLargo();requestAnimationFrame(fixPills)}catch(e){}return r}}
+if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
 </script>
 </body>
 </html>
