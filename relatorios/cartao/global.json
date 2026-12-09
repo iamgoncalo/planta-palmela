@@ -1,0 +1,12 @@
+{
+ "dia": "global",
+ "titulo": "Viva o Natal 2026 · 5 a 9 de dezembro",
+ "visitas_central": 2800,
+ "min": 2300,
+ "max": 3500,
+ "pico": 274,
+ "hora_pico": "16:30",
+ "resumo": "Total estimado no horário de abertura, só minutos medidos.",
+ "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_global.pdf",
+ "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/resumo.html"
+}
