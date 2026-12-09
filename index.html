@@ -202,6 +202,10 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 .rc .rn{display:flex;align-items:center;gap:10px}.rc .rn b{font-size:34px;line-height:1;font-weight:700;color:var(--ac2)}.rc .rn span{display:flex;flex-direction:column;font-size:12px;color:var(--mu);min-width:0}.rc .rn small{font-size:12px;color:var(--tx)}
 .rc .rp{font-size:12px;color:var(--tx)}
 .rc .rl{display:flex;gap:8px;margin-top:2px}.rc .rl a,.rc .rl button{padding:6px 12px;border-radius:10px;background:var(--g2);border:1px solid rgba(255,255,255,.16);color:var(--tx);font:inherit;font-size:12px;font-weight:600;text-decoration:none;cursor:pointer}
+
+.ph h2 .cht{white-space:nowrap;flex:none}
+.ph h2 .cbdg{white-space:nowrap;flex:none;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:480px){.ph h2 .cbdg2{display:none}.ph h2 .cbdg{font-size:9.5px;padding:2px 5px;margin-left:6px}}
 </style>
 </head>
 <body>
@@ -221,7 +225,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261209-c31';
+const BUILD='20261209-c32';
 const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
 function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40).map(m=>m.rep&&m.rep.adm?{w:m.w,t:'Resumo (cartão da administração)'}:m)))}catch(e){}}
@@ -722,7 +726,7 @@ async function aplicarProp(m){if(!TOKEN()){m.estado='no';m.res='NÃO aplicada ·
   if(motivo){m.estado='no';m.res='NÃO aplicada · '+motivo;toast('no','NÃO aplicada · '+motivo)}else{m.estado='ok';m.res='FEITA ✓ · confirmada no servidor.';toast('ok','FEITA · calibração pelo chat')}
   saveMsg();if(VIEW==='chat')viewChat()}
 function viewChat(){const pn=$('#pn');const u=MSG.filter(m=>m.w==='u').length;const ch=(u?CHIPS1:CHIPS0).filter(s=>!MSG.some(m=>m.w==='u'&&m.t===s)&&(TOKEN()||!/sensor|alerta|peso/i.test(s))).slice(0,4);
-  pn.innerHTML=head('<span class="av">'+LEAF_SVG+'</span>Assistente'+(TOKEN()?' <span class="cbdg">ADMIN · todos os planos e dados reais</span>':''),'')+`<div class="pb"><div id="msgs"></div><div class="sug">${ch.map(s=>`<button type="button" class="chip" data-ask="${s.replace(/"/g,'&quot;')}">${s}</button>`).join('')}</div><button type="button" class="btn2" id="chat-clear" style="align-self:flex-start">Apagar conversa</button></div>`;
+  pn.innerHTML=head('<span class="av">'+LEAF_SVG+'</span><span class="cht">Assistente</span>'+(TOKEN()?'<span class="cbdg">ADMIN<span class="cbdg2"> · todos os planos e dados reais</span></span>':''),'')+`<div class="pb"><div id="msgs"></div><div class="sug">${ch.map(s=>`<button type="button" class="chip" data-ask="${s.replace(/"/g,'&quot;')}">${s}</button>`).join('')}</div><button type="button" class="btn2" id="chat-clear" style="align-self:flex-start">Apagar conversa</button></div>`;
   const b=$('#msgs');if(!MSG.length)b.appendChild(bolha({w:'b',t:TOKEN()?'Olá! Pergunta-me quantas pessoas há, onde estão ou como estão os sensores.':'Olá! Pergunta-me quantas pessoas há, onde estão ou como foi o dia.'}));{const ul=MSG[MSG.length-1];for(const m of MSG.slice((ul&&ul.rep)?-2:-6))b.appendChild(bolha(m))}b.scrollTop=b.scrollHeight}
 async function ask(q){q=String(q||'').trim();if(!q)return;MSG.push({w:'u',t:q});openView('chat');
   if(CALIB_RE.test(q)&&/sensor|evento|foco|regime|raio|peso|tudo/i.test(q)){
@@ -771,7 +775,7 @@ function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';c
   return w}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-adoc]');if(!b)return;e.preventDefault();const tk=TOKEN();if(!tk)return;const fmt=b.dataset.adoc==='vista'?'vista':'pdf',dia=b.dataset.dia||'';
   const w=fmt==='vista'?window.open('','_blank'):null;
-  try{const r=await fetch(API+'/cartao?dia='+encodeURIComponent(dia)+'&fmt='+fmt,{headers:{'x-admin-token':tk}});if(!r.ok)throw new Error('x');const bl=await r.blob(),u=URL.createObjectURL(bl);
+  try{const r=await fetch(API+'/cartao?dia='+encodeURIComponent(dia)+'&fmt='+fmt,{headers:{'x-admin-token':tk}});if(!r.ok)throw new Error('x');const bl=fmt==='vista'?new Blob([await r.text()],{type:'text/html;charset=utf-8'}):await r.blob(),u=URL.createObjectURL(bl);
     if(fmt==='vista'&&w){w.location=u}else{const a=document.createElement('a');a.href=u;a.download='relatorio_admin_'+dia+'.pdf';document.body.appendChild(a);a.click();a.remove()}
     setTimeout(()=>URL.revokeObjectURL(u),120000)}catch(x){if(w)w.close();toast('no','Não foi possível abrir o documento.')}},true);
 // ---------- relatório PDF histórico (gerado no navegador com os dados reais do servidor) ----------
