@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261210-c46';
+const BUILD='20261210-c47';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -784,7 +784,7 @@ async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w
 // ---------- t607u: chat público pessoal, local-first, coerente com o cabeçalho (/live) e com os relatórios publicados ----------
 const pubTx=t=>tx(t).replace(/\s*[·•]\s*estimativ\w*/gi,'').replace(/\s*\(\s*estimativ\w*\s*\)/gi,'').replace(/estimativ[aA][XZ]\b/g,'estimativa').replace(/\s+/g,' ').trim();
 const zNm=z=>String(z&&z.nome||'').replace(/^Zona \d · /,'');
-async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id+'.json',location.href).href);return j&&Number.isFinite(+j.visitas_central)&&Number.isFinite(+j.min)&&Number.isFinite(+j.max)?{c:j,adm:false,id:id}:null}
+async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id+'.json',location.href).href+'?t='+Date.now());const num=x=>x!=null&&x!==''&&Number.isFinite(+x);return j&&((num(j.visitas_central)&&num(j.min)&&num(j.max))||(j.parcial&&num(j.pico)))?{c:j,adm:false,id:id}:null}   // c47: null nunca vira 0–0
 function faixaN(){const f=LIVE&&LIVE.people_faixa;const n=ni(LIVE&&LIVE.people_total_est);return f&&f!==String(n)?(/^entre/i.test(f)?f:'entre '+String(f).replace(/\s*[-–]\s*/,' e ')):''}
 function lxHM(){const p=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return{h:g('hour')%24,m:g('minute')}}
 function textoRel(R,quando){const j=R.c;if(j.parcial&&j.resumo)return String(j.resumo);return quando+' houve cerca de '+nfm(j.visitas_central)+' visitas estimadas'+(R.id==='global'?' (soma das visitas por dia de 5 a 9/12)':' (visitas desse dia)')+' (entre '+nfm(j.min)+' e '+nfm(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas em simultâneo'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'. São visitas acumuladas, não o número de pessoas que estão agora no Largo.'}
@@ -823,9 +823,25 @@ async function viewRelPubEst(){const pn=$('#pn');
   const ids=(()=>{const hoje=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),o=['global'];for(let d=23;d>=5;d--){const id='2026-12-'+String(d).padStart(2,'0');if(id<=hoje)o.push(id)}return o})();   // c38: dias ate hoje (hora de Lisboa), sem lista fixa
   const rs=await Promise.all(ids.map(id=>repGet(id).catch(()=>null)));const b=$('#rb');if(!b||VIEW!=='relatorio')return;
   const ok=rs.filter(Boolean);if(!ok.length){b.innerHTML='<div class="stt no">Não foi possível ler os relatórios agora. Tenta daqui a pouco.</div>';return}
-  const hjL=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),hjU=API+'/relatorio.pdf?t='+Date.now(),hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr"><div class="rpn"><b>Últimas 24 horas</b><small>PDF gerado no momento · hora de Lisboa</small></div><div class="rpv"><a class="sc" href="'+hjU+'" target="_blank" rel="noopener">PDF</a></div></div>':'';
-  b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=R.c,a=R.id===hjL?API+'/relatorio.pdf?dia='+hjL+'&t='+Date.now():(repUrl(j.url_pdf)?repUrl(j.url_pdf)+(repUrl(j.url_pdf).includes('?')?'&':'?')+'t='+Date.now():''),v='',hp=String(j.hora_pico||'').replace(':','h');
-    return '<div class="rpr"><div class="rpn"><b>'+(R.id==='global'?'Evento todo':esc(dmTxt(R.id)))+'</b><small>'+(Number.isFinite(+j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+(j.antes_abertura?'<div class="rpv"><b class="tn">'+nfm(j.pico)+'</b><small>máximo até agora · antes da abertura</small></div>':'<div class="rpv"><b class="tn">'+nfm(j.visitas_central)+'</b><small>'+nfm(j.min)+'–'+nfm(j.max)+(R.id==='global'?' visitas no total (5–9/12)':(j.parcial?' visitas até agora':' visitas nesse dia'))+'</small></div>')+'<div class="rpl2">'+(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">PDF</a>':'')+(v?'<a href="'+esc(v)+'" target="_blank" rel="noopener">Vista</a>':'')+'</div></div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia (total do evento = soma dos dias). Não é o número de pessoas que estão agora no Largo.</div>'}
+  const hjL=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),num=x=>x!=null&&x!==''&&Number.isFinite(+x),T=Date.now();
+  const btn=u=>'<div class="rpl2">'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">PDF</a>':'')+'</div>';
+  const hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr" id="rp24"><div class="rpn"><b>Últimas 24 horas</b><small id="rp24s">PDF gerado no momento · hora de Lisboa</small></div><div class="rpv" id="rp24v"></div>'+btn(API+'/relatorio.pdf?t='+T)+'</div>':'';   // c47: mesmo botão e mesma linha que os outros dias
+  const vis=j=>{const tem=num(j.visitas_central)&&num(j.min)&&num(j.max);
+    if(j.antes_abertura)return '<div class="rpv"><b class="tn">'+(num(j.pico)?nfm(j.pico):'—')+'</b><small>máximo até agora · antes da abertura</small></div>';
+    if(tem)return '<div class="rpv"><b class="tn">'+nfm(j.visitas_central)+'</b><small>'+nfm(j.min)+'–'+nfm(j.max)+(j.global?' visitas no total (5–9/12)':(j.parcial?' visitas até agora':' visitas nesse dia'))+'</small></div>';
+    return '<div class="rpv"><b class="tn">'+(num(j.pico)?nfm(j.pico):'—')+'</b><small>pico até agora · a contar desde as 13h00</small></div>'};   // nunca «0 — 0–0»
+  b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=Object.assign({},R.c,{global:R.id==='global'}),hoje=R.id===hjL,a=hoje?API+'/relatorio.pdf?dia='+hjL+'&t='+T:(repUrl(j.url_pdf)?repUrl(j.url_pdf)+(repUrl(j.url_pdf).includes('?')?'&':'?')+'t='+T:''),hp=String(j.hora_pico||'').replace(':','h');
+    return '<div class="rpr"'+(hoje?' id="rphj"':'')+'><div class="rpn"><b>'+(R.id==='global'?'Evento todo':esc(dmTxt(R.id)))+'</b><small'+(hoje?' id="rphjs"':'')+'>'+(num(j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+vis(j)+btn(a)+'</div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia (total do evento = soma dos dias). Não é o número de pessoas que estão agora no Largo.</div>';
+  // c47: o pico de hoje e a linha das 24 h vêm da mesma /serie que o PDF (mesmo motor, mesmos números)
+  (async()=>{try{const d0=new Date(Date.now()-864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
+    const [sa,sb]=await Promise.all([d0===hjL?null:repBusca(API+'/serie?dia='+d0),repBusca(API+'/serie?dia='+hjL)]);if(!sb||!Array.isArray(sb.minutos)||!sb.minutos.length||VIEW!=='relatorio')return;
+    const pk=ls=>ls.reduce((m,x)=>x[1]>m[1]?x:m,ls[0]),hh=s=>String(s).replace(':','h'),fim=sb.minutos[sb.minutos.length-1],ini=Date.parse(hjL+'T'+fim[0]+':00Z')-1439*60e3;
+    const l24=[].concat(sa&&sa.minutos?sa.minutos.map(m=>[Date.parse(d0+'T'+m[0]+':00Z'),m]):[],sb.minutos.map(m=>[Date.parse(hjL+'T'+m[0]+':00Z'),m])).filter(x=>x[0]>=ini).map(x=>x[1]);
+    const s1=document.getElementById('rp24s'),v1=document.getElementById('rp24v');
+    if(s1&&v1&&l24.length){const p=pk(l24);s1.textContent='pico '+nfm(p[1])+' · '+hh(p[0])+' · até às '+hh(fim[0]);v1.innerHTML='<b class="tn">'+nfm(fim[1])+'</b><small>agora no recinto</small>'}
+    const s2=document.getElementById('rphjs');if(s2){const p=pk(sb.minutos);s2.textContent='pico '+nfm(p[1])+' · '+hh(p[0])}
+  }catch(e){}})()
+}
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Pessoas estimadas por zona · atualiza ao vivo')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
 function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).slice(),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(LIVE.people_total_est),fx=faixaN();
   b.innerHTML=zs.map(z=>'<div class="zpr"><div class="zpt"><b>'+esc(zNm(z))+'</b><span class="tn">'+ni(z.pessoas)+'</span></div><i style="width:'+Math.max(3,Math.round((z.pessoas||0)/mx*100))+'%"></i></div>').join('')+'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)">Total'+(fx?' · '+esc(fx):'')+'</span><b class="tn" style="font-size:20px">'+n+'</b></div><div class="nota">Valores estimados por zona, em números inteiros.</div>'}
