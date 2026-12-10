@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261209-c36';
+const BUILD='20261210-c37';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -298,7 +298,8 @@ function drawMap(){const d=LIVE;if(!d)return;const sel=selIds();
       m=markers[s.sensor_id]=new maplibregl.Marker({element:el,anchor:'bottom',draggable:true}).setLngLat([s.lon,s.lat]).addTo(map);
       m.on('dragend',()=>{const p=m.getLngLat();SEL={scope:'sensor',keys:[s.sensor_id]};DRAFT={lat:+p.lat.toFixed(7),lon:+p.lng.toFixed(7)};SUB='calib';openView('sensores');setStt('posição nova por gravar','wa')})}
     const el=m.getElement();el.classList.toggle('pi',s.estado!=='ligado');
-    el.querySelector('.bb').innerHTML=(!TOKEN()||s.estado==='ligado')?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(s.pessoas))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(s.pessoas))}</span><small>${estTxt(s)}</small>`;   // t556u: admin mostra o número estimado junto ao estado
+    const zvM=zonaPub().z['Z'+s.sensor_id.slice(-2)],nLbl=(!TOKEN()&&zvM!=null)?zvM:s.pessoas;   // c37: publico: etiqueta = numero da zona (igual ao separador Zonas); admin: estimativa do proprio sensor
+    el.querySelector('.bb').innerHTML=(!TOKEN()||s.estado==='ligado')?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${estTxt(s)}</small>`;   // t556u: admin mostra o número estimado junto ao estado
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
   map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
   map.getSource('cov')?.setData(fc(d.sensors.filter(s=>s.lat!=null).map(s=>({type:'Feature',properties:{on:s.online,sel:sel.includes(s.sensor_id)},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,rad(s))]}}))))}
@@ -396,7 +397,7 @@ let RTAB='resumo',RDAY=null,MINS=null,MPAGE=0;
 const RTABS=[['resumo','Resumo'],['dias','Dias'],['horas','Horas'],['minutos','Minutos'],['shows','Espetáculos'],['zonas','Zonas'],['alertas','Alertas e ações'],['verif','Verificações'],['merge','Merge']];
 const hh2=h=>String(h).padStart(2,'0')+':00';
 const estLbl=e=>e==='ligado'?'ligado':e==='sem_leitura'?'sem leitura':e==='caiu'?'sem sinal':e==='desativado'?'desativado':'por instalar';
-const estTxt=s=>s.estado==='sem_leitura'?'sem leitura':s.estado==='caiu'?'sem sinal'+(s.age_s!=null?' · '+idade(s.age_s):''):s.estado==='desativado'?'desativado':'por instalar';
+const estTxt=s=>s.estado==='sem_leitura'?(s.last_ts?'sem leitura':'por instalar'):s.estado==='caiu'?'sem sinal'+(s.age_s!=null?' · '+idade(s.age_s):''):s.estado==='desativado'?'desativado':'por instalar';
 async function viewRelatorio(){if(!TOKEN())return viewRelPub();const pn=$('#pn');
   pn.innerHTML=head('RelatóriA','Interno · dados reais (Plano A) · hora de Lisboa')+`<div class="pb"><div class="chips" id="rt">${RTABS.map(([k,n])=>`<button type="button" class="chip ${k===RTAB?'sel':''}" data-rt="${k}">${n}</button>`).join('')}</div><div class="sc" id="rb"><div class="stt wa">a calcular o relatório…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do relatório do evento">Perguntar ao assistente</button></div></div>`;
   $$('#rt .chip').forEach(c=>c.onclick=()=>{RTAB=c.dataset.rt;$$('#rt .chip').forEach(x=>x.classList.toggle('sel',x===c));drawRel()});$('#rpdf').onclick=()=>pdf();
@@ -642,7 +643,7 @@ function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=O
 // ---------- Definições (Conta · APIs · Metaheurísticas) ----------
 let DEFTAB=null;
 function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
-  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','RelatórioX'],['rela','RelatóriA'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas']]:[['conta','Conta'],['relx','RelatórioX']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
+  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório'],['rela','RelatóriA'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
   $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
   if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='planos'){drawPlanosDef();return}if(DEFTAB==='relx'){DEFTAB='conta';viewRelPub();return}if(DEFTAB==='rela'){DEFTAB='conta';viewRelatorio();return}
   if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else if(DEFTAB==='alertas')drawAlertasDef();else drawMeta()}
@@ -765,7 +766,7 @@ const zNm=z=>String(z&&z.nome||'').replace(/^Zona \d · /,'');
 async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id+'.json',location.href).href);return j&&Number.isFinite(+j.visitas_central)&&Number.isFinite(+j.min)&&Number.isFinite(+j.max)?{c:j,adm:false,id:id}:null}
 function faixaN(){const f=LIVE&&LIVE.people_faixa;const n=ni(LIVE&&LIVE.people_total_est);return f&&f!==String(n)?(/^entre/i.test(f)?f:'entre '+String(f).replace(/\s*[-–]\s*/,' e ')):''}
 function lxHM(){const p=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return{h:g('hour')%24,m:g('minute')}}
-function textoRel(R,quando){const j=R.c;return quando+' houve cerca de '+nfm(j.visitas_central)+' visitas estimadas (entre '+nfm(j.min)+' e '+nfm(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'.'}
+function textoRel(R,quando){const j=R.c;return quando+' houve cerca de '+nfm(j.visitas_central)+' visitas estimadas'+(R.id==='global'?' (soma das visitas por dia de 5 a 9/12)':' (visitas desse dia)')+' (entre '+nfm(j.min)+' e '+nfm(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas em simultâneo'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'. São visitas acumuladas, não o número de pessoas que estão agora no Largo.'}
 async function faixaDoDia(dia,H){const h=await fetch(new URL('relatorios/m/'+dia+'.html',location.href).href).then(r=>r.ok?r.text():'').catch(()=>'');if(!h)return null;
   const rows=[...h.matchAll(/<div class="ch">([\s\S]*?)<\/div>\s*<div class="lb">([\s\S]*?)<\/div>/g)];const out=[];
   for(const m of rows){const v=(/<em>([^<]*)<\/em>/.exec(m[1])||[])[1];const lb=m[2].replace(/<[^>]+>/g,' ').trim().split(/\s+/).map(Number);if(lb.length<2||lb.some(isNaN))continue;out.push({a:lb[0],b:lb[1]===0?24:lb[1],v:v&&/\d/.test(v)?+String(v).replace(/\D/g,''):null})}
@@ -802,7 +803,7 @@ async function viewRelPubEst(){const pn=$('#pn');
   const rs=await Promise.all(ids.map(id=>repGet(id).catch(()=>null)));const b=$('#rb');if(!b||VIEW!=='relatorio')return;
   const ok=rs.filter(Boolean);if(!ok.length){b.innerHTML='<div class="stt no">Não foi possível ler os relatórios agora. Tenta daqui a pouco.</div>';return}
   b.innerHTML='<div class="rpl">'+ok.map(R=>{const j=R.c,a=repUrl(j.url_pdf),v=repUrl(j.url_vista),hp=String(j.hora_pico||'').replace(':','h');
-    return '<div class="rpr"><div class="rpn"><b>'+(R.id==='global'?'Evento todo':esc(dmTxt(R.id)))+'</b><small>'+(Number.isFinite(+j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div><div class="rpv"><b class="tn">'+nfm(j.visitas_central)+'</b><small>'+nfm(j.min)+'–'+nfm(j.max)+' visitas</small></div><div class="rpl2">'+(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">PDF</a>':'')+(v?'<a href="'+esc(v)+'" target="_blank" rel="noopener">Vista</a>':'')+'</div></div>'}).join('')+'</div><div class="nota">Valores estimados, em números inteiros.</div>'}
+    return '<div class="rpr"><div class="rpn"><b>'+(R.id==='global'?'Evento todo':esc(dmTxt(R.id)))+'</b><small>'+(Number.isFinite(+j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div><div class="rpv"><b class="tn">'+nfm(j.visitas_central)+'</b><small>'+nfm(j.min)+'–'+nfm(j.max)+(R.id==='global'?' visitas no total (5–9/12)':' visitas nesse dia')+'</small></div><div class="rpl2">'+(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">PDF</a>':'')+(v?'<a href="'+esc(v)+'" target="_blank" rel="noopener">Vista</a>':'')+'</div></div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia (total do evento = soma dos dias). Não é o número de pessoas que estão agora no Largo.</div>'}
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Pessoas estimadas por zona · atualiza ao vivo')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
 function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).slice(),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(LIVE.people_total_est),fx=faixaN();
   b.innerHTML=zs.map(z=>'<div class="zpr"><div class="zpt"><b>'+esc(zNm(z))+'</b><span class="tn">'+ni(z.pessoas)+'</span></div><i style="width:'+Math.max(3,Math.round((z.pessoas||0)/mx*100))+'%"></i></div>').join('')+'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)">Total'+(fx?' · '+esc(fx):'')+'</span><b class="tn" style="font-size:20px">'+n+'</b></div><div class="nota">Valores estimados por zona, em números inteiros.</div>'}
@@ -984,9 +985,9 @@ function paintEtq(){{const nb=document.querySelector('#nav [data-v=sensores]');c
 const FXP=['08-10','10-12','12-15','15-17','17-19','19-21','21-00','00-04','04-08'];
 const dmTxt=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Lisbon'})}catch(e){return d}};
 let RPUB=null,RPDAY=null;
-async function viewRelPub(){if(TOKEN())return viewRelPubOld();return viewRelPubEst()}
+async function viewRelPub(){return viewRelPubEst()}   // c37: admin e publico veem os mesmos relatorios publicados (estaticos, rapidos); o antigo /relatorio?x=1 (lento) deixa de ser chamado
 async function viewRelPubOld(){const pn=$('#pn');
-  pn.innerHTML=head('RelatórioX','9 faixas horárias · hora de Lisboa')+`<div class="pb"><div class="chips" id="rpd"></div><div class="sc" id="rb"><div class="stt wa">a preparar…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do dia por faixas horárias">Perguntar ao assistente</button></div></div>`;
+  pn.innerHTML=head('Relatório','9 faixas horárias · hora de Lisboa')+`<div class="pb"><div class="chips" id="rpd"></div><div class="sc" id="rb"><div class="stt wa">a preparar…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do dia por faixas horárias">Perguntar ao assistente</button></div></div>`;
   $('#rpdf').onclick=()=>pdfPub();
   try{RPUB=await jget('/relatorio?x=1')}catch(e){$('#rb').innerHTML='<div class="stt no">Não foi possível ler o relatório agora.</div>';return}
   const ds=(RPUB.dias||[]).map(d=>d.dia);if(!RPDAY||!ds.includes(RPDAY))RPDAY=ds[ds.length-1]||null;
