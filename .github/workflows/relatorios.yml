@@ -1,0 +1,48 @@
+# Relatórios públicos Palmela «Viva o Natal 2026» · Planta Smart Homes
+# Gera e publica relatorios/ sem depender do Grok Bot nem de nenhuma máquina: lê a série pública da plataforma (/serie, os mesmos números do cabeçalho).
+# Sem chaves nem secrets: a série é pública. Horários em UTC (= hora de Lisboa em dezembro).
+name: Relatórios Palmela
+on:
+  schedule:
+    - cron: '30 8 * * *'      # 08:30 Lisboa: fecha o dia anterior («Dia completo») e abre o de hoje
+    - cron: '5 9-23 * * *'    # de hora a hora durante o evento (hh:05: inclui a hora anterior completa)
+    - cron: '5 0 * * *'       # 00:05: fecha o dia que acabou
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: 'Dias (AAAA-MM-DD separados por espaço); vazio = hoje (e ontem antes das 09:00)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: relatorios-palmela
+  cancel-in-progress: false
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Gerar relatórios
+        env:
+          TZ: Europe/Lisbon
+        run: |
+          H=$(date +%H)
+          if [ "$H" = "00" ] && [ -z "${{ github.event.inputs.dias }}" ]; then
+            node relatorios/gerar_relatorios.mjs "$(date -d yesterday +%F)" "$(date +%F)"
+          else
+            node relatorios/gerar_relatorios.mjs ${{ github.event.inputs.dias }}
+          fi
+      - name: Publicar
+        run: |
+          git config user.name "Planta Smart Homes · relatórios"
+          git config user.email "relatorios@users.noreply.github.com"
+          git add relatorios/
+          if git diff --cached --quiet; then echo "sem alterações"; exit 0; fi
+          git commit -m "relatorios: atualização automática $(TZ=Europe/Lisbon date '+%d/%m %H:%M') (hora de Lisboa)"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
