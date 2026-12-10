@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261209-c34';
+const BUILD='20261209-c35';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -285,7 +285,7 @@ if(map)map.on('load',()=>{
   map.addLayer({id:'ppl3',type:'fill-extrusion',source:'ppl3',layout:{visibility:'none'},paint:{'fill-extrusion-color':'#f4f7f5','fill-extrusion-height':1.7}});
   loadFx();requestAnimationFrame(anim);
 });
-async function loadFx(){try{const d=await (await fetch(API+'/fxyzt?pontos=0')).json();FX=d.entidades||[];
+async function loadFx(){if(!TOKEN())return;try{const d=await (await fetch(API+'/fxyzt?pontos=0',{headers:{'x-admin-token':TOKEN()}})).json();FX=d.entidades||[];
   map.getSource('fx').setData(fc(FX.filter(e=>e.camada!=='vida'&&e.tipo!=='sensor'&&e.lat!=null).map(e=>{const round=/Ø|r = |cilindro|Globo|Coreto/.test(e.nome);
     const g=round?circ(e.lon,e.lat,Math.max(e.dx_m,e.dy_m)/2,32):rect(e.lon,e.lat,Math.max(e.dx_m,.4),Math.max(e.dy_m,.4),e.rot_deg||0);
     return{type:'Feature',properties:{c:COL(e.rgbp),h:Math.max(.3,e.dz_m||.3)},geometry:{type:'Polygon',coordinates:[g]}}})))}catch(e){}}
