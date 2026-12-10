@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261209-c35';
+const BUILD='20261209-c36';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -751,7 +751,7 @@ async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),TOKEN()?25000:8000);
   try{const r=await fetch(API+'/bot',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json',...(TOKEN()?{'x-admin-token':TOKEN()}:{})},body:JSON.stringify({q,cid:CID,historico:hist})});const j=await r.json();tmp.t=TOKEN()?tx(j.text||'Sem resposta.'):pubTx(j.text||'');
     if(!tmp.t)throw new Error('vazio');
-    tmp.e=TOKEN()&&j.aviso?String(j.aviso).slice(0,110):'';const c=cartao(q,tmp.t);if(c){tmp.card={n:c.n,l:c.l,s:c.s};if(c.spark&&TOKEN()){try{const d=await jget('/distil?gran=minute&h=1');const v=(d.total||[]).map(x=>x.pessoas);if(v.length>=3)tmp.card.serie=v.slice(-40)}catch(e){}}}
+    tmp.e=TOKEN()&&j.aviso?String(j.aviso).slice(0,110):'';const c=cartao(q,tmp.t);if(c){tmp.card={n:c.n,l:c.l,s:c.s};if(c.spark&&TOKEN()){try{const d=await Promise.race([jget('/distil?gran=minute&h=1'),new Promise((_,no)=>setTimeout(()=>no(new Error('t')),4000))]);const v=(d.total||[]).map(x=>x.pessoas);if(v.length>=3)tmp.card.serie=v.slice(-40)}catch(e){}}}
     for(const a of j.actions||[])if(a.type==='show_sensor'&&TOKEN()){const s=LIVE?.sensors.find(x=>x.sensor_id===a.id);if(s?.lat&&map)map.flyTo({center:[s.lon,s.lat],zoom:19.2})}}
   catch(e){if(TOKEN())tmp.t=e&&e.name==='AbortError'?'O assistente demorou demasiado. Tenta outra vez.':'Sem rede: não consegui falar com o assistente.';else{const L=await respPub('quantas pessoas agora');tmp.t=L?L.t:'Neste momento não consigo ler o movimento do Largo; tenta daqui a pouco.';if(L&&L.card)tmp.card=L.card}}
   finally{clearTimeout(to);if(!tmp.t||tmp.t==='…')tmp.t='Neste momento não consigo responder; tenta outra vez.'}
