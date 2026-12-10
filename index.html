@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261210-c47';
+const BUILD='20261210-c48';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -399,7 +399,7 @@ const hh2=h=>String(h).padStart(2,'0')+':00';
 const estLbl=e=>e==='ligado'?'ligado':e==='sem_leitura'?'sem leitura':e==='caiu'?'sem sinal':e==='desativado'?'desativado':'por instalar';
 const estTxt=s=>s.estado==='sem_leitura'?(s.last_ts?'sem leitura':'por instalar'):s.estado==='caiu'?'sem sinal'+(s.age_s!=null?' · '+idade(s.age_s):''):s.estado==='desativado'?'desativado':'por instalar';
 async function viewRelatorio(){if(!TOKEN())return viewRelPub();const pn=$('#pn');
-  pn.innerHTML=head('RelatóriA','Interno · dados reais (Plano A) · hora de Lisboa')+`<div class="pb"><div class="chips" id="rt">${RTABS.map(([k,n])=>`<button type="button" class="chip ${k===RTAB?'sel':''}" data-rt="${k}">${n}</button>`).join('')}</div><div class="sc" id="rb"><div class="stt wa">a calcular o relatório…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do relatório do evento">Perguntar ao assistente</button></div></div>`;
+  pn.innerHTML=head('Relatório','Interno · dados reais (Plano A) · hora de Lisboa')+`<div class="pb"><div class="chips" id="rt">${RTABS.map(([k,n])=>`<button type="button" class="chip ${k===RTAB?'sel':''}" data-rt="${k}">${n}</button>`).join('')}</div><div class="sc" id="rb"><div class="stt wa">a calcular o relatório…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do relatório do evento">Perguntar ao assistente</button></div></div>`;
   $$('#rt .chip').forEach(c=>c.onclick=()=>{RTAB=c.dataset.rt;$$('#rt .chip').forEach(x=>x.classList.toggle('sel',x===c));drawRel()});$('#rpdf').onclick=()=>pdf();
   let ok=false;jget('/checks?site='+BUILD).then(c=>{CHK=c;if(VIEW&&(RTAB==='verif'||RTAB==='alertas')&&$('#rb'))drawRel()}).catch(()=>{});for(let i=0;i<2&&!ok;i++){try{REL=await jget('/relatorio');ok=!!(REL&&REL.geral)}catch(e){ok=false}if(!ok)await new Promise(r=>setTimeout(r,1500))}
   if(!ok){$('#rb').innerHTML='<div class="stt no">Não foi possível calcular o relatório agora.</div><button type="button" class="btn2" id="rtry">Tentar de novo</button>';$('#rtry').onclick=()=>viewRelatorio();return}
@@ -643,7 +643,7 @@ function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=O
 // ---------- Definições (Conta · APIs · Metaheurísticas) ----------
 let DEFTAB=null;
 function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
-  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório'],['rela','RelatóriA'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
+  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório'],['rela','Relatório'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
   $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
   if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='planos'){drawPlanosDef();return}if(DEFTAB==='relx'){DEFTAB='conta';viewRelPub();return}if(DEFTAB==='rela'){DEFTAB='conta';viewRelatorio();return}
   if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else if(DEFTAB==='alertas')drawAlertasDef();else if(DEFTAB==='calc')drawCalc();else drawMeta()}
@@ -671,7 +671,7 @@ function drawCalc(){const c=(LIVE&&LIVE.calc)||null,b=$('#dbody');const f=(x,n=2
 function drawConta(){const has=!!TOKEN(),d=LIVE||{};const llm={gemini:'Google Gemini (gratuito)',openrouter:'OpenRouter (modelo gratuito primeiro)',dados:'Respostas calculadas diretamente dos dados'}[d.llm]||'–';
   $('#dbody').innerHTML=`<div class="kv2"><span>Tipo</span><b>${has?'Administração · pode mudar pesos, regras e calibrar':'Visitante · só ver e perguntar'}</b><span>Assistente</span><b>${esc(llm)}</b><span>Versão</span><b>${esc(BUILD)}</b></div>
    <div style="display:flex;gap:8px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button type="button" class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button type="button" class="btn2" id="to">Sair</button>':''}</div><div class="nota" style="margin:0">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div>
-   ${has?`<div class="fwb"><button type="button" class="btn" onclick="pdf()">RelatóriA PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><button type="button" class="btn2" onclick="fxJson()">JSON</button></div>`:''}`;
+   ${has?`<div class="fwb"><button type="button" class="btn" onclick="pdf()">Relatório PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><button type="button" class="btn2" onclick="fxJson()">JSON</button></div>`:''}`;
   $('#ts').onclick=async()=>{const v=$('#tok').value.trim();if(!v)return;const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':v},body:JSON.stringify({scope:'validar'})}).catch(()=>null);
     if(r&&r.status===401){$('#tst').className='stt no';$('#tst').textContent='Token inválido: não gravado.';return}localStorage.setItem('palmela_admin',v);localStorage.setItem('palmela_modo','admin');paintModo();LIVE=null;tick();loadCom();DEFTAB='apis';viewDef()};
   const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');localStorage.setItem('palmela_modo','user');paintModo();LIVE=null;tick();DEFTAB='conta';viewDef()}}
