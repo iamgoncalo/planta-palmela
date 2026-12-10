@@ -206,6 +206,9 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 .ph h2 .cht{white-space:nowrap;flex:none}
 .ph h2 .cbdg{white-space:nowrap;flex:none;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (max-width:480px){.ph h2 .cbdg2{display:none}.ph h2 .cbdg{font-size:9.5px;padding:2px 5px;margin-left:6px}}
+
+.rpl{display:flex;flex-direction:column;gap:6px}.rpr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.rpn{display:flex;flex-direction:column;min-width:0}.rpn b{font-size:14px}.rpn small,.rpv small{font-size:11px;color:var(--mu)}.rpv{display:flex;flex-direction:column;align-items:flex-end}.rpv b{font-size:20px;line-height:1;color:var(--ac2)}.rpl2{display:flex;gap:6px}.rpl2 a{padding:5px 9px;border-radius:9px;background:var(--g2);border:1px solid rgba(255,255,255,.16);color:var(--tx);font-size:11px;font-weight:600;text-decoration:none}
+.zpr{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.zpt{display:flex;justify-content:space-between;gap:8px;font-size:13px}.zpr i{display:block;height:5px;border-radius:3px;background:var(--ac2);opacity:.85}
 </style>
 </head>
 <body>
@@ -225,11 +228,14 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261209-c33';
-const CID=(()=>{try{let id=localStorage.getItem('palmela_cid');if(!id){id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('palmela_cid',id)}return id}catch(e){return 'p0'}})();
-function loadMsg(){try{const a=JSON.parse(localStorage.getItem('palmela_chat')||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
-function saveMsg(){try{localStorage.setItem('palmela_chat',JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40).map(m=>m.rep&&m.rep.adm?{w:m.w,t:'Resumo (cartão da administração)'}:m)))}catch(e){}}
-let MSG=loadMsg();
+const BUILD='20261209-c34';
+const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
+const CID=VID;
+let MSGK='';
+const chatKey=()=>'palmela_chat_'+(TOKEN()?'adm':'pub')+'_'+VID;
+function loadMsg(){MSGK=chatKey();try{localStorage.removeItem('palmela_chat');const a=JSON.parse(localStorage.getItem(MSGK)||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
+function saveMsg(){try{localStorage.setItem(chatKey(),JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40).map(m=>m.rep&&m.rep.adm?{w:m.w,t:'Resumo (cartão da administração)'}:m)))}catch(e){}}
+let MSG=[];
 document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='chat')return;e.preventDefault();const inp=f.querySelector('#q');const q=(inp&&inp.value||'').trim();if(!q)return;if(inp)inp.value='';ask(q)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ask],#chat-clear,.sug .chip');if(!b)return;if(b.id==='chat-clear'){e.preventDefault();if(confirm('Apagar esta conversa? Não se recupera.')){apagaConversa();if(typeof VIEW!=='undefined'&&VIEW==='chat')viewChat()}return}e.preventDefault();const q=(b.dataset.ask||b.textContent||'').trim();if(q)ask(q)},true);
 async function verSite(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.build&&j.build!==BUILD){const u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.href)}}catch(e){}}
@@ -251,6 +257,7 @@ const idade=s=>s==null?'nunca':s<60?`há ${s} s`:s<3600?`há ${Math.round(s/60)}
 const dur=ms=>{const m=Math.round(ms/60000);return m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PUBV=new URLSearchParams(location.search).has('publico');const VERPUB=()=>{try{return sessionStorage.getItem('palmela_verpub')==='1'}catch(e){return false}};const TOKEN=()=>!PUBV&&!VERPUB()&&localStorage.getItem('palmela_modo')==='admin'?(localStorage.getItem('palmela_admin')||''):'';
+MSG=loadMsg();
 let LIVE=null,COM=null,VIEW='mapa',SUB='estado',SEL=null,DRAFT={},PROF=null,PEND=null,DAY=null,HOURS=null,DAYS=null,SHOWN=null,FX=[];
 const RIR=[[5,-65],[10,-75],[15,-82],[20,-86],[25,-90],[60,-93]];
 const raio2db=r=>{if(r<=5)return Math.round(Math.min(-55,-65+(5-r)*2));for(let i=1;i<RIR.length;i++)if(r<=RIR[i][0]){const[a,b]=RIR[i-1],[c,d]=RIR[i];return Math.round(b+(d-b)*(r-a)/(c-a))}return -93};
@@ -455,7 +462,7 @@ function drawAlertasRel(b){const A=REL&&REL.alertas,ac=acoesLer(),hs=((CHK&&CHK.
 // ---------- sensores ----------
 const selIds=()=>!LIVE||!SEL?[]:SEL.scope==='all'?LIVE.sensors.map(s=>s.sensor_id):SEL.scope==='group'?LIVE.sensors.filter(s=>s.grupo===SEL.keys[0]).map(s=>s.sensor_id):SEL.keys;
 function pickSensor(id){SEL={scope:'sensor',keys:[id]};DRAFT={};PROF=null;openView('sensores')}
-function viewSensores(){if(!LIVE)return;if(!TOKEN()&&SUB!=='estado')SUB='estado';const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
+function viewSensores(){if(!LIVE)return;if(!TOKEN())return viewZonasPub();if(!TOKEN()&&SUB!=='estado')SUB='estado';const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
   pn.innerHTML=head('Sensores','Total da praça = K × soma (peso ativo × pessoas da zona) · pesos ativos somam 100 %'+(LIVE.v2&&LIVE.v2.on&&LIVE.v2.regime_nome?' · '+LIVE.v2.regime_nome:''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button>${TOKEN()?`<button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button>`:''}</div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
   $$('.seg button').forEach(b=>b.onclick=()=>{SUB=b.dataset.s;viewSensores()});
   if(SUB==='estado')drawPesos();else if(SUB==='status')drawStatus();else if(SUB==='smart')drawSmartV2();else{drawCalib();v2NotaCalib()}}
@@ -547,7 +554,7 @@ function drawPesos(){const adm=!!TOKEN();const ids=LIVE.sensors.map(s=>s.sensor_
         verificar:r=>{const q=r.live.pesos_pct||{};for(const k of ids)if(q[k]!==pn[k])return `o servidor ficou com ${q[k]} % no sensor ${k.slice(-2)}`;return Object.values(q).reduce((a,v)=>a+v,0)===100?null:'a soma não deu 100 %'}});
       if(VIEW==='sensores'&&SUB==='estado')drawPesos()}})}
 async function savePesos(pesos){const el=$('#wst');if(!el)return;el.className='stt wa';el.textContent='a gravar os 7 pesos…';try{const{ok,j}=await post({pesos});el.className='stt '+(ok?'ok':'no');el.textContent=ok?'Pesos gravados ✓ (7) · soma 100 %':'Não gravado: '+(j.texto||j.error||'erro');if(ok)await tick()}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
-function updSensores(){if(SUB==='estado'&&$('#sb')&&!document.activeElement?.matches('input[type=range]')){for(const s of LIVE.sensors){const r=document.querySelector(`.sr[data-id="${s.sensor_id}"]`);if(!r)continue;r.querySelector('[data-p]').textContent=s.online||!TOKEN()?pessV(s):'–';r.querySelector('[data-c]').textContent=s.online?String(ni(s.contributo)):'–';r.querySelector('.n small').textContent=subTxt(s);if(!PBASE){const pe=LIVE.pesos_efetivos_pct||{};const sh=r.querySelector('[data-share]');if(sh)sh.textContent=s.sensor_id.slice(-2)+(TOKEN()?' · '+(pe[s.sensor_id]||0)+' %':'');const wv=r.querySelector('[data-wv]');if(wv)wv.textContent=(pe[s.sensor_id]||0)+' %';r.classList.toggle('off',!!TOKEN()&&s.estado!=='ligado')}}const t=$('#stot');if(t)t.textContent=LIVE.people_total_est}}
+function updSensores(){if(!TOKEN()){if(VIEW==='sensores'&&$('#zpb'))drawZonasPub();return}if(SUB==='estado'&&$('#sb')&&!document.activeElement?.matches('input[type=range]')){for(const s of LIVE.sensors){const r=document.querySelector(`.sr[data-id="${s.sensor_id}"]`);if(!r)continue;r.querySelector('[data-p]').textContent=s.online||!TOKEN()?pessV(s):'–';r.querySelector('[data-c]').textContent=s.online?String(ni(s.contributo)):'–';r.querySelector('.n small').textContent=subTxt(s);if(!PBASE){const pe=LIVE.pesos_efetivos_pct||{};const sh=r.querySelector('[data-share]');if(sh)sh.textContent=s.sensor_id.slice(-2)+(TOKEN()?' · '+(pe[s.sensor_id]||0)+' %':'');const wv=r.querySelector('[data-wv]');if(wv)wv.textContent=(pe[s.sensor_id]||0)+' %';r.classList.toggle('off',!!TOKEN()&&s.estado!=='ligado')}}const t=$('#stot');if(t)t.textContent=LIVE.people_total_est}}
 async function post(body){const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return{ok:r.ok&&j.ok,j,r}}
 async function savePeso(id,v){const el=$('#wst');el.className='stt wa';el.textContent=`a gravar o peso de ${id.slice(-2)}…`;try{const{ok,j}=await post({scope:'sensor',key:id,peso:v});el.className='stt '+(ok?'ok':'no');el.textContent=ok?`Peso de ${id.slice(-2)} = ${nf(v,2)} · ${j.texto} ✓ · o total ajusta-se gradualmente`:'Não gravado: '+(j.texto||j.error||'erro')}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
 function baseRow(){const cfg=LIVE.config;if(SEL.scope==='all')return cfg.find(c=>c.scope==='all')||{};if(SEL.scope==='group')return cfg.find(c=>c.scope==='group'&&c.key===SEL.keys[0])||{};return cfg.find(c=>c.scope==='sensor'&&c.key===SEL.keys[0])||{}}
@@ -725,10 +732,10 @@ async function aplicarProp(m){if(!TOKEN()){m.estado='no';m.res='NÃO aplicada ·
   try{const r=await admReq('/sensor',{proposta:m.prop.proposta});if(!r.ok)motivo=tx(r.motivo||'o servidor recusou');else{const rel=await recarregar();const er=verProp(m.prop.proposta,rel);if(er.length)motivo='o servidor não confirmou: '+er.join('; ')}}catch(e){motivo=msgErro(e)}
   if(motivo){m.estado='no';m.res='NÃO aplicada · '+motivo;toast('no','NÃO aplicada · '+motivo)}else{m.estado='ok';m.res='FEITA ✓ · confirmada no servidor.';toast('ok','FEITA · calibração pelo chat')}
   saveMsg();if(VIEW==='chat')viewChat()}
-function viewChat(){const pn=$('#pn');const u=MSG.filter(m=>m.w==='u').length;const ch=(u?CHIPS1:CHIPS0).filter(s=>!MSG.some(m=>m.w==='u'&&m.t===s)&&(TOKEN()||!/sensor|alerta|peso/i.test(s))).slice(0,4);
+function viewChat(){chatMode();const pn=$('#pn');const u=MSG.filter(m=>m.w==='u').length;const ch=(u?CHIPS1:CHIPS0).filter(s=>!MSG.some(m=>m.w==='u'&&m.t===s)&&(TOKEN()||!/sensor|alerta|peso/i.test(s))).slice(0,4);
   pn.innerHTML=head('<span class="av">'+LEAF_SVG+'</span><span class="cht">Assistente</span>'+(TOKEN()?'<span class="cbdg">ADMIN<span class="cbdg2"> · todos os planos e dados reais</span></span>':''),'')+`<div class="pb"><div id="msgs"></div><div class="sug">${ch.map(s=>`<button type="button" class="chip" data-ask="${s.replace(/"/g,'&quot;')}">${s}</button>`).join('')}</div><button type="button" class="btn2" id="chat-clear" style="align-self:flex-start">Apagar conversa</button></div>`;
   const b=$('#msgs');if(!MSG.length)b.appendChild(bolha({w:'b',t:TOKEN()?'Olá! Pergunta-me quantas pessoas há, onde estão ou como estão os sensores.':'Olá! Pergunta-me quantas pessoas há, onde estão ou como foi o dia.'}));{const ul=MSG[MSG.length-1];for(const m of MSG.slice((ul&&ul.rep)?-2:-6))b.appendChild(bolha(m))}b.scrollTop=b.scrollHeight}
-async function ask(q){q=String(q||'').trim();if(!q)return;MSG.push({w:'u',t:q});openView('chat');
+async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w:'u',t:q});openView('chat');
   if(CALIB_RE.test(q)&&/sensor|evento|foco|regime|raio|peso|tudo/i.test(q)){
     if(!TOKEN()){MSG.push({w:'b',t:'Só a administração pode calibrar pelo chat. Entra em Definições › Conta.'});saveMsg();viewChat();return}
     const tmp={w:'b',t:'A preparar a proposta…'};MSG.push(tmp);viewChat();
@@ -737,14 +744,68 @@ async function ask(q){q=String(q||'').trim();if(!q)return;MSG.push({w:'u',t:q});
       if(j.ok){tmp.t='Isto é o que vou mudar. Nada fica gravado sem a tua confirmação.';tmp.prop={proposta:j.proposta,diff:j.diff,avisos:j.avisos};tmp.estado='pend';saveMsg();viewChat();return}
       if(!j.nao_calibracao){tmp.t=tx(j.texto||'Não percebi que alterações queres.');saveMsg();viewChat();return}
       MSG.splice(MSG.indexOf(tmp),1)}catch(e){tmp.t='Sem rede: não consegui preparar a proposta.';saveMsg();viewChat();return}}
-  if(REP_RE.test(q)&&!/pessoas agora|neste momento/i.test(q)){const tr={w:'b',t:'A procurar o resumo…'};MSG.push(tr);viewChat();const R=await repCartao(q);if(R){tr.t=String(R.c.resumo||'').slice(0,320);tr.rep=R;saveMsg();if(VIEW==='chat')viewChat();return}MSG.splice(MSG.indexOf(tr),1)}
+  if(TOKEN()&&REP_RE.test(q)&&!/pessoas agora|neste momento/i.test(q)){const tr={w:'b',t:'A procurar o resumo…'};MSG.push(tr);viewChat();const R=await repCartao(q);if(R){tr.t=String(R.c.resumo||'').slice(0,320);tr.rep=R;saveMsg();if(VIEW==='chat')viewChat();return}MSG.splice(MSG.indexOf(tr),1)}
+  if(!TOKEN()){const L=await respPub(q);if(L){const m={w:'b',t:L.t};if(L.card)m.card=L.card;if(L.rep)m.rep=L.rep;MSG.push(m);saveMsg();if(VIEW==='chat')viewChat();return}}
   const tmp={w:'b',t:'…'};MSG.push(tmp);viewChat();
   const hist=MSG.filter(m=>m&&m.t&&m.t!=='…'&&m!==tmp&&!m.prop).slice(-6).map(m=>({papel:m.w==='u'?'user':'assistente',texto:String(m.t).slice(0,500)}));
-  try{const r=await fetch(API+'/bot',{method:'POST',headers:{'content-type':'application/json',...(TOKEN()?{'x-admin-token':TOKEN()}:{})},body:JSON.stringify({q,cid:CID,historico:hist})});const j=await r.json();tmp.t=tx(j.text||'Sem resposta.');
-    tmp.e=j.aviso?String(j.aviso).slice(0,110):'';const c=cartao(q,tmp.t);if(c){tmp.card={n:c.n,l:c.l,s:c.s};if(c.spark){try{const d=await jget('/distil?gran=minute&h=1');const v=(d.total||[]).map(x=>x.pessoas);if(v.length>=3)tmp.card.serie=v.slice(-40)}catch(e){}}}
-    for(const a of j.actions||[])if(a.type==='show_sensor'){const s=LIVE?.sensors.find(x=>x.sensor_id===a.id);if(s?.lat&&map)map.flyTo({center:[s.lon,s.lat],zoom:19.2})}}
-  catch(e){tmp.t='Sem rede: não consegui falar com o assistente.'}
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),TOKEN()?25000:8000);
+  try{const r=await fetch(API+'/bot',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json',...(TOKEN()?{'x-admin-token':TOKEN()}:{})},body:JSON.stringify({q,cid:CID,historico:hist})});const j=await r.json();tmp.t=TOKEN()?tx(j.text||'Sem resposta.'):pubTx(j.text||'');
+    if(!tmp.t)throw new Error('vazio');
+    tmp.e=TOKEN()&&j.aviso?String(j.aviso).slice(0,110):'';const c=cartao(q,tmp.t);if(c){tmp.card={n:c.n,l:c.l,s:c.s};if(c.spark&&TOKEN()){try{const d=await jget('/distil?gran=minute&h=1');const v=(d.total||[]).map(x=>x.pessoas);if(v.length>=3)tmp.card.serie=v.slice(-40)}catch(e){}}}
+    for(const a of j.actions||[])if(a.type==='show_sensor'&&TOKEN()){const s=LIVE?.sensors.find(x=>x.sensor_id===a.id);if(s?.lat&&map)map.flyTo({center:[s.lon,s.lat],zoom:19.2})}}
+  catch(e){if(TOKEN())tmp.t=e&&e.name==='AbortError'?'O assistente demorou demasiado. Tenta outra vez.':'Sem rede: não consegui falar com o assistente.';else{const L=await respPub('quantas pessoas agora');tmp.t=L?L.t:'Neste momento não consigo ler o movimento do Largo; tenta daqui a pouco.';if(L&&L.card)tmp.card=L.card}}
+  finally{clearTimeout(to);if(!tmp.t||tmp.t==='…')tmp.t='Neste momento não consigo responder; tenta outra vez.'}
   saveMsg();if(VIEW==='chat')viewChat()}
+
+
+
+// ---------- t607u: chat público pessoal, local-first, coerente com o cabeçalho (/live) e com os relatórios publicados ----------
+const pubTx=t=>tx(t).replace(/\s*[·•]\s*estimativ\w*/gi,'').replace(/\s*\(\s*estimativ\w*\s*\)/gi,'').replace(/estimativ[aA][XZ]\b/g,'estimativa').replace(/\s+/g,' ').trim();
+const zNm=z=>String(z&&z.nome||'').replace(/^Zona \d · /,'');
+async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id+'.json',location.href).href);return j&&Number.isFinite(+j.visitas_central)&&Number.isFinite(+j.min)&&Number.isFinite(+j.max)?{c:j,adm:false,id:id}:null}
+function faixaN(){const f=LIVE&&LIVE.people_faixa;const n=ni(LIVE&&LIVE.people_total_est);return f&&f!==String(n)?(/^entre/i.test(f)?f:'entre '+String(f).replace(/\s*[-–]\s*/,' e ')):''}
+function lxHM(){const p=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return{h:g('hour')%24,m:g('minute')}}
+function textoRel(R,quando){const j=R.c;return quando+' houve cerca de '+nfm(j.visitas_central)+' visitas estimadas (entre '+nfm(j.min)+' e '+nfm(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'.'}
+async function faixaDoDia(dia,H){const h=await fetch(new URL('relatorios/m/'+dia+'.html',location.href).href).then(r=>r.ok?r.text():'').catch(()=>'');if(!h)return null;
+  const rows=[...h.matchAll(/<div class="ch">([\s\S]*?)<\/div>\s*<div class="lb">([\s\S]*?)<\/div>/g)];const out=[];
+  for(const m of rows){const v=(/<em>([^<]*)<\/em>/.exec(m[1])||[])[1];const lb=m[2].replace(/<[^>]+>/g,' ').trim().split(/\s+/).map(Number);if(lb.length<2||lb.some(isNaN))continue;out.push({a:lb[0],b:lb[1]===0?24:lb[1],v:v&&/\d/.test(v)?+String(v).replace(/\D/g,''):null})}
+  return out.find(f=>H>=f.a&&H<f.b)||null}
+async function respPub(q){const s=String(q).toLowerCase();if(!LIVE||LIVE.people_total_est==null)return null;
+  const n=ni(LIVE.people_total_est),fx=faixaN(),zs=(LIVE.zonas||[]).slice().sort((a,b)=>b.pessoas-a.pessoas);
+  const agoraT='Agora estão cerca de '+n+' pessoas no Largo'+(fx?' ('+fx+')':'')+(zs[0]?'. Mais gente: '+zs.slice(0,1).map(z=>zNm(z)+' ('+z.pessoas+')').join('')+'.':'.');
+  const cardA={n:String(n),l:'pessoas agora',s:fx};const hoje=dLx(Date.now()),ontem=dLx(Date.now()-864e5),np=lxHM();
+  if(/^\s*(ol[áa]|bom dia|boa (tarde|noite)|oi|hey)\b/.test(s))return{t:'Olá! Posso dizer quantas pessoas estão no Largo, onde há mais gente e como correram os dias (relatório, PDF e vista).'};
+  const mh=/(?:\bàs?|\bpelas?|\bpor volta das?)\s*(\d{1,2})\s*(?:h|:|horas?)|\b(\d{1,2})\s*h(?:oras?)?\b/.exec(s);
+  if(mh){const H=+(mh[1]||mh[2]);if(H>=0&&H<24){let d=repDia(q).id;if(d==='global')d=hoje;
+    if(d===hoje&&H>np.h)return{t:'Ainda não são as '+H+'h (agora são '+String(np.h).padStart(2,'0')+':'+String(np.m).padStart(2,'0')+'). '+agoraT,card:cardA};
+    if(H<10||H>=19)return{t:'O recinto está aberto das 10h às 19h, por isso às '+H+'h não há visitas registadas.'+(d===hoje?' '+agoraT:''),card:d===hoje?cardA:null};
+    const f=await faixaDoDia(d,H),R=await repGet(d),qd=d===hoje?'de hoje':d===ontem?'de ontem':'de '+dmTxt(d);
+    if(f&&f.v!=null)return{t:'Entre as '+f.a+'h e as '+f.b+'h '+qd+', o relatório estima cerca de '+nfm(f.v)+' visitas. É o valor dessa faixa horária, não o número de pessoas num instante.'+(d===hoje?' '+agoraT:''),rep:R};
+    if(R)return{t:'Não tenho o detalhe dessa hora '+qd+', mas aqui está o resumo do dia.',rep:R};
+    return{t:'Ainda não há relatório publicado para esse dia.'+(d===hoje?' '+agoraT:''),card:d===hoje?cardA:null}}}
+  const todos=/(\b5\b|cinco)\s*dias|todos os dias|desde o in[ií]cio|evento todo|festival todo/.test(s);
+  if(todos||/(resumo|relat[óo]rio|visitas|visitantes|balan[çc]o|como correu|ontem|compara|\bpico\b|vieram|visitaram|global|geral)/.test(s)&&!/(pessoas agora|neste momento|quantas pessoas\??\s*$)/.test(s)){
+    const d=todos?{id:'global',exp:true}:repDia(q),ids=d.exp?[d.id]:[d.id,'global'];let R=null;for(const id of ids){R=await repGet(id);if(R)break}
+    const cmp=/(compara|agora|quantas|quantos|est[aã]o)/.test(s);
+    if(!R)return{t:'Ainda não há relatório publicado para esse dia.'+(cmp?' '+agoraT:''),card:cmp?cardA:null};
+    const quando=R.id==='global'?'No total dos 5 dias':R.id===ontem?'Ontem':R.id===hoje?'Hoje':'No dia '+dmTxt(R.id);
+    const pre=(R.id==='global'&&!d.exp)?'Ainda não há relatório de hoje. ':'';
+    return{t:pre+(cmp?agoraT+' ':'')+textoRel(R,quando),rep:R}}
+  if(/mais (gente|pessoas|movimento|cheia)|onde (est|h[áa])|mais concorrid|zonas?\b/.test(s)&&zs.length>1&&!/\bzona\s*\d/.test(s))return{t:'Onde há mais gente agora: '+zNm(zs[0])+' ('+zs[0].pessoas+'), seguida de '+zNm(zs[1])+' ('+zs[1].pessoas+'). Total: '+n+'.'};
+  if(/menos (gente|pessoas|movimento)|mais calm|sossegad|tranquil/.test(s)&&zs.length>2){const a=zs[zs.length-1],b=zs[zs.length-2];return{t:'As zonas mais calmas agora são '+zNm(a)+' ('+a.pessoas+') e '+zNm(b)+' ('+b.pessoas+').'}}
+  const mz=/\bzona\s*0?([1-7])\b/.exec(s);if(mz){const z=(LIVE.zonas||[]).find(x=>x.id==='Z0'+mz[1]);if(z)return{t:'Na zona '+zNm(z)+' estão agora cerca de '+z.pessoas+' pessoas.'}}
+  return{t:agoraT,card:cardA}}
+function chatMode(){if(MSGK!==chatKey())MSG=loadMsg()}
+async function viewRelPubEst(){const pn=$('#pn');
+  pn.innerHTML=head('Relatório','Visitas estimadas por dia · hora de Lisboa')+'<div class="pb"><div class="sc" id="rb"><div class="stt wa">a preparar…</div></div><div class="bar"><button type="button" class="btn2" data-ask="Resumo dos 5 dias">Perguntar ao assistente</button></div></div>';
+  const ids=['global','2026-12-09','2026-12-08','2026-12-07','2026-12-06','2026-12-05'];
+  const rs=await Promise.all(ids.map(id=>repGet(id).catch(()=>null)));const b=$('#rb');if(!b||VIEW!=='relatorio')return;
+  const ok=rs.filter(Boolean);if(!ok.length){b.innerHTML='<div class="stt no">Não foi possível ler os relatórios agora. Tenta daqui a pouco.</div>';return}
+  b.innerHTML='<div class="rpl">'+ok.map(R=>{const j=R.c,a=repUrl(j.url_pdf),v=repUrl(j.url_vista),hp=String(j.hora_pico||'').replace(':','h');
+    return '<div class="rpr"><div class="rpn"><b>'+(R.id==='global'?'Evento todo':esc(dmTxt(R.id)))+'</b><small>'+(Number.isFinite(+j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div><div class="rpv"><b class="tn">'+nfm(j.visitas_central)+'</b><small>'+nfm(j.min)+'–'+nfm(j.max)+' visitas</small></div><div class="rpl2">'+(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">PDF</a>':'')+(v?'<a href="'+esc(v)+'" target="_blank" rel="noopener">Vista</a>':'')+'</div></div>'}).join('')+'</div><div class="nota">Valores estimados, em números inteiros.</div>'}
+function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Pessoas estimadas por zona · atualiza ao vivo')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
+function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).slice(),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(LIVE.people_total_est),fx=faixaN();
+  b.innerHTML=zs.map(z=>'<div class="zpr"><div class="zpt"><b>'+esc(zNm(z))+'</b><span class="tn">'+ni(z.pessoas)+'</span></div><i style="width:'+Math.max(3,Math.round((z.pessoas||0)/mx*100))+'%"></i></div>').join('')+'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)">Total'+(fx?' · '+esc(fx):'')+'</span><b class="tn" style="font-size:20px">'+n+'</b></div><div class="nota">Valores estimados por zona, em números inteiros.</div>'}
 
 // ---------- t601u: cartões de relatório no chat (público: JSON estático do site; admin: rota protegida com o token) ----------
 const REP_RE=/(resumo|relat[óo]rio|visitas|visitantes|balan[çc]o|como correu|quantas pessoas (?:vieram|visitaram|passaram))/i;
@@ -918,18 +979,19 @@ function wifiLn(id){const s=(LIVE&&LIVE.sensors||[]).find(x=>x.sensor_id===id),w
 
 
 // ---------- t471u/t473u: vista pública só X/Z, etiqueta discreta, verdade total no admin ----------
-const ETQ=()=>!LIVE?'':LIVE.modo==='admin'?((LIVE.planos&&LIVE.planos.tag)||'estimativA'):(LIVE.etiqueta||'');
-function paintEtq(){const e=$('#etq');if(e){const t=ETQ();if(e.textContent!==t)e.textContent=t}}
+const ETQ=()=>!LIVE?'':LIVE.modo==='admin'&&TOKEN()?((LIVE.planos&&LIVE.planos.tag)||'estimativA'):'';
+function paintEtq(){{const nb=document.querySelector('#nav [data-v=sensores]');const w=TOKEN()?'Sensores':'Zonas';if(nb&&nb.textContent!==w)nb.textContent=w}const e=$('#etq');if(e){const t=ETQ();if(e.textContent!==t)e.textContent=t}}
 const FXP=['08-10','10-12','12-15','15-17','17-19','19-21','21-00','00-04','04-08'];
 const dmTxt=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Lisbon'})}catch(e){return d}};
 let RPUB=null,RPDAY=null;
-async function viewRelPub(){const pn=$('#pn');
+async function viewRelPub(){if(TOKEN())return viewRelPubOld();return viewRelPubEst()}
+async function viewRelPubOld(){const pn=$('#pn');
   pn.innerHTML=head('RelatórioX','9 faixas horárias · hora de Lisboa')+`<div class="pb"><div class="chips" id="rpd"></div><div class="sc" id="rb"><div class="stt wa">a preparar…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do dia por faixas horárias">Perguntar ao assistente</button></div></div>`;
   $('#rpdf').onclick=()=>pdfPub();
   try{RPUB=await jget('/relatorio?x=1')}catch(e){$('#rb').innerHTML='<div class="stt no">Não foi possível ler o relatório agora.</div>';return}
   const ds=(RPUB.dias||[]).map(d=>d.dia);if(!RPDAY||!ds.includes(RPDAY))RPDAY=ds[ds.length-1]||null;
   $('#rpd').innerHTML=ds.map(d=>`<button type="button" class="chip ${d===RPDAY?'sel':''}" data-pd="${d}">${esc(dmTxt(d))}</button>`).join('');
-  $$('#rpd .chip').forEach(c=>c.onclick=()=>{RPDAY=c.dataset.pd;viewRelPub()});drawRelPub()}
+  $$('#rpd .chip').forEach(c=>c.onclick=()=>{RPDAY=c.dataset.pd;viewRelPubOld()});drawRelPub()}
 function faixaCard(f,adm){const zs=f.zonas.map(z=>`${esc(z.id.replace('Z0','Z'))} ${z.media??'–'}`).join(' · '),as=f.areas.map(a=>`${esc(a.nome)} ${a.media??'–'}`).join(' · ');
   return `<div class="card" style="padding:8px 10px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>${esc(f.faixa.replace('-','–'))}</b><span class="tn">TOTAL <b>${f.total??'–'}</b> · pico ${f.pico??'–'}${f.etiqueta?` <small class="etq">${esc(adm?f.etiqueta:f.etiqueta)}</small>`:''}</span></div><div class="nota" style="margin:2px 0 0">${zs}</div><div class="nota" style="margin:2px 0 0">${as}</div></div>`}
 function drawRelPubAntigo(){const b=$('#rb');if(!b||!RPUB)return;const d=(RPUB.dias||[]).find(x=>x.dia===RPDAY);
@@ -999,7 +1061,7 @@ async function trocaModo(){
   const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':t},body:JSON.stringify({scope:'validar'})}).catch(()=>null);
   if(!r||r.status===401||r.status===429){localStorage.removeItem('palmela_admin');localStorage.setItem('palmela_modo','user');alert('Token inválido: continuas em USER.');paintModo();return}
   localStorage.setItem('palmela_admin',t);localStorage.setItem('palmela_modo','admin');LIVE=null;paintModo();await tick();loadCom();openView(VIEW)}
-function apagaConversa(){MSG=[];try{localStorage.removeItem('palmela_chat');localStorage.removeItem('palmela_cid')}catch(e){}}
+function apagaConversa(){MSG=[];try{localStorage.removeItem(chatKey());localStorage.removeItem('palmela_chat')}catch(e){}}
 // valor por sensor: admin vê a zona real (Plano A); público vê o valor da zona publicado
 const pessV=s=>isAdm()&&s.v2_passos&&s.v2_passos.zona_real!=null?String(ni(s.v2_passos.zona_real)):String(ni(s.pessoas));
 const travF=p=>{const b=p.contagem_limpa/p.div_raio/p.div_onda*p.ganho*p.f_prox;return b>0?p.pess_zona/b:1};
@@ -1020,7 +1082,7 @@ function drawRelPub(){const b=$('#rb');if(!b||!RPUB)return;const d=(RPUB.dias||[
     ${Z.areas.length?`<div class="nota">Áreas agora: ${Z.areas.map(a=>esc(a.nome)+' '+a.pessoas).join(' · ')}</div>`:''}`:'';
   b.innerHTML=kp+ch+fx+zs+'<div class="nota">Valores estimados por zona, em números inteiros, hora de Lisboa.</div>'}
 async function viewAgenda(){const pn=$('#pn');pn.innerHTML=head('Agenda','Programa Viva o Natal · hora de Lisboa')+`<div class="pb"><div class="sc" id="ag"><div class="stt wa">a ler…</div></div></div>`;
-  let ev=[];try{ev=((await jget('/calendario')).eventos||[]).filter(e=>e.tipo==='programa'||e.tipo==='fora')}catch(e){$('#ag').innerHTML='<div class="stt no">Não foi possível ler a agenda agora.</div>';return}
+  let ev=[];try{ev=((await Promise.race([jget('/calendario'),new Promise((_,no)=>setTimeout(()=>no(new Error('t')),9000))])).eventos||[]).filter(e=>e.tipo==='programa'||e.tipo==='fora')}catch(e){$('#ag').innerHTML='<div class="stt no">Não foi possível ler a agenda agora.</div>';return}
   const ag=Date.now(),fut=ev.filter(e=>Date.parse(e.fim||e.inicio)>=ag-3600e3).sort((a,b)=>Date.parse(a.inicio)-Date.parse(b.inicio)),por={};
   for(const e of fut)(por[dLx(Date.parse(e.inicio))]=por[dLx(Date.parse(e.inicio))]||[]).push(e);
   $('#ag').innerHTML=Object.keys(por).length?Object.keys(por).slice(0,10).map(d=>`<h4 class="h4">${esc(dmTxt(d))}</h4>${por[d].map(e=>`<div class="ae"><span class="tn">${hm(e.inicio)}</span><div><b>${esc(e.titulo)}</b>${e.local?`<small>${esc(e.local)}${e.tipo==='fora'?' · fora do Largo':''}</small>`:''}</div></div>`).join('')}`).join(''):'<div class="stt">Sem eventos marcados.</div>'}
