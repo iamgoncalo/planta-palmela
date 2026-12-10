@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261210-c38';
+const BUILD='20261210-c39';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -643,10 +643,32 @@ function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=O
 // ---------- Definições (Conta · APIs · Metaheurísticas) ----------
 let DEFTAB=null;
 function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
-  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório'],['rela','RelatóriA'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
+  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório'],['rela','RelatóriA'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
   $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
   if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='planos'){drawPlanosDef();return}if(DEFTAB==='relx'){DEFTAB='conta';viewRelPub();return}if(DEFTAB==='rela'){DEFTAB='conta';viewRelatorio();return}
-  if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else if(DEFTAB==='alertas')drawAlertasDef();else drawMeta()}
+  if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else if(DEFTAB==='alertas')drawAlertasDef();else if(DEFTAB==='calc')drawCalc();else drawMeta()}
+function drawCalc(){const c=(LIVE&&LIVE.calc)||null,b=$('#dbody');const f=(x,n=2)=>x==null||isNaN(x)?'–':(+x).toLocaleString('pt-PT',{maximumFractionDigits:n});const pc=x=>x==null?'–':f(x*100,1)+' %';
+ if(!c){b.innerHTML='<div class="nota">O cálculo aparece quando a ligação de administração recebe o minuto atual. Aguarda uns segundos.</div>';return}
+ const ts=c.calc&&c.calc.total_passos||{},zc=(c.calc&&c.calc.zonas_calc)||[],tot=c.total,hm=new Date(c.minuto).toLocaleTimeString('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit'});
+ const th='style="text-align:left;padding:3px 5px;border-bottom:1px solid #ddd;white-space:nowrap"',td='style="padding:3px 5px;border-bottom:1px solid #eee;white-space:nowrap"';
+ const tab=(h,rows)=>'<div style="overflow-x:auto;margin:6px 0 14px"><table style="border-collapse:collapse;font-size:12px"><tr>'+h.map(x=>'<th '+th+'>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td '+td+'>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ const sw=c.sens.reduce((p,s)=>p+(s.peso||0),0)||1,sc=c.sens.reduce((p,s)=>p+(s.conta||0),0);
+ const sens=tab(['Sensor','Idade','Bruto','Após zeros','Mediana','Valor do minuto','Ruído','Bruto − ruído','÷ raio','= pessoas na zona','× K','= zona real','Peso base','Atividade','Peso usado','Contributo'],c.sens.map(s=>{const p=s.passos||{};return [esc(s.id),s.idade_s==null?'sem dados':f(s.idade_s/60,1)+' min',f(p.bruta,0),f(p.apos_zeros,0),f(p.mediana,1),f(s.dispositivos,1),f(s.ruido,2),f(Math.max(0,(s.dispositivos||0)-(s.ruido||0)),2),f(s.div_raio,2)+' ('+esc(s.raio||'')+')',f(s.pess,2),f(c.K,3),f(s.zona_real,1),pc(s.peso_base),f(s.fator_atividade,2),pc((s.peso||0)/sw),f(s.conta,2)]}).concat([['<b>Σ</b>','','','','','','','','','','','','','',pc(1),'<b>'+f(sc,2)+'</b>']]));
+ const passos=tab(['#','Passo','Antes','Depois'],[
+  ['1','Leituras: Σ contributos (já com K = k/div_onda do regime)','–',f(ts.leituras,2)],
+  ['2','Calendário (só dentro do horário; é uma estimativa a priori, não multiplica as leituras)','–',ts.calendario==null?'fora do horário / sem pico':f(ts.calendario,1)],
+  ['3','Mistura: (n·leituras + calendário)/(n+1), n = '+f(ts.n_efetivo,1)+' sensores efetivos → peso das leituras '+pc(ts.peso_leituras),f(ts.leituras,2),f(ts.mistura,2)],
+  ['4','Regra «limite de 1 min»: no máximo ±'+f(ts.limite_por_minuto,2)+' por minuto face ao minuto anterior',f(ts.anterior,2),f(ts.apos_limite,2)],
+  ['5','Arredondar'+(ts.piso_1?' (piso 1, há leituras positivas)':''),f(ts.apos_limite,2),'<b>'+f(tot,0)+'</b>'],
+  ['6','Faixa ±max(2; 6 %)','',c.faixa?f(c.faixa[0],0)+'–'+f(c.faixa[1],0):'–']]);
+ const zt=zc.reduce((p,z,i)=>p+((c.zonas||[])[i]||0),0);
+ const zon=tab(['Zona','Quota tipologia (35 %)','Quota medida (65 %)','Quota deste minuto','Média 3 min','× total = exato','Publicado'],zc.map((z,i)=>[esc(z.z),pc(z.tipologia),pc(z.medida),pc(z.quota_minuto),pc(z.quota_3min),f(z.quota_3min*tot,2),'<b>'+f((c.zonas||[])[i],0)+'</b>']).concat([['<b>Σ</b>','100 %',zc.some(z=>z.medida!=null)?'100 %':'–','100 %','100 %',f(tot,2),'<b>'+f(zt,0)+'</b>']]));
+ const ori=tab(['Constante','Origem'],(c.origens||[]).map(o=>[esc(o[0]),esc(o[1])]));
+ const reg=tab(['Regra','Valor usado'],Object.entries(c.regras||{}).map(([k,v])=>[esc(k),esc(typeof v==='object'?JSON.stringify(v):String(v))]));
+ b.innerHTML='<div class="nota" style="margin:0 0 8px">Só administração. Minuto '+hm+' (Lisboa) · regime '+esc(c.regime_nome||'')+' · K = '+f(c.K,3)+' · '+f(c.n_frescos,0)+' sensores com dados frescos. <button type="button" class="btn2" id="calcR">Atualizar</button></div>'+
+ '<div class="nota" style="margin:0 0 8px"><b>Fórmula real.</b> Para cada sensor: valor do minuto (zeros curtos ignorados, mediana de 5, aparada 20 %) − ruído fixo do local; ÷ fator do raio = pessoas dentro do alcance; × K (k ÷ div_onda do regime) = estimativa da zona; × peso do sensor (importância da zona, ajustada pela atividade e redistribuída pelos vizinhos, somando 100 %) = contributo. Total das leituras = Σ contributos. O pico do calendário <b>não multiplica</b> as leituras (isso contaria o pico duas vezes): entra como uma estimativa a priori que vale o mesmo que 1 sensor, misturada com as leituras. Depois as metaheurísticas limitam a variação por minuto e arredonda-se. As zonas repartem o total publicado: 35 % pela tipologia + 65 % pelo que cada sensor mede, média de 3 min, arredondadas para somar exatamente o total.</div>'+
+ '<h4 style="margin:6px 0">1 · Sensores</h4>'+sens+'<h4 style="margin:6px 0">2 · Total — passos por ordem</h4>'+passos+'<h4 style="margin:6px 0">3 · Zonas</h4>'+zon+'<h4 style="margin:6px 0">4 · Metaheurísticas usadas</h4>'+reg+'<h4 style="margin:6px 0">5 · Constantes e origem</h4>'+ori;
+ const r=$('#calcR');if(r)r.onclick=()=>drawCalc()}
 function drawConta(){const has=!!TOKEN(),d=LIVE||{};const llm={gemini:'Google Gemini (gratuito)',openrouter:'OpenRouter (modelo gratuito primeiro)',dados:'Respostas calculadas diretamente dos dados'}[d.llm]||'–';
   $('#dbody').innerHTML=`<div class="kv2"><span>Tipo</span><b>${has?'Administração · pode mudar pesos, regras e calibrar':'Visitante · só ver e perguntar'}</b><span>Assistente</span><b>${esc(llm)}</b><span>Versão</span><b>${esc(BUILD)}</b></div>
    <div style="display:flex;gap:8px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button type="button" class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button type="button" class="btn2" id="to">Sair</button>':''}</div><div class="nota" style="margin:0">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div>
