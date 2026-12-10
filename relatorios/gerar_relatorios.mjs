@@ -34,13 +34,13 @@ function pagina(S, C) {
     + '<div class="hd"><img class="b" src="../web/assets/brasao_palmela.png" alt=""><div><small>Viva o Natal 2026 · Palmela</small><b>Pessoas e eventos</b></div><img class="l" src="../web/assets/logo_planta_smart_homes.png" alt="Planta Smart Homes"></div>'
     + '<h1 class="tt">' + esc(titulo(S.dia)) + '</h1><p class="sub" id="sub">Recinto ' + C.abre[0] + ':00–' + C.abre[1] + ':00 · Largo de São João</p>'
     + '<div class="md" id="md"><button type="button" data-m="hoje">Hoje até agora</button><button type="button" data-m="completo">Dia completo</button></div><p class="nt" id="mdn"></p>'
-    + '<div class="kp3"><div><div class="v" id="k1">—</div><div class="u" id="k1u"></div></div><div><div class="v" id="k2">—</div><div class="u" id="k2u"></div></div><div><div class="v" id="k3">—</div><div class="u" id="k3u"></div></div></div>'
-    + '<input class="t" type="radio" name="t" id="t1" checked><input class="t" type="radio" name="t" id="t2"><input class="t" type="radio" name="t" id="t3"><input class="t" type="radio" name="t" id="t4"><div class="tabs"><label for="t1">Resumo</label><label for="t2">Por hora</label><label for="t3">Zonas</label><label for="t4">Dias</label></div>'
-    + '<section class="pn p1" data-t="Resumo do dia"><div class="sm" id="sm"></div></section>'
-    + '<section class="pn p2" data-t="Afluência por hora"><p class="cap">Pessoas em média por hora (mais escuro = horário de abertura)</p><div id="gh"></div><p class="cap" style="margin-top:8px">Afluência por zona e por hora (pessoas em média; mais recente em cima)</p><div class="hz" id="hz"></div><p class="nt">01 Mercado superior · 02 Mercado inferior · 03 Presépio · 04 Rulotes · 05 Árvore de Natal · 06 Bosque · 07 Coreto</p></section>'
-    + '<section class="pn p3" data-t="Zonas"><p class="cap" id="zc">Ocupação média por zona (pessoas e % do total)</p><div id="zl"></div></section>'
-    + '<section class="pn p4" data-t="Comparação com os dias anteriores"><p class="cap">Visitas estimadas por dia (valor central)</p><div id="gd"></div></section>'
-    + '<div class="ft"><a class="pr" href="../pdf/relatorio_' + S.dia + '.pdf">PDF</a><a class="sc" href="../index.html">Relatórios</a><a class="sc" href="../../">Plataforma</a></div><p class="nt">Contagens agregadas; nenhum identificador de dispositivo é guardado ou mostrado. Atualizado de hora a hora.</p>'
+    + '<div class="hero"><div class="k">Visitas estimadas · horário de abertura</div><div class="v" id="hv">' + (C.visitas ? C.visitas.min + ' – ' + C.visitas.max : '—') + '</div><div class="u" id="hu">' + (C.visitas ? 'valor central ≈ ' + C.visitas.central : 'o recinto ainda não abriu') + '</div></div>'
+    + '<div class="kp"><div><div class="k">Pico simultâneo</div><div class="v" id="kp1">' + (C.pico ? C.pico.v : '—') + '</div><div class="u" id="kp1u">' + (C.pico ? 'às ' + C.pico.hora.replace(':', 'h') : '') + '</div></div><div><div class="k">Ocupação média</div><div class="v" id="kp2">' + (C.media ?? '—') + '</div><div class="u">pessoas em simultâneo</div></div></div>'
+    + '<input class="t" type="radio" name="t" id="t1" checked><input class="t" type="radio" name="t" id="t2"><input class="t" type="radio" name="t" id="t3"><div class="tabs"><label for="t1">Dia</label><label for="t2">Por hora</label><label for="t3">Zonas</label></div>'
+    + '<section class="pn p1"><p class="cap">Visitas estimadas por faixa horária (valor central)</p><div class="ch" id="ch">' + ch + '</div><div class="lb">' + lb + '</div><div class="sm" id="sm"></div></section>'
+    + '<section class="pn p2"><p class="cap">Afluência por zona e por hora (pessoas em média, hora de Lisboa)</p><div class="hz" id="hz"></div></section>'
+    + '<section class="pn p3"><p class="cap" id="zc">Ocupação média por zona (pessoas)</p><div id="zl"></div></section>'
+    + '<div class="ft"><a class="pr" href="../index.html">Todos os relatórios</a><a class="sc" href="../../">Plataforma</a></div><p class="nt">Contagens agregadas; nenhum identificador de dispositivo é guardado ou mostrado. Atualizado de hora a hora.</p>'
     + '</main><script id="dados" type="application/json">' + dados + '<\/script><script src="calc_dia.js"><\/script><script>' + JSPAG + '<\/script></body></html>';
 }
 const CSS = fs.readFileSync(RAIZ + '/m/dia.css', 'utf8');
@@ -48,16 +48,13 @@ const JSPAG = fs.readFileSync(RAIZ + '/m/dia_pagina.js', 'utf8');
 fs.mkdirSync(RAIZ + '/dados', { recursive: true });
 for (const dia of dias) {
   const S = await serie(dia);
-  S.prev = fs.readdirSync(RAIZ + '/cartao').filter(f => /^\d{4}-\d\d-\d\d\.json$/.test(f) && f.slice(0, 10) < dia).sort().map(f => { try { const j = JSON.parse(fs.readFileSync(RAIZ + '/cartao/' + f, 'utf8')); return j.parcial ? null : { dia: j.dia, visitas_central: j.visitas_central, min: j.min, max: j.max, pico: j.pico, hora_pico: j.hora_pico }; } catch { return null; } }).filter(Boolean);
   const hoje = dia === L.dia;
   const C = PD.calcular(S, agora, hoje ? 'hoje' : 'completo');
   fs.writeFileSync(RAIZ + '/dados/serie_' + dia + '.json', JSON.stringify(S));
   fs.writeFileSync(RAIZ + '/m/' + dia + '.html', pagina(S, C));
   const zTop = C.zonas.slice().sort((a, b) => b.media - a.media)[0], zSoma = C.zonas.reduce((a, z) => a + z.media, 0);
-  const resumo0 = PD.narrativa(S, C, agora).join(' ');
-  const resumo_ = (hoje ? 'Hoje até às ' + C.ate_hora + ': ' : '') + (C.visitas ? 'entre ' + C.visitas.min + ' e ' + C.visitas.max + ' visitas estimadas' : 'recinto ainda fechado') + (C.pico ? ', com pico de ' + C.pico.v + ' pessoas às ' + C.pico.hora.replace(':', 'h') : '') + '.' + (zTop && zSoma > 0 ? ' Zona mais procurada: ' + zTop.nome + ' (' + Math.round(zTop.media / zSoma * 100) + ' % da ocupação).' : '');
-  const resumo = resumo0;
-  fs.writeFileSync(RAIZ + '/cartao/' + dia + '.json', JSON.stringify({ dia, titulo: 'Viva o Natal 2026 · ' + titulo(dia), parcial: hoje, ate: hoje ? C.ate_hora : '24:00', visitas_central: C.visitas ? C.visitas.central : 0, min: C.visitas ? C.visitas.min : 0, max: C.visitas ? C.visitas.max : 0, antes_abertura: !C.visitas, pico: C.pico ? C.pico.v : null, hora_pico: C.pico ? C.pico.hora : null, resumo, url_pdf: BASE_URL + 'pdf/relatorio_' + dia + '.pdf', url_vista: BASE_URL + 'm/' + dia + '.html' }, null, 1));
+  const resumo = (hoje ? 'Hoje até às ' + C.ate_hora + ': ' : '') + (C.visitas ? 'entre ' + C.visitas.min + ' e ' + C.visitas.max + ' visitas estimadas' : 'recinto ainda fechado') + (C.pico ? ', com pico de ' + C.pico.v + ' pessoas às ' + C.pico.hora.replace(':', 'h') : '') + '.' + (zTop && zSoma > 0 ? ' Zona mais procurada: ' + zTop.nome + ' (' + Math.round(zTop.media / zSoma * 100) + ' % da ocupação).' : '');
+  if (C.visitas) fs.writeFileSync(RAIZ + '/cartao/' + dia + '.json', JSON.stringify({ dia, titulo: 'Viva o Natal 2026 · ' + titulo(dia), parcial: hoje, ate: hoje ? C.ate_hora : '24:00', visitas_central: C.visitas.central, min: C.visitas.min, max: C.visitas.max, pico: C.pico ? C.pico.v : null, hora_pico: C.pico ? C.pico.hora : null, resumo, url_pdf: BASE_URL + 'm/' + dia + '.html', url_vista: BASE_URL + 'm/' + dia + '.html' }, null, 1));
   console.log(dia + ': ' + S.minutos.length + ' minutos (até ' + S.ate + '), ' + resumo);
 }
 // lista de dias com relatório novo (lida pelo índice e pela plataforma)

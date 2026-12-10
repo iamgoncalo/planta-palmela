@@ -29,30 +29,5 @@
     var media = base.length ? Math.round(base.reduce(function (a, r) { return a + r[1]; }, 0) / base.length) : null;
     return { dia: S.dia, hoje: hoje, modo: hoje && modo === 'hoje' ? 'hoje' : 'completo', corte: corte, ate_hora: hoje && modo === 'hoje' ? (corte < 10 ? '0' : '') + corte + ':00' : '24:00', abre: ab, horas: horas, faixas: fx, visitas: vis, pico: pico, media: media, zonas: zonas, n_min: mins.length };
   }
-
-  // Texto simples do dia (público). Só usa números da série (= cabeçalho) e dos relatórios anteriores publicados.
-  var SEMN = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-  function tipoDia(d) { return DIAS_FDS[d] ? (d === '2026-12-08' ? 'feriado' : 'fds') : 'util'; }
-  function hh(h) { return (h < 10 ? '0' : '') + h + 'h'; }
-  function narrativa(S, C, agoraMs) {
-    var L = horaLx(agoraMs), out = [], ult = (S.minutos || [])[(S.minutos || []).length - 1];
-    var zs = C.zonas.slice().sort(function (a, b) { return b.media - a.media; }), zt = zs.reduce(function (a, z) { return a + z.media; }, 0);
-    var hsAb = C.horas.filter(function (h) { return h && h.h >= C.abre[0] && h.h < C.abre[1]; }), hTop = hsAb.slice().sort(function (a, b) { return b.media - a.media; })[0];
-    var antes = C.hoje && L.h < C.abre[0];
-    if (C.hoje && ult) out.push('Agora (' + ult[0].replace(':', 'h') + '): ' + ult[1] + ' pessoas no recinto.');
-    if (antes) {
-      var hs = C.horas.filter(Boolean), mov = hs.filter(function (h) { return h.media >= 3; })[0];
-      out.push('O recinto abre às ' + C.abre[0] + 'h00. ' + (mov ? 'Desde as ' + hh(mov.h) + ' há movimento de preparação' : 'Madrugada calma') + (C.pico ? ', com um máximo de ' + C.pico.v + ' pessoas às ' + C.pico.hora.replace(':', 'h') + ' (até às ' + C.ate_hora.replace(':', 'h') + ')' : '') + '.');
-    } else if (C.visitas) {
-      out.push((C.modo === 'hoje' ? 'Desde a abertura (' + C.abre[0] + 'h00) até às ' + C.ate_hora.replace(':', 'h') + ': ' : 'No horário de abertura: ') + 'entre ' + C.visitas.min + ' e ' + C.visitas.max + ' visitas estimadas (≈ ' + C.visitas.central + ').');
-      if (C.pico) out.push('Momento de maior afluência: ' + C.pico.v + ' pessoas em simultâneo às ' + C.pico.hora.replace(':', 'h') + (hTop ? '; a hora mais forte foi das ' + hh(hTop.h) + ' às ' + hh(hTop.h + 1) + ' (média de ' + hTop.media + ').' : '.'));
-    }
-    if (zs[0] && zt > 0) out.push('Zonas mais procuradas: ' + zs[0].nome + ' (' + Math.round(zs[0].media / zt * 100) + ' %)' + (zs[1] && zs[1].media > 0 ? ' e ' + zs[1].nome + ' (' + Math.round(zs[1].media / zt * 100) + ' %)' : '') + '.');
-    var prev = (S.prev || []).filter(function (p) { return p.dia < S.dia; }), mesmo = prev.filter(function (p) { return tipoDia(p.dia) === tipoDia(S.dia); });
-    var ref = mesmo[mesmo.length - 1];
-    if (ref) { var t = new Date(ref.dia + 'T12:00:00Z'); out.push('Comparação: no último dia ' + (tipoDia(S.dia) === 'util' ? 'útil' : 'de fim de semana') + ' (' + SEMN[t.getUTCDay()] + ', ' + t.getUTCDate() + '/12) houve entre ' + ref.min + ' e ' + ref.max + ' visitas, com pico de ' + ref.pico + ' pessoas às ' + String(ref.hora_pico).replace(':', 'h') + '.'); }
-    if (C.visitas && mesmo.length && C.modo === 'completo') { var m = Math.round(mesmo.reduce(function (a, p) { return a + p.visitas_central; }, 0) / mesmo.length), d = Math.round((C.visitas.central - m) / m * 100); out.push('Face à média dos dias semelhantes (≈ ' + m + ' visitas): ' + (d >= 0 ? '+' : '') + d + ' %.'); }
-    return out;
-  }
-  G.PalmelaDia = { calcular: calcular, horaLx: horaLx, NOMES: NOMES, narrativa: narrativa, tipoDia: tipoDia };
+  G.PalmelaDia = { calcular: calcular, horaLx: horaLx, NOMES: NOMES };
 })(typeof window !== 'undefined' ? window : globalThis);
