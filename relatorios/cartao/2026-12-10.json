@@ -2,14 +2,14 @@
  "dia": "2026-12-10",
  "titulo": "Viva o Natal 2026 · Quinta-feira, 10 de dezembro",
  "parcial": true,
- "ate": "10:00",
- "visitas_central": 0,
- "min": 0,
- "max": 0,
+ "ate": "12:00",
  "antes_abertura": true,
- "pico": 14,
- "hora_pico": "09:37",
- "resumo": "Agora (10h42): 21 pessoas no recinto. O recinto abre às 13h00. Desde as 07h há movimento de preparação, com um máximo de 14 pessoas às 09h37 (até às 10h00). Zonas mais procuradas: Rulotes (33 %) e Árvore de Natal (33 %). Comparação: no último dia útil (quarta-feira, 9/12) houve entre 320 e 500 visitas, com pico de 222 pessoas às 17h50.",
- "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-10.pdf",
- "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-10.html"
+ "visitas_central": null,
+ "min": null,
+ "max": null,
+ "pico": 66,
+ "hora_pico": "11:06",
+ "resumo": "Hoje até às 12:00: recinto ainda fechado, com pico de 66 pessoas às 11h06. Zona mais procurada: Rulotes (27 % da ocupação).",
+ "url_pdf": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=2026-12-10",
+ "url_vista": null
 }
