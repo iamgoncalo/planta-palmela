@@ -37,6 +37,13 @@ jobs:
           else
             node relatorios/gerar_relatorios.mjs ${{ github.event.inputs.dias }}
           fi
+      - name: PDF dos dias atualizados
+        run: |
+          mkdir -p relatorios/pdf
+          for h in $(git diff --name-only -- 'relatorios/m/2026-*.html'; git ls-files --others --exclude-standard -- 'relatorios/m/2026-*.html'); do
+            d=$(basename "$h" .html)
+            google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=4000 --print-to-pdf="relatorios/pdf/relatorio_$d.pdf" "file://$PWD/$h?pdf=1" || echo "PDF $d falhou"
+          done
       - name: Publicar
         run: |
           git config user.name "Planta Smart Homes · relatórios"
