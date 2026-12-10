@@ -54,7 +54,9 @@ for (const dia of dias) {
   fs.writeFileSync(RAIZ + '/m/' + dia + '.html', pagina(S, C));
   const zTop = C.zonas.slice().sort((a, b) => b.media - a.media)[0], zSoma = C.zonas.reduce((a, z) => a + z.media, 0);
   const resumo = (hoje ? 'Hoje até às ' + C.ate_hora + ': ' : '') + (C.visitas ? 'entre ' + C.visitas.min + ' e ' + C.visitas.max + ' visitas estimadas' : 'recinto ainda fechado') + (C.pico ? ', com pico de ' + C.pico.v + ' pessoas às ' + C.pico.hora.replace(':', 'h') : '') + '.' + (zTop && zSoma > 0 ? ' Zona mais procurada: ' + zTop.nome + ' (' + Math.round(zTop.media / zSoma * 100) + ' % da ocupação).' : '');
-  if (C.visitas) fs.writeFileSync(RAIZ + '/cartao/' + dia + '.json', JSON.stringify({ dia, titulo: 'Viva o Natal 2026 · ' + titulo(dia), parcial: hoje, ate: hoje ? C.ate_hora : '24:00', visitas_central: C.visitas.central, min: C.visitas.min, max: C.visitas.max, pico: C.pico ? C.pico.v : null, hora_pico: C.pico ? C.pico.hora : null, resumo, url_pdf: BASE_URL + 'm/' + dia + '.html', url_vista: BASE_URL + 'm/' + dia + '.html' }, null, 1));
+  // t679u: cartão sempre escrito para hoje (até à última hora completa); o botão abre o PDF gerado no pedido (sem HTML). «antes da abertura» só antes das 13h00 (hora de Lisboa)
+  const hLx = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', hour12: false }).format(agora));
+  if (C.visitas || hoje) fs.writeFileSync(RAIZ + '/cartao/' + dia + '.json', JSON.stringify({ dia, titulo: 'Viva o Natal 2026 · ' + titulo(dia), parcial: hoje, ate: hoje ? C.ate_hora : '24:00', antes_abertura: hoje && hLx < 13, visitas_central: C.visitas ? C.visitas.central : null, min: C.visitas ? C.visitas.min : null, max: C.visitas ? C.visitas.max : null, pico: C.pico ? C.pico.v : null, hora_pico: C.pico ? C.pico.hora : null, resumo, url_pdf: 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=' + dia, url_vista: null }, null, 1));
   console.log(dia + ': ' + S.minutos.length + ' minutos (até ' + S.ate + '), ' + resumo);
 }
 // lista de dias com relatório novo (lida pelo índice e pela plataforma)

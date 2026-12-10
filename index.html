@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const BUILD='20261210-c45';
+const BUILD='20261210-c46';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -823,8 +823,8 @@ async function viewRelPubEst(){const pn=$('#pn');
   const ids=(()=>{const hoje=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),o=['global'];for(let d=23;d>=5;d--){const id='2026-12-'+String(d).padStart(2,'0');if(id<=hoje)o.push(id)}return o})();   // c38: dias ate hoje (hora de Lisboa), sem lista fixa
   const rs=await Promise.all(ids.map(id=>repGet(id).catch(()=>null)));const b=$('#rb');if(!b||VIEW!=='relatorio')return;
   const ok=rs.filter(Boolean);if(!ok.length){b.innerHTML='<div class="stt no">Não foi possível ler os relatórios agora. Tenta daqui a pouco.</div>';return}
-  const hjL=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),hjU=new URL('relatorios/m/'+hjL+'.html',location.href).href,hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr"><div class="rpn"><b>Hoje até agora</b><small>afluência por zona e por hora · até à última hora completa</small></div><div class="rpv"><a class="sc" href="'+hjU+'" target="_blank" rel="noopener">Ver</a></div></div>':'';
-  b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=R.c,a=repUrl(j.url_pdf),v=repUrl(j.url_vista),hp=String(j.hora_pico||'').replace(':','h');
+  const hjL=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),hjU=API+'/relatorio.pdf?t='+Date.now(),hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr"><div class="rpn"><b>Últimas 24 horas</b><small>PDF gerado no momento · hora de Lisboa</small></div><div class="rpv"><a class="sc" href="'+hjU+'" target="_blank" rel="noopener">PDF</a></div></div>':'';
+  b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=R.c,a=R.id===hjL?API+'/relatorio.pdf?dia='+hjL+'&t='+Date.now():(repUrl(j.url_pdf)?repUrl(j.url_pdf)+(repUrl(j.url_pdf).includes('?')?'&':'?')+'t='+Date.now():''),v='',hp=String(j.hora_pico||'').replace(':','h');
     return '<div class="rpr"><div class="rpn"><b>'+(R.id==='global'?'Evento todo':esc(dmTxt(R.id)))+'</b><small>'+(Number.isFinite(+j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+(j.antes_abertura?'<div class="rpv"><b class="tn">'+nfm(j.pico)+'</b><small>máximo até agora · antes da abertura</small></div>':'<div class="rpv"><b class="tn">'+nfm(j.visitas_central)+'</b><small>'+nfm(j.min)+'–'+nfm(j.max)+(R.id==='global'?' visitas no total (5–9/12)':(j.parcial?' visitas até agora':' visitas nesse dia'))+'</small></div>')+'<div class="rpl2">'+(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">PDF</a>':'')+(v?'<a href="'+esc(v)+'" target="_blank" rel="noopener">Vista</a>':'')+'</div></div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia (total do evento = soma dos dias). Não é o número de pessoas que estão agora no Largo.</div>'}
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Pessoas estimadas por zona · atualiza ao vivo')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
 function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).slice(),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(LIVE.people_total_est),fx=faixaN();
@@ -849,8 +849,8 @@ const nfm=n=>String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
 function repUrl(u){try{const x=new URL(u,location.href);return x.protocol==='https:'&&x.hostname==='iamgoncalo.github.io'?x.href:''}catch(e){return ''}}
 function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';const hp=String(j.hora_pico||'').replace(':','h');
   let links='';
-  if(R.adm)links='<button type="button" data-adoc="pdf" data-dia="'+esc(R.id)+'">PDF</button><button type="button" data-adoc="vista" data-dia="'+esc(R.id)+'">Ver vista</button>';
-  else{const a=repUrl(j.url_pdf),b=repUrl(j.url_vista);links=(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">PDF</a>':'')+(b?'<a href="'+esc(b)+'" target="_blank" rel="noopener">Ver vista</a>':'')}
+  if(R.adm)links='<button type="button" data-adoc="pdf" data-dia="'+esc(R.id)+'">PDF</button>';
+  else{const a0=repUrl(j.url_pdf),a=a0?a0+(a0.includes('?')?'&':'?')+'t='+Date.now():'',b='';links=(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">PDF</a>':'')+(b?'<a href="'+esc(b)+'" target="_blank" rel="noopener">Ver vista</a>':'')}
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
    +'<div class="rn"><b>'+nfm(j.visitas_central)+'</b><span>visitas estimadas<small>entre '+nfm(j.min)+' e '+nfm(j.max)+'</small></span></div>'
    +(j.pico!=null&&Number.isFinite(+j.pico)?'<div class="rp">Pico: <b>'+nfm(j.pico)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')

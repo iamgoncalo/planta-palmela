@@ -13,6 +13,10 @@ on:
         description: 'Dias (AAAA-MM-DD separados por espaço); vazio = hoje (e ontem antes das 09:00)'
         required: false
         default: ''
+      reimprimir:
+        description: 'sim = volta a imprimir os PDF diários antigos (5–9/12) a partir de relatorios/r/*.html'
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -37,6 +41,20 @@ jobs:
           else
             node relatorios/gerar_relatorios.mjs ${{ github.event.inputs.dias }}
           fi
+      - name: PDF de hoje (gerado pela plataforma, mesmos números da /serie)
+        env:
+          TZ: Europe/Lisbon
+        run: |
+          API=https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela
+          DIAS="$(date +%F)"; if [ "$(date +%H)" = "00" ]; then DIAS="$(date -d yesterday +%F) $DIAS"; fi
+          for D in $DIAS; do
+            if curl -sf --max-time 120 "$API/relatorio.pdf?dia=$D&t=$(date +%s)" -o /tmp/r.pdf && head -c 4 /tmp/r.pdf | grep -q '%PDF'; then cp /tmp/r.pdf "relatorios/pdf/relatorio_$D.pdf"; echo "PDF $D ok"; else echo "PDF $D falhou (mantém o anterior)"; fi
+          done
+      - name: Reimprimir PDF diários antigos (só a pedido)
+        if: ${{ github.event.inputs.reimprimir == 'sim' }}
+        run: |
+          cd relatorios
+          for f in r/relatorio_*.html; do b=$(basename "$f" .html); google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=4000 --print-to-pdf="pdf/$b.pdf" "file://$PWD/$f"; done
       - name: Publicar
         run: |
           git config user.name "Planta Smart Homes · relatórios"
