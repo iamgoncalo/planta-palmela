@@ -1084,8 +1084,31 @@ async function drawCm(){const el=$('#cmf');if(!el)return;const S=((LIVE||{}).sen
    <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button type="button" class="btn2" id="cmg">Gravar contagem</button><span class="nota" style="margin:0" id="cmst"></span></div><div id="cmres" style="margin-top:6px"></div>`;
   const setR=()=>{const s=S.find(x=>x.sensor_id===$('#cms').value);if(s&&s.radius_m){$('#cmr').value=String(RM.reduce((a,b)=>Math.abs(b-s.radius_m)<Math.abs(a-s.radius_m)?b:a))}};$('#cms').onchange=setR;setR();
   const show=R=>{const ps=(R.pares||[]).slice(-8).reverse(),pr=R.propostas||[];$('#cmres').innerHTML=(ps.length?'<div class="nota" style="margin:0">Últimos pares:</div>'+ps.map(p=>`<div class="nota" style="margin:0">${hms(p.ts_fim).slice(0,5)} · ${esc(p.sensor_id.slice(-2))} · ${p.pessoas} pessoas em ${p.raio_m} m · ${p.clean??'–'} disp. (−${p.ruido??0} ruído) → ${p.disp_por_pessoa??'–'} disp./pessoa${p.valido?'':' · não conta: '+esc(p.motivo||'')}</div>`).join(''):'<div class="nota" style="margin:0">Ainda não há contagens.</div>')+pr.map(q=>`<div class="nota" style="margin:2px 0 0"><b>${esc(q.regime)}</b>: ${q.pares}/${q.minimo} pares · mediana ${q.mediana_disp_por_pessoa} disp./pessoa · banda RiR ${q.banda_tabela9?q.banda_tabela9.join('–'):'–'} · div. onda ${q.div_onda_atual} → ${q.div_onda_proposto??'faltam pares'}</div>`).join('')};
-  try{show(await jget('/contagem'))}catch(e){$('#cmres').innerHTML='<div class="nota" style="margin:0">Sem acesso às contagens.</div>'}
-  $('#cmg').onclick=async()=>{const v=$('#cmp').value;const b={sensor_id:$('#cms').value,raio_m:Number($('#cmr').value),pessoas:Number(v),duracao_min:Number($('#cmd').value),independente:$('#cmi').checked};if(v===''||!Number.isInteger(b.pessoas)){$('#cmst').textContent='Indica as pessoas contadas.';return}if(!confirm('Gravar '+b.pessoas+' pessoas em '+b.raio_m+' m no sensor '+b.sensor_id.slice(-2)+'?'))return;const r=await fetch(API+'/contagem',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));$('#cmst').textContent=r.ok?'Gravado ✓':'NÃO gravado: '+((j.erros||[]).join('; ')||r.status);if(r.ok)show(j)}}
+  const field=id=>el.querySelector('#'+id);
+  const button=field('cmg'),status=field('cmst');
+  let submitted=false;
+  button.onclick=async()=>{
+    const sensor_id=field('cms').value, raio_m=Number(field('cmr').value);
+    const input=field('cmp'), pessoas=input.valueAsNumber;
+    if(button.disabled)return;
+    if(!TOKEN()){status.textContent='Entra em modo de administração para gravar.';return}
+    if(!S.some(s=>s.sensor_id===sensor_id)){status.textContent='Aguarda pela lista de sensores.';return}
+    if(!Number.isInteger(pessoas)||pessoas<0||pessoas>2000){status.textContent='Indica um número inteiro entre 0 e 2000.';return}
+    const body={sensor_id,raio_m,pessoas,duracao_min:Number(field('cmd').value),independente:field('cmi').checked};
+    if(!confirm('Gravar '+pessoas+' pessoas em '+raio_m+' m no sensor '+sensor_id.slice(-2)+'?'))return;
+    submitted=true;button.disabled=true;status.textContent='A gravar…';
+    try{
+      const response=await fetch(API+'/contagem',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});
+      const result=await response.json();
+      if(!response.ok||result.ok===false){status.textContent='Gravação recusada: '+((Array.isArray(result.erros)&&result.erros.join('; '))||result.error||result.motivo||('HTTP '+response.status));return}
+      status.textContent='Contagem gravada.';input.value='';
+      if(el.isConnected&&Array.isArray(result.pares))show(result);
+    }catch{status.textContent='Sem confirmação do servidor. Consulta o histórico antes de repetir.'}
+    finally{button.disabled=false}
+  };
+  try{const history=await jget('/contagem');if(el.isConnected&&!submitted)show(history)}
+  catch{if(el.isConnected&&!submitted)field('cmres').textContent='Histórico indisponível.'}
+}
 
 
 // ---------- t478u: modo USER / ADMIN, painel de comunicação interno, relatórios em Definições ----------
