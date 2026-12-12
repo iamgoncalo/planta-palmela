@@ -229,6 +229,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
+const SITE_RELEASE='20261211-calibracao-1';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -238,7 +239,7 @@ function saveMsg(){try{localStorage.setItem(chatKey(),JSON.stringify(MSG.filter(
 let MSG=[];
 document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='chat')return;e.preventDefault();const inp=f.querySelector('#q');const q=(inp&&inp.value||'').trim();if(!q)return;if(inp)inp.value='';ask(q)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ask],#chat-clear,.sug .chip');if(!b)return;if(b.id==='chat-clear'){e.preventDefault();if(confirm('Apagar esta conversa? Não se recupera.')){apagaConversa();if(typeof VIEW!=='undefined'&&VIEW==='chat')viewChat()}return}e.preventDefault();const q=(b.dataset.ask||b.textContent||'').trim();if(q)ask(q)},true);
-async function verSite(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.build&&j.build!==BUILD){const u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.href)}}catch(e){}}
+async function verSite(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j?.build&&j.build!==SITE_RELEASE&&VIEW==='mapa'&&!document.querySelector('#q')?.value){const u=new URL(location.href);if(u.searchParams.get('v')!==j.build){u.searchParams.set('v',j.build);location.replace(u.href)}}}catch(e){}}
 setInterval(verSite,20000);verSite();
 const TZ={timeZone:'Europe/Lisbon'};
 const hm=t=>new Date(t).toLocaleTimeString('pt-PT',{...TZ,hour:'2-digit',minute:'2-digit'});
@@ -314,12 +315,12 @@ function anim(t){if(LIVE&&map.getSource('ppl')){const pts=[],box=[],wv=[];const 
   setTimeout(()=>requestAnimationFrame(anim),70)}
 // ---------- dados ao segundo ----------
 let busy=false,failN=0;
-async function tick(){if(busy)return;busy=true;try{const d=await (await fetch(API+'/live',{cache:'no-store',headers:TOKEN()?{'x-admin-token':TOKEN()}:{}})).json();if(!d.sensors)throw 0;LIVE=d;failN=0;render()}catch(e){failN++}busy=false}
-function render(){const d=LIVE;const tot=$('#tot');const v=String(d.people_total_est);if(tot.textContent!==v){tot.textContent=v;tot.style.color='var(--ac2)';setTimeout(()=>tot.style.color='',500)}
+async function tick(){if(busy)return;busy=true;try{const d=await (await fetch(API+'/live',{cache:'no-store',headers:TOKEN()?{'x-admin-token':TOKEN()}:{}})).json();if(!d.sensors)throw 0;LIVE=d;failN=0;render()}catch(e){failN++;if(failN>=2){$('#clock').textContent=LIVE?.at?'Última atualização '+hms(LIVE.at)+' · Lisboa':'A aguardar dados';const label=$('#big span');if(label)label.textContent='última estimativa'}}finally{busy=false}}
+function render(){const d=LIVE;const tot=$('#tot');const v=d.people_total_est==null?'–':String(d.people_total_est);if(tot.textContent!==v){tot.textContent=v;tot.style.color='var(--ac2)';setTimeout(()=>tot.style.color='',500)}
   const on=d.sensors.filter(s=>s.online).length;$('#onn').textContent=`${on}/${d.sensors.length}`;$('#ond').className='dot '+(on?'on':'pi');
   $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();const lab=$('#big span');if(lab)lab.innerHTML=(d.people_faixa&&d.people_faixa!==String(d.people_total_est))?(esc(d.people_faixa)+'<br>pessoas'):'pessoas<br>agora';
-  drawMap();drawCom();drawCob();terrSet();
-  if(VIEW==='sensores')updSensores();
+  drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
+  if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else updSensores()}
   if(PEND)pendCheck()}
 setInterval(tick,1000);tick();
 let TERR=null,TERRT=0;
@@ -332,7 +333,7 @@ function terrPaint(){const T=TERR,mp=map;if(!T||!mp.getSource('terr'))return;con
   for(let j=0;j<T.rows;j++){let i=0;while(i<T.cols){const ch=T.grelha[j*T.cols+i];let e=i;while(e<T.cols&&T.grelha[j*T.cols+e]===ch)e++;
     const k=+ch;if(!Number.isNaN(k)&&ch!=='.'&&ch!==' '&&ch!=='-'){const x0=T.x0+i*T.step,x1=T.x0+e*T.step,y0=T.y0+j*T.step,y1=y0+T.step;feats.push({type:'Feature',properties:{c:TCOL[k%TCOL.length]},geometry:{type:'Polygon',coordinates:[[P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1),P(x0,y0)]]}})}i=e}}
   mp.getSource('terr').setData(fc(feats))}
-function drawCob(){const el=$('#cob');if(!el)return;const l=(LIVE&&LIVE.cobertura_linhas)||[];if(!l.length){el.style.display='none';return}el.innerHTML='<b>Cobertura inteligente</b>'+l.slice(0,3).map(x=>'<div>'+esc(x.texto)+'</div>').join('')+(l.length>3?'<div>… e mais '+(l.length-3)+'</div>':'');el.style.display=matchMedia('(max-width:760px)').matches?'none':'block'}
+function drawCoverageSummary(){const el=$('#cob');if(!el)return;const l=TOKEN()&&LIVE?.cobertura_linhas||[];if(!l.length){el.style.display='none';return}el.innerHTML='<b>Cobertura inteligente</b>'+l.slice(0,3).map(x=>'<div>'+esc(x.texto)+'</div>').join('')+(l.length>3?'<div>… e mais '+(l.length-3)+'</div>':'');el.style.display=matchMedia('(max-width:760px)').matches?'none':'block'}
 // ---------- comunicação 24 h ----------
 async function loadCom(){if(!TOKEN()){COM=null;return}try{const r=await fetch(API+'/comms',{cache:'no-store',headers:{'x-admin-token':TOKEN()}});COM=r.ok?await r.json():null;drawCom()}catch(e){}}
 setInterval(loadCom,30000);loadCom();
@@ -373,9 +374,13 @@ async function aplicar(o){if(!TOKEN()){toast('no','falta o token de administraç
   toast('wa',o.titulo);
   try{const r=await o.fazer();if(!r||!r.ok){toast('no',(r&&r.motivo)||'o servidor recusou');return false}
     if(o.leve){toast('ok',o.ok||r.texto||o.titulo);return true}
-    const rel=await recarregar();const mot=o.verificar?await o.verificar(rel,r):null;
+    let rel;
+    if(o.reler){
+      try{rel=await o.reler()}catch{toast('wa','O servidor aceitou a gravação. A releitura falhou. Consulta a configuração antes de repetir.');return false}
+    }else rel=await recarregar();
+    const mot=o.verificar?await o.verificar(rel,r):null;
     if(mot){toast('no',mot);return false}
-    toast('ok',(o.ok||r.texto||o.titulo)+' · servidor, relatório e verificações reconfirmados');return true}
+    toast('ok',(o.ok||r.texto||o.titulo)+(o.reler?' · configuração relida no servidor':' · servidor, relatório e verificações reconfirmados'));return true}
   catch(e){toast('no',msgErro(e));return false}}
 const subOk=(p,a,pre='')=>{for(const k of Object.keys(p)){const v=p[k],w=a==null?undefined:a[k];if(v&&typeof v==='object'&&!Array.isArray(v)){const m=subOk(v,w,pre+k+'.');if(m)return m}else if(Array.isArray(v)){if(JSON.stringify(v)!==JSON.stringify(w))return 'o servidor ficou com outra ordem'}else if(typeof v==='number'){if(!(Number(w)>=v-1e-6&&Number(w)<=v+1e-6))return `${pre+k}: o servidor ficou com ${w}`}else if(v!==w)return `${pre+k}: o servidor ficou com ${w}`}return null};
 const verMeta=p=>r=>subOk(p,r.live.meta);
@@ -463,7 +468,7 @@ function drawAlertasRel(b){const A=REL&&REL.alertas,ac=acoesLer(),hs=((CHK&&CHK.
 // ---------- sensores ----------
 const selIds=()=>!LIVE||!SEL?[]:SEL.scope==='all'?LIVE.sensors.map(s=>s.sensor_id):SEL.scope==='group'?LIVE.sensors.filter(s=>s.grupo===SEL.keys[0]).map(s=>s.sensor_id):SEL.keys;
 function pickSensor(id){SEL={scope:'sensor',keys:[id]};DRAFT={};PROF=null;openView('sensores')}
-function viewSensores(){if(!LIVE)return;if(!TOKEN())return viewZonasPub();if(!TOKEN()&&SUB!=='estado')SUB='estado';const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
+function viewSensores(){if(!LIVE){$('#pn').innerHTML=head('Sensores')+'<div class="pb" id="sensor-loading" role="status">A obter dados dos sensores…</div>';return}if(!TOKEN())return viewZonasPub();if(!TOKEN()&&SUB!=='estado')SUB='estado';const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
   pn.innerHTML=head('Sensores','Total da praça = K × soma (peso ativo × pessoas da zona) · pesos ativos somam 100 %'+(LIVE.v2&&LIVE.v2.on&&LIVE.v2.regime_nome?' · '+LIVE.v2.regime_nome:''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button>${TOKEN()?`<button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button>`:''}</div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
   $$('.seg button').forEach(b=>b.onclick=()=>{SUB=b.dataset.s;viewSensores()});
   if(SUB==='estado')drawPesos();else if(SUB==='status')drawStatus();else if(SUB==='smart')drawSmartV2();else{drawCalib();v2NotaCalib()}}
@@ -581,7 +586,8 @@ async function saveCalib(){if(!TOKEN())return setStt('Não gravado: falta o toke
   const body={scope:SEL.scope,...(SEL.scope==='sensor'?{keys:SEL.keys}:{key:SEL.keys[0]}),...DRAFT};if(SEL.scope==='sensor'&&body.mult!==undefined){body.mult_efetivo=body.mult;delete body.mult}if(SEL.scope!=='sensor'){delete body.lat;delete body.lon}
   const ids=selIds(),d=DRAFT,alvo=SEL.scope==='all'?'em todos os sensores':SEL.scope==='group'?'no grupo '+SEL.keys[0]:(SEL.keys.length>1?'nos sensores ':'no sensor ')+SEL.keys.map(k=>k.slice(-2)).join(', ');
   const ok=await aplicar({titulo:'Gravar a calibração '+alvo,texto:Object.keys(d).filter(k=>k!=='perfil').map(k=>(k==='mult'?'multiplicador':k)+' = '+d[k]).join(' · ')+(d.perfil?' · perfil por hora':''),fazer:()=>admReq('/sensor',body),
-    verificar:r=>{const q=SEL.scope==='sensor'?['radius_m','thr_dbm','mult','offset']:['radius_m','thr_dbm'];for(const id of ids){const x=r.live.sensors.find(z=>z.sensor_id===id);if(!x)continue;for(const k of q)if(d[k]!==undefined&&Math.abs(Number(x[k])-Number(d[k]))>0.011)return `${k} ficou ${x[k]} em ${id.slice(-2)}`}
+    reler:async()=>{const live=await jget('/live');if(!Array.isArray(live.sensors)||!Array.isArray(live.config))throw new Error();LIVE=live;render();return {live}},
+    verificar:r=>{const q=SEL.scope==='sensor'?['radius_m','thr_dbm','mult','offset']:['radius_m','thr_dbm'];for(const id of ids){const x=r.live.sensors.find(z=>z.sensor_id===id);if(!x)return `faltam os dados do sensor ${id.slice(-2)}`;for(const k of q)if(d[k]!==undefined&&(x[k]==null||!Number.isFinite(Number(x[k]))||Math.abs(Number(x[k])-Number(d[k]))>0.011))return `${k} ficou ${x[k]} em ${id.slice(-2)}`}
       return null}});
   if(ok){DRAFT={};PROF=null;PEND={ids,t0:Date.now()};drawCalib();pendCheck()}else drawCalib()}
 function pendCheck(){if(!PEND||!LIVE)return;const S=LIVE.sensors.filter(s=>PEND.ids.includes(s.sensor_id));const on=S.filter(s=>s.online),ok=on.filter(s=>s.cfg_sincronizada===true);const pi=S.length-on.length;
@@ -643,7 +649,7 @@ function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=O
 // ---------- Definições (Conta · APIs · Metaheurísticas) ----------
 let DEFTAB=null;
 function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
-  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório'],['rela','Relatório'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
+  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório público'],['rela','Relatório de administração'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
   $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
   if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='planos'){drawPlanosDef();return}if(DEFTAB==='relx'){DEFTAB='conta';viewRelPub();return}if(DEFTAB==='rela'){DEFTAB='conta';viewRelatorio();return}
   if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else if(DEFTAB==='alertas')drawAlertasDef();else if(DEFTAB==='calc')drawCalc();else drawMeta()}
@@ -771,11 +777,11 @@ async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w
   const tmp={w:'b',t:'…'};MSG.push(tmp);viewChat();
   const hist=MSG.filter(m=>m&&m.t&&m.t!=='…'&&m!==tmp&&!m.prop).slice(-6).map(m=>({papel:m.w==='u'?'user':'assistente',texto:String(m.t).slice(0,500)}));
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),TOKEN()?25000:8000);
-  try{const r=await fetch(API+'/bot',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json',...(TOKEN()?{'x-admin-token':TOKEN()}:{})},body:JSON.stringify({q,cid:CID,historico:hist})});const j=await r.json();tmp.t=TOKEN()?tx(j.text||'Sem resposta.'):pubTx(j.text||'');
+  try{const r=await fetch(API+'/bot',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json',...(TOKEN()?{'x-admin-token':TOKEN()}:{})},body:JSON.stringify({q,cid:CID,historico:hist})});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(typeof j.text!=='string'||!j.text.trim())throw new Error('Resposta vazia');tmp.t=TOKEN()?tx(j.text):pubTx(j.text);
     if(!tmp.t)throw new Error('vazio');
     tmp.e=TOKEN()&&j.aviso?String(j.aviso).slice(0,110):'';const c=cartao(q,tmp.t);if(c){tmp.card={n:c.n,l:c.l,s:c.s};if(c.spark&&TOKEN()){try{const d=await Promise.race([jget('/distil?gran=minute&h=1'),new Promise((_,no)=>setTimeout(()=>no(new Error('t')),4000))]);const v=(d.total||[]).map(x=>x.pessoas);if(v.length>=3)tmp.card.serie=v.slice(-40)}catch(e){}}}
     for(const a of j.actions||[])if(a.type==='show_sensor'&&TOKEN()){const s=LIVE?.sensors.find(x=>x.sensor_id===a.id);if(s?.lat&&map)map.flyTo({center:[s.lon,s.lat],zoom:19.2})}}
-  catch(e){if(TOKEN())tmp.t=e&&e.name==='AbortError'?'O assistente demorou demasiado. Tenta outra vez.':'Sem rede: não consegui falar com o assistente.';else{const L=await respPub('quantas pessoas agora');tmp.t=L?L.t:'Neste momento não consigo ler o movimento do Largo; tenta daqui a pouco.';if(L&&L.card)tmp.card=L.card}}
+  catch(e){tmp.t=e?.name==='AbortError'?'O assistente demorou demasiado. Tenta outra vez.':(/^HTTP [0-9]{3}$/.test(e?.message||'')?'O assistente devolveu '+e.message+'. Tenta outra vez.':'Não foi possível obter uma resposta do assistente. Tenta outra vez.')}
   finally{clearTimeout(to);if(!tmp.t||tmp.t==='…')tmp.t='Neste momento não consigo responder; tenta outra vez.'}
   saveMsg();if(VIEW==='chat')viewChat()}
 
@@ -797,6 +803,7 @@ async function respPub(q){const s=String(q).toLowerCase();if(!LIVE||LIVE.people_
   const agoraT='Agora estão cerca de '+n+' pessoas no Largo'+(fx?' ('+fx+')':'')+(zs[0]?'. Mais gente: '+zs.slice(0,1).map(z=>zNm(z)+' ('+z.pessoas+')').join('')+'.':'.');
   const cardA={n:String(n),l:'pessoas agora',s:fx};const hoje=dLx(Date.now()),ontem=dLx(Date.now()-864e5),np=lxHM();
   if(/^\s*(ol[áa]|bom dia|boa (tarde|noite)|oi|hey)\b/.test(s))return{t:'Olá! Posso dizer quantas pessoas estão no Largo, onde há mais gente e como correram os dias (relatório, PDF e vista).'};
+  if(/(?:h[áa]|atr[áa]s)\s+(?:(?:uma?|\d+)\s+)?hora|(?:uma?|\d+)\s+horas?\s+atr[áa]s/i.test(s))return null;
   const mh=/(?:\bàs?|\bpelas?|\bpor volta das?)\s*(\d{1,2})\s*(?:h|:|horas?)|\b(\d{1,2})\s*h(?:oras?)?\b/.exec(s);
   if(mh){const H=+(mh[1]||mh[2]);if(H>=0&&H<24){let d=repDia(q).id;if(d==='global')d=hoje;
     if(d===hoje&&H>np.h)return{t:'Ainda não são as '+H+'h (agora são '+String(np.h).padStart(2,'0')+':'+String(np.m).padStart(2,'0')+'). '+agoraT,card:cardA};
@@ -816,7 +823,7 @@ async function respPub(q){const s=String(q).toLowerCase();if(!LIVE||LIVE.people_
   if(/mais (gente|pessoas|movimento|cheia)|onde (est|h[áa])|mais concorrid|zonas?\b/.test(s)&&zs.length>1&&!/\bzona\s*\d/.test(s))return{t:'Onde há mais gente agora: '+zNm(zs[0])+' ('+zs[0].pessoas+'), seguida de '+zNm(zs[1])+' ('+zs[1].pessoas+'). Total: '+n+'.'};
   if(/menos (gente|pessoas|movimento)|mais calm|sossegad|tranquil/.test(s)&&zs.length>2){const a=zs[zs.length-1],b=zs[zs.length-2];return{t:'As zonas mais calmas agora são '+zNm(a)+' ('+a.pessoas+') e '+zNm(b)+' ('+b.pessoas+').'}}
   const mz=/\bzona\s*0?([1-7])\b/.exec(s);if(mz){const z=(LIVE.zonas||[]).find(x=>x.id==='Z0'+mz[1]);if(z)return{t:'Na zona '+zNm(z)+' estão agora cerca de '+z.pessoas+' pessoas.'}}
-  return{t:agoraT,card:cardA}}
+  if(/^(?:quantas pessoas(?: (?:estão|estao|há|ha))?(?: (?:agora|neste momento|no largo|no recinto))*|(?:ocupação|ocupacao|lotação|lotacao)(?: agora| atual)?)[?.!\s]*$/i.test(s))return{t:agoraT,card:cardA};return null}
 function chatMode(){if(MSGK!==chatKey())MSG=loadMsg()}
 async function viewRelPubEst(){const pn=$('#pn');
   pn.innerHTML=head('Relatório','Visitas estimadas por dia · hora de Lisboa')+'<div class="pb"><div class="sc" id="rb"><div class="stt wa">a preparar…</div></div><div class="bar"><button type="button" class="btn2" data-ask="Resumo dos 5 dias">Perguntar ao assistente</button></div></div>';
@@ -824,14 +831,14 @@ async function viewRelPubEst(){const pn=$('#pn');
   const rs=await Promise.all(ids.map(id=>repGet(id).catch(()=>null)));const b=$('#rb');if(!b||VIEW!=='relatorio')return;
   const ok=rs.filter(Boolean);if(!ok.length){b.innerHTML='<div class="stt no">Não foi possível ler os relatórios agora. Tenta daqui a pouco.</div>';return}
   const hjL=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),num=x=>x!=null&&x!==''&&Number.isFinite(+x),T=Date.now();
-  const btn=u=>'<div class="rpl2">'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">PDF</a>':'')+'</div>';
+  const btn=(u,label='PDF')=>'<div class="rpl2">'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(label)+'</a>':'')+'</div>';
   const hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr" id="rp24"><div class="rpn"><b>Últimas 24 horas</b><small id="rp24s">PDF gerado no momento · hora de Lisboa</small></div><div class="rpv" id="rp24v"></div>'+btn(API+'/relatorio.pdf?t='+T)+'</div>':'';   // c47: mesmo botão e mesma linha que os outros dias
   const vis=j=>{const tem=num(j.visitas_central)&&num(j.min)&&num(j.max);
     if(j.antes_abertura)return '<div class="rpv"><b class="tn">'+(num(j.pico)?nfm(j.pico):'—')+'</b><small>máximo até agora · antes da abertura</small></div>';
     if(tem)return '<div class="rpv"><b class="tn">'+nfm(j.visitas_central)+'</b><small>'+nfm(j.min)+'–'+nfm(j.max)+(j.global?' visitas no total (5–9/12)':(j.parcial?' visitas até agora':' visitas nesse dia'))+'</small></div>';
     return '<div class="rpv"><b class="tn">'+(num(j.pico)?nfm(j.pico):'—')+'</b><small>pico até agora · a contar desde as 13h00</small></div>'};   // nunca «0 — 0–0»
-  b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=Object.assign({},R.c,{global:R.id==='global'}),hoje=R.id===hjL,a=hoje?API+'/relatorio.pdf?dia='+hjL+'&t='+T:(repUrl(j.url_pdf)?repUrl(j.url_pdf)+(repUrl(j.url_pdf).includes('?')?'&':'?')+'t='+T:''),hp=String(j.hora_pico||'').replace(':','h');
-    return '<div class="rpr"'+(hoje?' id="rphj"':'')+'><div class="rpn"><b>'+(R.id==='global'?'Evento todo':esc(dmTxt(R.id)))+'</b><small'+(hoje?' id="rphjs"':'')+'>'+(num(j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+vis(j)+btn(a)+'</div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia (total do evento = soma dos dias). Não é o número de pessoas que estão agora no Largo.</div>';
+  b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=Object.assign({},R.c,{global:R.id==='global'}),hoje=R.id===hjL,pdf=repPdf(j,R.id),a=pdf.url,hp=String(j.hora_pico||'').replace(':','h');
+    return '<div class="rpr"'+(hoje?' id="rphj"':'')+'><div class="rpn"><b>'+(R.id==='global'?'5 a 9 de dezembro':esc(dmTxt(R.id)))+'</b><small'+(hoje?' id="rphjs"':'')+'>'+(num(j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+vis(j)+btn(a,pdf.label)+'</div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia. O acumulado abrange 5 a 9 de dezembro. Não é o número de pessoas que estão agora no Largo.</div>';
   // c47: o pico de hoje e a linha das 24 h vêm da mesma /serie que o PDF (mesmo motor, mesmos números)
   (async()=>{try{const d0=new Date(Date.now()-864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
     const [sa,sb]=await Promise.all([d0===hjL?null:repBusca(API+'/serie?dia='+d0),repBusca(API+'/serie?dia='+hjL)]);if(!sb||!Array.isArray(sb.minutos)||!sb.minutos.length||VIEW!=='relatorio')return;
@@ -863,10 +870,11 @@ async function repCartao(q){if(!REP_RE.test(q)||/pessoas agora|neste momento/i.t
   return null}
 const nfm=n=>String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
 function repUrl(u){try{const x=new URL(u,location.href);return x.protocol==='https:'&&x.hostname==='iamgoncalo.github.io'?x.href:''}catch(e){return ''}}
+function repPdf(j,id){if(id==='2026-12-10'||id==='2026-12-11')return {url:new URL('relatorios/pdf/relatorio_'+id+'.pdf',location.href).href,label:'PDF arquivado · ver período no PDF'};const daily=API+'/relatorio.pdf?dia='+id;return {url:repUrl(j.url_pdf)||(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&j.url_pdf===daily?daily:''),label:'PDF'}}
 function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';const hp=String(j.hora_pico||'').replace(':','h');
   let links='';
   if(R.adm)links='<button type="button" data-adoc="pdf" data-dia="'+esc(R.id)+'">PDF</button>';
-  else{const a0=repUrl(j.url_pdf),a=a0?a0+(a0.includes('?')?'&':'?')+'t='+Date.now():'',b='';links=(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">PDF</a>':'')+(b?'<a href="'+esc(b)+'" target="_blank" rel="noopener">Ver vista</a>':'')}
+  else{const pdf=repPdf(j,R.id),a0=pdf.url,a=a0?a0+(a0.includes('?')?'&':'?')+'t='+Date.now():'',b='';links=(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'')+(b?'<a href="'+esc(b)+'" target="_blank" rel="noopener">Ver vista</a>':'')}
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
    +'<div class="rn"><b>'+nfm(j.visitas_central)+'</b><span>visitas estimadas<small>entre '+nfm(j.min)+' e '+nfm(j.max)+'</small></span></div>'
    +(j.pico!=null&&Number.isFinite(+j.pico)?'<div class="rp">Pico: <b>'+nfm(j.pico)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
@@ -1055,7 +1063,7 @@ async function drawMerge(){const b=$('#rb');if(!b)return;let base;try{base=await
   $('#mgo').onclick=()=>go().catch(()=>{});$('#mgp').onclick=async()=>{if(!M)await go();await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const T=s=>String(s).replace(/[—–]/g,'-').replace(/[^\x00-\xff]/g,'');let y=16;doc.setFontSize(13);doc.text('Merge de relatorios - Viva o Natal Palmela',16,y);y+=6;doc.setFontSize(8);doc.text(T('Dias: '+M.selecao.dias.join(', ')+' · Faixas: '+M.selecao.faixas.join(', ')),16,y);y+=7;for(const f of M.por_faixa.filter(x=>x.dias)){if(y>275){doc.addPage();y=16}doc.text(T(`${f.faixa}  A ${f.total??'-'} estimativA (pico ${f.pico??'-'})  público ${f.publico_total??'-'}  · ${f.dias} dia(s)`),16,y);y+=4;doc.text(T(f.zonas.map(z=>z.id+' '+(z.media??'-')).join('  ')),20,y);y+=4;doc.text(T(f.areas.map(a=>a.nome+' '+(a.media??'-')).join('  ')),20,y);y+=5}doc.save('palmela_merge.pdf')}}
 // admin: verdade total dos planos
 async function drawPlanosDef(){const b=$('#dbody');b.innerHTML='<div class="stt wa">a ler…</div>';let P;try{P=await jget('/plano')}catch(e){b.innerHTML='<div class="stt no">Só administrador.</div>';return}
-  const v=(P.verdade||[]).map(s=>({...s,por_instalar:s.por_instalar||((LIVE&&LIVE.sensors||[]).find(x=>x.sensor_id===s.sensor_id)||{}).estado==='por_instalar'}));b.innerHTML=`<div class="kv2"><span>Agora (público)</span><b>${P.publico.total} · ${esc(P.etiqueta_publica||'sem etiqueta')} · modo ${esc(P.modo)}</b><span>Real (Plano A)</span><b>${P.real_A.total} <small class="etq">estimativA</small> · ativos ${(P.real_A.ativos||[]).map(x=>x.slice(-2)).join(', ')||'nenhum'}</b><span>Regra</span><b>${esc(P.regras.prioridade)}</b><span>Tolerância</span><b>${Math.round(P.tol_s/60)} min sem leitura real</b><span>Rácio real/calendário</span><b>${P.detalhe.r} → cobertura ^${P.detalhe.cob} = ${P.detalhe.r_eff} · faixa ${esc(P.detalhe.faixa)}</b></div>
+  const v=(P.verdade||[]).map(s=>({...s,por_instalar:s.por_instalar||((LIVE&&LIVE.sensors||[]).find(x=>x.sensor_id===s.sensor_id)||{}).estado==='por_instalar'}));b.innerHTML=`<div class="kv2"><span>Última avaliação do plano público</span><b>${P.publico.total} · ${esc(P.etiqueta_publica||'sem etiqueta')} · modo ${esc(P.modo)}</b><span>Real (Plano A)</span><b>${P.real_A.total} <small class="etq">estimativA</small> · ativos ${(P.real_A.ativos||[]).map(x=>x.slice(-2)).join(', ')||'nenhum'}</b><span>Regra</span><b>${esc(P.regras.prioridade)}</b><span>Tolerância</span><b>${Math.round(P.tol_s/60)} min sem leitura real</b><span>Rácio real/calendário</span><b>${[P.detalhe?.r,P.detalhe?.cob,P.detalhe?.r_eff].every(v=>v!=null&&Number.isFinite(Number(v)))?esc(P.detalhe.r+' → cobertura ^'+P.detalhe.cob+' = '+P.detalhe.r_eff):'Indisponível neste plano'} · faixa ${esc(P.detalhe?.faixa??'–')}</b></div>
    <label class="nota" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="zmp" ${P.z_marca_publica?'checked':''}> etiqueta discreta no público (estimativaX / estimativaZ / estimativA)</label>
    <div class="card" style="padding:8px 10px"><b>Plano público por omissão (utilizador normal)</b><div style="margin:8px 0 2px"><input type="range" id="ppr" min="0" max="2" step="1" value="${({A:0,X:1,Z:2})[P.plano_publico||'A']}" style="width:100%;accent-color:var(--ac2)" aria-label="Teto do plano público"><div style="display:flex;justify-content:space-between;font-size:12px"><span>A · real</span><span>X · misto</span><span>Z · calendário</span></div></div>
    <div class="nota" id="ppst" style="margin:4px 0 0">Teto escolhido: <b>${P.plano_publico||'A'}</b> · permitido pelo servidor: <b>${(P.z_cond&&P.z_cond.permitido)||'–'}</b> · em uso no público agora: <b>${P.plano_efetivo||P.plano}</b>${P.z_cond&&P.z_cond.permitido&&({A:3,X:2,Z:1})[P.plano_publico||'A']>({A:3,X:2,Z:1})[P.z_cond.permitido]?` · <span style="color:#e8b04a">${P.plano_publico||'A'} bloqueado agora: mínimo de ${P.z_cond.min_ativos_1h} sensores ativos na última hora (A exige ${P.z_cond.minimo}; X exige 2). O público usa ${P.plano_efetivo||P.plano}.</span>`:''}</div>
@@ -1074,15 +1082,15 @@ async function drawPlanosDef(){const b=$('#dbody');b.innerHTML='<div class="stt 
 // t494u: painel de cobertura e raios + contagem manual (só administração)
 function drawCob(){const el=$('#cobp');if(!el)return;const L=LIVE||{},S=(L.sensors||[]).filter(s=>/^PAL26-0[1-7]$/.test(s.sensor_id)),t=L.territorio||{},soma=S.reduce((a,s)=>a+(s.peso_efetivo_pct||0),0);
   el.innerHTML=`<b>Cobertura e raios (agora)</b><div class="nota" style="margin:2px 0 6px">${t.cobertura_pct!=null?'cobertura '+nf(t.cobertura_pct,1)+' % do recinto · sobreposição '+nf(t.sobreposto_pct??0,1)+' % · ':''}pesos dos ativos somam ${soma} % · inativos a 0 %</div><table style="width:100%;font-size:12px;border-collapse:collapse"><tr style="text-align:left"><th>Sensor</th><th>Estado</th><th>Raio</th><th>Limiar</th><th>Aplicado</th><th>Ruído</th><th>Peso</th></tr>${S.map(s=>`<tr><td>${esc(s.sensor_id.slice(-2))}</td><td>${esc(({ativo:'ativo',fraco:'sinal fraco',por_instalar:'sem contacto',sem_sinal:'sem sinal',desativado:'desativado'})[(s.v2&&s.v2.estado)||'']||s.estado||'–')}</td><td>${s.radius_m??'–'} m</td><td>${s.thr_dbm??'–'} dBm</td><td>${s.last&&s.last.thr_dbm!=null?s.last.thr_dbm+' dBm':'–'}</td><td>${s.v2_passos&&s.v2_passos.ruido?'−'+nf(s.v2_passos.ruido,1):'0'}</td><td>${s.peso_efetivo_pct||0} %</td></tr>`).join('')}</table>`}
-async function drawCm(){const el=$('#cmf');if(!el)return;const S=((LIVE||{}).sensors||[]).filter(s=>/^PAL26-0[1-7]$/.test(s.sensor_id)),RM=[5,10,15,20,25];
+async function drawCm(){const el=$('#cmf');if(!el)return;const S=((LIVE||{}).sensors||[]).filter(s=>/^PAL26-0[1-7]$/.test(s.sensor_id));
   el.innerHTML=`<b>Contagem manual (só administração)</b><div class="nota" style="margin:2px 0 6px">Conta as pessoas dentro do raio do sensor durante 2 a 5 min. A hora fica gravada automaticamente. Cada contagem forma um par com os dispositivos desse intervalo; com 3 ou mais pares no mesmo regime aparece um divisor proposto, que nunca é aplicado sozinho.</div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><label class="nota" style="margin:0">Sensor<select id="cms" class="inp">${S.map(s=>`<option value="${s.sensor_id}">${s.sensor_id.slice(-2)} · ${esc(s.zona||'')}</option>`).join('')}</select></label>
-   <label class="nota" style="margin:0">Raio usado<select id="cmr" class="inp">${RM.map(m=>`<option value="${m}">${m} m</option>`).join('')}</select></label>
+   <label class="nota" style="margin:0">Raio observado (m)<input id="cmr" class="inp" type="number" min="0.5" max="30" step="0.5" inputmode="decimal"></label>
    <label class="nota" style="margin:0">Pessoas contadas<input id="cmp" class="inp" type="number" min="0" max="2000" step="1" inputmode="numeric"></label>
    <label class="nota" style="margin:0">Duração<select id="cmd" class="inp">${[2,3,4,5].map(m=>`<option value="${m}" ${m===3?'selected':''}>${m} min</option>`).join('')}</select></label></div>
    <label class="nota" style="display:flex;gap:6px;align-items:center;margin:6px 0 0"><input type="checkbox" id="cmi"> confirmação independente (vídeo, bilheteira ou contagem por outra pessoa)</label>
    <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button type="button" class="btn2" id="cmg">Gravar contagem</button><span class="nota" style="margin:0" id="cmst"></span></div><div id="cmres" style="margin-top:6px"></div>`;
-  const setR=()=>{const s=S.find(x=>x.sensor_id===$('#cms').value);if(s&&s.radius_m){$('#cmr').value=String(RM.reduce((a,b)=>Math.abs(b-s.radius_m)<Math.abs(a-s.radius_m)?b:a))}};$('#cms').onchange=setR;setR();
+  const setR=()=>{const s=S.find(x=>x.sensor_id===$('#cms').value);$('#cmr').value=s?.radius_m??'';};$('#cms').onchange=setR;setR();
   const show=R=>{const ps=(R.pares||[]).slice(-8).reverse(),pr=R.propostas||[];$('#cmres').innerHTML=(ps.length?'<div class="nota" style="margin:0">Últimos pares:</div>'+ps.map(p=>`<div class="nota" style="margin:0">${hms(p.ts_fim).slice(0,5)} · ${esc(p.sensor_id.slice(-2))} · ${p.pessoas} pessoas em ${p.raio_m} m · ${p.clean??'–'} disp. (−${p.ruido??0} ruído) → ${p.disp_por_pessoa??'–'} disp./pessoa${p.valido?'':' · não conta: '+esc(p.motivo||'')}</div>`).join(''):'<div class="nota" style="margin:0">Ainda não há contagens.</div>')+pr.map(q=>`<div class="nota" style="margin:2px 0 0"><b>${esc(q.regime)}</b>: ${q.pares}/${q.minimo} pares · mediana ${q.mediana_disp_por_pessoa} disp./pessoa · banda RiR ${q.banda_tabela9?q.banda_tabela9.join('–'):'–'} · div. onda ${q.div_onda_atual} → ${q.div_onda_proposto??'faltam pares'}</div>`).join('')};
   const field=id=>el.querySelector('#'+id);
   const button=field('cmg'),status=field('cmst');
@@ -1093,6 +1101,7 @@ async function drawCm(){const el=$('#cmf');if(!el)return;const S=((LIVE||{}).sen
     if(button.disabled)return;
     if(!TOKEN()){status.textContent='Entra em modo de administração para gravar.';return}
     if(!S.some(s=>s.sensor_id===sensor_id)){status.textContent='Aguarda pela lista de sensores.';return}
+    if(raio_m<0.5||raio_m>30||!Number.isInteger(raio_m*2)){status.textContent='Indica o raio observado entre 0,5 e 30 m, em passos de 0,5 m.';return}
     if(!Number.isInteger(pessoas)||pessoas<0||pessoas>2000){status.textContent='Indica um número inteiro entre 0 e 2000.';return}
     const body={sensor_id,raio_m,pessoas,duracao_min:Number(field('cmd').value),independente:field('cmi').checked};
     if(!confirm('Gravar '+pessoas+' pessoas em '+raio_m+' m no sensor '+sensor_id.slice(-2)+'?'))return;
@@ -1144,10 +1153,10 @@ function drawRelPub(){const b=$('#rb');if(!b||!RPUB)return;const d=(RPUB.dias||[
     ${Z.areas.length?`<div class="nota">Áreas agora: ${Z.areas.map(a=>esc(a.nome)+' '+a.pessoas).join(' · ')}</div>`:''}`:'';
   b.innerHTML=kp+ch+fx+zs+'<div class="nota">Valores estimados por zona, em números inteiros, hora de Lisboa.</div>'}
 async function viewAgenda(){const pn=$('#pn');pn.innerHTML=head('Agenda','Programa Viva o Natal · hora de Lisboa')+`<div class="pb"><div class="sc" id="ag"><div class="stt wa">a ler…</div></div></div>`;
-  let ev=[];try{ev=((await Promise.race([jget('/calendario'),new Promise((_,no)=>setTimeout(()=>no(new Error('t')),9000))])).eventos||[]).filter(e=>e.tipo==='programa'||e.tipo==='fora')}catch(e){$('#ag').innerHTML='<div class="stt no">Não foi possível ler a agenda agora.</div>';return}
+  const agenda=pn.querySelector('#ag');let ev=[];try{ev=((await Promise.race([jget('/calendario'),new Promise((_,no)=>setTimeout(()=>no(new Error('t')),9000))])).eventos||[]).filter(e=>e.tipo==='programa'||e.tipo==='fora')}catch(e){agenda.innerHTML='<div class="stt no">Não foi possível ler a agenda agora.</div>';return}
   const ag=Date.now(),fut=ev.filter(e=>Date.parse(e.fim||e.inicio)>=ag-3600e3).sort((a,b)=>Date.parse(a.inicio)-Date.parse(b.inicio)),por={};
   for(const e of fut)(por[dLx(Date.parse(e.inicio))]=por[dLx(Date.parse(e.inicio))]||[]).push(e);
-  $('#ag').innerHTML=Object.keys(por).length?Object.keys(por).slice(0,10).map(d=>`<h4 class="h4">${esc(dmTxt(d))}</h4>${por[d].map(e=>`<div class="ae"><span class="tn">${hm(e.inicio)}</span><div><b>${esc(e.titulo)}</b>${e.local?`<small>${esc(e.local)}${e.tipo==='fora'?' · fora do Largo':''}</small>`:''}</div></div>`).join('')}`).join(''):'<div class="stt">Sem eventos marcados.</div>'}
+  agenda.innerHTML=Object.keys(por).length?Object.keys(por).slice(0,10).map(d=>`<h4 class="h4">${esc(dmTxt(d))}</h4>${por[d].map(e=>`<div class="ae"><span class="tn">${hm(e.inicio)}</span><div><b>${esc(e.titulo)}</b>${e.local?`<small>${esc(e.local)}${e.tipo==='fora'?' · fora do Largo':''}</small>`:''}</div></div>`).join('')}`).join(''):'<div class="stt">Sem eventos marcados.</div>'}
 function paintChatModo(){const b=document.querySelector('#nav button[data-v="chat"]');if(b){b.innerHTML=isAdm()?'Chat<span class="cadm-t"> · ADMIN</span>':'Chat';b.classList.toggle('cadm',isAdm())}}
 
 
