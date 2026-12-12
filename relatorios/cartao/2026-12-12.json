@@ -2,14 +2,14 @@
  "dia": "2026-12-12",
  "titulo": "Viva o Natal 2026 · Sábado, 12 de dezembro",
  "parcial": true,
- "ate": "01:00",
+ "ate": "02:00",
  "antes_abertura": true,
  "visitas_central": null,
  "min": null,
  "max": null,
  "pico": 6,
  "hora_pico": "00:20",
- "resumo": "Hoje até às 01:00: recinto ainda fechado, com pico de 6 pessoas às 00h20. Zona mais procurada: Bosque (100 % da ocupação).",
+ "resumo": "Hoje até às 02:00: recinto ainda fechado, com pico de 6 pessoas às 00h20. Zona mais procurada: Bosque (50 % da ocupação).",
  "url_pdf": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=2026-12-12",
  "url_vista": null
 }
