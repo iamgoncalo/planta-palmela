@@ -1,15 +1,15 @@
 {
  "dia": "2026-12-11",
  "titulo": "Viva o Natal 2026 · Sexta-feira, 11 de dezembro",
- "parcial": true,
- "ate": "14:00",
+ "parcial": false,
+ "ate": "24:00",
  "antes_abertura": false,
- "visitas_central": 161,
- "min": 121,
- "max": 241,
- "pico": 217,
- "hora_pico": "13:09",
- "resumo": "Hoje até às 14:00: entre 121 e 241 visitas estimadas, com pico de 217 pessoas às 13h09. Zona mais procurada: Rulotes (35 % da ocupação).",
+ "visitas_central": 1037,
+ "min": 777,
+ "max": 1555,
+ "pico": 370,
+ "hora_pico": "18:32",
+ "resumo": "entre 777 e 1555 visitas estimadas, com pico de 370 pessoas às 18h32. Zona mais procurada: Rulotes (31 % da ocupação).",
  "url_pdf": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=2026-12-11",
  "url_vista": null
 }
