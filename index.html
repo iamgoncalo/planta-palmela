@@ -229,7 +229,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
-const SITE_RELEASE='20261211-calibracao-1';
+const SITE_RELEASE='20261212-calibracao-2';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -649,9 +649,13 @@ function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=O
 // ---------- Definições (Conta · APIs · Metaheurísticas) ----------
 let DEFTAB=null;
 function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
-  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório público'],['rela','Relatório de administração'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
+  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório público'],['rela','Relatório de administração'],['cm','Contagem manual'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
   $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
-  if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='planos'){drawPlanosDef();return}if(DEFTAB==='relx'){DEFTAB='conta';viewRelPub();return}if(DEFTAB==='rela'){DEFTAB='conta';viewRelatorio();return}
+  if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='cm'){
+    const box=$('#dbody');box.innerHTML='<div id="cmf"></div>';
+    if(!LIVE){box.firstChild.textContent='A obter os sensores…';jget('/live').then(d=>{if(DEFTAB==='cm'&&box.isConnected){LIVE=d;drawCm()}}).catch(()=>{if(box.isConnected)box.textContent='Falha ao carregar os sensores.'})}else drawCm();
+    return
+  }if(DEFTAB==='planos'){drawPlanosDef();return}if(DEFTAB==='relx'){DEFTAB='conta';viewRelPub();return}if(DEFTAB==='rela'){DEFTAB='conta';viewRelatorio();return}
   if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else if(DEFTAB==='alertas')drawAlertasDef();else if(DEFTAB==='calc')drawCalc();else drawMeta()}
 function drawCalc(){const c=(LIVE&&LIVE.calc)||null,b=$('#dbody');const f=(x,n=2)=>x==null||isNaN(x)?'–':(+x).toLocaleString('pt-PT',{maximumFractionDigits:n});const pc=x=>x==null?'–':f(x*100,1)+' %';
  if(!c){b.innerHTML='<div class="nota">O cálculo aparece quando a ligação de administração recebe o minuto atual. Aguarda uns segundos.</div>';return}
@@ -1089,11 +1093,21 @@ async function drawCm(){const el=$('#cmf');if(!el)return;const S=((LIVE||{}).sen
    <label class="nota" style="margin:0">Pessoas contadas<input id="cmp" class="inp" type="number" min="0" max="2000" step="1" inputmode="numeric"></label>
    <label class="nota" style="margin:0">Duração<select id="cmd" class="inp">${[2,3,4,5].map(m=>`<option value="${m}" ${m===3?'selected':''}>${m} min</option>`).join('')}</select></label></div>
    <label class="nota" style="display:flex;gap:6px;align-items:center;margin:6px 0 0"><input type="checkbox" id="cmi"> confirmação independente (vídeo, bilheteira ou contagem por outra pessoa)</label>
-   <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button type="button" class="btn2" id="cmg">Gravar contagem</button><span class="nota" style="margin:0" id="cmst"></span></div><div id="cmres" style="margin-top:6px"></div>`;
+   <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button type="button" class="btn2" id="cmg">Gravar contagem</button><button type="button" class="btn2" id="cmvalid">Verificar raio</button><span class="nota" style="margin:0" id="cmst"></span></div><div id="cmres" style="margin-top:6px"></div>`;
   const setR=()=>{const s=S.find(x=>x.sensor_id===$('#cms').value);$('#cmr').value=s?.radius_m??'';};$('#cms').onchange=setR;setR();
   const show=R=>{const ps=(R.pares||[]).slice(-8).reverse(),pr=R.propostas||[];$('#cmres').innerHTML=(ps.length?'<div class="nota" style="margin:0">Últimos pares:</div>'+ps.map(p=>`<div class="nota" style="margin:0">${hms(p.ts_fim).slice(0,5)} · ${esc(p.sensor_id.slice(-2))} · ${p.pessoas} pessoas em ${p.raio_m} m · ${p.clean??'–'} disp. (−${p.ruido??0} ruído) → ${p.disp_por_pessoa??'–'} disp./pessoa${p.valido?'':' · não conta: '+esc(p.motivo||'')}</div>`).join(''):'<div class="nota" style="margin:0">Ainda não há contagens.</div>')+pr.map(q=>`<div class="nota" style="margin:2px 0 0"><b>${esc(q.regime)}</b>: ${q.pares}/${q.minimo} pares · mediana ${q.mediana_disp_por_pessoa} disp./pessoa · banda RiR ${q.banda_tabela9?q.banda_tabela9.join('–'):'–'} · div. onda ${q.div_onda_atual} → ${q.div_onda_proposto??'faltam pares'}</div>`).join('')};
   const field=id=>el.querySelector('#'+id);
   const button=field('cmg'),status=field('cmst');
+  field('cmvalid').onclick=async e=>{
+    const ctrl=e.currentTarget, id=field('cms').value, raio=Number(field('cmr').value);
+    if(!id||raio<0.5||raio>30||!Number.isInteger(raio*2)){status.textContent='Seleciona o sensor e indica um raio válido.';return}
+    ctrl.disabled=true;status.textContent='A verificar na base de dados…';
+    try{
+      const data=await jget('/contagem?validar_raio='+encodeURIComponent(raio)+'&sensor_id='+encodeURIComponent(id));
+      if(data.ok!==true||data.gravado!==false||data.sensor_id!==id||data.raio_m!==raio)throw new Error('Resposta incompatível');
+      status.textContent=id+' · '+String(raio).replace('.',',')+' m aceites pelo servidor. Histórico: '+data.registos+' contagens.';
+    }catch{status.textContent='O servidor não confirmou o raio.'}finally{ctrl.disabled=false}
+  };
   let submitted=false;
   button.onclick=async()=>{
     const sensor_id=field('cms').value, raio_m=Number(field('cmr').value);
