@@ -233,12 +233,13 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 <div id="v3" class="gl"><button data-p="0" class="sel">2D</button><button data-p="60">3D</button></div>
 <div id="mdl"></div><div id="toast" class="gl"></div><div id="cob" class="gl"></div>
 <form id="chat" class="gl" autocomplete="off"><input id="q" placeholder="Pergunta ao assistente… ex.: pessoas às 10h" maxlength="300"><button aria-label="Enviar">↑</button></form>
+<script src="relatorios/m/calc_dia.js"></script>
 <script>
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
-const SITE_RELEASE='20261214-picos-datados-2';
+const SITE_RELEASE='20261214-picos-datados-3';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -952,7 +953,7 @@ async function viewRelPubEst(){const pn=$('#pn');
     return '<div class="rpr"'+(hoje?' id="rphj"':'')+'><div class="rpn"><b>'+(R.id==='global'?'Histórico · 5 a 9 de dezembro':R.id==='acumulado'?'Festival · dias encerrados':esc(dmTxt(R.id)))+'</b><small'+(hoje?' id="rphjs"':'')+'>'+(num(j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+vis(j)+btn(a,pdf.label)+'</div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia. O acumulado do festival inclui os dias encerrados. Não é o número de pessoas que estão agora no Largo.</div>';
   // c47: o pico de hoje e a linha das 24 h vêm da mesma /serie que o PDF (mesmo motor, mesmos números)
   (async()=>{try{const d0=new Date(Date.now()-864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
-    const [sa,sb]=await Promise.all([d0===hjL?null:repBusca(API+'/serie?dia='+d0),repBusca(API+'/serie?dia='+hjL)]);if(!sb||!Array.isArray(sb.minutos)||!sb.minutos.length||!b.isConnected)return;
+    const [sa,sb]=await Promise.all([d0===hjL?null:repBusca('relatorios/dados/serie_'+d0+'.json').then(a=>a?.dia===d0&&a.minutos?.length?a:repBusca(API+'/serie?dia='+d0)),repBusca(API+'/serie?dia='+hjL)]);if(!sb||!Array.isArray(sb.minutos)||!sb.minutos.length||!b.isConnected)return;
     const hh=s=>String(s).replace(':','h'),fim=sb.minutos.at(-1),fimMs=Date.parse(hjL+'T'+fim[0]+':00Z'),ini=fimMs-1439*60e3;
     const pontos=(dia,rows)=>rows.map(([hora,total])=>({dia,hora,total,t:Date.parse(dia+'T'+hora+':00Z')}));
     const hoje=pontos(hjL,sb.minutos).filter(x=>Number.isFinite(x.total)&&x.t<=fimMs);
@@ -968,6 +969,15 @@ async function viewRelPubEst(){const pn=$('#pn');
     const s2=document.getElementById('rphjs');
     if(s2&&hoje.length){
       const p=pico(hoje);
+      const daily=window.PalmelaDia.calcular(sb,Date.now(),'hoje');
+      const value=s2.closest('.rpr')?.querySelector('.rpv');
+      if(value&&daily.visitas){
+        value.querySelector('b').textContent=visFmt(daily.visitas.central);
+        value.querySelector('small').textContent='visitas estimadas na abertura até às '+hh(daily.ate_hora)+' · '+visFmt(daily.visitas.min)+' a '+visFmt(daily.visitas.max);
+      }else if(value){
+        value.querySelector('b').textContent=nfm(fim[1]);
+        value.querySelector('small').textContent='pessoas no recinto às '+hh(fim[0])+' · último minuto da série';
+      }
       s2.textContent='Pico de '+data(hjL)+' até às '+hh(fim[0])+' · '+nfm(p.total)+' às '+hh(p.hora);
     }
   }catch(e){}})()

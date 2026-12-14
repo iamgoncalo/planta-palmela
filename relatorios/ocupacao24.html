@@ -10,7 +10,11 @@ async function generate(){
   const days=[iso(now-86400000),iso(now)];
   const series=await Promise.all(days.map(async day=>{
     const url='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia='+day;
-    const resp=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+    let resp;
+    if(day<days[1]) {
+      try { resp=await fetch('dados/serie_'+day+'.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}); } catch {}
+    }
+    if(!resp?.ok) resp=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});
     if(!resp.ok) throw Error('A série de '+day+' está indisponível.');
     const data=await resp.json();if(data.dia!==day||!Array.isArray(data.minutos)) throw Error('Série incompleta para '+day+'.');return data;
   }));
