@@ -963,7 +963,7 @@ async function viewRelPubEst(){const pn=$('#pn');
     const diaAtual=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
     if(diaAtual!==hjL){viewRelPubEst();return}
     try{const d0=new Date(Date.now()-864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
-    const [sa,sb]=await Promise.all([d0===hjL?null:repBusca('relatorios/dados/serie_'+d0+'.json').then(a=>a?.dia===d0&&a.minutos?.length?a:repBusca(API+'/serie?dia='+d0)),repBusca(API+'/serie?dia='+hjL)]);if(!sb||!Array.isArray(sb.minutos)||!sb.minutos.length||!b.isConnected)return;
+    const [sa,sb]=await Promise.all([d0===hjL?null:repBusca('relatorios/dados/serie_'+d0+'.json').then(a=>a?.dia===d0&&a.minutos?.length?a:repBusca(API+'/serie?dia='+d0)),repBusca(API+'/serie?dia='+hjL).then(a=>a?.dia===hjL&&a.minutos?.length?a:repBusca('relatorios/dados/serie_'+hjL+'.json'))]);if(!sb||!Array.isArray(sb.minutos)||!sb.minutos.length||!b.isConnected)return;
     const hh=s=>String(s).replace(':','h'),fim=sb.minutos.at(-1),fimMs=Date.parse(hjL+'T'+fim[0]+':00Z'),ini=fimMs-1439*60e3;
     const pontos=(dia,rows)=>rows.map(([hora,total])=>({dia,hora,total,t:Date.parse(dia+'T'+hora+':00Z')}));
     const hoje=pontos(hjL,sb.minutos).filter(x=>Number.isFinite(x.total)&&x.t<=fimMs);

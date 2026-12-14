@@ -11,13 +11,17 @@ async function generate(){
   const days=[iso(now-86400000),iso(now)];
   const series=await Promise.all(days.map(async day=>{
     const url='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia='+day;
-    let resp;
-    if(day<days[1]) {
-      try { resp=await fetch('dados/serie_'+day+'.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}); } catch {}
+    const archive='dados/serie_'+day+'.json';
+    const sources=day===days[1]?[url,archive]:[archive,url];
+    for(const source of sources){
+      try{
+        const response=await fetch(source,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+        if(!response.ok)continue;
+        const data=await response.json();
+        if(data.dia===day&&Array.isArray(data.minutos)&&data.minutos.length)return data;
+      }catch{}
     }
-    if(!resp?.ok) resp=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});
-    if(!resp.ok) throw Error('A série de '+day+' está indisponível.');
-    const data=await resp.json();if(data.dia!==day||!Array.isArray(data.minutos)) throw Error('Série incompleta para '+day+'.');return data;
+    throw Error('A série de '+day+' está indisponível.');
   }));
   const r=rollup(series,now);
   const {jsPDF}=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/+esm');
