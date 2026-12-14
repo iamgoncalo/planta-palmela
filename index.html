@@ -815,7 +815,7 @@ async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w
 const pubTx=t=>tx(t).replace(/\s*[·•]\s*estimativ\w*/gi,'').replace(/\s*\(\s*estimativ\w*\s*\)/gi,'').replace(/estimativ[aA][XZ]\b/g,'estimativa').replace(/\s+/g,' ').trim();
 const zNm=z=>String(z&&z.nome||'').replace(/^Zona \d · /,'');
 async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id+'.json',location.href).href+'?t='+Date.now());if(j?.parcial&&j.dia===id){
-    const url=new URL('relatorios/pdf/relatorio_'+id+'.pdf',location.href);
+    const url=new URL('relatorios/pdf/relatorio_'+(id==='acumulado'?'completo':id)+'.pdf',location.href);
     const response=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(4500)}).catch(()=>null);
     if(response?.ok&&response.headers.get('content-type')?.includes('pdf'))j.pdf_parcial=url.href;
   }
@@ -944,7 +944,7 @@ async function repCartao(q){if(!REP_RE.test(q)||/pessoas agora|neste momento/i.t
 const visFmt=n=>Number(n).toLocaleString('pt-PT',{maximumSignificantDigits:6});
 const nfm=n=>String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
 function repUrl(u){try{const x=new URL(u,location.href);return x.protocol==='https:'&&x.hostname==='iamgoncalo.github.io'?x.href:''}catch(e){return ''}}
-function repPdf(j,id){if(j.pdf_parcial&&repUrl(j.pdf_parcial))return {url:repUrl(j.pdf_parcial),label:'PDF parcial · hora no documento'};if(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&id<new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}))return {url:new URL('relatorios/pdf/relatorio_'+id+'.pdf',location.href).href,label:'PDF diário'};const daily=API+'/relatorio.pdf?dia='+id;return {url:repUrl(j.url_pdf)||(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&j.url_pdf===daily?daily:''),label:j.url_pdf===daily?'PDF de ocupação':'PDF'}}
+function repPdf(j,id){if(id==='acumulado')return {url:new URL('relatorios/pdf/relatorio_completo.pdf',location.href).href,label:'PDF global completo'};if(j.pdf_parcial&&repUrl(j.pdf_parcial))return {url:repUrl(j.pdf_parcial),label:'PDF parcial · hora no documento'};if(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&id<new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}))return {url:new URL('relatorios/pdf/relatorio_'+id+'.pdf',location.href).href,label:'PDF diário'};const daily=API+'/relatorio.pdf?dia='+id;return {url:repUrl(j.url_pdf)||(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&j.url_pdf===daily?daily:''),label:j.url_pdf===daily?'PDF de ocupação':'PDF'}}
 function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';const hp=String(j.hora_pico||'').replace(':','h');
   let links='';
   if(R.adm)links='<button type="button" data-adoc="pdf" data-dia="'+esc(R.id)+'">PDF</button>';

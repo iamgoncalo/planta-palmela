@@ -66,6 +66,12 @@ jobs:
           for f in r/relatorio_*.html; do b=$(basename "$f" .html); google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=4000 --print-to-pdf="pdf/$b.pdf" "file://$PWD/$f"; done
       - name: Atualizar o acumulado dos dias fechados
         run: node relatorios/acumulado.mjs
+      - name: Reunir síntese e diários no relatório global
+        run: |
+          command -v pdfunite >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          python3 -m venv "$RUNNER_TEMP/global-pdf"
+          "$RUNNER_TEMP/global-pdf/bin/pip" install --quiet reportlab
+          "$RUNNER_TEMP/global-pdf/bin/python" relatorios/global_completo.py
       - name: Publicar
         run: |
           git config user.name "Planta Smart Homes · relatórios"
