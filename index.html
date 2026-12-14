@@ -238,7 +238,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
-const SITE_RELEASE='20261214-picos-datados';
+const SITE_RELEASE='20261214-picos-datados-2';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -943,7 +943,7 @@ async function viewRelPubEst(){const pn=$('#pn');
   const ok=rs.filter(Boolean);if(!ok.length){b.innerHTML='<div class="stt no">Não foi possível ler os relatórios agora. Tenta daqui a pouco.</div>';return}
   const hjL=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),num=x=>x!=null&&x!==''&&Number.isFinite(+x),T=Date.now();
   const btn=(u,label='PDF')=>'<div class="rpl2">'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(label)+'</a>':'')+'</div>';
-  const hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr" id="rp24"><div class="rpn"><b>Últimas 24 horas</b><small id="rp24s">Ocupação por hora · hora de Lisboa</small></div><div class="rpv" id="rp24v"></div>'+btn(API+'/relatorio.pdf?t='+T,'PDF de ocupação')+'</div>':'';   // c47: mesmo botão e mesma linha que os outros dias
+  const hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr" id="rp24"><div class="rpn"><b>Últimas 24 horas</b><small id="rp24s">Ocupação por hora · hora de Lisboa</small></div><div class="rpv" id="rp24v"></div>'+btn(new URL('relatorios/ocupacao24.html',location.href).href,'PDF de 24 horas')+'</div>':'';   // c47: mesmo botão e mesma linha que os outros dias
   const vis=j=>{const tem=num(j.visitas_central)&&num(j.min)&&num(j.max);
     if(j.antes_abertura)return '<div class="rpv"><b class="tn">'+(tem?visFmt(j.visitas_central):'Sem dados')+'</b><small>visitas no horário de abertura · cartão até às '+esc(j.ate)+'</small></div>';
     if(tem)return '<div class="rpv"><b class="tn">'+visFmt(j.visitas_central)+'</b><small>'+visFmt(j.min)+'–'+visFmt(j.max)+(j.acumulado?' visitas nos dias encerrados':j.global?' visitas no total (5–9/12)':(j.parcial?' visitas até às '+esc(j.ate||'hora de corte'):' visitas nesse dia'))+'</small></div>';
