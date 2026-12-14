@@ -3,7 +3,7 @@ import {createFestivalMap} from './map.js?v=explorar1';
 import {mountPanels} from './panels.js?v=explorar1';
 
 const api='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
-const reportRoot=new URL('../relatorios/',location.href).href;
+const reportRoot=new URL('../relatorios/',document.baseURI).href;
 const names=['Mercado superior','Mercado inferior','Presépio e Pai Natal','Rulotes','Árvore de Natal','Bosque','Coreto, palco e tenda'];
 const ids=names.map((_,i)=>'Z0'+(i+1));
 const paths={
@@ -44,7 +44,7 @@ window.addEventListener('pagehide',()=>{
 });
 const map=createFestivalMap($('#map-host'),{onSelect:chooseZone});
 const panelHost=$('#panel-host');
-const panels=mountPanels({host:panelHost,api,getLive:()=>live,openZone:chooseZone,onClose:closePanel,onNavigate:openPanel,reportRoot,logo:new URL('../planta_logo.png',location.href).href});
+const panels=mountPanels({host:panelHost,api,getLive:()=>live,openZone:chooseZone,onClose:closePanel,onNavigate:openPanel,reportRoot,logo:new URL('../planta_logo.png',document.baseURI).href});
 function chooseZone(id){
  if(!ids.includes(id))return;
  if(view!=='map')closePanel();
@@ -179,3 +179,10 @@ async function loadTrend(){
 new ResizeObserver(drawTrend).observe($('#trend-line'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();loadTrend()}});window.addEventListener('online',poll);
 poll();loadTrend();setInterval(poll,5000);setInterval(updateNumbers,250);setInterval(loadTrend,60000);
+
+const deepLink=location.hash.slice(1);
+if(['definicoes','sensores'].includes(deepLink)){
+ location.replace(new URL('./#'+deepLink,document.baseURI));
+}else if(['chat','agenda','relatorio'].includes(deepLink)){
+ openPanel(deepLink==='relatorio'?'reports':deepLink);
+}
