@@ -4,49 +4,35 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
   <title>Viva o Natal · Mapa de Palmela | Planta Smart Homes</title>
-  <link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="app.css">
-  <link rel="stylesheet" href="panels.css">
+  <link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="app.css?v=explorar1">
+  <link rel="stylesheet" href="panels.css"><link rel="stylesheet" href="composer.css">
   <script src="../ocupacao-visor.js?v=2"></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./" aria-label="Planta Smart Homes · início"><img src="../planta_logo.png" alt="Planta Smart Homes"></a>
-    <div class="brand-place"><img src="../relatorios/web/assets/brasao_palmela.png" alt="Brasão de Palmela"><span>Vila de<br><strong>Palmela</strong></span></div>
+    <div class="brand-place"><img src="../relatorios/web/assets/brasao_palmela.png" alt="Brasão de Palmela"><div><h1>Viva o Natal</h1><span>Palmela · 2026</span></div></div>
     <nav aria-label="Navegação principal">
-      <button class="nav-item active" data-view="map" aria-current="page"><i data-icon="map"></i><span>Mapa</span></button>
-      <button class="nav-item" data-view="agenda"><i data-icon="calendar"></i><span>Agenda</span></button>
-      <button class="nav-item" data-view="reports"><i data-icon="report"></i><span>Relatórios</span></button>
-      <button class="nav-item chat-nav" data-view="chat"><i data-icon="chat"></i><span>Chat Planta</span></button>
+      <button class="nav-item active" data-view="map" aria-label="Mapa" title="Mapa" aria-current="page"><i data-icon="map"></i><span>Mapa</span></button>
+      <button class="nav-item" data-view="agenda" aria-label="Agenda" title="Agenda"><i data-icon="calendar"></i><span>Agenda</span></button>
+      <button class="nav-item" data-view="reports" aria-label="Relatórios" title="Relatórios"><i data-icon="report"></i><span>Relatórios</span></button>
+      <button class="nav-item chat-nav" data-view="chat" aria-label="Chat Planta" title="Chat Planta"><i data-icon="chat"></i><span>Chat Planta</span></button>
+      <a class="admin-link" href="../#definicoes" aria-label="Administração" title="Administração"><i data-icon="settings"></i></a>
     </nav>
   </header>
   <main>
-    <header class="intro">
-      <div><p class="location"><i data-icon="pin"></i>Largo de São João · Palmela</p><h1>Viva o Natal<span class="title-dot">.</span></h1></div>
-      <div class="dates"><i data-icon="calendar"></i><span>5 — 23 dezembro <strong>2026</strong></span></div>
-    </header>
-    <div class="workspace">
       <section class="atlas" aria-label="Mapa interativo do recinto">
         <div id="map-host"></div>
-        <div class="map-heading"><span class="map-tag"><i data-icon="layers"></i> Mapa do recinto</span></div>
-        <div class="mode" role="group" aria-label="Perspetiva do mapa"><button data-mode="2d" aria-pressed="false">2D</button><button data-mode="3d" aria-pressed="true">3D</button></div>
+        <div class="live-pill" title="Ocupação estimada do recinto"><span id="signal"></span><strong id="people">…</strong><div><span>pessoas</span><small id="fresh">A consultar</small></div></div>
+        <div class="mode" role="group" aria-label="Perspetiva do mapa"><button data-mode="2d" aria-pressed="false">2D</button><button data-mode="3d" aria-pressed="true">3D</button><button data-mode="gta" aria-pressed="false" title="Explorar o recinto a pé">GTA</button></div>
         <button id="mobile-zones" class="map-tag" aria-label="Abrir lista de zonas"><i data-icon="pin"></i>Zonas</button>
-        <div class="map-controls" role="group" aria-label="Controlos do mapa"><button id="plus" aria-label="Aproximar" title="Aproximar"><i data-icon="plus"></i></button><button id="minus" aria-label="Afastar" title="Afastar"><i data-icon="minus"></i></button><button id="fit" aria-label="Enquadrar recinto" title="Enquadrar recinto"><i data-icon="fit"></i></button></div>
+        <div class="map-controls" role="group" aria-label="Controlos do mapa"><button id="turn-left" aria-label="Rodar à esquerda" title="Rodar à esquerda"><i data-icon="rotateLeft"></i></button><button id="turn-right" aria-label="Rodar à direita" title="Rodar à direita"><i data-icon="rotateRight"></i></button><button id="plus" aria-label="Aproximar" title="Aproximar"><i data-icon="plus"></i></button><button id="minus" aria-label="Afastar" title="Afastar"><i data-icon="minus"></i></button><button id="fit" aria-label="Enquadrar recinto" title="Enquadrar recinto"><i data-icon="fit"></i></button></div>
         <div id="zone-card" hidden><span class="zone-emblem" id="selected-id"></span><div><strong id="selected-name"></strong><small id="selected-count"></small></div><button id="dismiss-zone" aria-label="Fechar zona"><i data-icon="close"></i></button></div>
       </section>
-      <aside class="info" aria-label="Ocupação do festival">
-        <section class="occupancy"><div class="card-title"><span class="signal" id="signal"></span><h2>Ocupação do recinto</h2></div>
-          <div class="number"><strong id="people">…</strong><span>pessoas <br>estimadas</span></div>
-          <p id="fresh" aria-live="polite">A consultar a última medição</p>
-          <div class="trend" id="trend" hidden><canvas id="trend-line" aria-label="Evolução da ocupação na última hora" role="img"></canvas><div><span id="trend-start"></span><span id="trend-end"></span></div></div>
-        </section>
-        <section class="zones"><div class="zones-head"><h2>Zonas do recinto</h2><span id="zone-page"></span></div>
-          <div id="zone-list"></div>
-          <div class="zone-foot"><button id="zone-prev" aria-label="Zonas anteriores"><i data-icon="left"></i></button><span id="zone-index"></span><button id="zone-next" aria-label="Zonas seguintes"><i data-icon="right"></i></button></div>
-        </section>
-      </aside>
-    </div>
-    <footer><span>Palmela · Viva o Natal 2026</span><a href="../#definicoes">Administração <i data-icon="external"></i></a></footer>
+      <div id="composer"></div>
   </main>
+  <div id="trend-store" hidden><div class="trend" id="trend" hidden><canvas id="trend-line" aria-label="Evolução da ocupação na última hora" role="img"></canvas><div><span id="trend-start"></span><span id="trend-end"></span></div></div></div>
+
   <div id="backdrop" hidden><section id="panel-host" hidden role="dialog" aria-modal="true" aria-label="Festival de Palmela" tabindex="-1"></section></div>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=explorar1"></script>
 </body></html>

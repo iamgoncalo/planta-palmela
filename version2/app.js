@@ -1,11 +1,13 @@
-import {createFestivalMap} from './map.js';
-import {mountPanels} from './panels.js';
+import {mountComposer} from './composer.js';
+import {createFestivalMap} from './map.js?v=explorar1';
+import {mountPanels} from './panels.js?v=explorar1';
 
 const api='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const reportRoot=new URL('../relatorios/',location.href).href;
 const names=['Mercado superior','Mercado inferior','Presépio e Pai Natal','Rulotes','Árvore de Natal','Bosque','Coreto, palco e tenda'];
 const ids=names.map((_,i)=>'Z0'+(i+1));
 const paths={
+ rotateLeft:'M4 10a8 8 0 1 1 1 8 M4 4v6h6',rotateRight:'M20 10a8 8 0 1 0-1 8 M20 4v6h-6',settings:'M4 7h6m4 0h6M4 17h9m4 0h3 M14 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',
  calendar:'M4 5h16v16H4z M8 3v5 M16 3v5 M4 11h16',
  report:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6',
@@ -20,7 +22,7 @@ const svg=name=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 document.querySelectorAll('i[data-icon]').forEach(i=>i.innerHTML=svg(i.dataset.icon));
 const clock=t=>new Date(t).toLocaleTimeString('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit'});
 const dateKey=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Lisbon'}).format(new Date());
-let live=null,displayed={},selected=null,view='map',zonePage=0,mobilePage=0,returnFocus=null,series=[],lastResponse=0;
+let live=null,displayed={},selected=null,view='map',mobilePage=0,returnFocus=null,series=[],lastResponse=0;
 const total=new VisorOcupacao(),zones=new VisorZonas();
 // Carry the recent trajectory across a reload in this tab.
 const stateKey='palmela-v2-visor-1';
@@ -68,11 +70,6 @@ function fillList(host,page,size){
  }else [...host.children].forEach((el,i)=>el.querySelector('.value').textContent=displayed[keys[i]]??'…');
 }
 function renderZones(){
- const box=$('#zone-list'),size=Math.min(7,Math.max(1,Math.floor(box.clientHeight/42)));
- const max=Math.ceil(7/size);zonePage=Math.min(zonePage,max-1);
- fillList(box,zonePage,size);$('#zone-page').textContent='7 zonas';
- const foot=$('.zone-foot');foot.style.visibility=max===1?'hidden':'visible';
- $('#zone-index').textContent=(zonePage+1)+' de '+max;$('#zone-prev').disabled=zonePage===0;$('#zone-next').disabled=zonePage===max-1;
  if(view==='zones' && panelHost.querySelector('.mobile-zone-list')){
   const host=panelHost.querySelector('.mobile-zone-list');const per=Math.max(1,Math.min(7,Math.floor(host.clientHeight/43)));const pages=Math.ceil(7/per);
   mobilePage=Math.min(mobilePage,pages-1);fillList(host,mobilePage,per);
@@ -81,31 +78,43 @@ function renderZones(){
   panelHost.querySelector('.zone-foot').style.visibility=pages>1?'visible':'hidden';
  }
 }
-$('#zone-prev').onclick=()=>{zonePage--;renderZones()};$('#zone-next').onclick=()=>{zonePage++;renderZones()};
-new ResizeObserver(renderZones).observe($('#zone-list'));
+new ResizeObserver(()=>{if(view==='zones')renderZones()}).observe(panelHost);
+mountComposer($('#composer'),{onAsk:async text=>{
+ openPanel('chat',true);
+ return panels.askQuestion(text);
+}});
+new ResizeObserver(()=>{
+ const gap=innerHeight-$('#composer').getBoundingClientRect().top;
+ document.documentElement.style.setProperty('--composer-offset',Math.ceil(gap)+'px');
+}).observe($('#composer'));
+$('#turn-left').onclick=()=>map.rotate(-20);$('#turn-right').onclick=()=>map.rotate(20);
 function navState(){
  document.querySelectorAll('[data-view]').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
 }
 function closePanel(){
- panels.close?.();
+ if(view==='zones')$('#trend-store').append($('#trend'));
+ panels.close?.();$('#backdrop').classList.remove('docked');
  view='map';$('#backdrop').hidden=true;panelHost.hidden=true;document.querySelector('main').inert=false;$('.topbar').inert=false;
  navState();returnFocus?.focus();returnFocus=null;
 }
-function openPanel(key){
+function openPanel(key,docked=false){
  if(key==='map'){closePanel();return}
  if(view==='map')returnFocus=document.activeElement;
- view=key;$('#backdrop').hidden=false;panelHost.hidden=false;document.querySelector('main').inert=true;$('.topbar').inert=true;navState();
+ if(view==='zones' && $('#trend') && !$('#trend-store').contains($('#trend')))$('#trend-store').append($('#trend'));
+ view=key;$('#backdrop').classList.toggle('docked',docked);$('#backdrop').hidden=false;panelHost.hidden=false;
+ panelHost.setAttribute('aria-modal',String(!docked));
+ document.querySelector('main').inert=!docked;$('.topbar').inert=!docked;navState();
  panelHost.setAttribute('aria-label',({agenda:'Agenda',reports:'Relatórios',chat:'Chat Planta',zones:'Zonas do recinto'})[key]);
  if(key==='zones'){
   panels.close?.();mobilePage=0;panelHost.innerHTML='<div class="zone-dialog"><header><h2>Zonas do recinto</h2><button class="close" aria-label="Fechar">'+svg('close')+'</button></header><div class="mobile-zone-list"></div><div class="zone-foot"><button class="prev" aria-label="Anterior">'+svg('left')+'</button><span class="position"></span><button class="next" aria-label="Seguinte">'+svg('right')+'</button></div></div>';
-  panelHost.querySelector('.close').onclick=closePanel;panelHost.querySelector('.prev').onclick=()=>{mobilePage--;renderZones()};panelHost.querySelector('.next').onclick=()=>{mobilePage++;renderZones()};renderZones();
+  panelHost.querySelector('.mobile-zone-list').before($('#trend'));drawTrend();panelHost.querySelector('.close').onclick=closePanel;panelHost.querySelector('.prev').onclick=()=>{mobilePage--;renderZones()};panelHost.querySelector('.next').onclick=()=>{mobilePage++;renderZones()};renderZones();
  }else panels.open(key);
- panelHost.focus();
+ if(!docked)panelHost.focus();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>openPanel(b.dataset.view));
 $('#mobile-zones').onclick=()=>openPanel('zones');
 $('#backdrop').onclick=e=>{if(e.target===$('#backdrop'))closePanel()};
-document.addEventListener('keydown',e=>{if(view==='map')return;if(e.key==='Escape'){e.preventDefault();closePanel()}else if(e.key==='Tab'){
+document.addEventListener('keydown',e=>{if(view==='map')return;if(e.key==='Escape'){e.preventDefault();closePanel()}else if(e.key==='Tab'&&!$('#backdrop').classList.contains('docked')){
  const controls=[...panelHost.querySelectorAll('button:not(:disabled),a[href],input,select,textarea')].filter(el=>el.offsetParent);
  if(!controls.length){e.preventDefault();return}const first=controls[0],last=controls.at(-1),active=document.activeElement;
  if(e.shiftKey&&(active===first||active===panelHost)){e.preventDefault();last.focus()}else if(!e.shiftKey&&active===last){e.preventDefault();first.focus()}
@@ -120,7 +129,7 @@ function updateNumbers(){
   displayed={...zones.valores};map.setSnapshot(live,displayed);renderZones();renderSelected();$('#people').textContent=total.valor??'…';
  }
  const age=Date.now()-Date.parse(live.at),fresh=age>=0&&age<12*60000&&recentResponse;
- const text=(fresh?'Dados das ':'Últimos dados · ')+clock(live.at)+(total.valor!==live.people_total_est?' · em transição':'');
+ const text=(fresh?'':'Última · ')+clock(live.at);
  if($('#fresh').textContent!==text)$('#fresh').textContent=text;
  $('#signal').classList.toggle('fresh',fresh);
  $('#people').title='Estimativa consolidada às '+clock(live.at)+': '+live.people_total_est;

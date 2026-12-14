@@ -46,7 +46,8 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   return tabs+card;
  }
  function chatBody(){
-  const width=Math.max(240,host.clientWidth-70),height=Math.max(48,host.clientHeight-310);
+  const docked=host.parentElement?.classList.contains('docked');
+  const width=Math.max(200,host.clientWidth-70),height=Math.max(48,host.clientHeight-(docked?175:310));
   const fontSize=host.clientWidth<450?14:16;
   const lineCount=Math.max(2,Math.floor(height/(fontSize*1.52)));
   const charsPerLine=Math.max(12,Math.floor(width/(fontSize*.7)));
@@ -67,10 +68,10 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   let latestStart=0;
   for(const m of messages){
    const qs=wrap(m.q),ans=wrap(m.a);
-   latestStart=flatten.length;
    while(qs.length>lineCount)flatten.push({q:qs.splice(0,lineCount).join('\n')});
    const room=lineCount-qs.length-1;
-   if(room<1)flatten.push({q:qs.join('\n')});
+   latestStart=flatten.length;
+   if(room<1){flatten.push({q:qs.join('\n')});latestStart=flatten.length;}
    else flatten.push({q:qs.join('\n'),a:ans.splice(0,room).join('\n')});
    while(ans.length)flatten.push({a:ans.splice(0,lineCount).join('\n')});
    flatten.at(-1).action=m.action;
@@ -79,17 +80,18 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   const m=flatten[chatPage];
   const content=m?'<article class="pp-message">'+(m.q?'<div class="pp-user"><small>Tu</small><p>'+escape(m.q)+'</p></div>':'')+(m.a?'<div class="pp-answer"><img src="'+escape(logo)+'" alt="Planta Smart Homes"><div><small>Planta</small><p>'+escape(m.a)+'</p></div></div>':'')+(m.action?button(m.action,m.action==='reports'?'Abrir relatórios':'Ver programa'):'')+'</article>'+(flatten.length>1?pageNav(chatPage,flatten.length):''):
   '<section class="pp-welcome"><h3>O que queres saber sobre o festival?</h3><div class="pp-chips">'+['Quantas pessoas estão agora?','Onde há mais pessoas?','Ver programa','Ver relatórios'].map((q,i)=>button('q'+i,q)).join('')+'</div></section>';
-  return content+'<form class="pp-form"><input aria-label="Mensagem para a Planta" placeholder="Pergunta à Planta…" maxlength="1500" value="'+escape(draft)+'"><button type="submit" '+(pending?'disabled':'')+'>'+(pending?'A responder…':'Enviar')+'</button></form>';
+  return content+'<form class="pp-form"><input aria-label="Mensagem para a Planta" placeholder="Pergunta à Planta…" maxlength="300" value="'+escape(draft)+'"><button type="submit" '+(pending?'disabled':'')+'>'+(pending?'A responder…':'Enviar')+'</button></form>';
  }
  function draw(){if(!view)return;const titles={agenda:'Agenda',reports:'Relatórios',chat:'Conversa com a Planta'};host.innerHTML='<div class="pp"><header>'+(view==='chat'?'<img src="'+escape(logo)+'" alt="Planta Smart Homes">':'')+'<h2>'+titles[view]+'</h2><button type="button" data-action="close" aria-label="Fechar painel">×</button></header><div class="pp-body">'+(view==='agenda'?agendaBody():view==='reports'?reportsBody():chatBody())+'</div></div>'}
  function open(next){if(!['agenda','reports','chat'].includes(next))return;view=next;page=0;if(next==='agenda'&&!agenda)getAgenda();if(next==='reports'&&!days.length)getDays();draw()}
- async function ask(raw){
-  const q=raw.trim();if(!q||pending)return;pending=true;draft='';const m={q,a:'A responder…'};messages.push(m);chatPage=Infinity;draw();
+ async function ask(raw,keepDraft=false){
+  const q=raw.trim();if(!q||q.length>300||pending)return false;pending=true;if(!keepDraft)draft='';const m={q,a:'A responder…'};messages.push(m);chatPage=Infinity;draw();
   const norm=normalize(q),l=current();
   try{
    const diaM=norm.match(/\bdia\s+(\d{1,2})\b|\b(\d{1,2})\/(12)\b/);
    const askedDate=diaM?'2026-12-'+String(diaM[1]||diaM[2]).padStart(2,'0'):iso(Date.now()+(/amanha/.test(norm)?86400000:/ontem/.test(norm)?-86400000:0));
-   if(/horario|a que horas|quando abre|quando fecha|atividades|concertos|programacao|programa de/.test(norm)){
+   if(q.includes('\n\nTexto anexado:\n')){const d=await request(api+'/bot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q,cid,historico:messages.slice(-4,-1).flatMap(x=>[{papel:'user',texto:x.q.slice(0,500)},{papel:'assistente',texto:x.a.slice(0,500)}])})},18000);if(!d.text?.trim())throw Error();m.a=d.text.trim()}
+   else if(/horario|a que horas|quando abre|quando fecha|atividades|concertos|programacao|programa de/.test(norm)){
     const data=agenda??(await request(api+'/calendario')).eventos;
     const entries=data.filter(e=>e.inicio&&iso(e.inicio)===askedDate);
     const hours=entries.filter(e=>e.tipo==='horario');
@@ -103,12 +105,13 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
    else if(l?.at&&Array.isArray(l.zonas)&&/onde ha mais pessoas/.test(norm)){const z=[...l.zonas].sort((a,b)=>b.pessoas-a.pessoas)[0];m.a=z?'Às '+clock(l.at)+', a maior ocupação estimada era em '+z.nome+', com '+z.pessoas+' pessoas.':'A distribuição por zona está indisponível.'}
    else if(l?.at&&l.people_total_est!=null&&/quantas pessoas.*agora/.test(norm)){m.a='Às '+clock(l.at)+' de '+dateLabel(iso(l.at))+', a ocupação estimada do recinto era de '+l.people_total_est+' pessoas.'}
    else {const hist=messages.slice(-4,-1).flatMap(x=>[{papel:'user',texto:x.q.slice(0,500)},{papel:'assistente',texto:x.a.slice(0,500)}]);const d=await request(api+'/bot',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q,cid,historico:hist})},18000);if(typeof d.text!=='string'||!d.text.trim())throw Error();m.a=d.text.trim()}
-  }catch{m.a='A ligação ao assistente falhou. Podes repetir a pergunta.'}finally{pending=false;saved();chatPage=Infinity;if(view==='chat'&&!host.hidden)draw()}
+   return true;
+  }catch{m.a='A ligação ao assistente falhou. Podes repetir a pergunta.';return false}finally{pending=false;saved();chatPage=Infinity;if(view==='chat'&&!host.hidden)draw()}
  }
  host.addEventListener('input',e=>{if(e.target.matches('.pp-form input'))draft=e.target.value});
  host.addEventListener('submit',e=>{if(!e.target.matches('.pp-form'))return;e.preventDefault();ask(draft)});
  host.addEventListener('change',e=>{if(e.target.dataset.pick==='day'){agendaDay=e.target.value;page=0}else if(e.target.dataset.pick==='report')reportDay=e.target.value;else return;draw();host.querySelector('select')?.focus()});
  host.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='close')return onClose();if(['reports','agenda'].includes(a))return onNavigate?onNavigate(a):open(a);if(a==='retry'){if(view==='agenda')getAgenda();else getDays()}else if(a==='prev'||a==='next'){const p=a==='next'?1:-1;if(view==='chat')chatPage+=p;else page+=p}else if(['geral','diario','24h'].includes(a))reportMode=a;else if(/^q[0-3]$/.test(a))return ask(b.textContent);draw();host.querySelector('[data-action="'+a+'"]:not(:disabled)')?.focus()});
  new ResizeObserver(()=>{if(!host.hidden&&view&&document.activeElement?.tagName!=='INPUT')draw()}).observe(host);
- return {open,close(){view=''},refresh(){if(view==='agenda'&&agendaError&&!agendaBusy)getAgenda()}};
+ return {open,askQuestion(text){open('chat');return ask(String(text||''),true)},close(){view=''},refresh(){if(view==='agenda'&&agendaError&&!agendaBusy)getAgenda()}};
 }
