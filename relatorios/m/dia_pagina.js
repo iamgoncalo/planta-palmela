@@ -5,8 +5,8 @@
   function render() {
     var C = PD.calcular(S, Date.now(), modo);
     [].forEach.call(document.querySelectorAll('#md button'), function (b) { b.className = b.getAttribute('data-m') === C.modo ? 'on' : ''; b.disabled = (b.getAttribute('data-m') === 'completo' && eHoje) || (b.getAttribute('data-m') === 'hoje' && !eHoje); });
-    $('mdn').textContent = C.modo === 'hoje' ? 'Hoje, das 00:00 às ' + C.ate_hora + ' (última hora completa, hora de Lisboa). O dia completo fica disponível depois da meia-noite.' : 'Dia completo, das 00:00 às 24:00 (hora de Lisboa).';
-    $('hv').textContent = C.visitas ? C.visitas.min + ' – ' + C.visitas.max : '—';
+    $('mdn').textContent = C.modo === 'hoje' ? 'Hoje, das 00:00 às ' + C.ate_hora + ' (último minuto disponível, hora de Lisboa). O dia completo fica disponível depois da meia-noite.' : 'Dia completo, das 00:00 às 24:00 (hora de Lisboa).';
+    $('hv').textContent = C.visitas ? C.visitas.min + ' – ' + C.visitas.max : (C.antes_abertura ? '0' : 'Sem cobertura');
     $('hu').textContent = C.visitas ? 'valor central ≈ ' + C.visitas.central : (C.modo === 'hoje' ? 'o recinto abre às ' + C.abre[0] + ':00' : 'sem horário de abertura neste dia');
     $('kp1').textContent = C.pico ? C.pico.v : '—'; $('kp1u').textContent = C.pico ? 'às ' + C.pico.hora.replace(':', 'h') : ''; $('kp2').textContent = C.media == null ? '—' : C.media;
     var mx = Math.max.apply(null, [1].concat(C.faixas.map(function (f) { return f.visitas || 0; })));

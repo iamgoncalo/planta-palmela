@@ -16,7 +16,7 @@ const preview = card.parcial && series.minutos.every(r=>Number(r[0].slice(0,2))<
 const c = card.parcial && !preview ? globalThis.PalmelaDia.calcular(series,time,'hoje') : available;
 const rows = series.minutos.filter(r=>Number(r[0].slice(0,2))<c.corte);
 if (series.dia!==day || new Set(rows.map(r=>r[0])).size!==rows.length ||
-    (!card.parcial && rows.length!==1440) || (c.visitas?.central??null)!==card.visitas_central ||
+    (!card.parcial && rows.length!==1440) || (c.visitas?.central??(preview && rows.length?0:null))!==card.visitas_central ||
     (!preview && (c.pico?.v??null)!==card.pico) || rows.some(r=>r.slice(2,9).reduce((a,b)=>a+b,0)!==r[1])) throw Error('Série ou cartão incompatível.');
 const fmt = n=>Number(n).toLocaleString('fr-FR');
 const title = new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Lisbon'}).format(new Date(time));
@@ -40,7 +40,7 @@ const byZone=bands.map(f=>{
 const top=c.zonas.reduce((a,b)=>a.media>=b.media?a:b);
 const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link rel="stylesheet" href="../web/municipal.css"><title>Viva o Natal · ${day}</title></head><body>
 <section class="page">${header}<div class="ttl"><h1>${title[0].toUpperCase()+title.slice(1)}</h1><p>${period} · recinto ${open} · hora de Lisboa</p></div>
-<div class="big visitas">${kpi('Visitas no horário de abertura',c.visitas?fmt(c.visitas.central):'Por apurar',c.visitas?'Modelo de permanência · '+fmt(c.visitas.min)+' a '+fmt(c.visitas.max):'A aguardar a primeira hora de abertura')}${kpi('Pico simultâneo do dia',c.pico?c.pico.v:'Por apurar',c.pico?'pessoas às '+c.pico.hora:'A aguardar dados')}${kpi('Ocupação média na abertura',c.visitas?c.media:'Por apurar','pessoas em simultâneo · '+open)}</div>
+<div class="big visitas">${kpi('Visitas no horário de abertura',c.visitas?fmt(c.visitas.central):(preview && rows.length?'0':'Sem cobertura'),c.visitas?'Modelo de permanência · '+fmt(c.visitas.min)+' a '+fmt(c.visitas.max):(preview?'0 minutos de abertura decorridos':'Sem cobertura na abertura'))}${kpi('Pico simultâneo do dia',c.pico?c.pico.v:'Sem cobertura',c.pico?'pessoas às '+c.pico.hora:'A aguardar dados')}${kpi(c.visitas?'Ocupação média na abertura':'Ocupação média no período',c.media??'Sem cobertura',c.visitas?'pessoas em simultâneo · '+open:'pessoas em simultâneo · período observado')}</div>
 <div class="resumo"><div><h2>O dia em resumo</h2><ul><li>${c.pico?'A ocupação do recinto atingiu '+c.pico.v+' pessoas às '+c.pico.hora+'.':'A aguardar dados do dia.'}</li>${c.visitas?'<li>Durante a abertura, '+top.nome+' teve a maior ocupação média por posto ('+top.media+' pessoas).</li>':''}</ul></div><figure><img src="${asset}ilustracoes/web/mercado_alegre.jpg"><figcaption>Ilustração · gerada por IA · Mercado</figcaption></figure></div>
 <h2>Ao longo do dia</h2><p class="lead">Pessoas em simultâneo por faixa. A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Visitas na abertura</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
 <p class="nota">A ocupação provém da série calibrada, minuto a minuto. As visitas são calculadas a partir de pessoas-minuto durante a abertura, com permanência central de 45 minutos e fator de reentrada de 1,15. O intervalo usa 30 a 60 minutos. Cada faixa é arredondada separadamente.</p>${footer(1)}</section>

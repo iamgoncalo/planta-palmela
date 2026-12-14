@@ -9,6 +9,9 @@
   // modo: 'hoje' (00:00 -> ultima hora completa, sem horas futuras) ou 'completo' (dia fechado)
   function calcular(S, agoraMs, modo) {
     var L = horaLx(agoraMs), hoje = S.dia === L.dia, corte = (modo === 'hoje' && hoje) ? L.h : 24;
+    var parcial = modo === 'hoje' && hoje;
+    var ultimo = (S.minutos || []).reduce(function (m, r) { return r[0] > m ? r[0] : m; }, '');
+    if (parcial && ultimo) corte = Number(ultimo.slice(0, 2)) + 1;
     var mins = (S.minutos || []).filter(function (r) { return +r[0].slice(0, 2) < corte; });
     var ab = DIAS_FDS[S.dia] ? ABRE.fds : ABRE.util;
     var horas = [];
@@ -27,7 +30,8 @@
     var zs = [0, 0, 0, 0, 0, 0, 0]; base.forEach(function (r) { for (var i = 0; i < 7; i++) zs[i] += r[2 + i]; });
     var zonas = zs.map(function (v, i) { return { id: '0' + (i + 1), nome: NOMES[i], media: base.length ? Math.round(v / base.length) : 0 }; });
     var media = base.length ? Math.round(base.reduce(function (a, r) { return a + r[1]; }, 0) / base.length) : null;
-    return { dia: S.dia, hoje: hoje, modo: hoje && modo === 'hoje' ? 'hoje' : 'completo', corte: corte, ate_hora: hoje && modo === 'hoje' ? (corte < 10 ? '0' : '') + corte + ':00' : '24:00', abre: ab, horas: horas, faixas: fx, visitas: vis, pico: pico, media: media, zonas: zonas, n_min: mins.length };
+    var antesAbertura = parcial && !!ultimo && Number(ultimo.slice(0, 2)) < ab[0];
+    return { antes_abertura: antesAbertura, dia: S.dia, hoje: hoje, modo: hoje && modo === 'hoje' ? 'hoje' : 'completo', corte: corte, ate_hora: hoje && modo === 'hoje' ? (ultimo || '00:00') : '24:00', abre: ab, horas: horas, faixas: fx, visitas: vis, pico: pico, media: media, zonas: zonas, n_min: mins.length };
   }
   G.PalmelaDia = { calcular: calcular, horaLx: horaLx, NOMES: NOMES };
 })(typeof window !== 'undefined' ? window : globalThis);
