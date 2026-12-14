@@ -43,7 +43,7 @@
     var zonas = zs.map(function (v, i) { return { id: '0' + (i + 1), nome: NOMES[i], media: base.length ? Math.round(v / base.length) : 0 }; });
     var media = base.length ? Math.round(base.reduce(function (a, r) { return a + r[1]; }, 0) / base.length) : null;
     var antesAbertura = parcial && !!ultimo && Number(ultimo.slice(0, 2)) < ab[0];
-    return { antes_abertura: antesAbertura, dia: S.dia, hoje: hoje, modo: hoje && modo === 'hoje' ? 'hoje' : 'completo', corte: corte, ate_hora: hoje && modo === 'hoje' ? (ultimo || '00:00') : '24:00', abre: ab, horas: horas, faixas: fx, visitas: vis, pico: pico, media: media, zonas: zonas, n_min: mins.length };
+    return { minutos_validos: mins, antes_abertura: antesAbertura, dia: S.dia, hoje: hoje, modo: hoje && modo === 'hoje' ? 'hoje' : 'completo', corte: corte, ate_hora: hoje && modo === 'hoje' ? (ultimo || '00:00') : '24:00', abre: ab, horas: horas, faixas: fx, visitas: vis, pico: pico, media: media, zonas: zonas, n_min: mins.length };
   }
   G.PalmelaDia = { calcular: calcular, horaLx: horaLx, NOMES: NOMES };
 })(typeof window !== 'undefined' ? window : globalThis);
