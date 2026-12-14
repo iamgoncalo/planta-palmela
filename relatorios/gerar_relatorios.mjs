@@ -43,7 +43,7 @@ function pagina(S, C, hoje) {
     + '<section class="pn p1"><p class="cap">Visitas estimadas por faixa horária (valor central)</p><div class="ch" id="ch">' + ch + '</div><div class="lb">' + lb + '</div><div class="sm" id="sm"></div></section>'
     + '<section class="pn p2"><p class="cap">Afluência por zona e por hora (pessoas em média, hora de Lisboa)</p><div class="hz" id="hz"></div></section>'
     + '<section class="pn p3"><p class="cap" id="zc">Ocupação média por zona (pessoas)</p><div id="zl"></div></section>'
-    + '<div class="ft"><a class="pr" href="' + esc(pdfDia(S.dia, hoje)) + '">PDF diário</a><a class="sc" href="../index.html">Todos os relatórios</a><a class="sc" href="../../">Plataforma</a></div><p class="nt">Contagens agregadas; nenhum identificador de dispositivo é guardado ou mostrado. Atualizado de hora a hora.</p>'
+    + '<div class="ft"><a class="pr" href="' + esc(pdfDia(S.dia, hoje)) + '">' + (hoje ? 'PDF de ocupação' : 'PDF diário') + '</a><a class="sc" href="../index.html">Todos os relatórios</a><a class="sc" href="../../">Plataforma</a></div><p class="nt">Contagens agregadas; nenhum identificador de dispositivo é guardado ou mostrado. Atualizado de hora a hora.</p>'
     + '</main><script id="dados" type="application/json">' + dados + '<\/script><script src="calc_dia.js"><\/script><script>' + JSPAG + '<\/script></body></html>';
 }
 const CSS = fs.readFileSync(RAIZ + '/m/dia.css', 'utf8');
