@@ -36,10 +36,15 @@ const bars=bands.map(f=>'<div class="bar"><div class="bwrap"><div class="pk" sty
 const equivalent = pm => new Intl.NumberFormat('pt-PT',{maximumFractionDigits:2}).format(pm / 45 / 1.15);
 const tableRows=bands.map(f=>'<tr><td>'+range(f)+'</td><td class="num">'+equivalent(f.presence)+'</td><td class="num">'+f.sample.length+'</td><td class="num">'+f.media+'</td><td class="num">'+f.pico+'</td></tr>').join('');
 const coords=[[10.94,29.98],[12.70,78.80],[42.98,23.14],[64.47,61.47],[83.03,41.45],[67.4,30.95],[39.77,56.55]];
-const pins=c.zonas.map((z,i)=>'<div class="pin" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%"><b>'+z.id+'</b><em>'+(c.n_min?z.media:'Sem dados')+'</em></div>').join('');
+const pins=c.zonas.map((z,i)=>'<div class="pin" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%"><b>'+z.id+'</b></div>').join('');
+const stationDetails=c.zonas.map(z=>'<tr><td>Posto '+z.id+'</td><td>'+z.nome+'</td><td>'+ (c.n_min ? z.media : 'Sem dados')+'</td></tr>').join('');
+const areas=[['Mercado',[2,3]],['Presépio',[4]],['Rulotes',[5]],['Árvore de Natal',[6]],['Bosque',[7]],['Coreto',[8]]];
 const byZone=bands.map(f=>{
-  const sample=f.sample;
-  return '<tr><td>'+range(f)+'</td><td>'+f.media+'</td>'+c.zonas.map((_,i)=>'<td>'+Math.round(sample.reduce((a,r)=>a+r[2+i],0)/sample.length)+'</td>').join('')+'</tr>';
+  const cells=areas.map(([,columns])=>{
+    const sum=f.sample.reduce((total,row)=>total+columns.reduce((v,col)=>v+row[col],0),0);
+    return '<td>'+Math.round(sum/f.sample.length)+'</td>';
+  });
+  return '<tr><td>'+range(f)+'</td><td><strong>'+f.media+'</strong></td>'+cells.join('')+'</tr>';
 }).join('');
 const top=c.zonas.reduce((a,b)=>a.media>=b.media?a:b);
 const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link rel="stylesheet" href="../web/municipal.css"><title>Viva o Natal · ${day}</title></head><body>
@@ -48,8 +53,12 @@ const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link 
 <div class="resumo"><div><h2>O dia em resumo</h2><ul><li>${c.pico?'A ocupação do recinto atingiu '+c.pico.v+' pessoas às '+c.pico.hora+'.':'A aguardar dados do dia.'}</li>${c.visitas?'<li>Durante a abertura, '+top.nome+' teve a maior ocupação média por posto ('+top.media+' pessoas).</li>':''}</ul></div><figure><img src="${asset}ilustracoes/web/mercado_alegre.jpg"><figcaption>Ilustração · gerada por IA · Mercado</figcaption></figure></div>
 <h2>Ao longo do dia</h2><p class="lead">Pessoas em simultâneo por faixa. A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Visitas equivalentes</th><th class="num">Minutos disponíveis</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
 <p class="nota">As visitas equivalentes por faixa aplicam a mesma referência à soma da ocupação por minuto: 45 minutos de permanência e fator 1,15. Fora do horário do evento, a permanência efetiva é desconhecida. As visitas são calculadas a partir de pessoas-minuto durante a abertura, com permanência central de 45 minutos e fator de reentrada de 1,15. O intervalo usa 30 a 60 minutos. Cada faixa é arredondada separadamente.</p>${footer(1)}</section>
-<section class="page">${header}<div class="ttl s"><h1>Onde estiveram</h1><p>${title} · ocupação média por posto e por faixa</p></div><div class="mapa mapa-s"><img src="${asset}mapa_recinto.jpg">${pins}</div><p class="lead">Mapa · pessoas em simultâneo por posto ${c.visitas?'durante a abertura':'no período disponível'}.</p>
-<table class="tz"><thead><tr><th>Faixa</th><th>Total</th>${c.zonas.map(z=>'<th>'+z.nome+'<small>'+z.id+'</small></th>').join('')}</tr></thead><tbody>${byZone}</tbody></table><p class="nota">O total do recinto resulta da soma dos sete postos em cada minuto. Cada média apresentada é arredondada individualmente. As sete colunas correspondem aos postos; o Mercado reúne os postos 01 e 02.</p>${footer(2)}</section></body></html>`;
+<section class="page">${header}<div class="ttl s"><h1>Pessoas por zona</h1><p>${title} · ocupação média em cada faixa horária</p></div>
+<p class="lead">Cada valor indica quantas pessoas estavam, em média, em simultâneo na zona. O total do recinto inclui as seis zonas.</p>
+<table class="tz"><thead><tr><th>Horário</th><th>Recinto inteiro</th>${areas.map(([name])=>'<th>'+name+'</th>').join('')}</tr></thead><tbody>${byZone}</tbody></table>
+<p class="nota">O Mercado reúne dois postos. Somamos os seus valores minuto a minuto antes de calcular a média. O arredondamento de cada zona pode originar pequenas diferenças face ao total.</p>
+<h2>Localização dos postos</h2><p class="lead">Os números no mapa identificam os postos. A tabela apresenta a ocupação média por posto ${c.visitas?'durante a abertura ('+open+')':'no período disponível'}.</p>
+<div style="display:grid;grid-template-columns:1.55fr 1fr;gap:4mm;align-items:start"><div class="mapa mapa-s" style="height:55mm"><img src="${asset}mapa_recinto.jpg">${pins}</div><table class="tz"><thead><tr><th>Posto</th><th>Local</th><th>Pessoas</th></tr></thead><tbody>${stationDetails}</tbody></table></div>${footer(2)}</section></body></html>`;
 const dir=fs.mkdtempSync(path.join(root,'pdf-tmp-'));
 try {
   const page=path.join(dir,'dia.html');
