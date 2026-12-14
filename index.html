@@ -238,7 +238,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
-const SITE_RELEASE='20261214-afluencia-4';
+const SITE_RELEASE='20261214-picos-datados';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -953,11 +953,23 @@ async function viewRelPubEst(){const pn=$('#pn');
   // c47: o pico de hoje e a linha das 24 h vêm da mesma /serie que o PDF (mesmo motor, mesmos números)
   (async()=>{try{const d0=new Date(Date.now()-864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
     const [sa,sb]=await Promise.all([d0===hjL?null:repBusca(API+'/serie?dia='+d0),repBusca(API+'/serie?dia='+hjL)]);if(!sb||!Array.isArray(sb.minutos)||!sb.minutos.length||!b.isConnected)return;
-    const pk=ls=>ls.reduce((m,x)=>x[1]>m[1]?x:m,ls[0]),hh=s=>String(s).replace(':','h'),fim=sb.minutos[sb.minutos.length-1],ini=Date.parse(hjL+'T'+fim[0]+':00Z')-1439*60e3;
-    const l24=[].concat(sa&&sa.minutos?sa.minutos.map(m=>[Date.parse(d0+'T'+m[0]+':00Z'),m]):[],sb.minutos.map(m=>[Date.parse(hjL+'T'+m[0]+':00Z'),m])).filter(x=>x[0]>=ini).map(x=>x[1]);
+    const hh=s=>String(s).replace(':','h'),fim=sb.minutos.at(-1),fimMs=Date.parse(hjL+'T'+fim[0]+':00Z'),ini=fimMs-1439*60e3;
+    const pontos=(dia,rows)=>rows.map(([hora,total])=>({dia,hora,total,t:Date.parse(dia+'T'+hora+':00Z')}));
+    const hoje=pontos(hjL,sb.minutos).filter(x=>Number.isFinite(x.total)&&x.t<=fimMs);
+    const periodo=[...pontos(d0,sa?.minutos||[]),...hoje].filter(x=>Number.isFinite(x.total)&&x.t>=ini&&x.t<=fimMs);
+    const pico=rows=>rows.reduce((best,x)=>x.total>best.total?x:best);
+    const data=iso=>iso.slice(-2)+'/'+iso.slice(5,7);
     const s1=document.getElementById('rp24s'),v1=document.getElementById('rp24v');
-    if(s1&&v1&&l24.length){const p=pk(l24);s1.textContent='pico '+nfm(p[1])+' · '+hh(p[0])+' · até às '+hh(fim[0]);v1.innerHTML='<b class="tn">'+nfm(fim[1])+'</b><small>no recinto às '+hh(fim[0])+'</small>'}
-    const s2=document.getElementById('rphjs');if(s2){const p=pk(sb.minutos);s2.textContent='pico '+nfm(p[1])+' · '+hh(p[0])}
+    if(s1&&v1&&periodo.length){
+      const p=pico(periodo);
+      s1.textContent='Pico no período disponível · '+nfm(p.total)+' em '+data(p.dia)+' às '+hh(p.hora);
+      v1.innerHTML='<b class="tn">'+nfm(fim[1])+'</b><small>no recinto em '+data(hjL)+' às '+hh(fim[0])+'</small>';
+    }
+    const s2=document.getElementById('rphjs');
+    if(s2&&hoje.length){
+      const p=pico(hoje);
+      s2.textContent='Pico de '+data(hjL)+' até às '+hh(fim[0])+' · '+nfm(p.total)+' às '+hh(p.hora);
+    }
   }catch(e){}})()
 }
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Pessoas estimadas por zona · atualiza ao vivo')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
