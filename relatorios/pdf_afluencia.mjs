@@ -58,7 +58,7 @@ const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link 
 <table class="tz"><thead><tr><th>Horário</th><th>Recinto inteiro</th>${areas.map(([name])=>'<th>'+name+'</th>').join('')}</tr></thead><tbody>${byZone}</tbody></table>
 <p class="nota">O Mercado reúne dois postos. Somamos os seus valores minuto a minuto antes de calcular a média. O arredondamento de cada zona pode originar pequenas diferenças face ao total.</p>
 <h2>Localização dos postos</h2><p class="lead">Os números no mapa identificam os postos. A tabela apresenta a ocupação média por posto ${c.visitas?'durante a abertura ('+open+')':'no período disponível'}.</p>
-<div style="display:grid;grid-template-columns:1.55fr 1fr;gap:4mm;align-items:start"><div class="mapa mapa-s" style="height:55mm"><img src="${asset}mapa_recinto.jpg">${pins}</div><table class="tz"><thead><tr><th>Posto</th><th>Local</th><th>Pessoas</th></tr></thead><tbody>${stationDetails}</tbody></table></div>${footer(2)}</section></body></html>`;
+<div style="display:grid;grid-template-columns:1.55fr 1fr;gap:4mm;align-items:start"><div class="mapa mapa-s" style="height:auto;aspect-ratio:178 / 72"><img src="${asset}mapa_recinto.jpg">${pins}</div><table class="tz"><thead><tr><th>Posto</th><th>Local</th><th>Pessoas</th></tr></thead><tbody>${stationDetails}</tbody></table></div>${footer(2)}</section></body></html>`;
 const dir=fs.mkdtempSync(path.join(root,'pdf-tmp-'));
 try {
   const page=path.join(dir,'dia.html');
