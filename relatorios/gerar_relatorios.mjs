@@ -30,14 +30,16 @@ function pdfDia(dia, hoje) {
 }
 function pagina(S, C, hoje) {
   const fx = C.faixas, mx = Math.max(1, ...fx.map(f => f.visitas || 0));
+  const historico = ['2026-12-12','2026-12-13'].includes(S.dia);
+  const entrada = historico ? `<script>if(!new URLSearchParams(location.search).has('historico')) location.replace('../pdf/relatorio_${S.dia}.pdf')</script>` : '';
   const ch = fx.map(f => '<div><em>' + (f.visitas ? f.visitas : '') + '</em><i style="height:' + Math.max(1, Math.round((f.visitas || 0) / mx * 100)) + '%"></i></div>').join('');
   const lb = fx.map(f => '<span>' + String(f.a).padStart(2, '0') + '<br>' + String(f.b % 24).padStart(2, '0') + '</span>').join('');
   const dados = JSON.stringify(S).replace(/</g, '\\u003c');
-  return '<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Palmela · ' + S.dia + '</title><style>' + CSS + '</style></head><body><main class="app">'
+  return '<!doctype html><html lang="pt-PT"><head>' + entrada + '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Palmela · ' + S.dia + '</title><style>' + CSS + '</style></head><body><main class="app">'
     + '<div class="hd"><img class="b" src="../web/assets/brasao_palmela.png" alt=""><div><small>Viva o Natal 2026 · Palmela</small><b>Pessoas e eventos</b></div><img class="l" src="../web/assets/logo_planta_smart_homes.png" alt="Planta Smart Homes"></div>'
     + '<h1 class="tt">' + esc(titulo(S.dia)) + '</h1><p class="sub" id="sub">Recinto ' + C.abre[0] + ':00–' + C.abre[1] + ':00 · Largo de São João</p>'
     + '<div class="md" id="md"><button type="button" data-m="hoje">Hoje até agora</button><button type="button" data-m="completo">Dia completo</button></div><p class="nt" id="mdn"></p>'
-    + '<div class="hero"><div class="k">Visitas estimadas · horário de abertura</div><div class="v" id="hv">' + (C.visitas ? C.visitas.min + ' – ' + C.visitas.max : '—') + '</div><div class="u" id="hu">' + (C.visitas ? 'valor central ≈ ' + C.visitas.central : 'o recinto ainda não abriu') + '</div></div>'
+    + '<div class="hero"><div class="k">' + (historico ? 'Modelo histórico de visitas' : 'Visitas estimadas') + ' · horário de abertura</div><div class="v" id="hv">' + (C.visitas ? C.visitas.min + ' – ' + C.visitas.max : '—') + '</div><div class="u" id="hu">' + (C.visitas ? 'valor central ≈ ' + C.visitas.central : 'o recinto ainda não abriu') + '</div></div>'
     + '<div class="kp"><div><div class="k">Pico simultâneo</div><div class="v" id="kp1">' + (C.pico ? C.pico.v : '—') + '</div><div class="u" id="kp1u">' + (C.pico ? 'às ' + C.pico.hora.replace(':', 'h') : '') + '</div></div><div><div class="k">Ocupação média</div><div class="v" id="kp2">' + (C.media ?? '—') + '</div><div class="u">pessoas em simultâneo</div></div></div>'
     + '<input class="t" type="radio" name="t" id="t1" checked><input class="t" type="radio" name="t" id="t2"><input class="t" type="radio" name="t" id="t3"><div class="tabs"><label for="t1">Dia</label><label for="t2">Por hora</label><label for="t3">Zonas</label></div>'
     + '<section class="pn p1"><p class="cap">Visitas estimadas por faixa horária (valor central)</p><div class="ch" id="ch">' + ch + '</div><div class="lb">' + lb + '</div><div class="sm" id="sm"></div></section>'
