@@ -15,7 +15,7 @@
     $('kp1').textContent = C.pico ? C.pico.v : '—'; $('kp1u').textContent = C.pico ? 'às ' + C.pico.hora.replace(':', 'h') : ''; $('kp2').textContent = C.media == null ? '—' : C.media;
     var bands = C.faixas.filter(function(f){return f.media !== null;});
     var mx = Math.max.apply(null, [1].concat(bands.map(function (f) { return f.media || 0; })));
-    $('lb').innerHTML = bands.map(function(f){ return '<span>'+String(f.a).padStart(2,'0')+'<br>'+String(f.b%24).padStart(2,'0')+'</span>'; }).join('');
+    document.querySelector('.lb').innerHTML = bands.map(function(f){ return '<span>'+String(f.a).padStart(2,'0')+'<br>'+String(f.b%24).padStart(2,'0')+'</span>'; }).join('');
     $('ch').innerHTML = bands.map(function (f) { return '<div><em>' + (f.media ?? '') + '</em><i style="height:' + Math.max(1, Math.round((f.media || 0) / mx * 100)) + '%"></i></div>'; }).join('');
     var horas = C.horas.filter(Boolean), rows = C.minutos_validos;
     var abertura = rows.filter(function(r){ var h = +r[0].slice(0,2); return h >= C.abre[0] && h < C.abre[1]; });
