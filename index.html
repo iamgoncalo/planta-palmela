@@ -240,7 +240,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
-const SITE_RELEASE='20261214-transicao-20';
+const SITE_RELEASE='20261214-transicao-20b';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -357,18 +357,36 @@ async function tick(){
 window.addEventListener('online',tick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 const visorOcupacao = new VisorOcupacao();
+const chaveVisor='palmela-visor-20-v1';
+try {
+  const salvo=JSON.parse(sessionStorage.getItem(chaveVisor));
+  const idade=Date.now()-salvo?.instante;
+  if(idade>=0 && idade<60000 && Number.isSafeInteger(salvo.valor) && salvo.valor>=0 &&
+    Number.isFinite(salvo.ultimaMudanca) && Array.isArray(salvo.historico) &&
+    salvo.historico.every(p=>Number.isSafeInteger(p.valor)&&Number.isFinite(p.fim))){
+    Object.assign(visorOcupacao,{valor:salvo.valor,ultimaMudanca:salvo.ultimaMudanca,historico:salvo.historico});
+  }
+}catch(e){}
+window.addEventListener('pagehide',()=>{
+  try{sessionStorage.setItem(chaveVisor,JSON.stringify({...visorOcupacao,instante:Date.now()}))}catch(e){}
+});
 let ultimaRespostaLive = -Infinity;
 function atualizarVisor(){
   if(!LIVE || document.hidden || performance.now()-ultimaRespostaLive>10000)return;
-  const n=visorOcupacao.atualizar(LIVE.people_total_est,performance.now());
+  const n=visorOcupacao.atualizar(LIVE.people_total_est,performance.timeOrigin+performance.now());
   const tot=$('#tot'),texto=n==null?'–':String(n);
   if(tot.textContent!==texto)tot.textContent=texto;
-  tot.title='Ocupação estimada com transição gradual. Última estimativa da série: '+(LIVE.people_total_est??'indisponível');
+  const lab=$('#big span');
+  const faixa=LIVE.people_faixa;
+  const textoLab=n!==LIVE.people_total_est?'ocupação<br>suavizada':
+    (faixa && faixa!==String(n)?esc(faixa)+'<br>pessoas':'pessoas<br>agora');
+  if(lab && lab.innerHTML!==textoLab)lab.innerHTML=textoLab;
+  tot.title='Última estimativa da série às '+hms(LIVE.at)+': '+(LIVE.people_total_est??'indisponível')+(faixa?' ('+faixa+')':'');
 }
 setInterval(atualizarVisor,125);
 function render(){const d=LIVE;atualizarVisor();
   const on=d.sensors.filter(s=>s.online).length;$('#onn').textContent=`${on}/${d.sensors.length}`;$('#ond').className='dot '+(on?'on':'pi');
-  $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();const lab=$('#big span');if(lab)lab.innerHTML=(d.people_faixa&&d.people_faixa!==String(d.people_total_est))?(esc(d.people_faixa)+'<br>pessoas'):'pessoas<br>agora';
+  $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
