@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .av{width:28px;height:28px;border-radius:8px;background:#fff;display:inline-grid;place-items:center;overflow:hidden;vertical-align:-6px;margin-right:8px;flex:none;padding:4px;box-shadow:0 1px 0 rgba(0,0,0,.06)}.av svg{width:20px;height:12px}
 .rg{display:grid;grid-template-columns:92px 1fr 96px;gap:6px 8px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--g2)}.rg .nm{font-weight:650;font-size:12.5px}.rg .nm small{display:block;color:var(--mu);font-weight:500;font-size:10px}.rg input[type=text]{width:100%;background:transparent;border:0;color:var(--tx);font:inherit;font-size:11.5px;font-variant-numeric:tabular-nums}
 #big{display:flex;align-items:baseline;gap:8px;padding-left:18px;border-left:1px solid var(--ln)}
-#tot{font-size:38px;font-weight:760;letter-spacing:-.03em;line-height:1;transition:color .4s}
+#tot{font-size:38px;font-weight:760;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 #big span{color:var(--mu);font-size:12px;line-height:1.2}
 #ons{display:flex;align-items:center;gap:8px;padding-left:18px;border-left:1px solid var(--ln);color:var(--mu);font-size:12px;line-height:1.25}#ons b{color:var(--tx)}
 #clock{font-size:11px;color:var(--mu)}
@@ -324,17 +324,26 @@ function anim(t){if(LIVE&&map.getSource('ppl')){const pts=[],box=[],wv=[];const 
   setTimeout(()=>requestAnimationFrame(anim),70)}
 // ---------- dados ao segundo ----------
 let busy=false,failN=0;
+function applyLive(snapshot,requestedToken){
+  if(requestedToken!==TOKEN())return false;
+  const time=Date.parse(snapshot?.at);
+  if(!Array.isArray(snapshot?.sensors)||!Number.isFinite(time))throw Error('Amostra de ocupação inválida');
+  if(LIVE && time<=Date.parse(LIVE.at))return false;
+  LIVE=snapshot;
+  return true;
+}
 async function tick(){
   if(busy)return;
   busy=true;
+  const requestedToken=TOKEN();
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),10000);
   try{
-    const response=await fetch(API+'/live',{cache:'no-store',signal:controller.signal,headers:TOKEN()?{'x-admin-token':TOKEN()}:{}});
+    const response=await fetch(API+'/live',{cache:'no-store',signal:controller.signal,headers:requestedToken?{'x-admin-token':requestedToken}:{}});
     if(!response.ok)throw Error('HTTP '+response.status);
     const d=await response.json();
-    if(!Array.isArray(d.sensors))throw Error('Dados indisponíveis');
-    LIVE=d;failN=0;render();
+    if(requestedToken!==TOKEN())return;
+    applyLive(d,requestedToken);failN=0;render();
   }catch(e){
     failN++;
     if(failN>=2){
@@ -345,7 +354,7 @@ async function tick(){
 }
 window.addEventListener('online',tick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
-function render(){const d=LIVE;const tot=$('#tot');const v=d.people_total_est==null?'–':String(d.people_total_est);if(tot.textContent!==v){tot.textContent=v;tot.style.color='var(--ac2)';setTimeout(()=>tot.style.color='',500)}
+function render(){const d=LIVE;const tot=$('#tot');const v=d.people_total_est==null?'–':String(d.people_total_est);if(tot.textContent!==v)tot.textContent=v;
   const on=d.sensors.filter(s=>s.online).length;$('#onn').textContent=`${on}/${d.sensors.length}`;$('#ond').className='dot '+(on?'on':'pi');
   $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();const lab=$('#big span');if(lab)lab.innerHTML=(d.people_faixa&&d.people_faixa!==String(d.people_total_est))?(esc(d.people_faixa)+'<br>pessoas'):'pessoas<br>agora';
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
@@ -396,7 +405,7 @@ function acoesLer(){try{const a=JSON.parse(localStorage.getItem('palmela_acoes')
 function acoesGuardar(c,t){try{const a=acoesLer();a.unshift({t:new Date().toISOString(),e:c==='ok'?'FEITA':'NÃO aplicada',x:tx(t).slice(0,200)});localStorage.setItem('palmela_acoes',JSON.stringify(a.slice(0,30)))}catch(e){}}
 function toast(c,t){if(c!=='wa')acoesGuardar(c,t);const el=$('#toast');clearTimeout(TT);el.className='gl '+c;el.innerHTML=`<span class="tl2"><b>${c==='ok'?'FEITA':c==='no'?'NÃO aplicada':'A aplicar…'}</b>${t?' · '+esc(tx(t)):''}</span><button type="button" class="x" aria-label="Fechar" id="toast-x">✕</button>`;el.style.display='block';$('#toast-x').onclick=()=>{el.style.display='none'};
   if(c!=='wa')TT=setTimeout(()=>{el.style.display='none'},c==='ok'?9000:16000)}
-async function recarregar(){const[l,c,r]=await Promise.all([jget('/live'),jget('/checks?site='+BUILD),jget('/relatorio?f=1')]);if(!l.sensors||!c.verificacoes||!r.geral)throw new Falha('não consegui reler o estado no servidor');LIVE=l;CHK=c;REL=r;render();return{live:l,checks:c,rel:r}}
+async function recarregar(){const requestedToken=TOKEN();const[l,c,r]=await Promise.all([jget('/live'),jget('/checks?site='+BUILD),jget('/relatorio?f=1')]);if(!l.sensors||!c.verificacoes||!r.geral)throw new Falha('não consegui reler o estado no servidor');if(requestedToken!==TOKEN())throw new Falha('O modo de acesso mudou');applyLive(l,requestedToken);CHK=c;REL=r;render();return{live:l,checks:c,rel:r}}
 // pede confirmação, grava no servidor, relê live + checks + relatório e só então marca FEITA
 async function aplicar(o){if(!TOKEN()){toast('no','falta o token de administração (Definições › Conta)');return false}
   if(!await confirmar(o.titulo,o.texto)){toast('no','cancelada por ti, nada foi alterado');return false}
@@ -615,7 +624,7 @@ async function saveCalib(){if(!TOKEN())return setStt('Não gravado: falta o toke
   const body={scope:SEL.scope,...(SEL.scope==='sensor'?{keys:SEL.keys}:{key:SEL.keys[0]}),...DRAFT};if(SEL.scope==='sensor'&&body.mult!==undefined){body.mult_efetivo=body.mult;delete body.mult}if(SEL.scope!=='sensor'){delete body.lat;delete body.lon}
   const ids=selIds(),d=DRAFT,alvo=SEL.scope==='all'?'em todos os sensores':SEL.scope==='group'?'no grupo '+SEL.keys[0]:(SEL.keys.length>1?'nos sensores ':'no sensor ')+SEL.keys.map(k=>k.slice(-2)).join(', ');
   const ok=await aplicar({titulo:'Gravar a calibração '+alvo,texto:Object.keys(d).filter(k=>k!=='perfil').map(k=>(k==='mult'?'multiplicador':k)+' = '+d[k]).join(' · ')+(d.perfil?' · perfil por hora':''),fazer:()=>admReq('/sensor',body),
-    reler:async()=>{const live=await jget('/live');if(!Array.isArray(live.sensors)||!Array.isArray(live.config))throw new Error();LIVE=live;render();return {live}},
+    reler:async()=>{const requestedToken=TOKEN();const live=await jget('/live');if(!Array.isArray(live.sensors)||!Array.isArray(live.config))throw new Error();if(requestedToken!==TOKEN())throw new Error('O modo de acesso mudou');applyLive(live,requestedToken);render();return {live}},
     verificar:r=>{const q=SEL.scope==='sensor'?['radius_m','thr_dbm','mult','offset']:['radius_m','thr_dbm'];for(const id of ids){const x=r.live.sensors.find(z=>z.sensor_id===id);if(!x)return `faltam os dados do sensor ${id.slice(-2)}`;for(const k of q)if(d[k]!==undefined&&(x[k]==null||!Number.isFinite(Number(x[k]))||Math.abs(Number(x[k])-Number(d[k]))>0.011))return `${k} ficou ${x[k]} em ${id.slice(-2)}`}
       return null}});
   if(ok){DRAFT={};PROF=null;PEND={ids,t0:Date.now()};drawCalib();pendCheck()}else drawCalib()}
@@ -682,7 +691,7 @@ function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':
   $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
   if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='cm'){
     const box=$('#dbody');box.innerHTML='<div id="cmf"></div>';
-    if(!LIVE){box.firstChild.textContent='A obter os sensores…';jget('/live').then(d=>{if(DEFTAB==='cm'&&box.isConnected){LIVE=d;drawCm()}}).catch(()=>{if(box.isConnected)box.textContent='Falha ao carregar os sensores.'})}else drawCm();
+    if(!LIVE){const requestedToken=TOKEN();box.firstChild.textContent='A obter os sensores…';jget('/live').then(d=>{if(DEFTAB==='cm'&&box.isConnected){if(applyLive(d,requestedToken))drawCm()}}).catch(()=>{if(box.isConnected)box.textContent='Falha ao carregar os sensores.'})}else drawCm();
     return
   }if(DEFTAB==='planos'){drawPlanosDef();return}if(DEFTAB==='relx'){DEFTAB='conta';viewRelPub();return}if(DEFTAB==='rela'){DEFTAB='conta';viewRelatorio();return}
   if(DEFTAB==='conta')drawConta();else if(DEFTAB==='apis')drawApisTab();else if(DEFTAB==='alertas')drawAlertasDef();else if(DEFTAB==='calc')drawCalc();else drawMeta()}
@@ -995,7 +1004,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-adoc
 function loadJs(src){return new Promise((ok,ko)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function pdf(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')}catch(e){alert('Não foi possível gerar o PDF (sem rede).');return}
   let rel,chk,live;try{rel=await jget('/relatorio?f=1');chk=await jget('/checks?site='+BUILD);live=await jget('/live')}catch(e){alert('Não foi possível ler os dados do servidor para o PDF.');return}
-  REL=rel;CHK=chk;LIVE=live;
+  REL=rel;CHK=chk;
   const dias=rel.dias||[],mins={};
   for(const d of dias.slice(-2)){try{const a=new Date(d.dia+'T00:00:00Z'),z=new Date(Math.min(a.getTime()+864e5,Date.now()));mins[d.dia]=(await jget(`/distil?gran=minute&desde=${a.toISOString()}&ate=${z.toISOString()}`)).total||[]}catch(e){mins[d.dia]=null}}
   const T=s=>tx(s).replace(/Σ/g,'soma').replace(/[—–‑]/g,'-').replace(/≈/g,'~').replace(/→/g,'->').replace(/✓/g,'ok').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xff]/g,'');
