@@ -3,7 +3,7 @@ const sheet=document.createElement('link');
 sheet.rel='stylesheet';sheet.href=new URL('./map.css',import.meta.url);document.head.append(sheet);
 const tau=Math.PI*2;
 const colours=['#518773','#467f89','#a26353','#c48648','#537d52','#738c55','#73799c'];
-const names=['Mercado norte','Mercado sul','Presépio','Rulotes','Árvore de Natal','Bosque','Coreto'];
+const names=['Mercado superior','Mercado inferior','Presépio','Rulotes','Árvore de Natal','Bosque','Coreto'];
 const structures=entities.filter(e=>!e.id.startsWith('SENSOR'));
 const stations=entities.filter(e=>e.id.startsWith('SENSOR'));
 const ring=(x,y,r,n=16,z=0)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(i*tau/n),y+r*Math.sin(i*tau/n),z]);
@@ -84,6 +84,14 @@ export function createFestivalMap(host,{onSelect}={}){
    b.forEach((p,i)=>poly([p,b[(i+1)%8],apex],['#769b71','#89ad7b','#94b781','#80aa79','#619771','#5b8967','#6c946c','#7ea67a'][i]));
    if(holiday)line([...b,b[0]],'#edcc84',Math.max(.7,k*.14));
   }
+  if(holiday){
+   const [u,v]=project(x,y,height+.75);const star=Math.max(2,k*1.12);
+   ctx.beginPath();for(let j=0;j<10;j++){const a=j*Math.PI/5-Math.PI/2,r=j%2?star*.44:star;const sx=u+r*Math.cos(a),sy=v+r*Math.sin(a);if(j)ctx.lineTo(sx,sy);else ctx.moveTo(sx,sy)}
+   ctx.closePath();ctx.fillStyle='#edb449';ctx.fill();ctx.strokeStyle='#c6923e';ctx.lineWidth=.8;ctx.stroke();
+   if(mode==='3d')for(let j=0;j<16;j++){const t=j/16,theta=t*tau*2.7;
+     const [a,b]=project(x+Math.cos(theta)*r*(.8-.6*t),y+Math.sin(theta)*r*(.8-.6*t),height*(.18+.65*t));
+     ctx.beginPath();ctx.arc(a,b,Math.max(.7,k*.14),0,tau);ctx.fillStyle=j%3?'#ffe5a0':'#d98564';ctx.fill()}
+  }
  }
  function building(e){
   const {id,x,y,w:dx,d:dy,h:dz}=e;
@@ -111,6 +119,11 @@ export function createFestivalMap(host,{onSelect}={}){
   const west=[x-dx*.55,y,dz],east=[x+dx*.55,y,dz],base=rect(x,y,dx*1.14,dy*1.22,dz*.67);
   const c=id.includes('RULOTE')?'#81a99b':'#c77d62';
   poly([base[0],base[1],east,west],c);poly([west,east,base[2],base[3]],'#e4ac8e');
+  if(striped){
+    box(x,y-dy*.48,dx*.81,.18,dz*.46,'#f2dfb6','#b48d62');
+    const frontY=y-dy*.51;
+    poly([[x-dx*.37,frontY,dz*.49],[x+dx*.37,frontY,dz*.49],[x+dx*.37,frontY,dz*.65],[x-dx*.37,frontY,dz*.65]],'#967455');
+   }
   if(striped)for(let i=0;i<5;i+=2){const a=x-dx*.55+i*dx*.22,b=a+dx*.22;poly([[a,y,dz],[b,y,dz],[b,y-dy*.61,dz*.67],[a,y-dy*.61,dz*.67]],'#f6e8cd')}
  }
  function render(){
@@ -124,7 +137,17 @@ export function createFestivalMap(host,{onSelect}={}){
   for(const points of buildings){
     poly(points.map(([x,y])=>[x+1,y-1]),'#c6cebf');poly(points,'#dcded3','#c1c8b8');
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),cx=xs.reduce((a,b)=>a+b)/xs.length,cy=ys.reduce((a,b)=>a+b)/ys.length;
-    poly(points.map(([x,y])=>[cx+(x-cx)*.91,cy+(y-cy)*.91]),'#e8e7dc','#d0d5c7');
+    const inner=points.map(([x,y])=>[cx+(x-cx)*.91,cy+(y-cy)*.91]);
+    poly(inner,'#e4dfd1','#bfc4b7');
+    path(inner);ctx.closePath();ctx.save();ctx.clip();
+    const xMin=Math.min(...xs),xMax=Math.max(...xs),yMin=Math.min(...ys),yMax=Math.max(...ys);
+    for(let x=xMin;x<xMax+2;x+=1.2)line([[x,yMin],[x,yMax]],'#c7b9a64a',.6);
+    const start=points[0],end=points[1],u=(end[0]-start[0]),v=(end[1]-start[1]),length=Math.hypot(u,v)||1;
+    const rx=u/length,ry=v/length,extent=Math.max(xMax-xMin,yMax-yMin)*.31;
+    const a=[cx-rx*extent,cy-ry*extent],b=[cx+rx*extent,cy+ry*extent];
+    poly([a,b,[b[0]+ry*70,b[1]-rx*70],[a[0]+ry*70,a[1]-rx*70]],'#c4b8a52a');
+    line([a,b],'#b5b7a9',1);inner.forEach(pt=>{const nearer=(pt[0]-cx)*rx+(pt[1]-cy)*ry>0?b:a;line([pt,nearer],'#bdbeae',.8)});
+    ctx.restore();
   }
   path(square);ctx.closePath();ctx.save();ctx.clip();
   for(let i=-100;i<160;i+=2.2){line([[i,-110],[i,160]],'#d6cbbd55',.5);line([[-110,i],[170,i]],'#d6cbbd55',.5)}
