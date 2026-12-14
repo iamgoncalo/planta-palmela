@@ -28,13 +28,13 @@
   "2026-12-14"
  ],
  "dias_sem_total": [],
- "visitas_central": 8267,
- "min": 6409,
- "max": 11729,
+ "visitas_central": 8296,
+ "min": 6432,
+ "max": 11773,
  "pico": 380,
  "ultimo_dia_encerrado": "2026-12-13",
  "dia_parcial": "2026-12-14",
- "ate_parcial": "13:20",
+ "ate_parcial": "13:43",
  "resultados_diarios": [
   {
    "dia": "2026-12-05",
@@ -129,17 +129,17 @@
   {
    "dia": "2026-12-14",
    "parcial": true,
-   "ate": "13:20",
-   "visitas_central": 37,
-   "min": 27,
-   "max": 55,
+   "ate": "13:43",
+   "visitas_central": 66,
+   "min": 50,
+   "max": 99,
    "pico": 143,
    "hora_pico": "13:04"
   }
  ],
  "hora_pico": "17:45",
  "dia_pico": "2026-12-13",
- "resumo": "10 de 10 dias com visitas publicadas. Dia 14/12 até às 13:20. Pico publicado: 380 pessoas · 13/12 às 17:45.",
+ "resumo": "10 de 10 dias com visitas publicadas. Dia 14/12 até às 13:43. Pico publicado: 380 pessoas · 13/12 às 17:45.",
  "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_acumulado.pdf",
  "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/acumulado.html"
 }
