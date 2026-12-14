@@ -777,10 +777,11 @@ async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w
       if(j.ok){tmp.t='Isto é o que vou mudar. Nada fica gravado sem a tua confirmação.';tmp.prop={proposta:j.proposta,diff:j.diff,avisos:j.avisos};tmp.estado='pend';saveMsg();viewChat();return}
       if(!j.nao_calibracao){tmp.t=tx(j.texto||'Não percebi que alterações queres.');saveMsg();viewChat();return}
       MSG.splice(MSG.indexOf(tmp),1)}catch(e){tmp.t='Sem rede: não consegui preparar a proposta.';saveMsg();viewChat();return}}
-  if(/(?:todos|todos os|lista de|lista dos|listar|quais).*relat[óo]rios|relat[óo]rios.*(?:todos|disponíveis)/i.test(q)){
-    const reports=await Promise.all(reportIds().map(repGet));
+  const totais=/relat[óo]rios\s+(?:totais|acumulados)|quais.*(?:totais|acumulados)/i.test(q);
+  if(totais||/(?:todos|todos os|lista de|lista dos|listar|quais).*relat[óo]rios|relat[óo]rios.*(?:todos|disponíveis)/i.test(q)){
+    const reports=await Promise.all((totais?['acumulado','global']:reportIds()).map(repGet));
     const links=reports.filter(Boolean).map(r=>({name:r.c.titulo||r.id,url:repPdf(r.c,r.id).url})).filter(l=>l.url);
-    MSG.push({w:'b',t:'Relatórios publicados',reportLinks:links});saveMsg();viewChat();return
+    MSG.push({w:'b',t:totais?'Relatórios totais publicados':'Relatórios publicados',reportLinks:links});saveMsg();viewChat();return
   }
   if(TOKEN()&&REP_RE.test(q)&&!/pessoas agora|neste momento/i.test(q)){const tr={w:'b',t:'A procurar o resumo…'};MSG.push(tr);viewChat();const R=await repCartao(q);if(R){tr.t=String(R.c.resumo||'').slice(0,320);tr.rep=R;saveMsg();if(VIEW==='chat')viewChat();return}MSG.splice(MSG.indexOf(tr),1)}
   if(/\b(agenda|programa|concertos?|espetáculos?|eventos?|atividades?)\b/i.test(q)&&!/relat[óo]rio|calibr|estimativa|visitas|total do evento|evento todo/i.test(q)){
@@ -821,14 +822,14 @@ async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id
   const num=x=>x!=null&&x!==''&&Number.isFinite(+x);return j&&((num(j.visitas_central)&&num(j.min)&&num(j.max))||(j.parcial&&j.dia===id&&typeof j.ate==='string'))?{c:j,adm:false,id:id}:null}   // c47: null nunca vira 0–0
 function faixaN(){const f=LIVE&&LIVE.people_faixa;const n=ni(LIVE&&LIVE.people_total_est);return f&&f!==String(n)?(/^entre/i.test(f)?f:'entre '+String(f).replace(/\s*[-–]\s*/,' e ')):''}
 function lxHM(){const p=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return{h:g('hour')%24,m:g('minute')}}
-function textoRel(R,quando){const j=R.c;if((j.parcial||R.id==='acumulado')&&j.resumo)return String(j.resumo);return quando+' houve cerca de '+nfm(j.visitas_central)+' visitas estimadas'+(R.id==='global'?' (soma das visitas por dia de 5 a 9/12)':' (visitas desse dia)')+' (entre '+nfm(j.min)+' e '+nfm(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas em simultâneo'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'. São visitas acumuladas, não o número de pessoas que estão agora no Largo.'}
+function textoRel(R,quando){const j=R.c;if((j.parcial||R.id==='acumulado'||R.id==='2026-12-09')&&j.resumo)return String(j.resumo);return quando+' houve cerca de '+nfm(j.visitas_central)+' visitas estimadas'+(R.id==='global'?' (soma das visitas por dia de 5 a 9/12)':' (visitas desse dia)')+' (entre '+nfm(j.min)+' e '+nfm(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas em simultâneo'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'. São visitas acumuladas, não o número de pessoas que estão agora no Largo.'}
 async function faixaDoDia(dia,H){const h=await fetch(new URL('relatorios/m/'+dia+'.html',location.href).href).then(r=>r.ok?r.text():'').catch(()=>'');if(!h)return null;
   const rows=[...h.matchAll(/<div class="ch">([\s\S]*?)<\/div>\s*<div class="lb">([\s\S]*?)<\/div>/g)];const out=[];
   for(const m of rows){const v=(/<em>([^<]*)<\/em>/.exec(m[1])||[])[1];const lb=m[2].replace(/<[^>]+>/g,' ').trim().split(/\s+/).map(Number);if(lb.length<2||lb.some(isNaN))continue;out.push({a:lb[0],b:lb[1]===0?24:lb[1],v:v&&/\d/.test(v)?+String(v).replace(/\D/g,''):null})}
   return out.find(f=>H>=f.a&&H<f.b)||null}
 async function respPub(q){const s=String(q).toLowerCase();
   const diaPedido=repDia(q);
-  if(diaPedido?.exp && /total|global|geral|acumulado|balanço|relat[óo]rio|resumo|visita|entrada|pessoas|aflu[eê]ncia|ocupa[çc][aã]o|pico|pdf/.test(s) && !/\d+h|\d+:\d+|por zona|por hora/.test(s)){
+  if(diaPedido?.exp && /dados|total|global|geral|acumulado|balanço|relat[óo]rio|resumo|visita|entrada|pessoas|aflu[eê]ncia|ocupa[çc][aã]o|pico|pdf/.test(s) && !/\d+h|\d+:\d+|por zona|por hora/.test(s)){
     const R=await repGet(diaPedido.id);
     if(R)return {t:textoRel(R,R.id==='global'?'De 5 a 9 de dezembro':R.id==='acumulado'?'No festival':'Dia '+dmTxt(R.id)),rep:R}
   }
@@ -889,7 +890,7 @@ function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zon
   b.innerHTML=zs.map(z=>'<div class="zpr"><div class="zpt"><b>'+esc(zNm(z))+'</b><span class="tn">'+ni(z.pessoas)+'</span></div><i style="width:'+Math.max(3,Math.round((z.pessoas||0)/mx*100))+'%"></i></div>').join('')+'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)">Total'+(fx?' · '+esc(fx):'')+'</span><b class="tn" style="font-size:20px">'+n+'</b></div><div class="nota">Valores estimados por zona, em números inteiros.</div>'}
 
 // ---------- t601u: cartões de relatório no chat (público: JSON estático do site; admin: rota protegida com o token) ----------
-const REP_RE=/(acumulado|total|resumo|relat[óo]rio|visitas|visitantes|balan[çc]o|como correu|quantas pessoas (?:vieram|visitaram|passaram))/i;
+const REP_RE=/(dados.*dia|acumulado|total|resumo|relat[óo]rio|visitas|visitantes|balan[çc]o|como correu|quantas pessoas (?:vieram|visitaram|passaram))/i;
 function repDia(q){const s=String(q).toLowerCase();const dt=/\b(0?[5-9]|1\d|2[0-3])\/12(?:\/2026)?\b/.exec(s);if(dt)return{id:'2026-12-'+dt[1].padStart(2,'0'),exp:true};let m=/(20\d\d-\d\d-\d\d)/.exec(s);if(m)return{id:m[1],exp:true};
   if(/5 (?:a|até) 9|5 dias|cinco dias/.test(s))return{id:'global',exp:true};
   m=/\bdia\s*(0?[5-9]|1\d|2[0-3])\b/.exec(s)||/\b(0?[5-9]|1\d|2[0-3])\s*(?:de\s*)?dez/.exec(s);if(m)return{id:'2026-12-'+String(+m[1]).padStart(2,'0'),exp:true};
@@ -913,7 +914,7 @@ function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';c
   if(R.adm)links='<button type="button" data-adoc="pdf" data-dia="'+esc(R.id)+'">PDF</button>';
   else{const pdf=repPdf(j,R.id),a0=pdf.url,a=a0?a0+(a0.includes('?')?'&':'?')+'t='+Date.now():'',b='';links=(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'')+(b?'<a href="'+esc(b)+'" target="_blank" rel="noopener">Ver vista</a>':'')}
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
-   +(j.visitas_central==null||j.min==null||j.max==null?'<div class="rn"><span>Visitas ainda indisponíveis neste período</span></div>':'<div class="rn"><b>'+nfm(j.visitas_central)+'</b><span>visitas estimadas<small>entre '+nfm(j.min)+' e '+nfm(j.max)+'</small></span></div>')
+   +(j.visitas_central==null||j.min==null||j.max==null?'<div class="rn"><span>Visitas ainda indisponíveis neste período</span></div>':j.antes_abertura&&j.visitas_central===0?'<div class="rn"><b>0</b><span>visitas no horário de abertura até às '+esc(j.ate)+'</span></div>':'<div class="rn"><b>'+nfm(j.visitas_central)+'</b><span>visitas estimadas<small>entre '+nfm(j.min)+' e '+nfm(j.max)+'</small></span></div>')
    +(j.pico!=null&&Number.isFinite(+j.pico)?'<div class="rp">Pico: <b>'+nfm(j.pico)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
    +(R.adm&&j.metodo_escolhido?'<div class="rp">Método '+esc(j.metodo_escolhido)+' · só administração</div>':'')
    +(links?'<div class="rl">'+links+'</div>':'');
