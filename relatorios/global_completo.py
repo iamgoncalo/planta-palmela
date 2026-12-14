@@ -1,6 +1,7 @@
 """Publica a síntese e os relatórios municipais integrais por ordem cronológica."""
 from pathlib import Path
 import json
+from decimal import Decimal
 import re
 import subprocess
 import tempfile
@@ -13,13 +14,29 @@ def read(key):
     return json.loads((cards / (key + ".json")).read_text())
 
 def number(value):
-    return f"{value:,}".replace(",", " ")
+    return f"{value:,}".replace(",", " ").replace(".", ",")
 
 def pages(path):
     info = subprocess.check_output(["pdfinfo", path], text=True)
     return int(re.search(r"^Pages:\s+(\d+)", info, re.M)[1])
 
-total = read("acumulado")
+summary_includes_partial = read("acumulado").get("dia_parcial")
+daily = [read(day) for day in dates]
+latest = daily[-1]
+valid = [c for c in daily if all(isinstance(c.get(k), (int,float)) for k in ("visitas_central","min","max"))]
+def total(key):
+    return sum(Decimal(str(c[key])) for c in valid)
+
+peak = max((c for c in daily if c.get("pico") is not None), key=lambda c:c["pico"], default=None)
+cutoff = latest["dia"][-2:]+"/12" + (" às "+latest["ate"] if latest.get("parcial") else " · dia encerrado")
+minute = None
+if latest.get("parcial"):
+    series = json.loads((root / "dados" / ("serie_"+latest["dia"]+".json")).read_text())
+    observed = [r for r in series["minutos"] if len(r)==9 and all(type(v) is int and v>=0 for v in r[1:]) and sum(r[2:])==r[1]]
+    minute = max(observed, key=lambda r:r[0], default=None)
+    if minute and minute[0] != latest["ate"]:
+        raise ValueError("Atualizar o cartão e a série para a mesma hora de corte antes de publicar.")
+
 historical = pdf / "relatorio_global.pdf"
 summary = pdf / "relatorio_acumulado.pdf"
 parts = [summary]
@@ -70,12 +87,20 @@ def draw_cover(path):
     label(44,139,f"5 a {int(dates[-1][-2:])} de dezembro de 2026  ·  Hora de Lisboa",11,"Body",mute)
     label(44,183,"VISITAS ESTIMADAS",9,"Bold",green)
     label(322,183,"PICO SIMULTÂNEO",9,"Bold",green)
-    label(43,225,number(total["visitas_central"]),38,"Title")
-    label(322,225,total["pico"],38,"Title")
-    label(44,245,"Dias encerrados até "+total["fim"][-2:]+"/12",9)
-    label(322,245,"pessoas · "+total["dia_pico"][-2:]+"/12 às "+total["hora_pico"],9)
-    label(43,291,"Calibração total a partir de 9 de dezembro",21,"Title")
-    paragraph(303,"A equipa do projeto situa a calibração total em 9/12. O diário desse dia ainda usa o modelo histórico nas faixas com medição. O diário de 10/12 é o primeiro a calcular visitas com a ocupação calibrada por minuto, uma permanência central de 45 minutos e um fator de reentrada de 1,15.")
+    label(43,225,number(total("visitas_central")) if valid else "Sem cobertura",38,"Title")
+    label(322,225,peak["pico"] if peak else "Sem cobertura",38,"Title")
+    label(44,245,"Total publicado até "+cutoff,9)
+    label(322,245,"pessoas · "+peak["dia"][-2:]+"/12 às "+peak["hora_pico"] if peak else "Sem pico publicado",9)
+    if valid:
+        bounds=f"Soma dos limites diários: {number(total('min'))} a {number(total('max'))} visitas."
+        if len(valid)<len(daily):
+            bounds+=f" Cobertura: {len(valid)} de {len(daily)} diários com visitas publicadas."
+        label(44,263,bounds,9,"Body",mute)
+    if latest.get("parcial") and latest in valid:
+        subtotal=total("visitas_central")-Decimal(str(latest["visitas_central"]))
+        label(44,276,f"Subtotal anterior: {number(subtotal)} visitas. Parcial de {cutoff}: {number(latest['visitas_central'])} visitas.",9,"Body",mute)
+    label(43,300,"Calibração total a partir de 9 de dezembro",21,"Title")
+    paragraph(308,"A equipa do projeto situa a calibração total em 9/12. O diário desse dia ainda usa o modelo histórico nas faixas com medição. O diário de 10/12 é o primeiro a calcular visitas com a ocupação calibrada por minuto, uma permanência central de 45 minutos e um fator de reentrada de 1,15.")
     label(43,389,"Resultados e índice dos diários",22,"Title")
     columns=[44,97,245,342,424,495]
     for x,title in zip(columns,["Dia","Cobertura do diário","Visitas¹","Pico²","Hora²","Páginas"]):
@@ -89,14 +114,11 @@ def draw_cover(path):
         for x,value in zip(columns,row):
             label(x,y+step*.84,value,9)
     y=440+len(rows)*step
-    paragraph(y,"¹ Entradas estimadas durante a abertura. Uma pessoa pode regressar em dias diferentes. ² Maior número de pessoas em simultâneo no período do diário e hora desse pico. Os valores do dia parcial abrangem apenas o período observado.")
-    latest = read(dates[-1])
-    if latest.get("parcial"):
-        series = json.loads((root / "dados" / ("serie_"+dates[-1]+".json")).read_text())
-        minute = next((r for r in series["minutos"] if r[0] == latest.get("ate")), None)
-        if minute and len(minute)==9 and all(type(v) is int and v>=0 for v in minute[1:]) and sum(minute[2:])==minute[1]:
-            label(44,y+52,f"Ocupação estimada no último minuto publicado · {dates[-1][-2:]}/12 às {minute[0]} · {minute[1]} pessoas",9,"Bold",green)
-    paragraph(y+62,f"A página 2 reúne os intervalos das estimativas dos dias encerrados. Seguem-se os diários integrais, com as faixas horárias e as zonas. O balanço histórico de 5 a 9/12 ocupa as páginas {cursor}–{end} e cobre dias já incluídos no total.")
+    paragraph(y,"¹ Entradas estimadas durante a abertura. Uma pessoa pode regressar em dias diferentes. ² Maior número de pessoas em simultâneo no período do diário e hora desse pico. O total inclui as visitas publicadas do dia parcial até à hora de corte.")
+    if minute:
+        label(44,y+52,f"Ocupação estimada no último minuto publicado · {cutoff} · {minute[1]} pessoas",9,"Bold",green)
+    annex = "A página 2 apresenta os resultados por dia e os respetivos intervalos, incluindo o parcial." if summary_includes_partial else "A página 2 apresenta o subtotal histórico dos dias encerrados e os respetivos intervalos."
+    paragraph(y+62,f"{annex} Seguem-se os diários integrais, com as faixas horárias e as zonas. O balanço histórico de 5 a 9/12 ocupa as páginas {cursor}–{end} e cobre dias já incluídos no total.")
     c.save()
 
 with tempfile.TemporaryDirectory(dir=pdf) as tmp:
