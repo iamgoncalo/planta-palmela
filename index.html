@@ -233,13 +233,14 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 <div id="v3" class="gl"><button data-p="0" class="sel">2D</button><button data-p="60">3D</button></div>
 <div id="mdl"></div><div id="toast" class="gl"></div><div id="cob" class="gl"></div>
 <form id="chat" class="gl" autocomplete="off"><input id="q" placeholder="Pergunta ao assistente… ex.: pessoas às 10h" maxlength="300"><button aria-label="Enviar">↑</button></form>
+<script src="ocupacao-visor.js?v=1"></script>
 <script src="relatorios/m/calc_dia.js"></script>
 <script>
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
-const SITE_RELEASE='20261214-total-ate-agora';
+const SITE_RELEASE='20261214-transicao-20';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -344,7 +345,7 @@ async function tick(){
     if(!response.ok)throw Error('HTTP '+response.status);
     const d=await response.json();
     if(requestedToken!==TOKEN())return;
-    applyLive(d,requestedToken);failN=0;render();
+    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();
   }catch(e){
     failN++;
     if(failN>=2){
@@ -355,7 +356,17 @@ async function tick(){
 }
 window.addEventListener('online',tick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
-function render(){const d=LIVE;const tot=$('#tot');const v=d.people_total_est==null?'–':String(d.people_total_est);if(tot.textContent!==v)tot.textContent=v;
+const visorOcupacao = new VisorOcupacao();
+let ultimaRespostaLive = -Infinity;
+function atualizarVisor(){
+  if(!LIVE || document.hidden || performance.now()-ultimaRespostaLive>10000)return;
+  const n=visorOcupacao.atualizar(LIVE.people_total_est,performance.now());
+  const tot=$('#tot'),texto=n==null?'–':String(n);
+  if(tot.textContent!==texto)tot.textContent=texto;
+  tot.title='Ocupação estimada com transição gradual. Última estimativa da série: '+(LIVE.people_total_est??'indisponível');
+}
+setInterval(atualizarVisor,125);
+function render(){const d=LIVE;atualizarVisor();
   const on=d.sensors.filter(s=>s.online).length;$('#onn').textContent=`${on}/${d.sensors.length}`;$('#ond').className='dot '+(on?'on':'pi');
   $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();const lab=$('#big span');if(lab)lab.innerHTML=(d.people_faixa&&d.people_faixa!==String(d.people_total_est))?(esc(d.people_faixa)+'<br>pessoas'):'pessoas<br>agora';
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
