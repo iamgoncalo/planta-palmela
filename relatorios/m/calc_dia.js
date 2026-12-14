@@ -10,10 +10,22 @@
   function calcular(S, agoraMs, modo) {
     var L = horaLx(agoraMs), hoje = S.dia === L.dia, corte = (modo === 'hoje' && hoje) ? L.h : 24;
     var parcial = modo === 'hoje' && hoje;
-    var ultimo = (S.minutos || []).reduce(function (m, r) { return r[0] > m ? r[0] : m; }, '');
-    if (parcial && ultimo) corte = Number(ultimo.slice(0, 2)) + 1;
-    var mins = (S.minutos || []).filter(function (r) { return +r[0].slice(0, 2) < corte; });
     var ab = DIAS_FDS[S.dia] ? ABRE.fds : ABRE.util;
+    var dated = (S.minutos || []).filter(function(r) { return Array.isArray(r) && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r[0]); });
+    var ultimo = dated.reduce(function(m,r) { return r[0] > m ? r[0] : m; }, '');
+    var endMinute = parcial ? (ultimo ? +ultimo.slice(0,2)*60 + +ultimo.slice(3) + 1 : 0) : 1440;
+    corte = Math.ceil(endMinute/60);
+    var counts = new Map();
+    dated.forEach(function(r) { counts.set(r[0], (counts.get(r[0]) || 0) + 1); });
+    var mins = dated.filter(function(r) {
+      return counts.get(r[0]) === 1 && r.length === 9 && r.slice(1).every(function(x){return Number.isSafeInteger(x) && x >= 0;}) &&
+        r[1] === r.slice(2).reduce(function(a,b){return a+b;},0);
+    });
+    function visits(pm, dwell) {
+      var value = pm / dwell / 1.15;
+      return value > 0 && value < 0.5 ? Number(value.toFixed(2)) : Math.round(value);
+    }
+    function expected(a,b) { return Math.max(0, Math.min(endMinute,b*60,ab[1]*60) - Math.max(a,ab[0])*60); }
     var horas = [];
     for (var h = 0; h < corte; h++) { var hs = mins.filter(function (r) { return +r[0].slice(0, 2) === h; }); if (!hs.length) { horas.push(null); continue; }
       var z = [0, 0, 0, 0, 0, 0, 0]; hs.forEach(function (r) { for (var i = 0; i < 7; i++) z[i] += r[2 + i]; });
@@ -21,11 +33,11 @@
     var fx = FAIXAS.map(function (f) { var hs = mins.filter(function (r) { var hh = +r[0].slice(0, 2); return hh >= f[0] && hh < f[1]; }); if (!hs.length) return { a: f[0], b: f[1], media: null, pico: null, visitas: null };
       var pm = hs.reduce(function (a, r) { return a + r[1]; }, 0), aberto = hs.filter(function (r) { var hh = +r[0].slice(0, 2); return hh >= ab[0] && hh < ab[1]; });
       var pmA = aberto.reduce(function (a, r) { return a + r[1]; }, 0);
-      return { a: f[0], b: f[1], media: Math.round(pm / hs.length), pico: Math.max.apply(null, hs.map(function (r) { return r[1]; })), visitas: aberto.length ? Math.round(pmA / 45 / 1.15) : null }; });
+      return { a: f[0], b: f[1], media: Math.round(pm / hs.length), pico: Math.max.apply(null, hs.map(function (r) { return r[1]; })), visitas: aberto.length && aberto.length === expected(f[0],f[1]) ? visits(pmA,45) : null }; });
     var abertos = mins.filter(function (r) { var hh = +r[0].slice(0, 2); return hh >= ab[0] && hh < ab[1]; }), base = abertos.length ? abertos : mins;
     var pmAb = abertos.reduce(function (a, r) { return a + r[1]; }, 0);
     // Visitantes = pessoas-minuto no horario de abertura / permanencia / reentrada (regra «Permanencia e reentrada»: 30 min, x1,15); intervalo 30-60 min, central 45
-    var vis = abertos.length ? { min: Math.round(pmAb / 60 / 1.15), central: Math.round(pmAb / 45 / 1.15), max: Math.round(pmAb / 30 / 1.15) } : null;
+    var vis = abertos.length && abertos.length === expected(0,24) ? { min: visits(pmAb,60), central: visits(pmAb,45), max: visits(pmAb,30) } : null;
     var pico = null; mins.forEach(function (r) { if (!pico || r[1] > pico.v) pico = { v: r[1], hora: r[0] }; });
     var zs = [0, 0, 0, 0, 0, 0, 0]; base.forEach(function (r) { for (var i = 0; i < 7; i++) zs[i] += r[2 + i]; });
     var zonas = zs.map(function (v, i) { return { id: '0' + (i + 1), nome: NOMES[i], media: base.length ? Math.round(v / base.length) : 0 }; });

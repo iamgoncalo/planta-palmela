@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import './m/calc_dia.js';
+const test=(data)=>globalThis.PalmelaDia.calcular({dia:'2026-12-14', minutos:data},Date.parse('2026-12-14T16:00Z'),'hoje');
+const r=(time,n)=>[time,n,n,0,0,0,0,0,0];
+assert.equal(test([r('00:40',2)]).antes_abertura,true);
+assert.equal(test([r('13:00',0)]).visitas.central,0);
+assert.equal(test([r('13:01',0)]).visitas,null);
+assert.equal(test([r('13:00',0),r('13:00',0)]).visitas,null);
+assert.equal(test([r('13:00',null)]).visitas,null);
+assert.equal(test([r('13:00',1)]).visitas.central,0.02);
+assert.equal(test([r('13:00',52)]).visitas.central,1);
+assert.equal(test([r('13:00',0)]).modo,'hoje');

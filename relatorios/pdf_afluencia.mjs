@@ -13,7 +13,7 @@ const card = read('cartao/'+day+'.json');
 const time = Date.parse(day+'T'+(card.parcial ? card.ate : '12:00')+':00Z');
 const available = globalThis.PalmelaDia.calcular(series,time,'completo');
 const preview = card.parcial && series.minutos.every(r=>Number(r[0].slice(0,2))<available.abre[0]);
-const c = card.parcial && !preview ? globalThis.PalmelaDia.calcular(series,time,'hoje') : available;
+const c = card.parcial ? globalThis.PalmelaDia.calcular(series,time,'hoje') : available;
 const rows = series.minutos.filter(r=>Number(r[0].slice(0,2))<c.corte);
 if (series.dia!==day || new Set(rows.map(r=>r[0])).size!==rows.length ||
     (!card.parcial && rows.length!==1440) || (c.visitas?.central??(preview && rows.length?0:null))!==card.visitas_central ||
@@ -30,7 +30,7 @@ const bands=c.faixas.filter(f=>f.media!==null);
 const range=f=>f.a+'h–'+f.b+'h';
 const max=Math.max(1,...bands.map(f=>f.pico));
 const bars=bands.map(f=>'<div class="bar"><div class="bwrap"><div class="pk" style="bottom:'+100*f.pico/max+'%"></div><div class="bv" style="height:'+100*f.media/max+'%"></div></div><span class="bn">'+f.media+'</span><span class="bl">'+range(f)+'</span></div>').join('');
-const tableRows=bands.map(f=>'<tr><td>'+range(f)+'</td><td class="num">'+(f.visitas??'Fora da abertura')+'</td><td class="num">'+f.media+'</td><td class="num">'+f.pico+'</td></tr>').join('');
+const tableRows=bands.map(f=>'<tr><td>'+range(f)+'</td><td class="num">'+(f.visitas??(f.b<=c.abre[0] || f.a>=c.abre[1]?'Fora da abertura':'Cobertura incompleta'))+'</td><td class="num">'+f.media+'</td><td class="num">'+f.pico+'</td></tr>').join('');
 const coords=[[10.94,29.98],[12.70,78.80],[42.98,23.14],[64.47,61.47],[83.03,41.45],[67.4,30.95],[39.77,56.55]];
 const pins=c.zonas.map((z,i)=>'<div class="pin" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%"><b>'+z.id+'</b><em>'+(c.n_min?z.media:'Sem dados')+'</em></div>').join('');
 const byZone=bands.map(f=>{
