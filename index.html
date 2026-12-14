@@ -819,10 +819,10 @@ async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id
     const response=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(4500)}).catch(()=>null);
     if(response?.ok&&response.headers.get('content-type')?.includes('pdf'))j.pdf_parcial=url.href;
   }
-  const num=x=>x!=null&&x!==''&&Number.isFinite(+x);return j&&((num(j.visitas_central)&&num(j.min)&&num(j.max))||(j.parcial&&j.dia===id&&typeof j.ate==='string'))?{c:j,adm:false,id:id}:null}   // c47: null nunca vira 0–0
+  const num=x=>x!=null&&x!==''&&Number.isFinite(+x);return j&&((num(j.visitas_central)&&num(j.min)&&num(j.max))||(j.dia===id&&typeof j.titulo==='string'&&typeof j.url_pdf==='string'))?{c:j,adm:false,id:id}:null}   // c47: null nunca vira 0–0
 function faixaN(){const f=LIVE&&LIVE.people_faixa;const n=ni(LIVE&&LIVE.people_total_est);return f&&f!==String(n)?(/^entre/i.test(f)?f:'entre '+String(f).replace(/\s*[-–]\s*/,' e ')):''}
 function lxHM(){const p=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return{h:g('hour')%24,m:g('minute')}}
-function textoRel(R,quando){const j=R.c;if((j.parcial||R.id==='acumulado'||R.id==='2026-12-09')&&j.resumo)return String(j.resumo);return quando+' houve cerca de '+nfm(j.visitas_central)+' visitas estimadas'+(R.id==='global'?' (soma das visitas por dia de 5 a 9/12)':' (visitas desse dia)')+' (entre '+nfm(j.min)+' e '+nfm(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas em simultâneo'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'. São visitas acumuladas, não o número de pessoas que estão agora no Largo.'}
+function textoRel(R,quando){const j=R.c;if((j.parcial||R.id==='acumulado'||R.id==='2026-12-09')&&j.resumo)return String(j.resumo);if(j.visitas_central==null||j.min==null||j.max==null)return j.resumo||'Cobertura insuficiente para calcular as visitas neste período.';return quando+' houve cerca de '+visFmt(j.visitas_central)+' visitas estimadas'+(R.id==='global'?' (soma das visitas por dia de 5 a 9/12)':' (visitas desse dia)')+' (entre '+visFmt(j.min)+' e '+visFmt(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas em simultâneo'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'. São visitas acumuladas, não o número de pessoas que estão agora no Largo.'}
 async function faixaDoDia(dia,H){const h=await fetch(new URL('relatorios/m/'+dia+'.html',location.href).href).then(r=>r.ok?r.text():'').catch(()=>'');if(!h)return null;
   const rows=[...h.matchAll(/<div class="ch">([\s\S]*?)<\/div>\s*<div class="lb">([\s\S]*?)<\/div>/g)];const out=[];
   for(const m of rows){const v=(/<em>([^<]*)<\/em>/.exec(m[1])||[])[1];const lb=m[2].replace(/<[^>]+>/g,' ').trim().split(/\s+/).map(Number);if(lb.length<2||lb.some(isNaN))continue;out.push({a:lb[0],b:lb[1]===0?24:lb[1],v:v&&/\d/.test(v)?+String(v).replace(/\D/g,''):null})}
@@ -870,9 +870,9 @@ async function viewRelPubEst(){const pn=$('#pn');
   const btn=(u,label='PDF')=>'<div class="rpl2">'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(label)+'</a>':'')+'</div>';
   const hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr" id="rp24"><div class="rpn"><b>Últimas 24 horas</b><small id="rp24s">Ocupação por hora · hora de Lisboa</small></div><div class="rpv" id="rp24v"></div>'+btn(API+'/relatorio.pdf?t='+T,'PDF de ocupação')+'</div>':'';   // c47: mesmo botão e mesma linha que os outros dias
   const vis=j=>{const tem=num(j.visitas_central)&&num(j.min)&&num(j.max);
-    if(j.antes_abertura)return '<div class="rpv"><b class="tn">'+(tem?nfm(j.visitas_central):'Sem dados')+'</b><small>visitas no horário de abertura · cartão até às '+esc(j.ate)+'</small></div>';
-    if(tem)return '<div class="rpv"><b class="tn">'+nfm(j.visitas_central)+'</b><small>'+nfm(j.min)+'–'+nfm(j.max)+(j.acumulado?' visitas nos dias encerrados':j.global?' visitas no total (5–9/12)':(j.parcial?' visitas até às '+esc(j.ate||'hora de corte'):' visitas nesse dia'))+'</small></div>';
-    return '<div class="rpv"><b class="tn">'+(num(j.pico)?nfm(j.pico):'Sem dados')+'</b><small>pico até agora · a contar desde as 13h00</small></div>'};   // nunca «0 — 0–0»
+    if(j.antes_abertura)return '<div class="rpv"><b class="tn">'+(tem?visFmt(j.visitas_central):'Sem dados')+'</b><small>visitas no horário de abertura · cartão até às '+esc(j.ate)+'</small></div>';
+    if(tem)return '<div class="rpv"><b class="tn">'+visFmt(j.visitas_central)+'</b><small>'+visFmt(j.min)+'–'+visFmt(j.max)+(j.acumulado?' visitas nos dias encerrados':j.global?' visitas no total (5–9/12)':(j.parcial?' visitas até às '+esc(j.ate||'hora de corte'):' visitas nesse dia'))+'</small></div>';
+    return '<div class="rpv"><b class="tn">'+(num(j.pico)?nfm(j.pico):'Sem dados')+'</b><small>pico no período · visitas com cobertura insuficiente</small></div>'};   // nunca «0 — 0–0»
   b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=Object.assign({},R.c,{global:R.id==='global',acumulado:R.id==='acumulado'}),hoje=R.id===hjL,pdf=repPdf(j,R.id),a=pdf.url,hp=String(j.hora_pico||'').replace(':','h');
     return '<div class="rpr"'+(hoje?' id="rphj"':'')+'><div class="rpn"><b>'+(R.id==='global'?'Histórico · 5 a 9 de dezembro':R.id==='acumulado'?'Festival · dias encerrados':esc(dmTxt(R.id)))+'</b><small'+(hoje?' id="rphjs"':'')+'>'+(num(j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+vis(j)+btn(a,pdf.label)+'</div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia. O acumulado do festival inclui os dias encerrados. Não é o número de pessoas que estão agora no Largo.</div>';
   // c47: o pico de hoje e a linha das 24 h vêm da mesma /serie que o PDF (mesmo motor, mesmos números)
@@ -904,8 +904,9 @@ async function repCartao(q){if(!REP_RE.test(q)||/pessoas agora|neste momento/i.t
   for(const id of ids){let j=null,adm=false;
     if(TOKEN()&&id!=='global'&&id!=='acumulado'){j=await repBusca(API+'/cartao?dia='+encodeURIComponent(id),{headers:{'x-admin-token':TOKEN()}});adm=!!j}
     if(!j)j=await repBusca(new URL('relatorios/cartao/'+id+'.json',location.href).href);
-    if(j&&Number.isFinite(+j.visitas_central)&&Number.isFinite(+j.min)&&Number.isFinite(+j.max))return{c:j,adm:adm,id:id}}
+    if(j&&([j.visitas_central,j.min,j.max].every(x=>x!=null&&x!==''&&Number.isFinite(+x))||(j.dia===id&&typeof j.titulo==='string'&&typeof j.url_pdf==='string')))return{c:j,adm:adm,id:id}}
   return null}
+const visFmt=n=>Number(n).toLocaleString('pt-PT',{maximumSignificantDigits:6});
 const nfm=n=>String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
 function repUrl(u){try{const x=new URL(u,location.href);return x.protocol==='https:'&&x.hostname==='iamgoncalo.github.io'?x.href:''}catch(e){return ''}}
 function repPdf(j,id){if(j.pdf_parcial&&repUrl(j.pdf_parcial))return {url:repUrl(j.pdf_parcial),label:'PDF parcial · hora no documento'};if(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&id<new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}))return {url:new URL('relatorios/pdf/relatorio_'+id+'.pdf',location.href).href,label:'PDF diário'};const daily=API+'/relatorio.pdf?dia='+id;return {url:repUrl(j.url_pdf)||(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&j.url_pdf===daily?daily:''),label:j.url_pdf===daily?'PDF de ocupação':'PDF'}}
@@ -914,7 +915,7 @@ function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';c
   if(R.adm)links='<button type="button" data-adoc="pdf" data-dia="'+esc(R.id)+'">PDF</button>';
   else{const pdf=repPdf(j,R.id),a0=pdf.url,a=a0?a0+(a0.includes('?')?'&':'?')+'t='+Date.now():'',b='';links=(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'')+(b?'<a href="'+esc(b)+'" target="_blank" rel="noopener">Ver vista</a>':'')}
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
-   +(j.visitas_central==null||j.min==null||j.max==null?'<div class="rn"><span>Visitas ainda indisponíveis neste período</span></div>':j.antes_abertura&&j.visitas_central===0?'<div class="rn"><b>0</b><span>visitas no horário de abertura até às '+esc(j.ate)+'</span></div>':'<div class="rn"><b>'+nfm(j.visitas_central)+'</b><span>visitas estimadas<small>entre '+nfm(j.min)+' e '+nfm(j.max)+'</small></span></div>')
+   +(j.visitas_central==null||j.min==null||j.max==null?'<div class="rn"><span>Visitas ainda indisponíveis neste período</span></div>':j.antes_abertura&&j.visitas_central===0?'<div class="rn"><b>0</b><span>visitas no horário de abertura até às '+esc(j.ate)+'</span></div>':'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>visitas estimadas<small>entre '+visFmt(j.min)+' e '+visFmt(j.max)+'</small></span></div>')
    +(j.pico!=null&&Number.isFinite(+j.pico)?'<div class="rp">Pico: <b>'+nfm(j.pico)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
    +(R.adm&&j.metodo_escolhido?'<div class="rp">Método '+esc(j.metodo_escolhido)+' · só administração</div>':'')
    +(links?'<div class="rl">'+links+'</div>':'');
