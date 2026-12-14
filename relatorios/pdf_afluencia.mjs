@@ -10,9 +10,10 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const read = p => JSON.parse(fs.readFileSync(path.join(root,p)));
 const series = read('dados/serie_'+day+'.json');
 const card = read('cartao/'+day+'.json');
-const preview = card.parcial && card.antes_abertura && series.minutos.every(r=>Number(r[0].slice(0,2))<13);
 const time = Date.parse(day+'T'+(card.parcial ? card.ate : '12:00')+':00Z');
-const c = globalThis.PalmelaDia.calcular(series,time,card.parcial&&!preview?'hoje':'completo');
+const available = globalThis.PalmelaDia.calcular(series,time,'completo');
+const preview = card.parcial && series.minutos.every(r=>Number(r[0].slice(0,2))<available.abre[0]);
+const c = card.parcial && !preview ? globalThis.PalmelaDia.calcular(series,time,'hoje') : available;
 const rows = series.minutos.filter(r=>Number(r[0].slice(0,2))<c.corte);
 if (series.dia!==day || new Set(rows.map(r=>r[0])).size!==rows.length ||
     (!card.parcial && rows.length!==1440) || (c.visitas?.central??null)!==card.visitas_central ||
