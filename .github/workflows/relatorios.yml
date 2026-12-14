@@ -13,6 +13,10 @@ on:
         description: 'Dias (AAAA-MM-DD separados por espaço); vazio = hoje (e ontem antes das 09:00)'
         required: false
         default: ''
+      arquivo:
+        description: 'Gerar PDFs a partir das séries e cartões já publicados, sem atualizar a fonte'
+        type: boolean
+        default: false
       reimprimir:
         description: 'sim = volta a imprimir os PDF diários antigos (5–9/12) a partir de relatorios/r/*.html'
         required: false
@@ -32,6 +36,7 @@ jobs:
         with:
           node-version: '20'
       - name: Gerar relatórios
+        if: ${{ !inputs.arquivo }}
         env:
           TZ: Europe/Lisbon
         run: |
@@ -41,12 +46,11 @@ jobs:
           else
             node relatorios/gerar_relatorios.mjs ${{ github.event.inputs.dias }}
           fi
-      - name: PDF dos registos diários
+      - name: PDF municipal de afluência
         env:
           TZ: Europe/Lisbon
           DIAS: ${{ github.event.inputs.dias }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended cm-super-minimal
           if [ -z "$DIAS" ]; then
             DIAS="$(date +%F)"
             if (( 10#$(date +%H) < 9 )); then DIAS="$(date -d yesterday +%F) $DIAS"; fi

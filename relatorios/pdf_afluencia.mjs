@@ -1,54 +1,56 @@
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import './m/calc_dia.js';
 
-const [dia, destino] = process.argv.slice(2);
-if (!/^2026-12-\d\d$/.test(dia)) throw Error('Data inválida');
-const serie = JSON.parse(fs.readFileSync(new URL('./dados/serie_' + dia + '.json', import.meta.url)));
-const cartao = JSON.parse(fs.readFileSync(new URL('./cartao/' + dia + '.json', import.meta.url)));
-const c = globalThis.PalmelaDia.calcular(serie, Date.now(), cartao.parcial ? 'hoje' : 'completo');
-if (c.dia !== dia || c.ate_hora !== cartao.ate || (c.visitas?.central ?? null) !== cartao.visitas_central ||
-    (c.visitas?.min ?? null) !== cartao.min || (c.visitas?.max ?? null) !== cartao.max ||
-    (c.pico?.v ?? null) !== cartao.pico || (!cartao.parcial && c.n_min !== 1440)) throw Error('Cartão e série incompatíveis');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'palmela-pdf-'));
+const [day, output] = process.argv.slice(2);
+if (!/^2026-12-(1\d|2[0-3])$/.test(day) || !output) throw Error('Indicar dia e PDF.');
+const root = path.dirname(fileURLToPath(import.meta.url));
+const read = p => JSON.parse(fs.readFileSync(path.join(root,p)));
+const series = read('dados/serie_'+day+'.json');
+const card = read('cartao/'+day+'.json');
+const time = Date.parse(day+'T'+(card.parcial ? card.ate : '12:00')+':00Z');
+const c = globalThis.PalmelaDia.calcular(series,time,card.parcial?'hoje':'completo');
+const rows = series.minutos.filter(r=>Number(r[0].slice(0,2))<c.corte);
+if (series.dia!==day || new Set(rows.map(r=>r[0])).size!==rows.length ||
+    (!card.parcial && rows.length!==1440) || (c.visitas?.central??null)!==card.visitas_central ||
+    (c.pico?.v??null)!==card.pico || rows.some(r=>r.slice(2,9).reduce((a,b)=>a+b,0)!==r[1])) throw Error('Série ou cartão incompatível.');
+const fmt = n=>Number(n).toLocaleString('fr-FR');
+const title = new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Lisbon'}).format(new Date(time));
+const period = card.parcial ? 'Parcial até às '+card.ate : 'Dia completo';
+const open = c.abre.join('h–')+'h';
+const asset = '../web/assets/';
+const header = '<header class="hd"><img class="brasao" src="'+asset+'brasao_palmela.png"><div class="hdt"><b>Vila de Palmela</b><span>Viva o Natal 2026 · Largo de São João · Palmela, Portugal</span></div><img class="logo" src="'+asset+'logo_planta_smart_homes.png"></header>';
+const footer = n=>'<footer class="ft"><span>Largo de São João · '+day+' · hora de Lisboa</span><span>'+n+' / 2</span></footer>';
+const kpi=(name,value,note)=>'<div><span class="k">'+name+'</span><span class="v">'+value+'</span><span class="u">'+note+'</span></div>';
+const bands=c.faixas.filter(f=>f.media!==null);
+const range=f=>f.a+'h–'+f.b+'h';
+const max=Math.max(1,...bands.map(f=>f.pico));
+const bars=bands.map(f=>'<div class="bar"><div class="bwrap"><div class="pk" style="bottom:'+100*f.pico/max+'%"></div><div class="bv" style="height:'+100*f.media/max+'%"></div></div><span class="bn">'+f.media+'</span><span class="bl">'+range(f)+'</span></div>').join('');
+const tableRows=bands.map(f=>'<tr><td>'+range(f)+'</td><td class="num">'+(f.visitas??'Fora da abertura')+'</td><td class="num">'+f.media+'</td><td class="num">'+f.pico+'</td></tr>').join('');
+const coords=[[10.94,29.98],[12.70,78.80],[42.98,23.14],[64.47,61.47],[83.03,41.45],[67.4,30.95],[39.77,56.55]];
+const pins=c.zonas.map((z,i)=>'<div class="pin" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%"><b>'+z.id+'</b><em>'+(c.n_min?z.media:'Sem dados')+'</em></div>').join('');
+const byZone=bands.map(f=>{
+  const sample=rows.filter(r=>+r[0].slice(0,2)>=f.a && +r[0].slice(0,2)<f.b);
+  return '<tr><td>'+range(f)+'</td><td>'+f.media+'</td>'+c.zonas.map((_,i)=>'<td>'+Math.round(sample.reduce((a,r)=>a+r[2+i],0)/sample.length)+'</td>').join('')+'</tr>';
+}).join('');
+const top=c.zonas.reduce((a,b)=>a.media>=b.media?a:b);
+const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link rel="stylesheet" href="../web/municipal.css"><title>Viva o Natal · ${day}</title></head><body>
+<section class="page">${header}<div class="ttl"><h1>${title[0].toUpperCase()+title.slice(1)}</h1><p>${period} · recinto ${open} · hora de Lisboa</p></div>
+<div class="big visitas">${kpi('Visitas no horário de abertura',c.visitas?fmt(c.visitas.central):'Por apurar',c.visitas?'Modelo de permanência · '+fmt(c.visitas.min)+' a '+fmt(c.visitas.max):'A aguardar a primeira hora de abertura')}${kpi('Pico simultâneo do dia',c.pico?c.pico.v:'Por apurar',c.pico?'pessoas às '+c.pico.hora:'A aguardar dados')}${kpi('Ocupação média na abertura',c.visitas?c.media:'Por apurar','pessoas em simultâneo · '+open)}</div>
+<div class="resumo"><div><h2>O dia em resumo</h2><ul><li>${c.pico?'A ocupação do recinto atingiu '+c.pico.v+' pessoas às '+c.pico.hora+'.':'A aguardar dados do dia.'}</li>${c.visitas?'<li>Durante a abertura, '+top.nome+' teve a maior ocupação média por posto ('+top.media+' pessoas).</li>':''}</ul></div><figure><img src="${asset}ilustracoes/web/mercado_alegre.jpg"><figcaption>Ilustração · gerada por IA · Mercado</figcaption></figure></div>
+<h2>Ao longo do dia</h2><p class="lead">Pessoas em simultâneo por faixa. A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Visitas na abertura</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
+<p class="nota">A ocupação provém da série calibrada, minuto a minuto. As visitas são calculadas a partir de pessoas-minuto durante a abertura, com permanência central de 45 minutos e fator de reentrada de 1,15. O intervalo usa 30 a 60 minutos. Cada faixa é arredondada separadamente.</p>${footer(1)}</section>
+<section class="page">${header}<div class="ttl s"><h1>Onde estiveram</h1><p>${title} · ocupação média por posto e por faixa</p></div><div class="mapa mapa-s"><img src="${asset}mapa_recinto.jpg">${pins}</div><p class="lead">Mapa · pessoas em simultâneo por posto ${c.visitas?'durante a abertura':'no período disponível'}.</p>
+<table class="tz"><thead><tr><th>Faixa</th><th>Total</th>${c.zonas.map(z=>'<th>'+z.nome+'<small>'+z.id+'</small></th>').join('')}</tr></thead><tbody>${byZone}</tbody></table><p class="nota">O total do recinto resulta da soma dos sete postos em cada minuto. Cada média apresentada é arredondada individualmente. As sete colunas correspondem aos postos; o Mercado reúne os postos 01 e 02.</p>${footer(2)}</section></body></html>`;
+const dir=fs.mkdtempSync(path.join(root,'pdf-tmp-'));
 try {
-  const tex = path.join(tmp, 'afluencia.tex'), pdf = path.join(tmp,'afluencia.pdf');
-  const minutes = new Set(serie.minutos.map(row => row[0]));
-  if (minutes.size !== serie.minutos.length || [...minutes].some(h => !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(h))) throw Error('Minutos duplicados ou inválidos');
-  const linhas = c.faixas.filter(f => f.a < c.corte).map(f => {
-    const n = [...minutes].filter(h => {
-      const hour = Number(h.slice(0, 2));
-      return hour >= f.a && hour < Math.min(c.corte, f.b);
-    }).length;
-    const opening = Math.max(0, Math.min(f.b, c.corte, c.abre[1]) - Math.max(f.a, c.abre[0])) * 60;
-    return f.a+'h--'+f.b+'h & '+n+' & '+opening+String.raw` \\`;
-  }).join('\n');
-  fs.writeFileSync(tex, String.raw`\documentclass[12pt,a4paper]{article}
-\usepackage[T1]{fontenc}\usepackage[margin=24mm]{geometry}\usepackage[hidelinks]{hyperref}
-\setlength{\parindent}{0pt}\setlength{\parskip}{8pt}\pagestyle{empty}
-\begin{document}
-Viva o Natal 2026 \hfill Largo de São João, Palmela
-\section*{Registo diário do recinto}
-${dia.split('-').reverse().join('/')} · ${cartao.parcial ? 'Parcial até às '+cartao.ate : 'Dia fechado'} · Hora de Lisboa
-\subsection*{Entradas de visitantes}
-Sem contagem direta disponível na fonte deste relatório. A série contém valores de ocupação por minuto e por zona. Para obter o número real de entradas é necessário um registo de passagem nos acessos.
-\subsection*{Registos disponíveis por período}
-Cada linha da série corresponde a um minuto do recinto. A tabela conta os minutos distintos que constam do ficheiro publicado e os minutos de abertura previstos pelo horário.
-\renewcommand{\arraystretch}{1.45}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\hline
-Período & Minutos na série & Minutos de abertura \\ \hline
-${linhas}
-\hline Total & ${c.n_min} & ${Math.max(0, Math.min(c.abre[1],c.corte)-c.abre[0])*60} \\
-\hline\end{tabular*}
-\subsection*{Fonte}
-\href{https://iamgoncalo.github.io/planta-palmela/relatorios/dados/serie_${dia}.json}{Consultar a série publicada, minuto a minuto}.
-
-${['2026-12-12','2026-12-13'].includes(dia) ? String.raw`\href{https://github.com/iamgoncalo/planta-palmela/blob/f2d4f538d26d58911a478432da49028aeccfb4a7/relatorios/pdf/relatorio_${dia}.pdf}{Consultar a análise histórica da ocupação por zona}.` : ''}
-
-O número de minutos documenta a cobertura do ficheiro. Um minuto pode incluir valores reconstruídos e representa uma unidade de tempo, independentemente do número de pessoas presentes.
-\end{document}`);
-  execFileSync('pdflatex',['-halt-on-error','-interaction=batchmode','afluencia.tex'],{cwd:tmp,stdio:'ignore',timeout:45000});
-  fs.copyFileSync(pdf,destino);
-} finally { fs.rmSync(tmp,{recursive:true,force:true}); }
+  const page=path.join(dir,'dia.html');
+  fs.writeFileSync(page,html);
+  const chrome=process.env.CHROME_BIN || (process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
+  const generated=path.join(dir,'dia.pdf');
+  execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-pdf-header-footer','--user-data-dir='+path.join(dir,'profile'),'--print-to-pdf='+generated,pathToFileURL(page).href],{stdio:'ignore',timeout:60000});
+  if(!fs.existsSync(generated)) throw Error('Falha ao imprimir o PDF.');
+  fs.copyFileSync(generated,output);
+} finally {fs.rmSync(dir,{recursive:true,force:true});}
