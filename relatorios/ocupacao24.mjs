@@ -7,11 +7,13 @@ export function rollup(series, now) {
           !row.slice(1).every(n => Number.isSafeInteger(n) && n >= 0) ||
           row[1] !== row.slice(2).reduce((a,b)=>a+b,0)) continue;
       const t = Date.parse(day.dia+'T'+row[0]+':00Z');
-      if (t <= now && t > now-24*60*minute) values.set(t,{t,day:day.dia,hour:row[0],n:row[1],zones:row.slice(2)});
+      if (t <= now) values.set(t,{t,day:day.dia,hour:row[0],n:row[1],zones:row.slice(2)});
     }
   }
-  const rows = [...values.values()].sort((a,b)=>a.t-b.t);
-  if (!rows.length) throw Error('A série ainda não contém minutos válidos neste período.');
+  const available = [...values.values()].sort((a,b)=>a.t-b.t);
+  if (!available.length) throw Error('A série ainda não contém minutos válidos neste período.');
+  const cutoff=available.at(-1).t;
+  const rows=available.filter(r=>r.t>cutoff-24*60*minute);
   const peak = data => data.reduce((p,r)=>!p || r.n>p.n ? r : p,null);
   const bins = new Map();
   for (const r of rows) {
