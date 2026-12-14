@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Palmela · Ocupação nas últimas 24 horas</title><style>body{background:#fbfaf6;color:#20382e;font:16px/1.5 system-ui;margin:clamp(18px,4vw,48px)}h1{font:36px Georgia,serif}a{color:#315d3b;margin-right:1em}iframe{display:block;width:100%;height:78vh;border:0;margin-top:1em}</style>
+<h1>Ocupação nas últimas 24 horas</h1><p id="status" role="status">A preparar o PDF com as datas e os picos de cada período…</p>
+<a id="download" hidden download="Palmela-ocupacao-24h.pdf">Descarregar PDF</a><a href="https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf" target="_blank" rel="noopener">PDF original (últimas 24 h)</a>
+<script type="module">
+import {rollup} from './ocupacao24.mjs';
+const status=document.querySelector('#status');
+const date=r=>r.day.slice(8)+'/'+r.day.slice(5,7);
+async function generate(){
+  const now=Date.now(), iso=t=>new Date(t).toISOString().slice(0,10);
+  const days=[iso(now-86400000),iso(now)];
+  const series=await Promise.all(days.map(async day=>{
+    const url='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia='+day;
+    const resp=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+    if(!resp.ok) throw Error('A série de '+day+' está indisponível.');
+    const data=await resp.json();if(data.dia!==day||!Array.isArray(data.minutos)) throw Error('Série incompleta para '+day+'.');return data;
+  }));
+  const r=rollup(series,now);
+  const {jsPDF}=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/+esm');
+  const doc=new jsPDF();doc.setProperties({title:'Palmela · Ocupação nas últimas 24 horas'});
+  const write=(x,y,s,size=11,bold=false)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(33,50,42);doc.text(String(s),x,y)};
+  const back=()=>{doc.setFillColor(251,250,246);doc.rect(0,0,210,297,'F');};
+  const header=()=>{back();write(16,19,'VILA DE PALMELA   /   VIVA O NATAL 2026',10,true);doc.setDrawColor(197,202,193);doc.line(16,24,194,24)};
+  header();write(16,41,'Ocupação nas últimas 24 horas',22);
+  const first=r.rows[0],last=r.rows.at(-1);
+  write(16,50,date(first)+' às '+first.hour+' até '+date(last)+' às '+last.hour+' · Hora de Lisboa',10);
+  const note=p=>p.n+' pessoas · '+date(p)+' às '+p.hour;
+  write(16,67,'Pico das últimas 24 horas',11,true);write(16,76,note(r.peak),14);
+  write(113,67,'Pico de hoje · '+days[1].slice(8)+'/12',11,true);write(113,76,r.today?note(r.today):'Sem minutos publicados',14);
+  let y=96;
+  for(const [x,s] of [[16,'Dia'],[36,'Faixa observada'],[82,'Minutos'],[109,'Média'],[138,'Pico'],[166,'Hora do pico']])write(x,y,s,10,true);
+  for(const b of r.bands){y+=10;doc.line(16,y-6,194,y-6);for(const [x,s] of [[16,date(b.first)],[36,b.first.hour+' – '+b.last.hour],[82,b.count],[109,b.mean],[138,b.peak.n],[166,b.peak.hour]])write(x,y,s,11)}
+  y+=16;write(16,y,'Média e pico de pessoas estimadas em simultâneo nos minutos publicados.',10);
+  write(16,y+7,'As faixas terminam à meia-noite de cada dia. Um pico pertence ao dia indicado na linha.',10);
+  doc.addPage();header();write(16,41,'Ocupação por zona',22);write(16,52,'Último minuto publicado · '+date(last)+' às '+last.hour,12);
+  for(const [i,[name,n]] of [['Mercado',last.zones[0]+last.zones[1]],['Presépio',last.zones[2]],['Rulotes',last.zones[3]],['Árvore',last.zones[4]],['Bosque',last.zones[5]],['Coreto',last.zones[6]],['Recinto',last.n]].entries()){write(16,72+i*13,name,13,i===6);write(153,72+i*13,n,13,i===6);}
+  const url=URL.createObjectURL(doc.output('blob')), link=document.querySelector('#download');link.href=url;link.hidden=false;
+  status.textContent='Último minuto publicado · '+date(last)+' às '+last.hour+' · '+last.n+' pessoas estimadas.';
+  const frame=document.createElement('iframe');frame.title='Relatório de ocupação';frame.src=url;document.body.append(frame);
+}
+generate().catch(e=>{status.textContent='Falha ao gerar o relatório. '+e.message;const btn=document.createElement('button');btn.textContent='Tentar novamente';btn.onclick=()=>location.reload();status.append(' ',btn)});
+</script></html>
