@@ -239,7 +239,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
-const SITE_RELEASE='20261214-picos-datados-3';
+const SITE_RELEASE='20261214-total-ate-agora';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -947,10 +947,16 @@ async function viewRelPubEst(){const pn=$('#pn');
   const hjR=hjL>='2026-12-10'&&hjL<='2026-12-23'?'<div class="rpr" id="rp24"><div class="rpn"><b>Últimas 24 horas</b><small id="rp24s">Ocupação por hora · hora de Lisboa</small></div><div class="rpv" id="rp24v"></div>'+btn(new URL('relatorios/ocupacao24.html',location.href).href,'PDF de 24 horas')+'</div>':'';   // c47: mesmo botão e mesma linha que os outros dias
   const vis=j=>{const tem=num(j.visitas_central)&&num(j.min)&&num(j.max);
     if(j.antes_abertura)return '<div class="rpv"><b class="tn">'+(tem?visFmt(j.visitas_central):'Sem dados')+'</b><small>visitas no horário de abertura · cartão até às '+esc(j.ate)+'</small></div>';
-    if(tem)return '<div class="rpv"><b class="tn">'+visFmt(j.visitas_central)+'</b><small>'+visFmt(j.min)+'–'+visFmt(j.max)+(j.acumulado?' visitas nos dias encerrados':j.global?' visitas no total (5–9/12)':(j.parcial?' visitas até às '+esc(j.ate||'hora de corte'):' visitas nesse dia'))+'</small></div>';
+    if(tem)return '<div class="rpv"><b class="tn">'+visFmt(j.visitas_central)+'</b><small>'+visFmt(j.min)+'–'+visFmt(j.max)+(j.acumulado?' visitas estimadas até '+esc(j.fim?.slice(8)+'/12')+(j.ate_parcial?' às '+esc(j.ate_parcial):''):j.global?' visitas no total (5–9/12)':(j.parcial?' visitas até às '+esc(j.ate||'hora de corte'):' visitas nesse dia'))+'</small></div>';
     return '<div class="rpv"><b class="tn">'+(num(j.pico)?nfm(j.pico):'Sem dados')+'</b><small>pico no período · visitas com cobertura insuficiente</small></div>'};   // nunca «0 — 0–0»
   b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=Object.assign({},R.c,{global:R.id==='global',acumulado:R.id==='acumulado'}),hoje=R.id===hjL,pdf=repPdf(j,R.id),a=pdf.url,hp=String(j.hora_pico||'').replace(':','h');
-    return '<div class="rpr"'+(hoje?' id="rphj"':'')+'><div class="rpn"><b>'+(R.id==='global'?'Histórico · 5 a 9 de dezembro':R.id==='acumulado'?'Festival · dias encerrados':esc(dmTxt(R.id)))+'</b><small'+(hoje?' id="rphjs"':'')+'>'+(num(j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+vis(j)+btn(a,pdf.label)+'</div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia. O acumulado do festival inclui os dias encerrados. Não é o número de pessoas que estão agora no Largo.</div>';
+    return '<div class="rpr"'+(hoje?' id="rphj"':j.acumulado?' id="festival-total"':'')+'><div class="rpn"><b>'+(R.id==='global'?'Histórico · 5 a 9 de dezembro':R.id==='acumulado'?'Total do festival até agora':esc(dmTxt(R.id)))+'</b><small'+(hoje?' id="rphjs"':'')+'>'+(num(j.pico)?'pico '+nfm(j.pico)+(j.acumulado&&j.dia_pico?' em '+esc(j.dia_pico.slice(8)+'/12'):'')+(hp?' · '+esc(hp):''):'')+'</small></div>'+vis(j)+btn(a,pdf.label)+'</div>'}).join('')+'</div><div class="nota">O total soma as visitas estimadas durante a abertura de cada dia. A ocupação indica quantas pessoas estavam no recinto ao mesmo tempo.</div>';
+  repBusca('relatorios/global_ao_minuto.json?t='+T).then(arquivo=>{
+    const link=b.querySelector('#festival-total .rpl2 a');
+    if(!b.isConnected||!link||!arquivo?.sha256||!arquivo.ate)return;
+    link.textContent='PDF global · '+arquivo.ate;
+    link.href=new URL('relatorios/pdf/relatorio_completo.pdf?v='+encodeURIComponent(arquivo.sha256.slice(0,12)),location.href).href;
+  });
   // c47: o pico de hoje e a linha das 24 h vêm da mesma /serie que o PDF (mesmo motor, mesmos números)
   async function atualizarPeriodo(){
     if(!b.isConnected)return;
@@ -974,6 +980,17 @@ async function viewRelPubEst(){const pn=$('#pn');
     if(s2&&hoje.length){
       const p=pico(hoje);
       const daily=window.PalmelaDia.calcular(sb,Date.now(),'hoje');
+      const totalRow=document.getElementById('festival-total');
+      const earlier=ok.filter(r=>/^2026-12-\d{2}$/.test(r.id)&&r.id<hjL);
+      const visits=daily.visitas||(daily.antes_abertura?{central:0,min:0,max:0}:null);
+      if(totalRow&&visits&&earlier.length===Number(hjL.slice(-2))-5&&earlier.every(r=>!r.c.parcial&&[r.c.visitas_central,r.c.min,r.c.max].every(Number.isFinite))){
+        const sum=key=>earlier.reduce((n,r)=>n+r.c[key],0);
+        const aggregate=sum('visitas_central')+visits.central;
+        const maxDay=earlier.reduce((best,r)=>r.c.pico>best.n?{n:r.c.pico,day:r.id,h:r.c.hora_pico}:best,{n:p.total,day:hjL,h:p.hora});
+        totalRow.querySelector('.rpv b').textContent=visFmt(aggregate);
+        totalRow.querySelector('.rpv small').textContent='visitas estimadas até '+data(hjL)+' às '+hh(daily.ate_hora)+' · intervalo '+visFmt(sum('min')+visits.min)+' a '+visFmt(sum('max')+visits.max);
+        totalRow.querySelector('.rpn small').textContent='Pico do festival · '+nfm(maxDay.n)+' em '+data(maxDay.day)+' às '+hh(maxDay.h);
+      }
       const value=s2.closest('.rpr')?.querySelector('.rpv');
       if(value&&daily.visitas){
         value.querySelector('b').textContent=visFmt(daily.visitas.central);
