@@ -4,9 +4,8 @@
 name: Relatórios Palmela
 on:
   schedule:
-    - cron: '30 8 * * *'      # 08:30 Lisboa: fecha o dia anterior («Dia completo») e abre o de hoje
-    - cron: '5 9-23 * * *'    # de hora a hora durante o evento (hh:05: inclui a hora anterior completa)
-    - cron: '5 0 * * *'       # 00:05: fecha o dia que acabou
+    - cron: '7,22,37,52 * 5-23 12 *'  # Durante o festival, incluindo a madrugada (Lisboa)
+    - cron: '7 0 24 12 *'              # Fechar o diário de 23 de dezembro
   workflow_dispatch:
     inputs:
       dias:
@@ -72,6 +71,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/global-pdf"
           "$RUNNER_TEMP/global-pdf/bin/pip" install --quiet reportlab
           "$RUNNER_TEMP/global-pdf/bin/python" relatorios/global_completo.py
+          python3 relatorios/global_ao_minuto.py
       - name: Publicar
         run: |
           git config user.name "Planta Smart Homes · relatórios"
