@@ -64,6 +64,8 @@ jobs:
         run: |
           cd relatorios
           for f in r/relatorio_*.html; do b=$(basename "$f" .html); google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=4000 --print-to-pdf="pdf/$b.pdf" "file://$PWD/$f"; done
+      - name: Atualizar o acumulado dos dias fechados
+        run: node relatorios/acumulado.mjs
       - name: Publicar
         run: |
           git config user.name "Planta Smart Homes · relatórios"
