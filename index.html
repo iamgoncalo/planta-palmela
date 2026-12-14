@@ -952,7 +952,11 @@ async function viewRelPubEst(){const pn=$('#pn');
   b.innerHTML='<div class="rpl">'+hjR+ok.map(R=>{const j=Object.assign({},R.c,{global:R.id==='global',acumulado:R.id==='acumulado'}),hoje=R.id===hjL,pdf=repPdf(j,R.id),a=pdf.url,hp=String(j.hora_pico||'').replace(':','h');
     return '<div class="rpr"'+(hoje?' id="rphj"':'')+'><div class="rpn"><b>'+(R.id==='global'?'Histórico · 5 a 9 de dezembro':R.id==='acumulado'?'Festival · dias encerrados':esc(dmTxt(R.id)))+'</b><small'+(hoje?' id="rphjs"':'')+'>'+(num(j.pico)?'pico '+nfm(j.pico)+(hp?' · '+esc(hp):''):'')+'</small></div>'+vis(j)+btn(a,pdf.label)+'</div>'}).join('')+'</div><div class="nota">Visitas estimadas por dia. O acumulado do festival inclui os dias encerrados. Não é o número de pessoas que estão agora no Largo.</div>';
   // c47: o pico de hoje e a linha das 24 h vêm da mesma /serie que o PDF (mesmo motor, mesmos números)
-  (async()=>{try{const d0=new Date(Date.now()-864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
+  async function atualizarPeriodo(){
+    if(!b.isConnected)return;
+    const diaAtual=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
+    if(diaAtual!==hjL){viewRelPubEst();return}
+    try{const d0=new Date(Date.now()-864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
     const [sa,sb]=await Promise.all([d0===hjL?null:repBusca('relatorios/dados/serie_'+d0+'.json').then(a=>a?.dia===d0&&a.minutos?.length?a:repBusca(API+'/serie?dia='+d0)),repBusca(API+'/serie?dia='+hjL)]);if(!sb||!Array.isArray(sb.minutos)||!sb.minutos.length||!b.isConnected)return;
     const hh=s=>String(s).replace(':','h'),fim=sb.minutos.at(-1),fimMs=Date.parse(hjL+'T'+fim[0]+':00Z'),ini=fimMs-1439*60e3;
     const pontos=(dia,rows)=>rows.map(([hora,total])=>({dia,hora,total,t:Date.parse(dia+'T'+hora+':00Z')}));
@@ -980,7 +984,11 @@ async function viewRelPubEst(){const pn=$('#pn');
       }
       s2.textContent='Pico de '+data(hjL)+' até às '+hh(fim[0])+' · '+nfm(p.total)+' às '+hh(p.hora);
     }
-  }catch(e){}})()
+    }catch(e){}finally{
+      if(b.isConnected)setTimeout(atualizarPeriodo,60000);
+    }
+  }
+  atualizarPeriodo();
 }
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Pessoas estimadas por zona · atualiza ao vivo')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
 function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).slice(),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(LIVE.people_total_est),fx=faixaN();
