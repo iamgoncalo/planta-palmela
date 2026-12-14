@@ -359,6 +359,7 @@ function render(){const d=LIVE;const tot=$('#tot');const v=d.people_total_est==n
   $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();const lab=$('#big span');if(lab)lab.innerHTML=(d.people_faixa&&d.people_faixa!==String(d.people_total_est))?(esc(d.people_faixa)+'<br>pessoas'):'pessoas<br>agora';
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else updSensores()}
+  if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
   if(PEND)pendCheck()}
 setInterval(tick,1000);tick();
 let TERR=null,TERRT=0;
@@ -653,17 +654,18 @@ const MR={
 let OMET=null,OPROP=null;
 const NMET={sa:'Recozimento simulado',tabu:'Pesquisa tabu',de:'Evolução diferencial'};
 async function metaMudar(patch,desc,texto){const ok=await aplicar({titulo:desc,texto:texto||'',fazer:()=>admReq('/sensor',{meta:patch}),verificar:verMeta(patch)});if(DEFTAB==='meta')drawMeta();return ok}
-function drawMeta(){const box=$('#dbody');if(!box||!LIVE||!LIVE.meta)return;const M=LIVE.meta,adm_=!!TOKEN();OMET=OMET||M.metodo||'sa';
-  const lin=(LIVE.cobertura_linhas||[]);
-  box.innerHTML=`<div class="nota" style="margin-top:0">Arrasta pelos 6 pontos para mudar a prioridade das regras. Cada alteração pede confirmação e só fica «FEITA» depois de o servidor a confirmar.${adm_?'':' Entra em Definições › Conta para alterar.'}</div><div id="mlist" class="mlist">`+
+function drawMeta(){const box=$('#dbody');if(!box)return;const M=LIVE?.meta||{},adm_=!!TOKEN();OMET=OMET||M.metodo||'sa';
+  const lin=(LIVE?.cobertura_linhas||[]);
+  const rules=`<div class="nota" style="margin-top:0">Arrasta pelos 6 pontos para mudar a prioridade das regras. Cada alteração pede confirmação e só fica «FEITA» depois de o servidor a confirmar.${adm_?'':' Entra em Definições › Conta para alterar.'}</div><div id="mlist" class="mlist">`+
   (M.ordem||[]).filter(k=>MR[k]).map((k,i,all)=>{const r=MR[k];const on=r.tg?getp(M,r.tg):true;
     const items=r.it.map((x,j)=>{const v=getp(M,x.p);const act=x.on?getp(M,x.on):true;return `<div class="ctl ${act?'':'off'}"><label><span>${x.l}${x.on?` <button type="button" class="tg sm ${act?'on':''}" data-mt="${k}|${j}" aria-label="ligar ou desligar ${x.l}"></button>`:''}</span><b class="tn" id="mv-${k}-${j}">${x.f(v)}</b></label><input type="range" data-ms="${k}|${j}" min="${x.mn}" max="${x.mx}" step="${x.st}" value="${v}" ${adm_?'':'disabled'}></div>`}).join('');
     const tgs=(r.tgs||[]).map(([l,p],j)=>`<div class="tgl"><span>${l}</span><button type="button" class="tg ${getp(M,p)?'on':''}" data-ma="${k}|${j}" aria-label="ligar ou desligar ${l}"></button></div>`).join('');
     const cobl=k==='territorio'?`<div class="cobl">${esc(tx((LIVE.territorio&&LIVE.territorio.modo)||''))}.</div>`:k==='cobertura'?`<div class="cobl">${lin.length?lin.map(x=>`<div>${esc(x.texto)}</div>`).join(''):'Todos os sensores instalados estão a comunicar.'}</div>`:'';
-    return `<div class="mr" data-id="${k}"><div class="mh"><span class="hd" aria-label="arrastar para mudar a prioridade">${GRIP}</span><b class="tn num">${i+1}</b><div class="nm">${r.n}<small>${r.d}</small></div><span class="setas"><button type="button" data-id="${k}" data-mv="-1" ${i===0?'disabled':''} aria-label="subir">↑</button><button type="button" data-id="${k}" data-mv="1" ${i===all.length-1?'disabled':''} aria-label="descer">↓</button></span>${r.tg?`<button type="button" class="tg ${on?'on':''}" data-mg="${k}" aria-label="ligar ou desligar ${r.n}"></button>`:'<span class="pill">sempre</span>'}</div>${items||tgs||r.lnk?`<div class="mb ${on?'':'off'}">${items}${tgs}${r.lnk?'<button type="button" class="btn2" id="m-smart">Abrir Smart Calibration</button>':''}${cobl}</div>`:''}</div>`}).join('')+`</div>
-  <div class="cal"><h4 class="h4" style="margin:0">Calibrar com os dados registados</h4><div class="nota" style="margin:0">Escolhe o método e carrega em Calibrar: corre mesmo nas últimas 24 h de leituras e mostra a proposta antes de aplicar. Não há contagem manual de referência, por isso mede suavidade, fidelidade, permanência e coerência entre sensores.</div>
+    return `<div class="mr" data-id="${k}"><div class="mh"><span class="hd" aria-label="arrastar para mudar a prioridade">${GRIP}</span><b class="tn num">${i+1}</b><div class="nm">${r.n}<small>${r.d}</small></div><span class="setas"><button type="button" data-id="${k}" data-mv="-1" ${i===0?'disabled':''} aria-label="subir">↑</button><button type="button" data-id="${k}" data-mv="1" ${i===all.length-1?'disabled':''} aria-label="descer">↓</button></span>${r.tg?`<button type="button" class="tg ${on?'on':''}" data-mg="${k}" aria-label="ligar ou desligar ${r.n}"></button>`:'<span class="pill">sempre</span>'}</div>${items||tgs||r.lnk?`<div class="mb ${on?'':'off'}">${items}${tgs}${r.lnk?'<button type="button" class="btn2" id="m-smart">Abrir Smart Calibration</button>':''}${cobl}</div>`:''}</div>`}).join('')+'</div>';
+  box.innerHTML=`<div class="cal"><h4 class="h4" style="margin:0">Calibrar com os dados registados</h4><div class="nota" style="margin:0">Escolhe o método e carrega em Calibrar: corre mesmo nas últimas 24 h de leituras e mostra a proposta antes de aplicar. Não há contagem manual de referência, por isso mede suavidade, fidelidade, permanência e coerência entre sensores.</div>
   <div class="chips">${Object.entries(NMET).map(([k,n])=>`<button type="button" class="chip ${k===OMET?'sel':''}" data-mm="${k}">${n}</button>`).join('')}</div>
-  <button type="button" class="btn" id="m-cal" ${adm_?'':'disabled'}>Calibrar</button><div id="m-res"></div></div>`;
+  <button type="button" class="btn" id="m-cal" ${adm_?'':'disabled'}>Calibrar</button><div id="m-res"></div></div>`+(LIVE?.meta ? rules : '<div class="nota">A aguardar a configuração das regras.</div>');
+  box.dataset.metaRules=LIVE?.meta?'loaded':'waiting';
   if(OPROP)pintaProp();
   $$('[data-ms]').forEach(i=>{const[k,j]=i.dataset.ms.split('|'),x=MR[k].it[+j];i.oninput=()=>{$('#mv-'+k+'-'+j).textContent=x.f(+i.value)};
     i.onchange=()=>{const v=+i.value,ant=getp(M,x.p);metaMudar(mkp(x.p,v),`Mudar ${x.l.toLowerCase()} de ${x.f(ant)} para ${x.f(v)}`)}});
@@ -671,7 +673,7 @@ function drawMeta(){const box=$('#dbody');if(!box||!LIVE||!LIVE.meta)return;cons
   $$('[data-mg]').forEach(b=>b.onclick=()=>{const k=b.dataset.mg,cur=getp(M,MR[k].tg);metaMudar(mkp(MR[k].tg,!cur),`${cur?'Desligar':'Ligar'}: ${MR[k].n.toLowerCase()}`,k==='cobertura'?'Sem compensação, o total só usa os sensores ligados e os seus próprios pesos.':'')});
   $$('[data-ma]').forEach(b=>b.onclick=()=>{const[k,j]=b.dataset.ma.split('|'),[l,p]=MR[k].tgs[+j],cur=getp(M,p);metaMudar(mkp(p,!cur),`${cur?'Desligar':'Ligar'} o alerta: ${l.toLowerCase()}`)});
   const sm=$('#m-smart');if(sm)sm.onclick=()=>{SUB='smart';openView('sensores')};
-  sortable($('#mlist'),'.mr',o=>metaMudar({ordem:o},'Mudar a prioridade das regras','Nova ordem: '+o.map(k=>MR[k].n).join(' → ')));
+  if($('#mlist'))sortable($('#mlist'),'.mr',o=>metaMudar({ordem:o},'Mudar a prioridade das regras','Nova ordem: '+o.map(k=>MR[k].n).join(' → ')));
   $$('[data-mm]').forEach(c=>c.onclick=()=>{OMET=c.dataset.mm;$$('[data-mm]').forEach(x=>x.classList.toggle('sel',x===c))});
   $('#m-cal').onclick=calibrarMeta}
 async function calibrarMeta(){const bt=$('#m-cal'),res=$('#m-res');if(!TOKEN()){res.innerHTML='<div class="stt no">Entra em Definições › Conta primeiro.</div>';return}
