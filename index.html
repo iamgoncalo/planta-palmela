@@ -315,7 +315,27 @@ function anim(t){if(LIVE&&map.getSource('ppl')){const pts=[],box=[],wv=[];const 
   setTimeout(()=>requestAnimationFrame(anim),70)}
 // ---------- dados ao segundo ----------
 let busy=false,failN=0;
-async function tick(){if(busy)return;busy=true;try{const d=await (await fetch(API+'/live',{cache:'no-store',headers:TOKEN()?{'x-admin-token':TOKEN()}:{}})).json();if(!d.sensors)throw 0;LIVE=d;failN=0;render()}catch(e){failN++;if(failN>=2){$('#clock').textContent=LIVE?.at?'Última atualização '+hms(LIVE.at)+' · Lisboa':'A aguardar dados';const label=$('#big span');if(label)label.textContent='última estimativa'}}finally{busy=false}}
+async function tick(){
+  if(busy)return;
+  busy=true;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch(API+'/live',{cache:'no-store',signal:controller.signal,headers:TOKEN()?{'x-admin-token':TOKEN()}:{}});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const d=await response.json();
+    if(!Array.isArray(d.sensors))throw Error('Dados indisponíveis');
+    LIVE=d;failN=0;render();
+  }catch(e){
+    failN++;
+    if(failN>=2){
+      $('#clock').textContent=LIVE?.at?'Última atualização '+hms(LIVE.at)+' · Lisboa':'A aguardar dados';
+      const label=$('#big span');if(label)label.textContent='última estimativa';
+    }
+  }finally{clearTimeout(timeout);busy=false}
+}
+window.addEventListener('online',tick);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 function render(){const d=LIVE;const tot=$('#tot');const v=d.people_total_est==null?'–':String(d.people_total_est);if(tot.textContent!==v){tot.textContent=v;tot.style.color='var(--ac2)';setTimeout(()=>tot.style.color='',500)}
   const on=d.sensors.filter(s=>s.online).length;$('#onn').textContent=`${on}/${d.sensors.length}`;$('#ond').className='dot '+(on?'on':'pi');
   $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();const lab=$('#big span');if(lab)lab.innerHTML=(d.people_faixa&&d.people_faixa!==String(d.people_total_est))?(esc(d.people_faixa)+'<br>pessoas'):'pessoas<br>agora';
@@ -916,7 +936,7 @@ async function viewRelPubEst(){const pn=$('#pn');
     const pk=ls=>ls.reduce((m,x)=>x[1]>m[1]?x:m,ls[0]),hh=s=>String(s).replace(':','h'),fim=sb.minutos[sb.minutos.length-1],ini=Date.parse(hjL+'T'+fim[0]+':00Z')-1439*60e3;
     const l24=[].concat(sa&&sa.minutos?sa.minutos.map(m=>[Date.parse(d0+'T'+m[0]+':00Z'),m]):[],sb.minutos.map(m=>[Date.parse(hjL+'T'+m[0]+':00Z'),m])).filter(x=>x[0]>=ini).map(x=>x[1]);
     const s1=document.getElementById('rp24s'),v1=document.getElementById('rp24v');
-    if(s1&&v1&&l24.length){const p=pk(l24);s1.textContent='pico '+nfm(p[1])+' · '+hh(p[0])+' · até às '+hh(fim[0]);v1.innerHTML='<b class="tn">'+nfm(fim[1])+'</b><small>agora no recinto</small>'}
+    if(s1&&v1&&l24.length){const p=pk(l24);s1.textContent='pico '+nfm(p[1])+' · '+hh(p[0])+' · até às '+hh(fim[0]);v1.innerHTML='<b class="tn">'+nfm(fim[1])+'</b><small>no recinto às '+hh(fim[0])+'</small>'}
     const s2=document.getElementById('rphjs');if(s2){const p=pk(sb.minutos);s2.textContent='pico '+nfm(p[1])+' · '+hh(p[0])}
   }catch(e){}})()
 }
