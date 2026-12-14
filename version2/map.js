@@ -1,6 +1,4 @@
 import {entities} from './map-geometry.js';
-const sheet=document.createElement('link');
-sheet.rel='stylesheet';sheet.href=new URL('./map.css',import.meta.url);document.head.append(sheet);
 const tau=Math.PI*2;
 const colours=['#518773','#467f89','#a26353','#c48648','#537d52','#738c55','#73799c'];
 const names=['Mercado superior','Mercado inferior','Presépio','Rulotes','Árvore de Natal','Bosque','Coreto'];
