@@ -90,7 +90,13 @@ def draw_cover(path):
             label(x,y+step*.84,value,9)
     y=440+len(rows)*step
     paragraph(y,"¹ Entradas estimadas durante a abertura. Uma pessoa pode regressar em dias diferentes. ² Maior número de pessoas em simultâneo no período do diário e hora desse pico. Os valores do dia parcial abrangem apenas o período observado.")
-    paragraph(y+55,f"A página 2 reúne os intervalos das estimativas dos dias encerrados. Seguem-se os diários integrais, com as faixas horárias e as zonas. O balanço histórico de 5 a 9/12 ocupa as páginas {cursor}–{end} e cobre dias já incluídos no total.")
+    latest = read(dates[-1])
+    if latest.get("parcial"):
+        series = json.loads((root / "dados" / ("serie_"+dates[-1]+".json")).read_text())
+        minute = next((r for r in series["minutos"] if r[0] == latest.get("ate")), None)
+        if minute and len(minute)==9 and all(type(v) is int and v>=0 for v in minute[1:]) and sum(minute[2:])==minute[1]:
+            label(44,y+52,f"Ocupação estimada no último minuto publicado · {dates[-1][-2:]}/12 às {minute[0]} · {minute[1]} pessoas",9,"Bold",green)
+    paragraph(y+62,f"A página 2 reúne os intervalos das estimativas dos dias encerrados. Seguem-se os diários integrais, com as faixas horárias e as zonas. O balanço histórico de 5 a 9/12 ocupa as páginas {cursor}–{end} e cobre dias já incluídos no total.")
     c.save()
 
 with tempfile.TemporaryDirectory(dir=pdf) as tmp:
