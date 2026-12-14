@@ -29,7 +29,7 @@ function pdfDia(dia, hoje) {
   return hoje ? 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=' + dia : 'https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_' + dia + '.pdf';
 }
 function pagina(S, C, hoje) {
-  const fx = C.faixas, mx = Math.max(1, ...fx.map(f => f.media || 0));
+  const fx = C.faixas.filter(f => f.media !== null), mx = Math.max(1, ...fx.map(f => f.media || 0));
   const ch = fx.map(f => '<div><em>' + (f.media ?? '') + '</em><i style="height:' + Math.max(1, Math.round((f.media || 0) / mx * 100)) + '%"></i></div>').join('');
   const lb = fx.map(f => '<span>' + String(f.a).padStart(2, '0') + '<br>' + String(f.b % 24).padStart(2, '0') + '</span>').join('');
   const dados = JSON.stringify(S).replace(/</g, '\\u003c');

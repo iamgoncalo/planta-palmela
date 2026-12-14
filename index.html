@@ -870,7 +870,7 @@ async function respPub(q){const s=String(q).toLowerCase();
   const hour=s.match(/\b([01]?\d|2[0-3])(?:h([0-5]\d)?\b|:([0-5]\d)\b)/);
   if(hour&&!/\bhá\b|atrás/.test(s)){
     const interval=s.match(/\b([01]?\d|2[0-3])h(?:00)?\s*(?:às?|a|e as|até (?:às )?|[–-])\s*(\d{1,2})h/);
-    if(/^2026-12-\d\d$/.test(diaPedido.id))return ocupacaoArquivo(diaPedido.id,+hour[1],hour[2]!=null||hour[3]!=null?+(hour[2]??hour[3]):null,interval&&+interval[2]>+interval[1]&&+interval[2]<=24?+interval[2]:null,/visitas|entradas/.test(s));
+    if(/^2026-12-\d\d$/.test(diaPedido.id))return ocupacaoArquivo(diaPedido.id,+hour[1],!interval&&(hour[2]!=null||hour[3]!=null)?+(hour[2]??hour[3]):null,interval&&+interval[2]>+interval[1]&&+interval[2]<=24?+interval[2]:null,/visitas|entradas/.test(s));
   }
   if(diaPedido?.exp && /dados|total|global|geral|acumulado|balanço|relat[óo]rio|resumo|visita|entrada|pessoas|aflu[eê]ncia|ocupa[çc][aã]o|pico|pdf/.test(s) && !/\d+h|\d+:\d+|por zona|por hora/.test(s)){
     const R=await repGet(diaPedido.id);

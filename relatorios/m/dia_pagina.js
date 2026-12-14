@@ -9,8 +9,10 @@
     $('hv').textContent = C.visitas ? C.visitas.min + ' – ' + C.visitas.max : (C.antes_abertura ? '0' : 'Sem cobertura');
     $('hu').textContent = C.visitas ? 'valor central ≈ ' + C.visitas.central : (C.antes_abertura ? 'o recinto abre às ' + C.abre[0] + ':00' : 'Cobertura incompleta na abertura');
     $('kp1').textContent = C.pico ? C.pico.v : '—'; $('kp1u').textContent = C.pico ? 'às ' + C.pico.hora.replace(':', 'h') : ''; $('kp2').textContent = C.media == null ? '—' : C.media;
-    var mx = Math.max.apply(null, [1].concat(C.faixas.map(function (f) { return f.media || 0; })));
-    $('ch').innerHTML = C.faixas.map(function (f) { return '<div><em>' + (f.media ?? '') + '</em><i style="height:' + Math.max(1, Math.round((f.media || 0) / mx * 100)) + '%"></i></div>'; }).join('');
+    var bands = C.faixas.filter(function(f){return f.media !== null;});
+    var mx = Math.max.apply(null, [1].concat(bands.map(function (f) { return f.media || 0; })));
+    $('lb').innerHTML = bands.map(function(f){ return '<span>'+String(f.a).padStart(2,'0')+'<br>'+String(f.b%24).padStart(2,'0')+'</span>'; }).join('');
+    $('ch').innerHTML = bands.map(function (f) { return '<div><em>' + (f.media ?? '') + '</em><i style="height:' + Math.max(1, Math.round((f.media || 0) / mx * 100)) + '%"></i></div>'; }).join('');
     var zt = C.zonas.slice().sort(function (a, b) { return b.media - a.media; })[0], zs = C.zonas.reduce(function (a, z) { return a + z.media; }, 0);
     $('sm').innerHTML = '<p>' + (C.visitas ? 'Entre ' + C.visitas.min + ' e ' + C.visitas.max + ' visitas estimadas' : (C.antes_abertura ? '0 visitas no horário de abertura' : 'Cobertura incompleta na abertura')) + (C.pico ? ', com pico de ' + C.pico.v + ' pessoas às ' + C.pico.hora.replace(':', 'h') : '') + '.</p>' + (zt && zs > 0 ? '<p>Zona mais procurada: ' + zt.nome + ' (' + Math.round(zt.media / zs * 100) + ' % da ocupação).</p>' : '');
     var hs = C.horas.filter(Boolean), mz = Math.max.apply(null, [1].concat(hs.map(function (h) { return Math.max.apply(null, h.zonas); })));
