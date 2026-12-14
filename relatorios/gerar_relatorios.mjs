@@ -29,8 +29,8 @@ function pdfDia(dia, hoje) {
   return hoje ? 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=' + dia : 'https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_' + dia + '.pdf';
 }
 function pagina(S, C, hoje) {
-  const fx = C.faixas, mx = Math.max(1, ...fx.map(f => f.visitas || 0));
-  const ch = fx.map(f => '<div><em>' + (f.visitas ? f.visitas : '') + '</em><i style="height:' + Math.max(1, Math.round((f.visitas || 0) / mx * 100)) + '%"></i></div>').join('');
+  const fx = C.faixas, mx = Math.max(1, ...fx.map(f => f.media || 0));
+  const ch = fx.map(f => '<div><em>' + (f.media ?? '') + '</em><i style="height:' + Math.max(1, Math.round((f.media || 0) / mx * 100)) + '%"></i></div>').join('');
   const lb = fx.map(f => '<span>' + String(f.a).padStart(2, '0') + '<br>' + String(f.b % 24).padStart(2, '0') + '</span>').join('');
   const dados = JSON.stringify(S).replace(/</g, '\\u003c');
   return '<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Palmela · ' + S.dia + '</title><style>' + CSS + '</style></head><body><main class="app">'
@@ -40,7 +40,7 @@ function pagina(S, C, hoje) {
     + '<div class="hero"><div class="k">Visitas estimadas · horário de abertura</div><div class="v" id="hv">' + (C.visitas ? C.visitas.min + ' – ' + C.visitas.max : (C.antes_abertura ? '0' : 'Sem cobertura')) + '</div><div class="u" id="hu">' + (C.visitas ? 'valor central ≈ ' + C.visitas.central : (C.antes_abertura ? 'o recinto ainda não abriu' : 'Cobertura incompleta na abertura')) + '</div></div>'
     + '<div class="kp"><div><div class="k">Pico simultâneo</div><div class="v" id="kp1">' + (C.pico ? C.pico.v : '—') + '</div><div class="u" id="kp1u">' + (C.pico ? 'às ' + C.pico.hora.replace(':', 'h') : '') + '</div></div><div><div class="k">Ocupação média</div><div class="v" id="kp2">' + (C.media ?? '—') + '</div><div class="u">pessoas em simultâneo</div></div></div>'
     + '<input class="t" type="radio" name="t" id="t1" checked><input class="t" type="radio" name="t" id="t2"><input class="t" type="radio" name="t" id="t3"><div class="tabs"><label for="t1">Dia</label><label for="t2">Por hora</label><label for="t3">Zonas</label></div>'
-    + '<section class="pn p1"><p class="cap">Visitas estimadas por faixa horária (valor central)</p><div class="ch" id="ch">' + ch + '</div><div class="lb">' + lb + '</div><div class="sm" id="sm"></div></section>'
+    + '<section class="pn p1"><p class="cap">Ocupação média por faixa horária (pessoas)</p><div class="ch" id="ch">' + ch + '</div><div class="lb">' + lb + '</div><div class="sm" id="sm"></div></section>'
     + '<section class="pn p2"><p class="cap">Afluência por zona e por hora (pessoas em média, hora de Lisboa)</p><div class="hz" id="hz"></div></section>'
     + '<section class="pn p3"><p class="cap" id="zc">Ocupação média por zona (pessoas)</p><div id="zl"></div></section>'
     + '<div class="ft"><a class="pr" href="' + esc(pdfDia(S.dia, hoje)) + '">' + (hoje ? 'PDF de ocupação' : 'PDF diário') + '</a><a class="sc" href="../index.html">Todos os relatórios</a><a class="sc" href="../../">Plataforma</a></div><p class="nt">Contagens agregadas; nenhum identificador de dispositivo é guardado ou mostrado. Atualizado de hora a hora.</p>'

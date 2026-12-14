@@ -823,12 +823,55 @@ async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id
 function faixaN(){const f=LIVE&&LIVE.people_faixa;const n=ni(LIVE&&LIVE.people_total_est);return f&&f!==String(n)?(/^entre/i.test(f)?f:'entre '+String(f).replace(/\s*[-–]\s*/,' e ')):''}
 function lxHM(){const p=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return{h:g('hour')%24,m:g('minute')}}
 function textoRel(R,quando){const j=R.c;if((j.parcial||R.id==='acumulado'||R.id==='2026-12-09')&&j.resumo)return String(j.resumo);if(j.visitas_central==null||j.min==null||j.max==null)return j.resumo||'Cobertura insuficiente para calcular as visitas neste período.';return quando+' houve cerca de '+visFmt(j.visitas_central)+' visitas estimadas'+(R.id==='global'?' (soma das visitas por dia de 5 a 9/12)':' (visitas desse dia)')+' (entre '+visFmt(j.min)+' e '+visFmt(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas em simultâneo'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'. São visitas acumuladas, não o número de pessoas que estão agora no Largo.'}
-async function faixaDoDia(dia,H){const h=await fetch(new URL('relatorios/m/'+dia+'.html',location.href).href).then(r=>r.ok?r.text():'').catch(()=>'');if(!h)return null;
-  const rows=[...h.matchAll(/<div class="ch">([\s\S]*?)<\/div>\s*<div class="lb">([\s\S]*?)<\/div>/g)];const out=[];
-  for(const m of rows){const v=(/<em>([^<]*)<\/em>/.exec(m[1])||[])[1];const lb=m[2].replace(/<[^>]+>/g,' ').trim().split(/\s+/).map(Number);if(lb.length<2||lb.some(isNaN))continue;out.push({a:lb[0],b:lb[1]===0?24:lb[1],v:v&&/\d/.test(v)?+String(v).replace(/\D/g,''):null})}
-  return out.find(f=>H>=f.a&&H<f.b)||null}
+async function ocupacaoArquivo(dia,h,m,end,visitas){
+  const rep=await repGet(dia), hh=n=>String(n).padStart(2,'0'), tm=hh(h)+':'+hh(m??0);
+  const unavailable={t:'O arquivo de '+dmTxt(dia)+' carece de cobertura para o período pedido.',rep};
+  if(dia<'2026-12-10'){
+    const html=await fetch(new URL('relatorios/r/relatorio_'+dia+'.html',location.href)).then(r=>r.ok?r.text():'').catch(()=>'');
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    for(const table of doc.querySelectorAll('table')){
+      const cols=Array.from(table.querySelectorAll('thead th'),th=>th.textContent.trim());
+      const i=cols.findIndex(v=>/ocupaç[aã]o média/i.test(v)),j=cols.findIndex(v=>/^pico/i.test(v));
+      if(i<0||j<0)continue;
+      for(const row of table.querySelectorAll('tbody tr')){
+        const cells=Array.from(row.querySelectorAll('td'),td=>td.textContent.trim());
+        const times=cells[0]?.match(/\d{1,2}(?=[:h])/g)?.map(Number);
+        if(!times||times.length<2||h<times[0]||h>=(times[1]||24)||end!=null&&(h!==times[0]||end!==(times[1]||24)))continue;
+        if(!/^\d+$/.test(cells[i])||!/^\d+$/.test(cells[j]))continue;
+        if(visitas){
+          const col=cols.findIndex(v=>/^visitas/i.test(v)),v=row.getAttribute('data-visitas')??cells[col];
+          if(v!=null&&/^\d+$/.test(v))return {t:'Na faixa '+cells[0]+' de '+dmTxt(dia)+', o relatório publicou '+v+' visitas acumuladas.',rep};
+        }
+        return {t:(visitas?'A fonte publica ocupação para esta faixa. ':'')+'No relatório histórico de '+dmTxt(dia)+', a faixa '+cells[0]+' tem ocupação média de '+cells[i]+' pessoas e pico de '+cells[j]+'. A resolução publicada é a faixa completa.',rep};
+      }
+    }
+    return unavailable;
+  }
+  const serie=await repBusca(new URL('relatorios/dados/serie_'+dia+'.json',location.href).href);
+  const rows=(serie?.minutos||[]).filter(r=>Array.isArray(r)&&r.length===9&&r.slice(1).every(n=>Number.isSafeInteger(n)&&n>=0)&&r[1]===r.slice(2).reduce((a,b)=>a+b,0));
+  const until=end??h+1;
+  const sample=rows.filter(r=>m!=null?r[0]===tm:(r[0]>=hh(h)+':00'&&r[0]<hh(until)+':00'));
+  if(!sample.length||new Set(sample.map(r=>r[0])).size!==sample.length)return unavailable;
+  if(visitas&&m==null){
+    const abertura=dia==='2026-12-12'||dia==='2026-12-13'||dia==='2026-12-19'||dia==='2026-12-20'?10:13;
+    const dentro=sample.filter(r=>+r[0].slice(0,2)>=abertura&&+r[0].slice(0,2)<19);
+    const esperado=60*Math.max(0,Math.min(until,19)-Math.max(h,abertura));
+    if(esperado&&dentro.length===esperado){
+      const total=dentro.reduce((a,r)=>a+r[1],0)/45/1.15;
+      return {t:'De '+h+'h a '+until+'h em '+dmTxt(dia)+', o modelo de permanência dá '+(total>0&&total<0.5?total.toFixed(2).replace('.',','):Math.round(total))+' visitas no horário de abertura.',rep};
+    }
+  }
+  if(m!=null)return {t:'Às '+tm+' de '+dmTxt(dia)+', a ocupação calibrada do Largo era de '+sample[0][1]+' pessoas.',rep};
+  const media=sample.reduce((sum,r)=>sum+r[1],0)/sample.length;
+  return {t:'De '+h+'h a '+until+'h em '+dmTxt(dia)+', a série calibrada indica uma média de '+media.toLocaleString('pt-PT',{maximumFractionDigits:2})+' pessoas e pico de '+Math.max(...sample.map(r=>r[1]))+'. Cobertura: '+sample.length+' de '+((until-h)*60)+' minutos.',rep};
+}
 async function respPub(q){const s=String(q).toLowerCase();
   const diaPedido=repDia(q);
+  const hour=s.match(/\b([01]?\d|2[0-3])(?:h([0-5]\d)?\b|:([0-5]\d)\b)/);
+  if(hour&&!/\bhá\b|atrás/.test(s)){
+    const interval=s.match(/\b([01]?\d|2[0-3])h(?:00)?\s*(?:às?|a|e as|até (?:às )?|[–-])\s*(\d{1,2})h/);
+    if(/^2026-12-\d\d$/.test(diaPedido.id))return ocupacaoArquivo(diaPedido.id,+hour[1],hour[2]!=null||hour[3]!=null?+(hour[2]??hour[3]):null,interval&&+interval[2]>+interval[1]&&+interval[2]<=24?+interval[2]:null,/visitas|entradas/.test(s));
+  }
   if(diaPedido?.exp && /dados|total|global|geral|acumulado|balanço|relat[óo]rio|resumo|visita|entrada|pessoas|aflu[eê]ncia|ocupa[çc][aã]o|pico|pdf/.test(s) && !/\d+h|\d+:\d+|por zona|por hora/.test(s)){
     const R=await repGet(diaPedido.id);
     if(R)return {t:textoRel(R,R.id==='global'?'De 5 a 9 de dezembro':R.id==='acumulado'?'No festival':'Dia '+dmTxt(R.id)),rep:R}
@@ -839,14 +882,6 @@ async function respPub(q){const s=String(q).toLowerCase();
   const cardA={n:String(n),l:'pessoas agora',s:fx};const hoje=dLx(Date.now()),ontem=dLx(Date.now()-864e5),np=lxHM();
   if(/^\s*(ol[áa]|bom dia|boa (tarde|noite)|oi|hey)\b/.test(s))return{t:'Olá! Posso dizer quantas pessoas estão no Largo, onde há mais gente e como correram os dias (relatório, PDF e vista).'};
   if(/(?:h[áa]|atr[áa]s)\s+(?:(?:uma?|\d+)\s+)?hora|(?:uma?|\d+)\s+horas?\s+atr[áa]s/i.test(s))return null;
-  const mh=/(?:\bàs?|\bpelas?|\bpor volta das?)\s*(\d{1,2})\s*(?:h|:|horas?)|\b(\d{1,2})\s*h(?:oras?)?\b/.exec(s);
-  if(mh){const H=+(mh[1]||mh[2]);if(H>=0&&H<24){let d=repDia(q).id;if(d==='global')d=hoje;
-    if(d===hoje&&H>np.h)return{t:'Ainda não são as '+H+'h (agora são '+String(np.h).padStart(2,'0')+':'+String(np.m).padStart(2,'0')+'). '+agoraT,card:cardA};
-    if(H<10||H>=19)return{t:'O recinto está aberto das 10h às 19h, por isso às '+H+'h não há visitas registadas.'+(d===hoje?' '+agoraT:''),card:d===hoje?cardA:null};
-    const f=await faixaDoDia(d,H),R=await repGet(d),qd=d===hoje?'de hoje':d===ontem?'de ontem':'de '+dmTxt(d);
-    if(f&&f.v!=null)return{t:'Entre as '+f.a+'h e as '+f.b+'h '+qd+', o relatório estima cerca de '+nfm(f.v)+' visitas. É o valor dessa faixa horária, não o número de pessoas num instante.'+(d===hoje?' '+agoraT:''),rep:R};
-    if(R)return{t:'Não tenho o detalhe dessa hora '+qd+', mas aqui está o resumo do dia.',rep:R};
-    return{t:'Ainda não há relatório publicado para esse dia.'+(d===hoje?' '+agoraT:''),card:d===hoje?cardA:null}}}
   const todos=/(\b5\b|cinco)\s*dias|todos os dias|desde o in[ií]cio|evento todo|festival todo/.test(s);
   if(todos||/(resumo|relat[óo]rio|visitas|visitantes|balan[çc]o|como correu|ontem|compara|\bpico\b|vieram|visitaram|global|geral)/.test(s)&&!/(pessoas agora|neste momento|quantas pessoas\??\s*$)/.test(s)){
     const d=diaPedido.exp?diaPedido:todos?{id:'acumulado',exp:true}:diaPedido,ids=d.exp?[d.id]:[d.id,'global'];let R=null;for(const id of ids){R=await repGet(id);if(R)break}
