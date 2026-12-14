@@ -41,21 +41,19 @@ jobs:
           else
             node relatorios/gerar_relatorios.mjs ${{ github.event.inputs.dias }}
           fi
-      - name: PDF com estimativa de visitas e relatório da plataforma
+      - name: PDF dos registos diários
         env:
           TZ: Europe/Lisbon
           DIAS: ${{ github.event.inputs.dias }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils texlive-latex-base texlive-latex-recommended cm-super-minimal
-          API=https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended cm-super-minimal
           if [ -z "$DIAS" ]; then
             DIAS="$(date +%F)"
             if (( 10#$(date +%H) < 9 )); then DIAS="$(date -d yesterday +%F) $DIAS"; fi
           fi
           for D in $DIAS; do
             [[ "$D" =~ ^2026-12-(1[0-9]|2[0-3])$ ]] || continue
-            curl -fsS --retry 2 --max-time 120 "$API/relatorio.pdf?dia=$D&t=$(date +%s)" -o /tmp/palmela-original.pdf
-            node relatorios/pdf_afluencia.mjs "$D" /tmp/palmela-original.pdf "relatorios/pdf/relatorio_$D.pdf"
+            node relatorios/pdf_afluencia.mjs "$D" "relatorios/pdf/relatorio_$D.pdf"
           done
       - name: Reimprimir PDF diários antigos (só a pedido)
         if: ${{ github.event.inputs.reimprimir == 'sim' }}
