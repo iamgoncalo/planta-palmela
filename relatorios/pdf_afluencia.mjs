@@ -10,15 +10,16 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const read = p => JSON.parse(fs.readFileSync(path.join(root,p)));
 const series = read('dados/serie_'+day+'.json');
 const card = read('cartao/'+day+'.json');
+const preview = card.parcial && card.antes_abertura && series.minutos.every(r=>Number(r[0].slice(0,2))<13);
 const time = Date.parse(day+'T'+(card.parcial ? card.ate : '12:00')+':00Z');
-const c = globalThis.PalmelaDia.calcular(series,time,card.parcial?'hoje':'completo');
+const c = globalThis.PalmelaDia.calcular(series,time,card.parcial&&!preview?'hoje':'completo');
 const rows = series.minutos.filter(r=>Number(r[0].slice(0,2))<c.corte);
 if (series.dia!==day || new Set(rows.map(r=>r[0])).size!==rows.length ||
     (!card.parcial && rows.length!==1440) || (c.visitas?.central??null)!==card.visitas_central ||
-    (c.pico?.v??null)!==card.pico || rows.some(r=>r.slice(2,9).reduce((a,b)=>a+b,0)!==r[1])) throw Error('Série ou cartão incompatível.');
+    (!preview && (c.pico?.v??null)!==card.pico) || rows.some(r=>r.slice(2,9).reduce((a,b)=>a+b,0)!==r[1])) throw Error('Série ou cartão incompatível.');
 const fmt = n=>Number(n).toLocaleString('fr-FR');
 const title = new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Lisbon'}).format(new Date(time));
-const period = card.parcial ? 'Parcial até às '+card.ate : 'Dia completo';
+const period = card.parcial ? 'Parcial até às '+(preview && rows.length?rows.at(-1)[0]:card.ate) : 'Dia completo';
 const open = c.abre.join('h–')+'h';
 const asset = '../web/assets/';
 const header = '<header class="hd"><img class="brasao" src="'+asset+'brasao_palmela.png"><div class="hdt"><b>Vila de Palmela</b><span>Viva o Natal 2026 · Largo de São João · Palmela, Portugal</span></div><img class="logo" src="'+asset+'logo_planta_smart_homes.png"></header>';
