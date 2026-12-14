@@ -44,10 +44,71 @@ export function createFestivalMap(host,{onSelect}={}){
  const positions=stations.map(e=>({...e})),buttons=positions.map((e,i)=>{
   const b=document.createElement('button');b.type='button';b.className='festival-pin';b.style.setProperty('--pin',colours[i]);const tag=document.createElement('strong');tag.textContent=String(i+1).padStart(2,'0');const n=document.createElement('span');b.append(tag,n);b.setAttribute('aria-label',names[i]);b.title=names[i];b.onclick=()=>{const id='Z0'+(i+1);select(id);onSelect?.(id)};pins.append(b);return b;
  });
+ const avatar={x:-7,y:-1,cx:-7,cy:-1,facing:1,gait:0};
+ const held=new Set(),pad=document.createElement('div');pad.className='festival-pad';pad.hidden=true;pad.setAttribute('role','group');pad.setAttribute('aria-label','Movimento da personagem');
+ scene.append(pad);
+ let lastFrame=0;
+ const angle=()=>(w<h*.98?.09:.49)+rotation;
  function project(x,y,z=0){
-  const a=(w<h*.98?.09:.49)+rotation,dx=x-13,dy=y-12;
-  return [w*.5+panX+(dx*Math.cos(a)+dy*Math.sin(a))*k,h*.53+panY+((dx*Math.sin(a)-dy*Math.cos(a))*(mode==='3d'?.69:1)-z*(mode==='3d'?.86:0))*k];
+  const gta=mode==='gta',a=angle(),dx=x-(gta?avatar.cx:13),dy=y-(gta?avatar.cy:12);
+  return [w*.5+(gta?0:panX)+(dx*Math.cos(a)+dy*Math.sin(a))*k,h*(gta?.6:.53)+(gta?0:panY)+((dx*Math.sin(a)-dy*Math.cos(a))*(gta?.54:mode==='3d'?.69:1)-z*(gta?.92:mode==='3d'?.86:0))*k];
  }
+ const walkKeys={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'};
+ function insideSquare(x,y){
+  let inside=false;
+  for(let i=0,j=square.length-1;i<square.length;j=i++){
+   const [ax,ay]=square[i],[bx,by]=square[j];
+   if((ay>y)!==(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+  }
+  return inside;
+ }
+ function walkable(x,y){return insideSquare(x,y)&&!publicTrees.some(([tx,ty])=>Math.hypot(tx-x,ty-y)<.54)&&!structures.some(e=>{
+  if(/TUNEL|PORTICO|BOSQUE|BALOICO/.test(e.id))return false;
+  const a=-e.angle*Math.PI/180,dx=x-e.x,dy=y-e.y;
+  return Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<e.w*.5+.17 && Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<e.d*.5+.17;
+ })}
+ function motion(t){
+  const dt=Math.min(.05,Math.max(0,(t-(lastFrame||t))/1000));lastFrame=t;
+  const dirX=Number(held.has('right'))-Number(held.has('left')),dirY=Number(held.has('down'))-Number(held.has('up'));
+  if(dirX||dirY){
+   const a=angle(),length=Math.hypot(dirX,dirY),speed=held.has('run')?8:4.7;
+   const dx=(dirX*Math.cos(a)+dirY*Math.sin(a))/length,dy=(dirX*Math.sin(a)-dirY*Math.cos(a))/length;
+   avatar.facing=Math.atan2(dy,dx);
+   const ox=avatar.x,oy=avatar.y;
+   if(walkable(ox+dx*dt*speed,oy))avatar.x+=dx*dt*speed;
+   if(walkable(avatar.x,oy+dy*dt*speed))avatar.y+=dy*dt*speed;
+   avatar.gait+=Math.hypot(avatar.x-ox,avatar.y-oy)*4.5;
+  }
+  const f=1-Math.exp(-dt*12);avatar.cx+=(avatar.x-avatar.cx)*f;avatar.cy+=(avatar.y-avatar.cy)*f;
+  return held.size>0||Math.hypot(avatar.x-avatar.cx,avatar.y-avatar.cy)>.008;
+ }
+ function drawAvatar(){
+  const {x,y,facing}=avatar;
+  const side=[-Math.sin(facing),Math.cos(facing)],fwd=[Math.cos(facing),Math.sin(facing)];
+  const pt=(right,front,z)=>[x+side[0]*right+fwd[0]*front,y+side[1]*right+fwd[1]*front,z];
+  const stride=held.size?Math.sin(avatar.gait)*.22:0;
+  poly(ring(x,y,.42,16,.015),'#43695848');
+  for(const sign of [-1,1]){
+   line([pt(sign*.12,0,.78),pt(sign*.13,sign*stride,.13)],'#465e79',Math.max(2,k*.21));
+   line([pt(sign*.13,sign*stride,.12),pt(sign*.13,sign*stride+.12,.09)],'#efd9a5',Math.max(2,k*.20));
+  }
+  const torso=ring(x,y,.27,8,.74),shoulders=ring(x,y,.32,8,1.35);
+  faces(torso,shoulders,['#508a75','#649d7a','#4e8a75','#387d70']);poly(shoulders,'#84aa84');
+  for(const sign of [-1,1])line([pt(sign*.26,.01,1.29),pt(sign*.32,-sign*stride,.89)],'#719e81',Math.max(2,k*.17));
+  const head=pt(0,0,1.58),chin=ring(head[0],head[1],.21,10,1.38),brim=ring(head[0],head[1],.25,10,1.73);
+  faces(chin,brim,['#dca989','#e2b793','#e7c39e']);poly(brim,'#bc794c');
+  const hat=ring(x,y,.245,10,1.75),top=ring(x,y,.19,10,1.88);
+  faces(hat,top,['#dd874e','#dc9454','#e4a462']);poly(top,'#e6a363');line([pt(-.14,.21,1.75),pt(0,.35,1.73),pt(.14,.21,1.75)],'#d48c52',Math.max(1,k*.06));
+  const bag=pt(0,-.27,.91),lo=rect(bag[0],bag[1],.32,.26,.85),hi=rect(bag[0],bag[1],.32,.26,1.23);faces(lo,hi,['#bd8e56','#cca373']);poly(hi,'#dfba7d');
+ }
+ for(const [dir,label,arrow] of [['up','Avançar','↑'],['left','Andar para a esquerda','←'],['down','Recuar','↓'],['right','Andar para a direita','→']]){
+  const button=document.createElement('button');button.type='button';button.className='walk-'+dir;button.textContent=arrow;button.setAttribute('aria-label',label);pad.append(button);
+  button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);held.add(dir);schedule()};
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,()=>{held.delete(dir);schedule()});
+  button.onclick=e=>{if(e.detail===0){held.add(dir);schedule();setTimeout(()=>{held.delete(dir);schedule()},180)}};
+ }
+ function stopWalking(){held.clear();lastFrame=0}
+ window.addEventListener('blur',stopWalking);scene.addEventListener('focusout',e=>{if(!scene.contains(e.relatedTarget))stopWalking()});
  function path(points){ctx.beginPath();points.forEach(([x,y,z],i)=>{const [u,v]=project(x,y,z);if(i)ctx.lineTo(u,v);else ctx.moveTo(u,v)})}
  function poly(points,color,edge){path(points);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.65;ctx.stroke()}}
  function line(points,color,width=1){path(points);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()}
@@ -126,12 +187,14 @@ export function createFestivalMap(host,{onSelect}={}){
    }
   if(striped)for(let i=0;i<5;i+=2){const a=x-dx*.55+i*dx*.22,b=a+dx*.22;poly([[a,y,dz],[b,y,dz],[b,y-dy*.61,dz*.67],[a,y-dy*.61,dz*.67]],'#f6e8cd')}
  }
- function render(){
+ function render(t){
   frame=0;w=scene.clientWidth;h=scene.clientHeight;if(!w||!h)return;
+  const moving=mode==='gta'&&motion(t);
   const dpr=Math.min(window.devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#edf2e8';ctx.fillRect(0,0,w,h);
   const narrow=w<h*.98;k=Math.max(.4,Math.min((w-54)/(narrow?148:170),(h-74)/(mode==='3d'?(narrow?110:77):(narrow?148:96))))*zoom;
+  if(mode==='gta')k=clamp(Math.min(w,h)*.049,13,35)*zoom;
   for(let i=-240;i<=260;i+=10){line([[i,-260],[i,260]],'#dce5d84d',.8);line([[-260,i],[260,i]],'#dce5d84d',.8)}
   poly(road,'#f9faf3','#d3dbcd');poly(square,'#efe5cf','#c5c6ae');
   for(const points of buildings){
@@ -159,7 +222,11 @@ export function createFestivalMap(host,{onSelect}={}){
     drawables.push({x,y,f:()=>tree(x,y,r,ht)});
   }
   for(const e of structures){const b=rect(e.x+e.h*.3,e.y-e.h*.27,e.w+.7,e.d+.7);poly(b,'#71684622')}
-  drawables.sort((a,b)=>project(a.x,a.y)[1]-project(b.x,b.y)[1]).forEach(d=>d.f());
+  if(mode==='gta')drawables.push({x:avatar.x,y:avatar.y,f:drawAvatar});
+  drawables.sort((a,b)=>project(a.x,a.y)[1]-project(b.x,b.y)[1]).forEach(d=>{const [sx,sy]=project(d.x,d.y),margin=k*17;if(sx<=-margin||sx>=w+margin||sy<=-margin||sy>=h+margin)return;
+    const [ax,ay]=project(avatar.x,avatar.y);
+    const inFront=mode==='gta'&&d.f!==drawAvatar&&sy>ay&&sy-ay<k*7&&Math.abs(sx-ax)<k*3.1;
+    if(inFront)ctx.globalAlpha=.38;d.f();ctx.globalAlpha=1});
   const placed=[];
   positions.forEach((p,i)=>{
     const [u,v]=project(p.x,p.y),b=buttons[i];
@@ -169,17 +236,30 @@ export function createFestivalMap(host,{onSelect}={}){
     }
     b.style.left=u+'px';b.style.top=labelY+'px';b.style.visibility=visible?'visible':'hidden';
   });
-  scaleBar.style.width=(10*k)+'px';scaleBar.textContent='10 m';
+  scaleBar.style.width=(10*k)+'px';scaleBar.textContent='10 m';if(moving)schedule();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(render)}
  function select(id){selected=id;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(selected==='Z0'+(i+1))))}
  function adjust(factor){zoom=clamp(zoom*factor,.65,5);schedule()}
- const pointers=new Map();let distance=0;
+ const pointers=new Map();let distance=0,twist=0;
  scene.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;scene.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);distance=0});
- scene.addEventListener('pointermove',e=>{const prev=pointers.get(e.pointerId);if(!prev)return;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const [a,b]=[...pointers.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(distance&&d)adjust(d/distance);distance=d}else if(e.shiftKey && mode==='3d'){rotation+=(e.clientX-prev[0])*.009;schedule()}else{panX+=e.clientX-prev[0];panY+=e.clientY-prev[1];schedule()}});
+ scene.addEventListener('pointermove',e=>{const prev=pointers.get(e.pointerId);if(!prev)return;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const [a,b]=[...pointers.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const bearing=Math.atan2(b[1]-a[1],b[0]-a[0]);if(distance&&d){rotation+=bearing-twist;adjust(d/distance)}distance=d;twist=bearing}else if(mode==='gta' || e.shiftKey){rotation+=(e.clientX-prev[0])*.009;schedule()}else{panX+=e.clientX-prev[0];panY+=e.clientY-prev[1];schedule()}});
  for(const name of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(name,e=>{pointers.delete(e.pointerId);distance=0});
  scene.addEventListener('wheel',e=>{e.preventDefault();adjust(Math.exp(-clamp(e.deltaY,-150,150)*.002))},{passive:false});
- scene.addEventListener('keydown',e=>{if(e.target!==scene)return;if(mode==='3d'&&['[',']'].includes(e.key)){rotation+=e.key==='['?-.18:.18;schedule();return}const d={ArrowLeft:[35,0],ArrowRight:[-35,0],ArrowUp:[0,35],ArrowDown:[0,-35]}[e.key];if(d){e.preventDefault();panX+=d[0];panY+=d[1];schedule()}});
+ scene.addEventListener('keydown',e=>{
+  if(e.target!==scene && !pad.contains(e.target))return;
+  const key=e.key.toLowerCase(),dir=walkKeys[key];
+  if(mode==='gta' && (dir||key==='shift')){e.preventDefault();held.add(dir||'run');schedule();return}
+  if(['[',']','q','e'].includes(key)){rotation+=['[','q'].includes(key)?-.15:.15;schedule();return}
+  const d={ArrowLeft:[35,0],ArrowRight:[-35,0],ArrowUp:[0,35],ArrowDown:[0,-35]}[e.key];if(d){e.preventDefault();panX+=d[0];panY+=d[1];schedule()}
+ });
+ function keyUp(e){const key=e.key.toLowerCase();held.delete(walkKeys[key]||key==='shift'&&'run');if(mode==='gta')schedule()}
+ window.addEventListener('keyup',keyUp);
+ function setMode(value){
+  const next=['2d','3d','gta'].includes(value)?value:'3d';if(next!==mode){zoom=1;stopWalking()}mode=next;pad.hidden=mode!=='gta';scaleBar.hidden=mode==='gta';scene.dataset.mode=mode;
+  if(mode==='gta'){scene.focus({preventScroll:true});scene.setAttribute('aria-label','Explorar o Largo. Setas ou WASD para andar, Q e E para rodar.')}else scene.setAttribute('aria-label','Mapa do Largo de São João. Setas para deslocar; Q e E para rodar.');
+  schedule();
+ }
  const observer=new ResizeObserver(schedule);observer.observe(scene);select(null);schedule();
- return {setSnapshot(live,counts={}){let changed=false;positions.forEach((p,i)=>{const id='Z0'+(i+1),s=live?.sensors?.find(s=>s.sensor_id==='PAL26-0'+(i+1));if(Number.isFinite(s?.lat)&&Number.isFinite(s?.lon)){const x=(s.lon+8.902782)*87012,y=(s.lat-38.571191)*111010;if(x!==p.x||y!==p.y){p.x=x;p.y=y;changed=true}}const n=counts?.[id];const value=Number.isFinite(n)?String(n):'';if(buttons[i].lastChild.textContent!==value){buttons[i].lastChild.textContent=value;changed=true}buttons[i].setAttribute('aria-label',names[i]+(Number.isFinite(n)?', '+n+(n===1?' pessoa':' pessoas'):''))});if(changed)schedule()},setMode(m){mode=m==='2d'?'2d':'3d';schedule()},zoom(delta){adjust(delta>0?1.25:.8)},reset(){panX=panY=rotation=0;zoom=1;schedule()},select,destroy(){observer.disconnect();cancelAnimationFrame(frame);scene.remove()}};
+ return {setSnapshot(live,counts={}){let changed=false;positions.forEach((p,i)=>{const id='Z0'+(i+1),s=live?.sensors?.find(s=>s.sensor_id==='PAL26-0'+(i+1));if(Number.isFinite(s?.lat)&&Number.isFinite(s?.lon)){const x=(s.lon+8.902782)*87012,y=(s.lat-38.571191)*111010;if(x!==p.x||y!==p.y){p.x=x;p.y=y;changed=true}}const n=counts?.[id];const value=Number.isFinite(n)?String(n):'';if(buttons[i].lastChild.textContent!==value){buttons[i].lastChild.textContent=value;changed=true}buttons[i].setAttribute('aria-label',names[i]+(Number.isFinite(n)?', '+n+(n===1?' pessoa':' pessoas'):''))});if(changed)schedule()},setMode,rotate(degrees){if(Number.isFinite(degrees)){rotation+=degrees*Math.PI/180;schedule()}},zoom(delta){adjust(delta>0?1.25:.8)},reset(){panX=panY=rotation=0;zoom=1;if(mode==='gta')Object.assign(avatar,{x:-7,y:-1,cx:-7,cy:-1});schedule()},select,destroy(){window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',stopWalking);observer.disconnect();cancelAnimationFrame(frame);scene.remove()}};
 }
