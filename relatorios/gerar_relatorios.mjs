@@ -25,7 +25,10 @@ async function serie(dia) {
   }
   throw new Error('sem serie para ' + dia);
 }
-function pagina(S, C) {
+function pdfDia(dia, hoje) {
+  return hoje ? 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=' + dia : 'https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_' + dia + '.pdf';
+}
+function pagina(S, C, hoje) {
   const fx = C.faixas, mx = Math.max(1, ...fx.map(f => f.visitas || 0));
   const ch = fx.map(f => '<div><em>' + (f.visitas ? f.visitas : '') + '</em><i style="height:' + Math.max(1, Math.round((f.visitas || 0) / mx * 100)) + '%"></i></div>').join('');
   const lb = fx.map(f => '<span>' + String(f.a).padStart(2, '0') + '<br>' + String(f.b % 24).padStart(2, '0') + '</span>').join('');
@@ -40,7 +43,7 @@ function pagina(S, C) {
     + '<section class="pn p1"><p class="cap">Visitas estimadas por faixa horária (valor central)</p><div class="ch" id="ch">' + ch + '</div><div class="lb">' + lb + '</div><div class="sm" id="sm"></div></section>'
     + '<section class="pn p2"><p class="cap">Afluência por zona e por hora (pessoas em média, hora de Lisboa)</p><div class="hz" id="hz"></div></section>'
     + '<section class="pn p3"><p class="cap" id="zc">Ocupação média por zona (pessoas)</p><div id="zl"></div></section>'
-    + '<div class="ft"><a class="pr" href="../index.html">Todos os relatórios</a><a class="sc" href="../../">Plataforma</a></div><p class="nt">Contagens agregadas; nenhum identificador de dispositivo é guardado ou mostrado. Atualizado de hora a hora.</p>'
+    + '<div class="ft"><a class="pr" href="' + esc(pdfDia(S.dia, hoje)) + '">PDF diário</a><a class="sc" href="../index.html">Todos os relatórios</a><a class="sc" href="../../">Plataforma</a></div><p class="nt">Contagens agregadas; nenhum identificador de dispositivo é guardado ou mostrado. Atualizado de hora a hora.</p>'
     + '</main><script id="dados" type="application/json">' + dados + '<\/script><script src="calc_dia.js"><\/script><script>' + JSPAG + '<\/script></body></html>';
 }
 const CSS = fs.readFileSync(RAIZ + '/m/dia.css', 'utf8');
@@ -51,12 +54,12 @@ for (const dia of dias) {
   const hoje = dia === L.dia;
   const C = PD.calcular(S, agora, hoje ? 'hoje' : 'completo');
   fs.writeFileSync(RAIZ + '/dados/serie_' + dia + '.json', JSON.stringify(S));
-  fs.writeFileSync(RAIZ + '/m/' + dia + '.html', pagina(S, C));
+  fs.writeFileSync(RAIZ + '/m/' + dia + '.html', pagina(S, C, hoje));
   const zTop = C.zonas.slice().sort((a, b) => b.media - a.media)[0], zSoma = C.zonas.reduce((a, z) => a + z.media, 0);
   const resumo = (hoje ? 'Hoje até às ' + C.ate_hora + ': ' : '') + (C.visitas ? 'entre ' + C.visitas.min + ' e ' + C.visitas.max + ' visitas estimadas' : 'recinto ainda fechado') + (C.pico ? ', com pico de ' + C.pico.v + ' pessoas às ' + C.pico.hora.replace(':', 'h') : '') + '.' + (zTop && zSoma > 0 ? ' Zona mais procurada: ' + zTop.nome + ' (' + Math.round(zTop.media / zSoma * 100) + ' % da ocupação).' : '');
   // t679u: cartão sempre escrito para hoje (até à última hora completa); o botão abre o PDF gerado no pedido (sem HTML). «antes da abertura» só antes das 13h00 (hora de Lisboa)
   const hLx = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', hour12: false }).format(agora));
-  if (C.visitas || hoje) fs.writeFileSync(RAIZ + '/cartao/' + dia + '.json', JSON.stringify({ dia, titulo: 'Viva o Natal 2026 · ' + titulo(dia), parcial: hoje, ate: hoje ? C.ate_hora : '24:00', antes_abertura: hoje && hLx < 13, visitas_central: C.visitas ? C.visitas.central : null, min: C.visitas ? C.visitas.min : null, max: C.visitas ? C.visitas.max : null, pico: C.pico ? C.pico.v : null, hora_pico: C.pico ? C.pico.hora : null, resumo, url_pdf: 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=' + dia, url_vista: null }, null, 1));
+  if (C.visitas || hoje) fs.writeFileSync(RAIZ + '/cartao/' + dia + '.json', JSON.stringify({ dia, titulo: 'Viva o Natal 2026 · ' + titulo(dia), parcial: hoje, ate: hoje ? C.ate_hora : '24:00', antes_abertura: hoje && hLx < 13, visitas_central: C.visitas ? C.visitas.central : null, min: C.visitas ? C.visitas.min : null, max: C.visitas ? C.visitas.max : null, pico: C.pico ? C.pico.v : null, hora_pico: C.pico ? C.pico.hora : null, resumo, url_pdf: pdfDia(dia, hoje), url_vista: null }, null, 1));
   console.log(dia + ': ' + S.minutos.length + ' minutos (até ' + S.ate + '), ' + resumo);
 }
 // lista de dias com relatório novo (lida pelo índice e pela plataforma)
