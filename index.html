@@ -233,7 +233,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 <div id="v3" class="gl"><button data-p="0" class="sel">2D</button><button data-p="60">3D</button></div>
 <div id="mdl"></div><div id="toast" class="gl"></div><div id="cob" class="gl"></div>
 <form id="chat" class="gl" autocomplete="off"><input id="q" placeholder="Pergunta ao assistente… ex.: pessoas às 10h" maxlength="300"><button aria-label="Enviar">↑</button></form>
-<script src="ocupacao-visor.js?v=1"></script>
+<script src="ocupacao-visor.js?v=2"></script>
 <script src="relatorios/m/calc_dia.js"></script>
 <script>
 const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
@@ -310,7 +310,7 @@ function drawMap(){const d=LIVE;if(!d)return;const sel=selIds();
       m=markers[s.sensor_id]=new maplibregl.Marker({element:el,anchor:'bottom',draggable:true}).setLngLat([s.lon,s.lat]).addTo(map);
       m.on('dragend',()=>{const p=m.getLngLat();SEL={scope:'sensor',keys:[s.sensor_id]};DRAFT={lat:+p.lat.toFixed(7),lon:+p.lng.toFixed(7)};SUB='calib';openView('sensores');setStt('posição nova por gravar','wa')})}
     const el=m.getElement();el.classList.toggle('pi',s.estado!=='ligado');
-    const zvM=zonaPub().z['Z'+s.sensor_id.slice(-2)],nLbl=(!TOKEN()&&zvM!=null)?zvM:s.pessoas;   // c37: publico: etiqueta = numero da zona (igual ao separador Zonas); admin: estimativa do proprio sensor
+    const zvM=(!TOKEN()?visorZonas.valores['Z'+s.sensor_id.slice(-2)]:null)??zonaPub().z['Z'+s.sensor_id.slice(-2)],nLbl=(!TOKEN()&&zvM!=null)?zvM:s.pessoas;   // c37: publico: etiqueta = numero da zona (igual ao separador Zonas); admin: estimativa do proprio sensor
     el.querySelector('.bb').innerHTML=(!TOKEN()||s.estado==='ligado')?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${estTxt(s)}</small>`;   // t556u: admin mostra o número estimado junto ao estado
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
   map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
@@ -318,7 +318,7 @@ function drawMap(){const d=LIVE;if(!d)return;const sel=selIds();
 const rad=s=>(selIds().includes(s.sensor_id)&&DRAFT.radius_m)?DRAFT.radius_m:s.radius_m;
 const crowd={};
 function anim(t){if(LIVE&&map.getSource('ppl')){const pts=[],box=[],wv=[];const p3=map.getPitch()>20;
-  for(const s of LIVE.sensors){if(s.lat==null)continue;const R=rad(s),ZP=zonaPub(),zv=ZP.z['Z'+s.sensor_id.slice(-2)],n=Math.max(0,Math.round(zv!=null?zv:(s.online?s.pessoas:0))),c=crowd[s.sensor_id]||(crowd[s.sensor_id]=[]),rg=(LIVE.smart&&LIVE.smart.regime)||'',vel=/pico|espet/.test(rg)?.6:/calmo|encerr/.test(rg)?1.6:1.1;
+  for(const s of LIVE.sensors){if(s.lat==null)continue;const R=rad(s),ZP=zonaPub(),zv=(!TOKEN()?visorZonas.valores['Z'+s.sensor_id.slice(-2)]:null)??ZP.z['Z'+s.sensor_id.slice(-2)],n=Math.max(0,Math.round(zv!=null?zv:(s.online?s.pessoas:0))),c=crowd[s.sensor_id]||(crowd[s.sensor_id]=[]),rg=(LIVE.smart&&LIVE.smart.regime)||'',vel=/pico|espet/.test(rg)?.6:/calmo|encerr/.test(rg)?1.6:1.1;
     while(c.length<n)c.push({a:Math.random()*6.283,r:Math.sqrt(Math.random())*R*.9,v:(Math.random()<.5?-1:1)*(.0012+Math.random()*.0022),dr:(Math.random()-.5)*.04,ph:Math.random()*6});c.length=Math.min(c.length,n);
     for(const p of c){p.a+=p.v*vel;p.r=Math.min(R*.92,Math.max(R*.08,p.r+p.dr*vel));if(p.r>=R*.92||p.r<=R*.08)p.dr=-p.dr;const rr=p.r+Math.sin(t/900+p.ph)*.5,q=off(s.lon,s.lat,rr*Math.cos(p.a),rr*Math.sin(p.a));pts.push({type:'Feature',geometry:{type:'Point',coordinates:q}});if(p3)box.push({type:'Feature',geometry:{type:'Polygon',coordinates:[rect(q[0],q[1],.45,.3,p.a*57)]}})}
     if(s.online)for(let k=0;k<3;k++){const ph=((t/2800)+k/3)%1;wv.push({type:'Feature',properties:{o:(1-ph)*.75},geometry:{type:'LineString',coordinates:circ(s.lon,s.lat,R*ph,40)}})}}
@@ -357,6 +357,7 @@ async function tick(){
 window.addEventListener('online',tick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 const visorOcupacao = new VisorOcupacao();
+const visorZonas=new VisorZonas();
 const chaveVisor='palmela-visor-20-v1';
 try {
   const salvo=JSON.parse(sessionStorage.getItem(chaveVisor));
@@ -365,15 +366,24 @@ try {
     Number.isFinite(salvo.ultimaMudanca) && Array.isArray(salvo.historico) &&
     salvo.historico.every(p=>Number.isSafeInteger(p.valor)&&Number.isFinite(p.fim))){
     Object.assign(visorOcupacao,{valor:salvo.valor,ultimaMudanca:salvo.ultimaMudanca,historico:salvo.historico});
+    const zs=Object.entries(salvo.postos||{});
+    if(zs.length===7 && zs.every(([id,p])=>/^Z0[1-7]$/.test(id) && Number.isSafeInteger(p.valor) && p.valor>=0 && Array.isArray(p.historico) && p.historico.every(h=>Number.isSafeInteger(h.valor)&&Number.isFinite(h.fim)) && Number.isFinite(p.ultimaMudanca)) && zs.reduce((sum,[,p])=>sum+p.valor,0)===salvo.valor){
+      for(const [id,p] of zs){visorZonas.postos[id]=Object.assign(new VisorOcupacao(),p);visorZonas.valores[id]=p.valor}
+    }
   }
 }catch(e){}
 window.addEventListener('pagehide',()=>{
-  try{sessionStorage.setItem(chaveVisor,JSON.stringify({...visorOcupacao,instante:Date.now()}))}catch(e){}
+  try{sessionStorage.setItem(chaveVisor,JSON.stringify({...visorOcupacao,postos:visorZonas.postos,instante:Date.now()}))}catch(e){}
 });
 let ultimaRespostaLive = -Infinity;
 function atualizarVisor(){
   if(!LIVE || document.hidden || performance.now()-ultimaRespostaLive>10000)return;
-  const n=visorOcupacao.atualizar(LIVE.people_total_est,performance.timeOrigin+performance.now());
+  const agora=performance.timeOrigin+performance.now();
+  const pub=!TOKEN();
+  if(!pub && Object.keys(visorZonas.postos).length){visorZonas.postos={};visorZonas.valores={}}
+  const mudou=pub && visorZonas.atualizar(LIVE.zonas,LIVE.people_total_est,visorOcupacao,agora);
+  const n=pub && Object.keys(visorZonas.postos).length ? visorOcupacao.valor : visorOcupacao.atualizar(LIVE.people_total_est,agora);
+  if(mudou){drawMap();drawZonasPub()}
   const tot=$('#tot'),texto=n==null?'–':String(n);
   if(tot.textContent!==texto)tot.textContent=texto;
   const lab=$('#big span');
@@ -1037,7 +1047,7 @@ async function viewRelPubEst(){const pn=$('#pn');
   atualizarPeriodo();
 }
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Pessoas estimadas por zona · atualiza ao vivo')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
-function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).slice(),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(LIVE.people_total_est),fx=faixaN();
+function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).map(z=>({...z,pessoas:visorZonas.valores[z.id]??z.pessoas})),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(visorOcupacao.valor??LIVE.people_total_est),fx=n===LIVE.people_total_est?faixaN():'ocupação suavizada';
   b.innerHTML=zs.map(z=>'<div class="zpr"><div class="zpt"><b>'+esc(zNm(z))+'</b><span class="tn">'+ni(z.pessoas)+'</span></div><i style="width:'+Math.max(3,Math.round((z.pessoas||0)/mx*100))+'%"></i></div>').join('')+'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)">Total'+(fx?' · '+esc(fx):'')+'</span><b class="tn" style="font-size:20px">'+n+'</b></div><div class="nota">Valores estimados por zona, em números inteiros.</div>'}
 
 // ---------- t601u: cartões de relatório no chat (público: JSON estático do site; admin: rota protegida com o token) ----------
