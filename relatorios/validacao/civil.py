@@ -31,6 +31,20 @@ def civil_summary(data, mask_hex, summarize, minute, field=None):
     return result
 
 
+def equivalents(exposure, minutes):
+    # All-role exposure converted using the legacy mean stay and re-entry factor.
+    def rounded(dwell):
+        denominator = dwell * 115
+        return (2*exposure*100 + denominator) // (2*denominator)
+    return dict(central=rounded(45) if minutes else None, min=rounded(60) if minutes else None,
+                max=rounded(30) if minutes else None, personMinutes=exposure, minutes=minutes)
+
+
+def sum_equivalents(items):
+    items = list(items)
+    return equivalents(sum(x['personMinutes'] for x in items), sum(x['minutes'] for x in items))
+
+
 def event_summary(days):
     total = 0
     known = 0

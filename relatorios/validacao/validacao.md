@@ -81,3 +81,20 @@ Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatório
 D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.
 Receções às 13:04 de 14/12: na base Planta, duas do PAL26-03 e três do PAL26-04; o arquivo all-sensors contém adicionalmente 38 do PAL26-06. Os outros postos podem contribuir por histórico ou reconstrução. Compare o detalhe de ts/receção em [cobertura SQL](fontes/cobertura_recepcao.json).
 Testes executados: ordenação e unicidade, horário de Lisboa e carimbo de corte, valores inteiros não negativos, soma das zonas em cada minuto, cobertura da janela de abertura, reconciliação horária, coerência dos fluxos condicionais e reprodução exata do caso histórico.
+
+## Equivalentes de permanência e valores publicados
+Os equivalentes convertem exposição modelada de todas as pessoas em permanências de 45 minutos e aplicam o fator histórico de 1,15. As hipóteses de 60 e 30 minutos definem o intervalo de sensibilidade. Os totais correntes são calculados a partir da exposição agregada antes do arredondamento. Uma janela sem minutos não produz estimativa. O arquivo soma os inteiros que constavam de cada relatório original, com as respetivas definições e cortes.
+| Dia | Arquivo (intervalo) | Corte do arquivo | Equivalentes dia civil (intervalo) | Equivalentes abertura (intervalo) |
+|---|---|---|---|---|
+| 2026-12-05 | 220 (180–290) | Hora sem registo | 1875 (1406–2812) | 1341 (1006–2012) |
+| 2026-12-06 | 760 (640–970) | Hora sem registo | 1840 (1380–2760) | 1309 (982–1963) |
+| 2026-12-07 | 280 (230–350) | Hora sem registo | 779 (584–1169) | 450 (337–675) |
+| 2026-12-08 | 1140 (940–1420) | Hora sem registo | 1850 (1388–2776) | 1319 (990–1979) |
+| 2026-12-09 | 400 (320–500) | Hora sem registo | 721 (541–1081) | 407 (305–610) |
+| 2026-12-10 | 593 (445–890) | 24:00 | 978 (733–1466) | 593 (445–890) |
+| 2026-12-11 | 1037 (777–1555) | 24:00 | 1538 (1153–2307) | 1037 (777–1555) |
+| 2026-12-12 | 1836 (1377–2753) | 24:00 | 2234 (1675–3351) | 1836 (1377–2753) |
+| 2026-12-13 | 1964 (1473–2946) | 24:00 | 2301 (1726–3452) | 1964 (1473–2946) |
+| 2026-12-14 | 90 (67–135) | 14:06 | 721 (541–1082) | 561 (421–842) |
+| 2026-12-15 | 0 (0–0) | 10:51 | 433 (325–650) | 362 (272–543) |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 15270 (11453–22905) | 11180 (8385–16770) |

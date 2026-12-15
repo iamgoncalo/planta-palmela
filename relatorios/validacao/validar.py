@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from evidencia import apply_evidence
-from civil import civil_summary, event_summary
+from civil import civil_summary, event_summary, equivalents, sum_equivalents
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = ROOT / 'fontes'
@@ -158,6 +158,13 @@ def build_day(day,asof,legacy,receptions):
     if field_data and field_data.get('date') != ds:
         raise ValueError('Censo civil de outra data')
     result['civil'] = civil_summary(data,mask_hex,summarize,minute,field_data)
+    result['civil']['stayEquivalents']=equivalents(sum(r[1] for r in data),len(data))
+    result['openingStayEquivalents']=equivalents(sum(r[1] for r in rows),len(rows))
+    oldcut=result['legacy']['cutoff']
+    # Preserve missing cutoffs for the reconstructed reports of 5–9 December.
+    if oldcut:
+        archived_rows=[r for r in rows if r[0]<=oldcut]
+        result['openingAtArchivedCutoff']=equivalents(sum(r[1] for r in archived_rows),len(archived_rows))
     for population in (result['occupancy'],result['civil']['occupancy']):
         if population['mean'] is not None and population['mean'] > population['peak']:
             raise ValueError('Média superior ao pico')
@@ -235,6 +242,23 @@ def main():
         if d['visitors']['dwellMinutes'] is not None:
             d['indicators']['dwell']={'kind':'média amostral','confidence':'Distribuição de visitas completas na evidência de campo.'}
     results=dict(method=VERSION,reviewDate=str(asof),days=days,event=event_summary(days))
+    event=results['event']
+    event['civilStayEquivalents']=sum_equivalents(d['civil']['stayEquivalents'] for d in days)
+    event['openingStayEquivalents']=sum_equivalents(d['openingStayEquivalents'] for d in days)
+    archived=[d for d in days if d['legacy']['visits'] is not None]
+    historical={k:sum(d['legacy'][k] for d in archived) if archived and all(d['legacy'][k] is not None for d in archived) else None for k in ('visits','min','max')}
+    event['archivedTotals']={**historical,'days':len(archived),'cutoffs':{d['date']:d['legacy']['cutoff'] for d in archived}}
+    matched=[d for d in archived if 'openingAtArchivedCutoff' in d and d['openingAtArchivedCutoff']['minutes']]
+    event['matchedOpening']={'dates':[d['date'] for d in matched], 'archived':sum(d['legacy']['visits'] for d in matched), 'equivalents':sum_equivalents(d['openingAtArchivedCutoff'] for d in matched)}
+    audit += ['', '## Equivalentes de permanência e valores publicados',
+              'Os equivalentes convertem exposição modelada de todas as pessoas em permanências de 45 minutos e aplicam o fator histórico de 1,15. As hipóteses de 60 e 30 minutos definem o intervalo de sensibilidade. Os totais correntes são calculados a partir da exposição agregada antes do arredondamento. Uma janela sem minutos não produz estimativa. O arquivo soma os inteiros que constavam de cada relatório original, com as respetivas definições e cortes.',
+              '| Dia | Arquivo (intervalo) | Corte do arquivo | Equivalentes dia civil (intervalo) | Equivalentes abertura (intervalo) |','|---|---|---|---|---|']
+    def format_range(item, key='central'):
+        return 'Sem valor' if item.get(key) is None else f"{item[key]} ({item['min']}–{item['max']})"
+    for d in days:
+        a=d['legacy']
+        audit.append(f"| {d['date']} | {format_range(a,'visits')} | {a['cutoff'] or 'Hora sem registo'} | {format_range(d['civil']['stayEquivalents'])} | {format_range(d['openingStayEquivalents'])} |")
+    audit.append(f"| Total dos períodos disponíveis | {format_range(historical,'visits')} | Cortes individuais | {format_range(event['civilStayEquivalents'])} | {format_range(event['openingStayEquivalents'])} |")
     for d in days:d['revision'] += '-'+digest(d)[:12]
     (ROOT/'validacao.md').write_text('\n\n'.join(audit[:audit.index('## Auditoria diária')])+ '\n\n'+'\n'.join(audit[audit.index('## Auditoria diária'):])+'\n')
     (ROOT/'indicadores.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')

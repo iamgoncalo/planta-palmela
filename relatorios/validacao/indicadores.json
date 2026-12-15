@@ -287,7 +287,7 @@
         "peakTime": "17:15",
         "cutoff": null
       },
-      "revision": "palmela-espacial-3.0-22d5171bdc1c",
+      "revision": "palmela-espacial-3.0-f7c004e8681d",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -381,7 +381,21 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 1875,
+          "min": 1406,
+          "max": 2812,
+          "personMinutes": 97020,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 1341,
+        "min": 1006,
+        "max": 2012,
+        "personMinutes": 69420,
+        "minutes": 540
       },
       "indicators": {
         "occupancy": {
@@ -696,7 +710,7 @@
         "peakTime": "16:55",
         "cutoff": null
       },
-      "revision": "palmela-espacial-3.0-2897d1bc6327",
+      "revision": "palmela-espacial-3.0-6b45a7740d49",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -790,7 +804,21 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 1840,
+          "min": 1380,
+          "max": 2760,
+          "personMinutes": 95220,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 1309,
+        "min": 982,
+        "max": 1963,
+        "personMinutes": 67740,
+        "minutes": 540
       },
       "indicators": {
         "occupancy": {
@@ -1074,7 +1102,7 @@
         "peakTime": "15:45",
         "cutoff": null
       },
-      "revision": "palmela-espacial-3.0-8e7ea32fe541",
+      "revision": "palmela-espacial-3.0-21553df4e8ab",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1154,7 +1182,21 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 779,
+          "min": 584,
+          "max": 1169,
+          "personMinutes": 40320,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 450,
+        "min": 337,
+        "max": 675,
+        "personMinutes": 23280,
+        "minutes": 360
       },
       "indicators": {
         "occupancy": {
@@ -1469,7 +1511,7 @@
         "peakTime": "16:30",
         "cutoff": null
       },
-      "revision": "palmela-espacial-3.0-be79ac21fece",
+      "revision": "palmela-espacial-3.0-a51546ce0d9e",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1563,7 +1605,21 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 1850,
+          "min": 1388,
+          "max": 2776,
+          "personMinutes": 95760,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 1319,
+        "min": 990,
+        "max": 1979,
+        "personMinutes": 68280,
+        "minutes": 540
       },
       "indicators": {
         "occupancy": {
@@ -1856,7 +1912,7 @@
         "peakTime": "17:50",
         "cutoff": null
       },
-      "revision": "palmela-espacial-3.0-087375cc90d6",
+      "revision": "palmela-espacial-3.0-757f9ef6bb7a",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -2321,7 +2377,21 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 721,
+          "min": 541,
+          "max": 1081,
+          "personMinutes": 37300,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 407,
+        "min": 305,
+        "max": 610,
+        "personMinutes": 21060,
+        "minutes": 360
       },
       "indicators": {
         "occupancy": {
@@ -2611,7 +2681,7 @@
         "peakTime": "12:56",
         "cutoff": "24:00"
       },
-      "revision": "palmela-espacial-3.0-28b3e1ebcc69",
+      "revision": "palmela-espacial-3.0-43639200c2f3",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -4426,7 +4496,28 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 978,
+          "min": 733,
+          "max": 1466,
+          "personMinutes": 50592,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 593,
+        "min": 445,
+        "max": 890,
+        "personMinutes": 30708,
+        "minutes": 360
+      },
+      "openingAtArchivedCutoff": {
+        "central": 593,
+        "min": 445,
+        "max": 890,
+        "personMinutes": 30708,
+        "minutes": 360
       },
       "indicators": {
         "occupancy": {
@@ -4714,7 +4805,7 @@
         "peakTime": "18:32",
         "cutoff": "24:00"
       },
-      "revision": "palmela-espacial-3.0-9a936a2885ca",
+      "revision": "palmela-espacial-3.0-fd550ac11987",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -6438,7 +6529,28 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 1538,
+          "min": 1153,
+          "max": 2307,
+          "personMinutes": 79583,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 1037,
+        "min": 777,
+        "max": 1555,
+        "personMinutes": 53647,
+        "minutes": 360
+      },
+      "openingAtArchivedCutoff": {
+        "central": 1037,
+        "min": 777,
+        "max": 1555,
+        "personMinutes": 53647,
+        "minutes": 360
       },
       "indicators": {
         "occupancy": {
@@ -6759,7 +6871,7 @@
         "peakTime": "17:07",
         "cutoff": "24:00"
       },
-      "revision": "palmela-espacial-3.0-1e0f1a48dd7a",
+      "revision": "palmela-espacial-3.0-3aca1e825e6b",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -8084,7 +8196,28 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 2234,
+          "min": 1675,
+          "max": 3351,
+          "personMinutes": 115604,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 1836,
+        "min": 1377,
+        "max": 2753,
+        "personMinutes": 94995,
+        "minutes": 540
+      },
+      "openingAtArchivedCutoff": {
+        "central": 1836,
+        "min": 1377,
+        "max": 2753,
+        "personMinutes": 94995,
+        "minutes": 540
       },
       "indicators": {
         "occupancy": {
@@ -8402,7 +8535,7 @@
         "peakTime": "17:45",
         "cutoff": "24:00"
       },
-      "revision": "palmela-espacial-3.0-0c6dbea3cf73",
+      "revision": "palmela-espacial-3.0-97b4dd4391dd",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -9874,7 +10007,28 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 2301,
+          "min": 1726,
+          "max": 3452,
+          "personMinutes": 119095,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 1964,
+        "min": 1473,
+        "max": 2946,
+        "personMinutes": 101648,
+        "minutes": 540
+      },
+      "openingAtArchivedCutoff": {
+        "central": 1964,
+        "min": 1473,
+        "max": 2946,
+        "personMinutes": 101648,
+        "minutes": 540
       },
       "indicators": {
         "occupancy": {
@@ -10164,7 +10318,7 @@
         "peakTime": "13:04",
         "cutoff": "14:06"
       },
-      "revision": "palmela-espacial-3.0-2e4c9398d8a3",
+      "revision": "palmela-espacial-3.0-10e35e1d06e7",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -11020,7 +11174,28 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 721,
+          "min": 541,
+          "max": 1082,
+          "personMinutes": 37322,
+          "minutes": 1440
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 561,
+        "min": 421,
+        "max": 842,
+        "personMinutes": 29056,
+        "minutes": 360
+      },
+      "openingAtArchivedCutoff": {
+        "central": 90,
+        "min": 67,
+        "max": 135,
+        "personMinutes": 4651,
+        "minutes": 67
       },
       "indicators": {
         "occupancy": {
@@ -11284,7 +11459,7 @@
         "peakTime": "10:31",
         "cutoff": "10:51"
       },
-      "revision": "palmela-espacial-3.0-88f78723e038",
+      "revision": "palmela-espacial-3.0-f4d10e817d05",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -11326,7 +11501,28 @@
         "workers": null,
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
+        "stayEquivalents": {
+          "central": 433,
+          "min": 325,
+          "max": 650,
+          "personMinutes": 22418,
+          "minutes": 962
+        },
         "eventVisitsToCutoff": null
+      },
+      "openingStayEquivalents": {
+        "central": 362,
+        "min": 272,
+        "max": 543,
+        "personMinutes": 18740,
+        "minutes": 182
+      },
+      "openingAtArchivedCutoff": {
+        "central": null,
+        "min": null,
+        "max": null,
+        "personMinutes": 0,
+        "minutes": 0
       },
       "indicators": {
         "occupancy": {
@@ -11364,6 +11560,56 @@
     "visits": null,
     "unique": null,
     "daysWithVisits": 0,
-    "totalDays": 11
+    "totalDays": 11,
+    "civilStayEquivalents": {
+      "central": 15270,
+      "min": 11453,
+      "max": 22905,
+      "personMinutes": 790234,
+      "minutes": 15362
+    },
+    "openingStayEquivalents": {
+      "central": 11180,
+      "min": 8385,
+      "max": 16770,
+      "personMinutes": 578574,
+      "minutes": 4682
+    },
+    "archivedTotals": {
+      "visits": 8320,
+      "min": 6449,
+      "max": 11809,
+      "days": 11,
+      "cutoffs": {
+        "2026-12-05": null,
+        "2026-12-06": null,
+        "2026-12-07": null,
+        "2026-12-08": null,
+        "2026-12-09": null,
+        "2026-12-10": "24:00",
+        "2026-12-11": "24:00",
+        "2026-12-12": "24:00",
+        "2026-12-13": "24:00",
+        "2026-12-14": "14:06",
+        "2026-12-15": "10:51"
+      }
+    },
+    "matchedOpening": {
+      "dates": [
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14"
+      ],
+      "archived": 5520,
+      "equivalents": {
+        "central": 5520,
+        "min": 4140,
+        "max": 8280,
+        "personMinutes": 285649,
+        "minutes": 1867
+      }
+    }
   }
 }
