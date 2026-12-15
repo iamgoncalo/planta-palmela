@@ -1,0 +1,416 @@
+{
+  "2026-12-05": {
+    "bands": [
+      [
+        "10:00–12:00",
+        "61",
+        "61",
+        "10h00",
+        "2"
+      ],
+      [
+        "12:00–15:00",
+        "44",
+        "57",
+        "12h00",
+        "0"
+      ],
+      [
+        "15:00–17:00",
+        "32",
+        "86",
+        "16h54",
+        "2"
+      ],
+      [
+        "17:00–19:00",
+        "69",
+        "136",
+        "17h15",
+        "1"
+      ]
+    ],
+    "zones": [
+      [
+        "10:00–12:00",
+        "61",
+        "16",
+        "9",
+        "10",
+        "7",
+        "8",
+        "11"
+      ],
+      [
+        "12:00–15:00",
+        "44",
+        "11",
+        "6",
+        "7",
+        "6",
+        "6",
+        "8"
+      ],
+      [
+        "15:00–17:00",
+        "32",
+        "7",
+        "4",
+        "6",
+        "5",
+        "5",
+        "5"
+      ],
+      [
+        "17:00–19:00",
+        "69",
+        "17",
+        "9",
+        "12",
+        "9",
+        "10",
+        "12"
+      ]
+    ],
+    "activities": [
+      {
+        "time": "10:00",
+        "name": "Inauguração com Fanfarra Diga Doo´s (arruada desde o Mercado Municipal)"
+      },
+      {
+        "time": "11:00",
+        "name": "Mágico Zéfiro"
+      },
+      {
+        "time": "15:00",
+        "name": "Mágico Zéfiro"
+      },
+      {
+        "time": "16:00",
+        "name": "Oficina Gastronómica «Cozinha de Natal» (tenda)"
+      },
+      {
+        "time": "17:00",
+        "name": "Quarteto de Cordas SFP «Loureiros»"
+      }
+    ],
+    "map": "<div class=\"mapa mapa-s\"><img src=\"../web/assets/mapa_recinto.jpg\"><div class=\"pin\" style=\"left:10.94%;top:29.98%\"><b>01</b><em>7</em></div><div class=\"pin\" style=\"left:12.70%;top:78.80%\"><b>02</b><em>6</em></div><div class=\"pin\" style=\"left:42.98%;top:23.14%\"><b>03</b><em>7</em></div><div class=\"pin\" style=\"left:64.47%;top:61.47%\"><b>04</b><em>8</em></div><div class=\"pin\" style=\"left:83.03%;top:41.45%\"><b>05</b><em>7</em></div><div class=\"pin\" style=\"left:67.40%;top:30.95%\"><b>06</b><em>7</em></div><div class=\"pin ev\" style=\"left:39.77%;top:56.55%\"><b>07</b><em>9</em></div></div>",
+    "art": "<figure><img src=\"../web/assets/ilustracoes/web/07_coreto_alegre.jpg\"><figcaption>Ilustração · gerada por IA · 07 Coreto</figcaption></figure>"
+  },
+  "2026-12-06": {
+    "bands": [
+      [
+        "10:00–12:00",
+        "43",
+        "68",
+        "11h30",
+        "2"
+      ],
+      [
+        "12:00–15:00",
+        "54",
+        "99",
+        "14h55",
+        "1"
+      ],
+      [
+        "15:00–17:00",
+        "116",
+        "150",
+        "16h55",
+        "1"
+      ],
+      [
+        "17:00–19:00",
+        "81",
+        "135",
+        "17h00",
+        "2"
+      ]
+    ],
+    "zones": [
+      [
+        "10:00–12:00",
+        "43",
+        "11",
+        "6",
+        "7",
+        "5",
+        "6",
+        "8"
+      ],
+      [
+        "12:00–15:00",
+        "54",
+        "14",
+        "7",
+        "9",
+        "7",
+        "7",
+        "10"
+      ],
+      [
+        "15:00–17:00",
+        "116",
+        "30",
+        "17",
+        "17",
+        "14",
+        "15",
+        "23"
+      ],
+      [
+        "17:00–19:00",
+        "81",
+        "18",
+        "10",
+        "15",
+        "13",
+        "13",
+        "12"
+      ]
+    ],
+    "activities": [
+      {
+        "time": "10:30",
+        "name": "Bardoada — Grupo do Sarrafo"
+      },
+      {
+        "time": "11:00",
+        "name": "Circo Dallas"
+      },
+      {
+        "time": "14:30",
+        "name": "Caju e Bambu (música e teatro)"
+      },
+      {
+        "time": "16:00",
+        "name": "Sociedade Filarmónica Humanitária"
+      },
+      {
+        "time": "17:00",
+        "name": "Conservatório Regional de Palmela"
+      },
+      {
+        "time": "17:30",
+        "name": "Quarteto de Saxofones SFP «Loureiros»"
+      }
+    ],
+    "map": "<div class=\"mapa mapa-s\"><img src=\"../web/assets/mapa_recinto.jpg\"><div class=\"pin\" style=\"left:10.94%;top:29.98%\"><b>01</b><em>10</em></div><div class=\"pin\" style=\"left:12.70%;top:78.80%\"><b>02</b><em>7</em></div><div class=\"pin\" style=\"left:42.98%;top:23.14%\"><b>03</b><em>10</em></div><div class=\"pin\" style=\"left:64.47%;top:61.47%\"><b>04</b><em>11</em></div><div class=\"pin\" style=\"left:83.03%;top:41.45%\"><b>05</b><em>10</em></div><div class=\"pin\" style=\"left:67.40%;top:30.95%\"><b>06</b><em>10</em></div><div class=\"pin ev\" style=\"left:39.77%;top:56.55%\"><b>07</b><em>13</em></div></div>",
+    "art": "<figure><img src=\"../web/assets/ilustracoes/web/07_coreto_alegre.jpg\"><figcaption>Ilustração · gerada por IA · 07 Coreto</figcaption></figure>"
+  },
+  "2026-12-07": {
+    "bands": [
+      [
+        "12:00–15:00",
+        "22",
+        "48",
+        "13h55",
+        "0"
+      ],
+      [
+        "15:00–17:00",
+        "50",
+        "91",
+        "15h45",
+        "0"
+      ],
+      [
+        "17:00–19:00",
+        "52",
+        "82",
+        "18h05",
+        "0"
+      ]
+    ],
+    "zones": [
+      [
+        "12:00–15:00",
+        "22",
+        "5",
+        "3",
+        "4",
+        "3",
+        "3",
+        "4"
+      ],
+      [
+        "15:00–17:00",
+        "50",
+        "11",
+        "6",
+        "9",
+        "8",
+        "8",
+        "8"
+      ],
+      [
+        "17:00–19:00",
+        "52",
+        "12",
+        "6",
+        "10",
+        "8",
+        "8",
+        "8"
+      ]
+    ],
+    "activities": [],
+    "map": "<div class=\"mapa mapa-s\"><img src=\"../web/assets/mapa_recinto.jpg\"><div class=\"pin\" style=\"left:10.94%;top:29.98%\"><b>01</b><em>6</em></div><div class=\"pin\" style=\"left:12.70%;top:78.80%\"><b>02</b><em>4</em></div><div class=\"pin\" style=\"left:42.98%;top:23.14%\"><b>03</b><em>5</em></div><div class=\"pin\" style=\"left:64.47%;top:61.47%\"><b>04</b><em>8</em></div><div class=\"pin\" style=\"left:83.03%;top:41.45%\"><b>05</b><em>7</em></div><div class=\"pin\" style=\"left:67.40%;top:30.95%\"><b>06</b><em>7</em></div><div class=\"pin\" style=\"left:39.77%;top:56.55%\"><b>07</b><em>6</em></div></div>",
+    "art": "<figure><img src=\"../web/assets/ilustracoes/web/mercado_alegre.jpg\"><figcaption>Ilustração · gerada por IA · 04 Rulotes</figcaption></figure>"
+  },
+  "2026-12-08": {
+    "bands": [
+      [
+        "10:00–12:00",
+        "79",
+        "158",
+        "11h25",
+        "1"
+      ],
+      [
+        "12:00–15:00",
+        "67",
+        "149",
+        "14h50",
+        "0"
+      ],
+      [
+        "15:00–17:00",
+        "190",
+        "274",
+        "16h30",
+        "3"
+      ],
+      [
+        "17:00–19:00",
+        "106",
+        "180",
+        "17h00",
+        "0"
+      ]
+    ],
+    "zones": [
+      [
+        "10:00–12:00",
+        "79",
+        "20",
+        "11",
+        "13",
+        "9",
+        "11",
+        "15"
+      ],
+      [
+        "12:00–15:00",
+        "67",
+        "16",
+        "9",
+        "11",
+        "10",
+        "10",
+        "11"
+      ],
+      [
+        "15:00–17:00",
+        "190",
+        "49",
+        "28",
+        "30",
+        "22",
+        "24",
+        "37"
+      ],
+      [
+        "17:00–19:00",
+        "106",
+        "24",
+        "14",
+        "19",
+        "16",
+        "16",
+        "17"
+      ]
+    ],
+    "activities": [
+      {
+        "time": "10:30",
+        "name": "Fanfarra Agarrat’ÓBrass"
+      },
+      {
+        "time": "15:00",
+        "name": "Cante Novo"
+      },
+      {
+        "time": "15:30",
+        "name": "Maganas"
+      },
+      {
+        "time": "16:30",
+        "name": "Quarteto Metais Conservatório Regional"
+      }
+    ],
+    "map": "<div class=\"mapa mapa-s\"><img src=\"../web/assets/mapa_recinto.jpg\"><div class=\"pin\" style=\"left:10.94%;top:29.98%\"><b>01</b><em>15</em></div><div class=\"pin\" style=\"left:12.70%;top:78.80%\"><b>02</b><em>11</em></div><div class=\"pin\" style=\"left:42.98%;top:23.14%\"><b>03</b><em>14</em></div><div class=\"pin\" style=\"left:64.47%;top:61.47%\"><b>04</b><em>18</em></div><div class=\"pin\" style=\"left:83.03%;top:41.45%\"><b>05</b><em>14</em></div><div class=\"pin\" style=\"left:67.40%;top:30.95%\"><b>06</b><em>15</em></div><div class=\"pin ev\" style=\"left:39.77%;top:56.55%\"><b>07</b><em>19</em></div></div>",
+    "art": "<figure><img src=\"../web/assets/ilustracoes/web/07_coreto_alegre.jpg\"><figcaption>Ilustração · gerada por IA · 07 Coreto</figcaption></figure>"
+  },
+  "2026-12-09": {
+    "bands": [
+      [
+        "12:00–15:00",
+        "29",
+        "70",
+        "13h10",
+        "0"
+      ],
+      [
+        "15:00–17:00",
+        "37",
+        "66",
+        "15h20",
+        "0"
+      ],
+      [
+        "17:00–19:00",
+        "109",
+        "222",
+        "17h50",
+        "0"
+      ]
+    ],
+    "zones": [
+      [
+        "12:00–15:00",
+        "29",
+        "7",
+        "4",
+        "5",
+        "4",
+        "4",
+        "5"
+      ],
+      [
+        "15:00–17:00",
+        "37",
+        "9",
+        "5",
+        "6",
+        "6",
+        "6",
+        "5"
+      ],
+      [
+        "17:00–19:00",
+        "109",
+        "24",
+        "14",
+        "24",
+        "10",
+        "15",
+        "22"
+      ]
+    ],
+    "activities": [],
+    "map": "<div class=\"mapa mapa-s\"><img src=\"../web/assets/mapa_recinto.jpg\"><div class=\"pin\" style=\"left:10.94%;top:29.98%\"><b>01</b><em>8</em></div><div class=\"pin\" style=\"left:12.70%;top:78.80%\"><b>02</b><em>5</em></div><div class=\"pin\" style=\"left:42.98%;top:23.14%\"><b>03</b><em>7</em></div><div class=\"pin\" style=\"left:64.47%;top:61.47%\"><b>04</b><em>12</em></div><div class=\"pin\" style=\"left:83.03%;top:41.45%\"><b>05</b><em>7</em></div><div class=\"pin\" style=\"left:67.40%;top:30.95%\"><b>06</b><em>9</em></div><div class=\"pin\" style=\"left:39.77%;top:56.55%\"><b>07</b><em>11</em></div></div>",
+    "art": "<figure><img src=\"../web/assets/ilustracoes/web/mercado_alegre.jpg\"><figcaption>Ilustração · gerada por IA · 04 Rulotes</figcaption></figure>"
+  }
+}
