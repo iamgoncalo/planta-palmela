@@ -39,7 +39,9 @@ jobs:
       - name: Testar revisão de evidência independente
         run: python3 -m unittest discover -s relatorios/validacao -p "test_*.py"
       - name: Validar fontes e indicadores por dia
-        run: python3 relatorios/validacao/validar.py
+        run: |
+          python3 relatorios/validacao/validar.py
+          python3 relatorios/validacao/conferir.py
       - name: Gerar relatório municipal a partir da validação
         run: |
           command -v pdfunite >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
