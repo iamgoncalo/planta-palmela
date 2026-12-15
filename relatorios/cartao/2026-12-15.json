@@ -2,23 +2,23 @@
   "dia": "2026-12-15",
   "titulo": "Terça-feira, 15 de dezembro",
   "parcial": true,
-  "ate": "17:15",
+  "ate": "18:19",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–17:15",
+  "periodo": "00:00–18:19",
   "min": null,
   "max": null,
   "pico": 230,
   "hora_pico": "15:49",
-  "resumo": "Dia civil 00:00–17:15 · 596 equivalentes de permanência. Ocupação média de 29,75 pessoas. Pico de 230 às 15:49. A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.",
+  "resumo": "Dia civil 00:00–18:19 · 728 equivalentes de permanência. Ocupação média de 34,23 pessoas. Pico de 230 às 15:49. A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-15.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-15.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-b8cbdbff7c4e",
+  "versao": "palmela-civil-3.1-5982ee5314c3",
   "equivalentes": {
-    "central": 596,
-    "min": 447,
-    "max": 894
+    "central": 728,
+    "min": 546,
+    "max": 1092
   },
   "arquivo": {
     "visits": 0,
@@ -30,19 +30,19 @@
   },
   "destaque": {
     "visitas": null,
-    "equivalentes": 596,
+    "equivalentes": 728,
     "pico": 230,
     "horaPico": "15:49",
-    "media": 29.75,
+    "media": 34.23,
     "origem": "Série Supabase",
-    "periodo": "00:00–17:15"
+    "periodo": "00:00–18:19"
   },
   "abertura": {
-    "equivalentes": 525,
+    "equivalentes": 657,
     "pico": 230,
-    "media": 106.04,
+    "media": 106.16,
     "horaPico": "15:49",
     "periodo": "13:00–19:00",
-    "corte": "17:15"
+    "corte": "18:19"
   }
 }
