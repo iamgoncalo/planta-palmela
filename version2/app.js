@@ -1,3 +1,4 @@
+import {mountFamily} from './family.js';
 import {mountComposer} from './composer.js';
 import {createFestivalMap} from './map.js?v=explorar1';
 import {mountPanels} from './panels.js?v=explorar1';
@@ -7,6 +8,7 @@ const reportRoot=new URL('../relatorios/',document.baseURI).href;
 const names=['Mercado superior','Mercado inferior','Presépio e Pai Natal','Rulotes','Árvore de Natal','Bosque','Coreto, palco e tenda'];
 const ids=names.map((_,i)=>'Z0'+(i+1));
 const paths={
+ family:'M12 5c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1z M12 5v14',
  rotateLeft:'M4 10a8 8 0 1 1 1 8 M4 4v6h6',rotateRight:'M20 10a8 8 0 1 0-1 8 M20 4v6h-6',settings:'M4 7h6m4 0h6M4 17h9m4 0h3 M14 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',
  calendar:'M4 5h16v16H4z M8 3v5 M16 3v5 M4 11h16',
@@ -45,6 +47,8 @@ window.addEventListener('pagehide',()=>{
 const map=createFestivalMap($('#map-host'),{onSelect:chooseZone});
 const panelHost=$('#panel-host');
 const panels=mountPanels({host:panelHost,api,getLive:()=>live,openZone:chooseZone,onClose:closePanel,onNavigate:openPanel,reportRoot,logo:new URL('../planta_logo.png',document.baseURI).href});
+const family=mountFamily(panelHost,{onClose:closePanel,onZone:chooseZone,onAsk:q=>{openPanel('chat',true);panels.askQuestion(q)}});
+$('#map-host').addEventListener('festival-interact',e=>openPanel('family',false,e.detail.id));
 function chooseZone(id){
  if(!ids.includes(id))return;
  if(view!=='map')closePanel();
@@ -93,22 +97,23 @@ function navState(){
 }
 function closePanel(){
  if(view==='zones')$('#trend-store').append($('#trend'));
- panels.close?.();$('#backdrop').classList.remove('docked');
+ family.close();panels.close?.();$('#backdrop').classList.remove('docked');
  view='map';$('#backdrop').hidden=true;panelHost.hidden=true;document.querySelector('main').inert=false;$('.topbar').inert=false;
  navState();returnFocus?.focus();returnFocus=null;
 }
-function openPanel(key,docked=false){
+function openPanel(key,docked=false,guide){
+ family.close();
  if(key==='map'){closePanel();return}
  if(view==='map')returnFocus=document.activeElement;
  if(view==='zones' && $('#trend') && !$('#trend-store').contains($('#trend')))$('#trend-store').append($('#trend'));
  view=key;$('#backdrop').classList.toggle('docked',docked);$('#backdrop').hidden=false;panelHost.hidden=false;
  panelHost.setAttribute('aria-modal',String(!docked));
  document.querySelector('main').inert=!docked;$('.topbar').inert=!docked;navState();
- panelHost.setAttribute('aria-label',({agenda:'Agenda',reports:'Relatórios',chat:'Chat Planta',zones:'Zonas do recinto'})[key]);
+ panelHost.setAttribute('aria-label',({family:'Guias e jogos',agenda:'Agenda',reports:'Relatórios',chat:'Chat Planta',zones:'Zonas do recinto'})[key]);
  if(key==='zones'){
   panels.close?.();mobilePage=0;panelHost.innerHTML='<div class="zone-dialog"><header><h2>Zonas do recinto</h2><button class="close" aria-label="Fechar">'+svg('close')+'</button></header><div class="mobile-zone-list"></div><div class="zone-foot"><button class="prev" aria-label="Anterior">'+svg('left')+'</button><span class="position"></span><button class="next" aria-label="Seguinte">'+svg('right')+'</button></div></div>';
   panelHost.querySelector('.mobile-zone-list').before($('#trend'));drawTrend();panelHost.querySelector('.close').onclick=closePanel;panelHost.querySelector('.prev').onclick=()=>{mobilePage--;renderZones()};panelHost.querySelector('.next').onclick=()=>{mobilePage++;renderZones()};renderZones();
- }else panels.open(key);
+ }else if(key==='family'){panels.close();family.open(guide)}else panels.open(key);
  if(!docked)panelHost.focus();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>openPanel(b.dataset.view));
