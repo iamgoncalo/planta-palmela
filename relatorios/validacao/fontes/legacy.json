@@ -1,0 +1,90 @@
+{
+  "2026-12-05": {
+    "visitas_central": 220,
+    "min": 180,
+    "max": 290,
+    "pico": 136,
+    "hora_pico": "17:15",
+    "ate": null
+  },
+  "2026-12-06": {
+    "visitas_central": 760,
+    "min": 640,
+    "max": 970,
+    "pico": 150,
+    "hora_pico": "16:55",
+    "ate": null
+  },
+  "2026-12-07": {
+    "visitas_central": 280,
+    "min": 230,
+    "max": 350,
+    "pico": 91,
+    "hora_pico": "15:45",
+    "ate": null
+  },
+  "2026-12-08": {
+    "visitas_central": 1140,
+    "min": 940,
+    "max": 1420,
+    "pico": 274,
+    "hora_pico": "16:30",
+    "ate": null
+  },
+  "2026-12-09": {
+    "visitas_central": 400,
+    "min": 320,
+    "max": 500,
+    "pico": 222,
+    "hora_pico": "17:50",
+    "ate": null
+  },
+  "2026-12-10": {
+    "visitas_central": 593,
+    "min": 445,
+    "max": 890,
+    "pico": 182,
+    "hora_pico": "12:56",
+    "ate": "24:00"
+  },
+  "2026-12-11": {
+    "visitas_central": 1037,
+    "min": 777,
+    "max": 1555,
+    "pico": 370,
+    "hora_pico": "18:32",
+    "ate": "24:00"
+  },
+  "2026-12-12": {
+    "visitas_central": 1836,
+    "min": 1377,
+    "max": 2753,
+    "pico": 329,
+    "hora_pico": "17:07",
+    "ate": "24:00"
+  },
+  "2026-12-13": {
+    "visitas_central": 1964,
+    "min": 1473,
+    "max": 2946,
+    "pico": 380,
+    "hora_pico": "17:45",
+    "ate": "24:00"
+  },
+  "2026-12-14": {
+    "visitas_central": 90,
+    "min": 67,
+    "max": 135,
+    "pico": 143,
+    "hora_pico": "13:04",
+    "ate": "14:06"
+  },
+  "2026-12-15": {
+    "visitas_central": 0,
+    "min": 0,
+    "max": 0,
+    "pico": 16,
+    "hora_pico": "10:31",
+    "ate": "10:51"
+  }
+}

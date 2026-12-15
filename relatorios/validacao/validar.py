@@ -1,0 +1,169 @@
+"""Validate the public canonical minute series; keep occupational estimates separate from visits."""
+import argparse
+import hashlib
+import json
+import math
+import re
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parent
+SOURCES = ROOT / 'fontes'
+VERSION = 'palmela-populacoes-1.0'
+TZ = ZoneInfo('Europe/Lisbon')
+WINDOWS = (30, 45, 60)
+ZONE_NAMES = ['Mercado superior', 'Mercado inferior', 'Presépio', 'Rulotes', 'Árvore de Natal', 'Bosque', 'Coreto']
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def digest(data):
+    return hashlib.sha256(json.dumps(data, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode()).hexdigest()
+
+
+def minute(t):
+    if not isinstance(t, str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', t):
+        raise ValueError(f'Hora inválida: {t}')
+    return 60 * int(t[:2]) + int(t[3:])
+
+
+def clock(m):
+    return f'{m // 60:02}:{m % 60:02}'
+
+
+def scenario(rows, dwell, staff=0):
+    """Right-censored census. Physical inference conditional on complete consecutive modelled stocks."""
+    stock = [r[1] - staff for r in rows]
+    if not stock or min(stock) < 0 or dwell <= 0:
+        raise ValueError('População ou permanência incompatível')
+    exposure = sum((a+b)/2 for a,b in zip(stock, stock[1:]))
+    mandatory = stock[0] + sum(max(b-a,0) for a,b in zip(stock,stock[1:]))
+    # At census changes allocate net growth to entry, net decline to exit.
+    # Of the slots occupied at both ends, assume exponential replacement hazard 1/dwell.
+    # This counts at most one replacement per slot per minute.
+    overlap = sum(min(a,b) for a,b in zip(stock,stock[1:]))
+    visits = mandatory + overlap * -math.expm1(-1/dwell)
+    pooled = stock[-1] + exposure/dwell
+    return dict(dwell=dwell,staff=staff,initial=stock[0],end=stock[-1],exposure=exposure,
+                minimumPath=mandatory,visits=round(visits,1),arrivals=round(visits-stock[0],1),
+                pooled=round(pooled,1),pooledCompatible=pooled>=mandatory-1e-8)
+
+
+def check_series(j):
+    prev=-1
+    for r in j['minutos']:
+        if len(r)!=9 or not all(type(v) is int and v>=0 for v in r[1:]) or r[1]!=sum(r[2:]):
+            raise ValueError(f"{j['dia']}: total ou zonas inválidos em {r}")
+        m=minute(r[0])
+        if m<=prev: raise ValueError(f"{j['dia']}: duplicado ou sequência desordenada em {r[0]}")
+        prev=m
+    if not j['minutos'] or j['fuso']!='Europe/Lisbon' or j['ate'][:16]!=j['dia']+'T'+j['minutos'][-1][0]:
+        raise ValueError('Corte ou fuso incompatível')
+
+
+def summarize(rows):
+    if not rows:return dict(mean=None,peak=None,peakTime=None,personMinutes=None,initial=None)
+    peak=max(rows,key=lambda r:r[1])
+    return dict(mean=round(sum(r[1] for r in rows)/len(rows),2),peak=peak[1],peakTime=peak[0],
+                personMinutes=sum(r[1] for r in rows),initial=rows[0][1])
+
+
+def build_day(day,asof,legacy,receptions):
+    ds=day.isoformat()
+    possibilities=[p for p in (SOURCES/(ds+'.json'), ROOT.parent/'dados'/('serie_'+ds+'.json')) if p.is_file()]
+    if not possibilities:raise ValueError('Falta série canónica de '+ds)
+    path=max(possibilities,key=lambda p: read(p)['ate'])
+    j=read(path);check_series(j)
+    if j['dia']!=ds:raise ValueError('Dia incompatível')
+    data=j['minutos']; diff=(asof-day).days
+    start,stop=map(minute,read(SOURCES/'horarios.json')[ds])
+    rows=[r for r in data if start<=minute(r[0])<stop]
+    cutoff=data[-1][0]; expected=max(0,min(stop,minute(cutoff)+1 if diff==0 else stop)-start)
+    occ=summarize(rows)
+    if not rows or rows[0][0]!=clock(start):occ['initial']=None
+    stage=('D+0 · preliminar' if diff==0 else 'D+1 · primeira revisão' if diff==1 else
+           'D+2 · revisão de cobertura' if diff==2 else f'D+{diff} · revisão aberta')
+    confidence='Ocupação modelada; erro absoluto por validar no terreno.'
+    if ds<'2026-12-09':confidence='Reconstrução anterior à calibração geral de 9/12; divergência histórica documentada.'
+    zones=[dict(id=f'Z{i+1:02}',name=name,mean=round(sum(r[i+2] for r in rows)/len(rows),2) if rows else None) for i,name in enumerate(ZONE_NAMES)]
+    periods=[]
+    for h in range(start//60,stop//60):
+        subset=[r for r in rows if r[0][:2]==f'{h:02}']
+        if subset:periods.append(dict(**{'from':clock(h*60),'to':clock(min((h+1)*60,minute(subset[-1][0])+1))},**summarize(subset),minutes=len(subset)))
+    if sum(p['minutes'] for p in periods)!=len(rows):raise ValueError('Períodos incompletos')
+    scenarios=[scenario(rows,x) for x in WINDOWS] if expected and len(rows)==expected else []
+    if any(s['visits']+0.05<occ['peak'] for s in scenarios):raise ValueError('Falha balanço de fluxos')
+    l=legacy.get(ds,{})
+    evidence=['Série pública por minuto e repartição por sete postos.',
+              'Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.']
+    radio=receptions.get(ds)
+    return dict(date=ds,stage=stage,confidence=confidence,source=str(path.relative_to(ROOT.parent.parent)),
+                cutoff=cutoff,opening=[clock(start),clock(stop)],sourceSha256=digest(j),
+                coverage=dict(minutes=len(rows),expected=expected,stationUptime=None,radio=radio),occupancy=occ,
+                workers=dict(value=None,range=None),visitors=dict(simultaneous=None,visits=None,unique=None,dwellMinutes=None),
+                zones=zones,periods=periods,scenarios=scenarios,legacy=dict(visits=l.get('visitas_central'),min=l.get('min'),max=l.get('max'),peak=l.get('pico'),peakTime=l.get('hora_pico'),cutoff=l.get('ate')),
+                revision=VERSION,evidence=evidence)
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--as-of',type=date.fromisoformat,default=datetime.now(TZ).date());asof=parser.parse_args().as_of
+    start=date(2026,12,5);end=min(asof,date(2026,12,23))
+    legacy=read(SOURCES/'legacy.json')
+    radio_file=SOURCES/'cobertura_recepcao.json'
+    receptions=read(radio_file)['days'] if radio_file.exists() else {}
+    days=[build_day(start+timedelta(days=i),asof,legacy,receptions) for i in range((end-start).days+1)]
+    case=read(SOURCES/'caso-90.json')
+    if (len(case),sum(r[1] for r in case),case[0][:2],max(case,key=lambda r:r[1])[:2],case[-1][:2])!=(67,4651,['13:00',69],['13:04',143],['14:06',71]):raise ValueError('Caso 90/143 não reproduzido')
+    r=scenario(case,45)
+    audit=['# Validação da afluência · Viva o Natal',f'Revisão de {asof.isoformat()} · {VERSION}.',
+           '## Caso municipal de 14 de dezembro',
+           'Arquivo Git c3f2681. Entre as 13:00 e as 14:06 (67 linhas), a série estimava 69 pessoas no início, 143 às 13:04 e 71 no fim. A soma de 4 651 pessoas-minuto dividida por 45 minutos e por 1,15 produziu 89,87, publicado como 90. Os cenários de 60 e 30 minutos davam 67 e 135. Estes totais incluíam dispositivos de visitantes, comerciantes e equipas, com atribuição espacial modelada. O modelo não identificava pessoas nem discriminava funções; os sete postos somavam 143 no pico (6+5+32+63+19+5+13).',
+           'O gerador usava exposição durante a abertura, um pico pesquisado em todo o dia civil, permanências pressupostas e um fator de reentrada. Neste caso o pico ocorreu dentro da janela. A divisão converteu exposição parcial em equivalentes de permanência completa e misturou visitas com reentradas. O relatório não adicionou a população nas fronteiras. Corrige-se a definição dos indicadores, preservando a série original.',
+           '[Geometria, implantação, zonas de permanência e sobreposição nominal](espaco.html).',
+           '## Cenários e limites',
+           'Ocupação, pico e média referem-se a todas as funções em horário de abertura. A soma dos valores minuto a minuto exprime exposição em intervalos de um minuto. O cálculo de fluxos entre instantes usa integração trapezoidal entre o primeiro e o último carimbo. Uma falha de medição não é zero; a existência de linhas modeladas não mede a cobertura física.',
+           'Se S(t) for a escala de trabalhadores e N(t) a ocupação total, a ocupação de visitantes será V=N−S. Para estimar visitas contam-se os visitantes presentes no início e as entradas posteriores. No balanço agregado com permanência exponencial média d, o número esperado de saídas é a integral de V/d; visitas = V(final) + saídas. Este balanço pode ser incompatível com as oscilações minuto a minuto da série.',
+           'Para a análise de sensibilidade, o modelo alternativo atribui o crescimento líquido a entradas e o decréscimo líquido a saídas. Em cada par de minutos, min(Va,Vb) lugares podem mudar de ocupante com probabilidade 1−exp(−1/d). Visitas de cenário = V(inicial) + soma dos aumentos positivos + soma dos lugares sobrepostos × probabilidade. A distribuição exponencial e a hipótese de até uma substituição por minuto são hipóteses, testadas com médias 30, 45 e 60. A trajetória suavizada pode transformar ruído em entradas e ocultar fluxos simultâneos. Os resultados incluem todos os papéis no cenário S=0. Não são contagens reais nem limites estatísticos para o festival.',
+           f"No recorte histórico, o balanço agregado a 45 minutos dá {r['pooled']}, contra um mínimo algébrico de {r['minimumPath']} na trajetória modelada incluindo os presentes às 13:00. O cenário de substituição a 45 minutos dá {r['visits']} presenças/visitas de todas as funções. Só uma amostra de entradas, permanências e turnos pode selecionar entre os modelos.",
+           'Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por pessoa. Bancas, receções de rádio e zonas de cobertura não equivalem a trabalhadores, pessoas ou entradas. A incerteza de calibração e a sobreposição de aparelhos não têm distribuição validada por contagem independente. O intervalo dos cenários é apenas sensibilidade ao pressuposto de permanência. Visitantes únicos exigem referência independente sobre reentradas.',
+           '## Auditoria diária','| Dia | Corte | Minutos de abertura disponíveis / previstos até ao corte | Pico canónico na abertura | Pico arquivado | Visitas legadas | Cenário global 45 min |','|---|---|---:|---:|---:|---:|---:|']
+    for d in days:
+        sc=d['scenarios'];audit.append(f"| {d['date']} | {d['cutoff']} | {d['coverage']['minutes']} / {d['coverage']['expected']} | {d['occupancy']['peak']} | {d['legacy']['peak']} | {d['legacy']['visits']} | {sc[1]['visits'] if sc else 'Sem janela comparável'} |")
+    audit+=['','### Motivo das diferenças por dia','']
+    for d in days:
+        ds=d['date']; old=d['legacy']; oc=d['occupancy']
+        if ds<'2026-12-10':reason='O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença.'
+        elif old['cutoff'] and old['cutoff']<'23:59' and old['cutoff']!=d['cutoff']:reason=f"Cartão arquivado até {old['cutoff']}; extração atual até {d['cutoff']}. O novo pico é restrito à abertura."
+        elif old['peak']!=oc['peak']:reason='O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.'
+        else:reason='Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.'
+        audit.append(f"- **{ds}** — {reason}")
+    audit+=['','Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).',
+            'D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.',
+            'Receções às 13:04 de 14/12: na base Planta, duas do PAL26-03 e três do PAL26-04; o arquivo all-sensors contém adicionalmente 38 do PAL26-06. Os outros postos podem contribuir por histórico ou reconstrução. Compare o detalhe de ts/receção em [cobertura SQL](fontes/cobertura_recepcao.json).',
+            'Testes executados: ordenação e unicidade, horário de Lisboa e carimbo de corte, valores inteiros não negativos, soma das zonas em cada minuto, cobertura da janela de abertura, reconciliação horária, coerência dos fluxos condicionais e reprodução exata do caso histórico.']
+    for d in days:
+        radio=d['coverage']['radio']
+        if radio: d['evidence'].append('SELECT de receções: consultar fontes/cobertura_recepcao.json; períodos podem diferir do horário de abertura.')
+        d['indicators']={
+            'occupancy':{'kind':'estimativa do modelo', 'confidence':d['confidence'],'uncertainty':'Erro por aferir com contagem independente.'},
+            'workers':{'kind':'não identificado','confidence':'Sem escala municipal por turno e zona.'},
+            'visitors':{'kind':'não identificado','confidence':'O sinal rádio não classifica visitantes e equipas.'},
+            'unique':{'kind':'não identificado','confidence':'Sem referência independente para reentradas.'},
+            'dwell':{'kind':'pressuposto de cenário','confidence':'Sem amostra longitudinal de permanências.'},
+            'scenarios':{'kind':'análise de sensibilidade, todas as funções','confidence':'Hipóteses de permanência e renovação não aferidas.'}}
+    results=dict(method=VERSION,reviewDate=str(asof),days=days)
+    for d in days:d['revision'] += '-'+digest(d)[:12]
+    (ROOT/'validacao.md').write_text('\n\n'.join(audit[:audit.index('## Auditoria diária')])+ '\n\n'+'\n'.join(audit[audit.index('## Auditoria diária'):])+'\n')
+    (ROOT/'indicadores.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
+    history=ROOT/'revisoes.jsonl'
+    known={json.loads(line)['revision'] for line in history.read_text().splitlines()} if history.exists() else set()
+    with history.open('a') as f:
+        for d in days:
+            if d['revision'] not in known:f.write(json.dumps({'updated':str(asof),**d},ensure_ascii=False,separators=(',',':'))+'\n')
+    print(f'{len(days)} dias validados; caso 90/143 reproduzido.')
+
+
+if __name__=='__main__':main()
