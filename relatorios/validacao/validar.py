@@ -171,7 +171,15 @@ def build_day(day,asof,legacy,receptions):
         'meaning':'Aquisição de pelo menos um posto por minuto. A cobertura posterior ao corte da consulta SQL é desconhecida.'}
     result['installationPhase']='Instalação progressiva' if ds<'2026-12-10' else 'Instalação concluída segundo a Planta; cobertura conforme receção'
     if ds in ('2026-12-07','2026-12-14'):
-        result['evidence'].append('Observação de Ana Filipa Rodrigues comunicada pela Planta: mercado pouco movimentado em 14/12, 13h00–19h00; perceção de maior afluência em 7/12. Comparação qualitativa localizada, sem contagem simultânea. Nenhum ganho foi ajustado por esta observação.')
+        market = [r[2] + r[3] for r in rows]
+        result['marketReview'] = {
+            'zones': ['Z01','Z02'], 'period': result['opening'],
+            'personMinutes': sum(market), 'modeledMean': round(sum(market)/len(market),2) if market else None,
+            'municipalObservation': 'Menor afluência percecionada no mercado em 14/12 do que em 7/12.',
+            'source': 'Comunicação municipal recebida em 2026-12-15T16:57:09Z.',
+            'classification': 'Comparação ordinal localizada. Sem contagem presencial simultânea.',
+            'confidence': 'Ordenação das duas segundas-feiras por validar no terreno.'}
+        result['evidence'].append('Observação de Ana Filipa Rodrigues confirmada na comunicação municipal de 15/12: mercado pouco movimentado em 14/12, 13h00–19h00; perceção de maior afluência em 7/12. Comparação qualitativa localizada, sem contagem simultânea. Nenhum ganho foi ajustado por esta observação.')
     result['openingStayEquivalents']=equivalents(sum(r[1] for r in rows),len(rows))
     oldcut=result['legacy']['cutoff']
     # Preserve missing cutoffs for the reconstructed reports of 5–9 December.
@@ -255,6 +263,15 @@ def main():
         if d['visitors']['dwellMinutes'] is not None:
             d['indicators']['dwell']={'kind':'média amostral','confidence':'Distribuição de visitas completas na evidência de campo.'}
     results=dict(method=VERSION,reviewDate=str(asof),days=days,event=event_summary(days))
+    results['indicatorDefinitions']={
+        'primaryPeriod':'days[].civil: dia civil de Lisboa até ao corte da edição.',
+        'openingFilter':'days[].occupancy e days[].zones: abertura oficial até ao corte.',
+        'exposure':'Soma da ocupação por minuto disponível, em pessoas·minuto.',
+        'stayEquivalents':'Exposição / 45 / 1,15, por excesso. Unidade de permanência de referência.',
+        'visits':'Entradas comprovadas no período; null quando a fonte independente é insuficiente.',
+        'unique':'Pessoas distintas após deduplicação independente; null quando não apuradas.',
+        'minuteSeries':'../dados/serie_AAAA-MM-DD.json: total do Largo e Z01 a Z07.',
+        'municipalValidation':'camara.html'}
     event=results['event']
     event['civilStayEquivalents']=sum_equivalents(d['civil']['stayEquivalents'] for d in days)
     event['openingStayEquivalents']=sum_equivalents(d['openingStayEquivalents'] for d in days)
