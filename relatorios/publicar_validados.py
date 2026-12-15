@@ -109,7 +109,7 @@ def validation_html(audit):
         out.append(f'<{tag}>{content}</{tag}>')
     if table:
         out.append('</table></section>')
-    out.append('<p><a href="metaheuristicas.html">Teste das metaheurísticas de calibração</a></p><p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>')
+    out.append('<p><a href="camara.html">Validação municipal e protocolo de visita</a> · <a href="ocultacao.html">Ensaio de reconstrução por zona</a></p><p><a href="metaheuristicas.html">Teste das metaheurísticas de calibração</a></p><p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>')
     (audit / 'validacao.html').write_text('\n'.join(out))
 
 def visits_by_dwell(day):
