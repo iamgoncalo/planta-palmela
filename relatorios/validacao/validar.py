@@ -279,7 +279,7 @@ def main():
     for line in history.read_text().splitlines() if history.exists() else []:
         entry=json.loads(line)
         latest[entry['date']]=entry
-    stamp=datetime.now(TZ).isoformat(timespec='seconds')
+    stamp=datetime.now(ZoneInfo('UTC')).isoformat(timespec='seconds').replace('+00:00','Z')
     with history.open('a') as f:
         for d in days:
             old=latest.get(d['date'])
