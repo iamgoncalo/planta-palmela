@@ -26,4 +26,4 @@ class DailyRenderTest(unittest.TestCase):
                         self.assertIn(f"Entradas verificadas: {day['civil']['visits']}", html)
                     if date == '2026-12-10':
                         self.assertIn('12:56, antes da abertura', html)
-                        self.assertIn('166 pessoas às 17:17', html)
+                        self.assertIn('166 pessoas · 17:17', html)
