@@ -25,6 +25,8 @@ jobs:
   gerar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Atualizar séries da plataforma para D+0 a D+5
@@ -34,6 +36,8 @@ jobs:
         run: |
           read -ra datas <<< "$DIAS"
           python3 relatorios/atualizar_series.py "${datas[@]}"
+      - name: Testar revisão de evidência independente
+        run: python3 -m unittest discover -s relatorios/validacao -p "test_*.py"
       - name: Validar fontes e indicadores por dia
         run: python3 relatorios/validacao/validar.py
       - name: Gerar relatório municipal a partir da validação
