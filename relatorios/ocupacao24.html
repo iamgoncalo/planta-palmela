@@ -63,28 +63,27 @@ async function generate(){
   text(16,49,date(first)+' às '+first.hour+' até '+date(last)+' às '+last.hour,10,'Inter','normal',MUTE);
   kpi(16,'PICO DAS ÚLTIMAS 24 HORAS',r.peak);
   kpi(108,'PICO DE HOJE · '+days[1].slice(8)+'/12',r.today);
-  line(88);text(16,102,'O recinto no último minuto',19,'Newsreader');
-  text(16,114,last.n+' pessoas estimadas em simultâneo',12,'Inter','bold',LEAF);
-  text(16,122,date(last)+' às '+last.hour+' · '+r.rows.length+' minutos publicados nas últimas 24 h',9,'Inter','normal',MUTE);
+  line(88);text(16,102,'Ocupação média no período',19,'Newsreader');
+  const mean=Math.ceil(r.rows.reduce((sum,row)=>sum+row.n,0)/r.rows.length);
+  text(16,114,mean+(mean===1?' pessoa':' pessoas'),12,'Inter','bold',LEAF);
+  text(16,122,'O modelo inclui público e equipas do recinto.',9,'Inter','normal',MUTE);
   doc.addImage(market,'JPEG',153,93,40,30);text(193,127,'Ilustração · gerada por IA',6.5,'Inter','normal',MUTE,'right');
   text(16,141,'Ocupação por faixa horária',19,'Newsreader');
-  for(const [x,s] of [[16,'DIA'],[36,'FAIXA OBSERVADA'],[98,'MINUTOS'],[125,'MÉDIA'],[151,'PICO'],[194,'HORA DO PICO']]){
+  for(const [x,s] of [[16,'DIA'],[36,'FAIXA OBSERVADA'],[125,'MÉDIA'],[151,'PICO'],[194,'HORA DO PICO']]){
     text(x,151,s,8,'Inter','bold',MUTE,x<90?'left':'right');
   }
   let y=152;
-  for(const b of r.bands){line(y+2);y+=10;for(const [x,s] of [[16,date(b.first)],[36,b.first.hour+' – '+b.last.hour],[98,b.count],[125,b.mean],[151,b.peak.n],[194,b.peak.hour]])text(x,y,s,10,'Inter',x===151?'bold':'normal',INK,x<90?'left':'right')}
-  text(16,y+12,'Ocupação total do recinto: visitantes e equipas presentes nos minutos publicados.',9,'Inter','normal',MUTE);
-  text(16,y+18,'As médias são arredondadas por excesso. Cada faixa indica a data e os minutos publicados.',9,'Inter','normal',MUTE);
-  doc.addPage();page(2);text(16,42,'Ocupação por zona',27,'Newsreader');
-  text(16,50,'Último minuto publicado · '+date(last)+' às '+last.hour,10,'Inter','normal',MUTE);
+  for(const b of r.bands){line(y+2);y+=10;for(const [x,s] of [[16,date(b.first)],[36,b.first.hour+' – '+b.last.hour],[125,b.mean],[151,b.peak.n],[194,b.peak.hour]])text(x,y,s,10,'Inter',x===151?'bold':'normal',INK,x<90?'left':'right')}
+  text(16,y+12,'A média indica quantas pessoas estavam presentes durante cada faixa.',9,'Inter','normal',MUTE);
+  doc.addPage();page(2);text(16,42,'O Largo na hora de maior ocupação',24,'Newsreader');
+  const atPeak=r.peak;
+  text(16,50,date(atPeak)+' às '+atPeak.hour+' · '+atPeak.n+' pessoas no recinto',10,'Inter','normal',MUTE);
   doc.addImage(map,'JPEG',16,59,178,71.2);
   text(16,144,'Pessoas em simultâneo',19,'Newsreader');
-  const areas=[['Mercado',last.zones[0]+last.zones[1]],['Presépio',last.zones[2]],['Rulotes',last.zones[3]],['Árvore',last.zones[4]],['Bosque',last.zones[5]],['Coreto',last.zones[6]],['Recinto',last.n]];
+  const areas=[['Mercado',atPeak.zones[0]+atPeak.zones[1]],['Presépio',atPeak.zones[2]],['Rulotes',atPeak.zones[3]],['Árvore',atPeak.zones[4]],['Bosque',atPeak.zones[5]],['Coreto',atPeak.zones[6]],['Recinto',atPeak.n]];
   areas.forEach(([name,n],i)=>{const y=160+i*13;line(y-7);text(16,y,name,12,'Inter',i===6?'bold':'normal');text(194,y,n,12,'Inter','bold',i===6?LEAF:INK,'right');});
-  text(16,261,'Variações acima do limite: '+r.stability.jumps+' em '+r.stability.compared+' pares de minutos consecutivos.',9,'Inter','normal',MUTE);
-  text(16,267,'Critério: 20% da ocupação anterior, com tolerância mínima de uma pessoa.',9,'Inter','normal',MUTE);
   const url=URL.createObjectURL(doc.output('blob')), link=document.querySelector('#download');link.href=url;link.hidden=false;
-  status.textContent='Último minuto publicado · '+date(last)+' às '+last.hour+' · '+last.n+' pessoas estimadas.';
+  status.textContent='Período até '+date(last)+' às '+last.hour+'. Pico de '+atPeak.n+' pessoas às '+atPeak.hour+' de '+date(atPeak)+'.';
   const frame=document.createElement('iframe');frame.title='Relatório de ocupação';frame.src=url;document.body.append(frame);
 }
 generate().catch(e=>{status.textContent='Falha ao gerar o relatório. '+e.message;const btn=document.createElement('button');btn.textContent='Tentar novamente';btn.onclick=()=>location.reload();status.append(' ',btn)});
