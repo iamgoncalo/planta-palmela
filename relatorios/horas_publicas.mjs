@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 const archive=JSON.parse(fs.readFileSync(new URL('./validacao/fontes/faixas-recuperadas.json',import.meta.url)));
+const original=JSON.parse(fs.readFileSync(new URL('./validacao/fontes/faixas_originais.json',import.meta.url)));
 export function hourlyPage(html, day, series, header, footer) {
   const bounds=[0,4,8,10,12,15,17,19,21,24];
   const clock=h=>String(h).padStart(2,'0')+':00';
@@ -11,8 +12,11 @@ export function hourlyPage(html, day, series, header, footer) {
       sample.length===b.end-b.start && sample.every(r=>r[1]===0));
     let cells;
     if (!sample.length) cells='<td colspan="8">Após o último minuto publicado</td>';
-    else if (band) cells='<td>'+band.mean+'</td><td>'+band.peak+'</td><td colspan="6">Arquivo sem repartição por zona</td>';
-    else {
+    else if (band) {
+      const area=original[day]?.zones.find(r=>r[0]===clock(start)+'–'+clock(end) && Number(r[1])===band.mean);
+      if (area) cells=[band.mean,band.peak,...area.slice(2)].map(v=>'<td>'+Number(v)+'</td>').join('');
+      else cells='<td>'+band.mean+'</td><td>'+band.peak+'</td><td colspan="6">Arquivo sem repartição por zona</td>';
+    } else {
       const mean=project=>Math.ceil(sample.reduce((s,r)=>s+project(r),0)/sample.length);
       const values=[mean(r=>r[1]),Math.max(...sample.map(r=>r[1])),mean(r=>r[2]+r[3]),...[4,5,6,7,8].map(j=>mean(r=>r[j]))];
       cells=values.map(v=>'<td>'+v+'</td>').join('');

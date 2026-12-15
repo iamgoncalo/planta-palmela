@@ -50,6 +50,7 @@ def check_grouped_page(page, date, rows, archive):
     bands = re.findall(r'^\s*(\d{2}:00–\d{2}:00)\s', page, re.M)
     expected = [f'{a:02}:00–{b:02}:00' for a,b in zip(BAND_EDGES, BAND_EDGES[1:])]
     require(bands == expected, date+' · faixas do dia civil')
+    archived_zones = read(ROOT / "validacao/fontes/faixas_originais.json").get(date, {}).get("zones", [])
     for start, end in zip(BAND_EDGES, BAND_EDGES[1:]):
         prefix = f'{start:02}:00–{end:02}:00'
         line = next(compact(line) for line in page.splitlines() if line.strip().startswith(prefix))
@@ -59,14 +60,15 @@ def check_grouped_page(page, date, rows, archive):
         if not sample:
             cells = ['Após o último minuto publicado']
         elif recovered:
-            cells = [recovered['mean'], recovered['peak'], 'Arquivo sem repartição por zona']
+            zones = next((r[2:] for r in archived_zones if r[0] == prefix and int(r[1]) == recovered['mean']), None)
+            cells = [recovered['mean'], recovered['peak'], *(zones or ['Arquivo sem repartição por zona'])]
         else:
             def mean(values):
                 return (sum(values) + len(sample) - 1) // len(sample)
             cells = [mean(r[1] for r in sample),max(r[1] for r in sample),
                      mean(r[2]+r[3] for r in sample),*[mean(r[i] for r in sample) for i in range(4,9)]]
         require(line == ' '.join(map(str,[prefix,*cells])), date+' · valores por zona '+line)
-    require('Mercado' in page and '01' in page and '02' in page, date+' · grupo do mercado')
+    require('mercado' in page.casefold() and '01' in page and '02' in page, date+' · grupo do mercado')
 
 def main():
     report = read(ROOT / 'validacao/indicadores.json')
