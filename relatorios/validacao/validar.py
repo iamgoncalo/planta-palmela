@@ -1,5 +1,6 @@
 """Validate the public canonical minute series; keep occupational estimates separate from visits."""
 import argparse
+import fcntl
 import hashlib
 import json
 import math
@@ -75,7 +76,7 @@ def build_day(day,asof,legacy,receptions):
     ds=day.isoformat()
     possibilities=[p for p in (SOURCES/(ds+'.json'), ROOT.parent/'dados'/('serie_'+ds+'.json')) if p.is_file()]
     if not possibilities:raise ValueError('Falta série canónica de '+ds)
-    path=max(possibilities,key=lambda p: read(p)['ate'])
+    path=max(possibilities,key=lambda p: (read(p)['ate'],p.parent.name=='dados'))
     j=read(path);check_series(j)
     if j['dia']!=ds:raise ValueError('Dia incompatível')
     data=j['minutos']; diff=(asof-day).days
@@ -166,4 +167,7 @@ def main():
     print(f'{len(days)} dias validados; caso 90/143 reproduzido.')
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    with Path(__file__).open() as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        main()

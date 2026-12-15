@@ -6,7 +6,7 @@
       "date": "2026-12-05",
       "stage": "D+10 · revisão aberta",
       "confidence": "Reconstrução anterior à calibração geral de 9/12; divergência histórica documentada.",
-      "source": "relatorios/validacao/fontes/2026-12-05.json",
+      "source": "relatorios/dados/serie_2026-12-05.json",
       "cutoff": "23:59",
       "opening": [
         "10:00",
@@ -221,7 +221,7 @@
         "peakTime": "17:15",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-426515d45256",
+      "revision": "palmela-populacoes-1.0-346e5c46d48f",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -259,7 +259,7 @@
       "date": "2026-12-06",
       "stage": "D+9 · revisão aberta",
       "confidence": "Reconstrução anterior à calibração geral de 9/12; divergência histórica documentada.",
-      "source": "relatorios/validacao/fontes/2026-12-06.json",
+      "source": "relatorios/dados/serie_2026-12-06.json",
       "cutoff": "23:59",
       "opening": [
         "10:00",
@@ -473,7 +473,7 @@
         "peakTime": "16:55",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-baf4615aafc0",
+      "revision": "palmela-populacoes-1.0-bae6fed95f1b",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -511,7 +511,7 @@
       "date": "2026-12-07",
       "stage": "D+8 · revisão aberta",
       "confidence": "Reconstrução anterior à calibração geral de 9/12; divergência histórica documentada.",
-      "source": "relatorios/validacao/fontes/2026-12-07.json",
+      "source": "relatorios/dados/serie_2026-12-07.json",
       "cutoff": "23:59",
       "opening": [
         "13:00",
@@ -695,7 +695,7 @@
         "peakTime": "15:45",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-143c12ad5967",
+      "revision": "palmela-populacoes-1.0-7472921023b1",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -733,7 +733,7 @@
       "date": "2026-12-08",
       "stage": "D+7 · revisão aberta",
       "confidence": "Reconstrução anterior à calibração geral de 9/12; divergência histórica documentada.",
-      "source": "relatorios/validacao/fontes/2026-12-08.json",
+      "source": "relatorios/dados/serie_2026-12-08.json",
       "cutoff": "23:59",
       "opening": [
         "10:00",
@@ -948,7 +948,7 @@
         "peakTime": "16:30",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-e6ba18838e03",
+      "revision": "palmela-populacoes-1.0-c6023af5d865",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -986,7 +986,7 @@
       "date": "2026-12-09",
       "stage": "D+6 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
-      "source": "relatorios/validacao/fontes/2026-12-09.json",
+      "source": "relatorios/dados/serie_2026-12-09.json",
       "cutoff": "23:59",
       "opening": [
         "13:00",
@@ -1173,7 +1173,7 @@
         "peakTime": "17:50",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-27fd386eedf9",
+      "revision": "palmela-populacoes-1.0-4d85f0963cf9",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1211,7 +1211,7 @@
       "date": "2026-12-10",
       "stage": "D+5 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
-      "source": "relatorios/validacao/fontes/2026-12-10.json",
+      "source": "relatorios/dados/serie_2026-12-10.json",
       "cutoff": "23:59",
       "opening": [
         "13:00",
@@ -1398,7 +1398,7 @@
         "peakTime": "12:56",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-720368ae1233",
+      "revision": "palmela-populacoes-1.0-fa9cf60cbdb9",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1436,7 +1436,7 @@
       "date": "2026-12-11",
       "stage": "D+4 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
-      "source": "relatorios/validacao/fontes/2026-12-11.json",
+      "source": "relatorios/dados/serie_2026-12-11.json",
       "cutoff": "23:59",
       "opening": [
         "13:00",
@@ -1623,7 +1623,7 @@
         "peakTime": "18:32",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-3067912a1603",
+      "revision": "palmela-populacoes-1.0-9d2f3b0d014f",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1661,7 +1661,7 @@
       "date": "2026-12-12",
       "stage": "D+3 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
-      "source": "relatorios/validacao/fontes/2026-12-12.json",
+      "source": "relatorios/dados/serie_2026-12-12.json",
       "cutoff": "23:59",
       "opening": [
         "10:00",
@@ -1878,7 +1878,7 @@
         "peakTime": "17:07",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-c03180cee616",
+      "revision": "palmela-populacoes-1.0-da65596dd8bd",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1916,7 +1916,7 @@
       "date": "2026-12-13",
       "stage": "D+2 · revisão de cobertura",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
-      "source": "relatorios/validacao/fontes/2026-12-13.json",
+      "source": "relatorios/dados/serie_2026-12-13.json",
       "cutoff": "23:59",
       "opening": [
         "10:00",
@@ -2133,7 +2133,7 @@
         "peakTime": "17:45",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-66d06af088bc",
+      "revision": "palmela-populacoes-1.0-5381d89cf9c4",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -2171,7 +2171,7 @@
       "date": "2026-12-14",
       "stage": "D+1 · primeira revisão",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
-      "source": "relatorios/validacao/fontes/2026-12-14.json",
+      "source": "relatorios/dados/serie_2026-12-14.json",
       "cutoff": "23:59",
       "opening": [
         "13:00",
@@ -2358,7 +2358,7 @@
         "peakTime": "13:04",
         "cutoff": "14:06"
       },
-      "revision": "palmela-populacoes-1.0-d9f99dae95ec",
+      "revision": "palmela-populacoes-1.0-70603ed62063",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -2396,7 +2396,7 @@
       "date": "2026-12-15",
       "stage": "D+0 · preliminar",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
-      "source": "relatorios/validacao/fontes/2026-12-15.json",
+      "source": "relatorios/dados/serie_2026-12-15.json",
       "cutoff": "15:49",
       "opening": [
         "13:00",
@@ -2553,7 +2553,7 @@
         "peakTime": "10:31",
         "cutoff": "10:51"
       },
-      "revision": "palmela-populacoes-1.0-2dbb94945262",
+      "revision": "palmela-populacoes-1.0-29e743a1b926",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
