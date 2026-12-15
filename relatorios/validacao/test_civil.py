@@ -12,7 +12,8 @@ class CivilTime(unittest.TestCase):
         return civil_summary([['00:00',10],['00:01',12]],'0001',summarize,minute,field)
 
     def test_exposure_archive_and_unobserved(self):
-        self.assertEqual(equivalents(101648,540)['central'],1964)
+        self.assertEqual(equivalents(101648,540)['central'],1965)
+        self.assertEqual(equivalents(29056,360)['central'],562)
         self.assertEqual(equivalents(4651,67)['central'],90)
         self.assertEqual(equivalents(0,20)['central'],0)
         self.assertIsNone(equivalents(0,0)['central'])

@@ -35,7 +35,7 @@ def equivalents(exposure, minutes):
     # All-role exposure converted using the legacy mean stay and re-entry factor.
     def rounded(dwell):
         denominator = dwell * 115
-        return (2*exposure*100 + denominator) // (2*denominator)
+        return (exposure * 100 + denominator - 1) // denominator
     return dict(central=rounded(45) if minutes else None, min=rounded(60) if minutes else None,
                 max=rounded(30) if minutes else None, personMinutes=exposure, minutes=minutes)
 
