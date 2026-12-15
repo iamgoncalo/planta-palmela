@@ -1,5 +1,5 @@
 """Public municipal reports derived only from the audited daily indicator set."""
-from afluencia_publica import daily_volume
+from afluencia_publica import daily_volume, pico_publico
 from validacao.civil import sum_equivalents
 from municipal_layout import cover, title_date, metrics, opening_mean
 from math import ceil
@@ -140,15 +140,17 @@ def render():
         d['publicVolume']=daily_volume(day,series['minutos'])
         card['afluencia']=d['publicVolume']
         card['arquivo']=d['legacy']
+        peak, peak_time, peak_source = pico_publico(d)
+        card.update(pico=peak, hora_pico=peak_time, origem_pico=peak_source)
         headline = dict(visitas=v['visits'], equivalentes=v['stayEquivalents']['central'],
-                        pico=o['peak'], horaPico=o.get('peakLabel',o['peakTime']), media=o['mean'],
+                        pico=peak, horaPico=peak_time, origemPico=peak_source, media=o['mean'],
                         origem='Série Supabase', periodo='00:00–'+d['cutoff'])
         card['destaque']=headline
         card['abertura']=dict(equivalentes=d['openingStayEquivalents']['central'], pico=d['occupancy']['peak'],
                               media=d['occupancy']['mean'], horaPico=d['occupancy'].get('peakLabel',d['occupancy']['peakTime']),
                               periodo='–'.join(d['opening']), corte=d['cutoff'])
         card['resumo']=(f"Dia civil {headline['periodo']}. "
-                        f"Ocupação média de {(o['personMinutes']+v['minutes']-1)//v['minutes']} pessoas. Pico de {o['peak']} · {o.get('peakLabel',o['peakTime'])}. "
+                        f"Ocupação média de {(o['personMinutes']+v['minutes']-1)//v['minutes']} pessoas. Pico de {peak} pessoas às {peak_time} ({peak_source.lower()}). "
                         "A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.")
         writejson(cards/(day+'.json'),card)
         op=card['abertura']
@@ -169,7 +171,7 @@ def render():
             civil=d['civil']
             occupancy=civil['occupancy']
             cover_rows.append((d['date'][8:]+'/12',civil['stayEquivalents']['central'],occupancy['mean'],
-                               occupancy['peak'],occupancy.get('peakLabel',occupancy['peakTime']),'Série Supabase'))
+                               *pico_publico(d)))
         from capa_global import original_cover
         original_cover(pdf/f'relatorio_{target}.pdf',root,subset,cover_rows,short,0,key=='acumulado')
         totals=[f"{subset[0]['date'][8:]}/12 a {subset[-1]['date'][8:]}/12 às {subset[-1]['cutoff']}. Ocupação do Largo durante o período."]

@@ -1,25 +1,24 @@
 import fs from 'node:fs';
 const archive=JSON.parse(fs.readFileSync(new URL('./validacao/fontes/faixas-recuperadas.json',import.meta.url)));
 export function hourlyPage(html, day, series, header, footer) {
-  const hours=Array.from({length:24},()=>[]);
-  for (const row of series.minutos) hours[Number(row[0].slice(0,2))].push(row);
-  const recovered=(archive[day]??[]).filter(b=>{
-    const span=hours.slice(b.start/60,b.end/60).flat();
-    return span.length===b.end-b.start && span.every(r=>r[1]===0);
-  });
-  const rows=hours.map((sample,h)=>{
-    const label=String(h).padStart(2,'0')+'h';
+  const bounds=[0,4,8,10,12,15,17,19,21,24];
+  const clock=h=>String(h).padStart(2,'0')+':00';
+  const labels=['Faixa','Média do Largo','Pico do Largo','Mercado 01 + 02','Presépio','Rulotes','Árvore','Bosque','Coreto'];
+  const rows=bounds.slice(1).map((end,i)=>{
+    const start=bounds[i];
+    const sample=series.minutos.filter(r=>r[0]>=clock(start) && r[0]<clock(end));
+    const band=(archive[day]??[]).find(b=>b.start===start*60 && b.end===end*60 &&
+      sample.length===b.end-b.start && sample.every(r=>r[1]===0));
     let cells;
-    const band=recovered.find(b=>b.start<=h*60 && h*60<b.end);
-    if (!sample.length) cells='<td colspan="9">Após o último minuto publicado</td>';
-    else if (band) cells='<td colspan="9">Arquivo '+band.start/60+'h–'+band.end/60+'h · média '+band.mean+' pessoas no conjunto da faixa</td>';
+    if (!sample.length) cells='<td colspan="8">Após o último minuto publicado</td>';
+    else if (band) cells='<td>'+band.mean+'</td><td>'+band.peak+'</td><td colspan="6">Arquivo sem repartição por zona</td>';
     else {
-      const mean=i=>Math.ceil(sample.reduce((s,r)=>s+r[i],0)/sample.length);
-      const values=[mean(1),Math.max(...sample.map(r=>r[1])),...[2,3,4,5,6,7,8].map(mean)];
+      const mean=project=>Math.ceil(sample.reduce((s,r)=>s+project(r),0)/sample.length);
+      const values=[mean(r=>r[1]),Math.max(...sample.map(r=>r[1])),mean(r=>r[2]+r[3]),...[4,5,6,7,8].map(j=>mean(r=>r[j]))];
       cells=values.map(v=>'<td>'+v+'</td>').join('');
     }
-    return '<tr><td>'+label+'</td>'+cells+'</tr>';
+    return '<tr><td style="white-space:nowrap">'+clock(start)+'–'+clock(end)+'</td>'+cells+'</tr>';
   }).join('');
-  const page='<section class="page">'+header+'<div class="ttl s"><h1>Ocupação por hora e zona</h1><p>'+day.split('-').reverse().join('/')+' · Dados até '+series.minutos.at(-1)[0]+' · Hora de Lisboa</p></div><p class="lead">Cada valor indica a média de pessoas presentes. O pico é o máximo do Largo nessa hora.</p><table class="tz" style="width:100%;font-size:9pt"><thead><tr>'+['Hora','Largo','Pico','Mercado superior','Mercado inferior','Presépio','Rulotes','Árvore','Bosque','Coreto'].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><p class="nota">A ocupação inclui períodos reconstruídos. Um zero do modelo pode coincidir com uma falha de sinal. As médias são arredondadas por zona.</p>'+footer(2)+'</section>';
+  const page='<section class="page">'+header+'<div class="ttl s"><h1>Ocupação por faixa e zona</h1><p>'+day.split('-').reverse().join('/')+' · Dados até '+series.minutos.at(-1)[0]+' · Hora de Lisboa</p></div><p class="lead">As zonas mostram a média de pessoas presentes em cada faixa. O mercado reúne o setor superior (01) e o inferior (02).</p><table class="tz" style="width:100%;font-size:9pt"><thead><tr>'+labels.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><p class="nota">O pico é o maior valor simultâneo do Largo. Cada média usa os minutos abrangidos até à hora indicada. As médias são arredondadas por zona.</p>'+footer(2)+'</section>';
   return html.replace(/<section class="page">(?:(?!<section class="page">)[\s\S])*?<\/section>(?=(?:<\/body>)?<\/html>)/,page);
 }

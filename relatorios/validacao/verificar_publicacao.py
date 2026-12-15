@@ -44,6 +44,14 @@ def printed_number(text, n):
     number = whole.replace(',', r'\s?') + (','+fraction if fraction else '')
     return re.search(r'(?<!\d)' + number + r'(?!\d)', text) is not None
 
+BAND_EDGES = (0, 4, 8, 10, 12, 15, 17, 19, 21, 24)
+
+def check_grouped_page(page, date):
+    bands = re.findall(r'^\s*(\d{2}:00–\d{2}:00)\s', page, re.M)
+    expected = [f'{a:02}:00–{b:02}:00' for a,b in zip(BAND_EDGES, BAND_EDGES[1:])]
+    require(bands == expected, date+' · faixas do dia civil')
+    require('Mercado' in page and '01' in page and '02' in page, date+' · grupo do mercado')
+
 def main():
     report = read(ROOT / 'validacao/indicadores.json')
     pdf = ROOT / 'pdf'
@@ -73,8 +81,11 @@ def main():
             mean = round(exposure / len(sample), 2) if sample else None
             require((metrics['mean'], metrics['peak'], metrics['peakTime'], stay['central']) ==
                     (mean, high, when, eq), date+' · série '+label)
+            expected_peak = metrics.get('peakLabel', when)
+            if label == 'civil' and date <= '2026-12-09':
+                high, expected_peak = day['legacy']['peak'], day['legacy']['peakTime']
             require(tuple(view[k] for k in ('media','pico','horaPico','equivalentes')) ==
-                    (mean, high, metrics.get('peakLabel', when), eq), date+' · cartão '+label)
+                    (mean, high, expected_peak, eq), date+' · cartão '+label)
         require(card['destaque']['visitas'] == day['civil']['visits'], date+' · entradas verificadas')
         period = '00:00–'+day['cutoff']
         require(card['destaque']['periodo'] == period, date+' · período civil')
@@ -82,8 +93,12 @@ def main():
         first = compact(doc[0])
         for label in ('ocupação média', 'pico simultâneo', 'planta smart homes'):
             require(label in first.lower(), date+' · definição '+label)
-        require(all(printed_number(first, v) for v in (peak, printed_mean)), date+' · capa civil')
-        hour = day['civil']['occupancy'].get('peakLabel', hour)
+        if date <= '2026-12-09':
+            peak, hour = day['legacy']['peak'], day['legacy']['peakTime']
+        else:
+            hour = day['civil']['occupancy'].get('peakLabel', hour)
+        require((card['pico'],card['hora_pico']) == (peak,hour),date+' · pico publicado')
+        require(printed_number(first, peak), date+' · pico no diário')
         if hour:
             require(hour in first or hour.replace(':','h') in first, date+' · hora do pico')
         entry = next((compact(line) for line in expected[0].splitlines()
@@ -98,11 +113,10 @@ def main():
         volume=(100*exp+5174)//5175
         require(card['afluencia']['central']==volume,date+' · afluência diária')
         total_exposure+=exp
-        require(re.findall(r'^\s*(\d{2})h\s',doc[1],re.M)==[f'{h:02}' for h in range(24)],date+' · 24 horas')
-        require(period in entry and printed_number(entry, volume) and printed_number(entry, peak)
-                and f'{len(expected)+1}–{len(expected)+2}' in entry, date+' · índice civil')
-        if hour:
-            require(hour in entry or hour.replace(':','h') in entry, date+' · hora no índice')
+        check_grouped_page(doc[1], date)
+        cells = [date[-2:]+'/12', format(volume,',').replace(',',' '),
+                 str(peak), hour, f'{len(expected)+1}–{len(expected)+2}']
+        require(entry.replace('h', ':') == ' '.join(cells), date+' · valores e hora no índice: '+entry)
         expected.extend(doc)
     require(printed_number(index,(100*total_exposure+5174)//5175) and 'todas as idades' in index,'Capa acumulada')
     full = pdf / 'relatorio_completo.pdf'

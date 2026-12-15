@@ -15,3 +15,12 @@ def daily_volume(day, rows):
             exposure += len(minutes) * band['mean']
             recovered.append(band)
     return dict(**equivalents(exposure, len(rows)), recovered=recovered)
+
+
+def pico_publico(day):
+    """Preserva em conjunto o número e a hora da mesma edição."""
+    if day['date'] < '2026-12-10':
+        archive = day['legacy']
+        return archive['peak'], archive['peakTime'], 'Diário original'
+    occupancy = day['civil']['occupancy']
+    return occupancy['peak'], occupancy.get('peakLabel') or occupancy['peakTime'], 'Série do Largo'

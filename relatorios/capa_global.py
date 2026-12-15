@@ -1,5 +1,6 @@
 """Capa da edição municipal original, com subtotais por método e índice atualizado."""
 from validacao.civil import sum_equivalents
+from afluencia_publica import pico_publico
 import re
 import subprocess
 from reportlab.lib import colors
@@ -13,7 +14,8 @@ from reportlab.platypus import Paragraph
 def original_cover(path, root, days, rows, title, appendix_pages, include_index):
     dates = [d['date'] for d in days]
     volume=sum_equivalents(d['publicVolume'] for d in days)['central']
-    peak=max(days,key=lambda d:d['civil']['occupancy']['peak'])
+    peak = max(days, key=lambda day: pico_publico(day)[0])
+    peak_count, peak_time, _ = pico_publico(peak)
     def number(n):
         return f'{n:,}'.replace(',', ' ') if n is not None else 'Por medir'
 
@@ -46,21 +48,20 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
     label(44,183,"PRESENÇAS DESDE 5 DE DEZEMBRO",9,"Bold",green)
     label(322,183,"PICO DE OCUPAÇÃO",9,"Bold",green)
     label(43,225,number(volume),38,"Title")
-    label(322,225,number(peak['civil']['occupancy']['peak']),38,"Title")
+    label(322,225,number(peak_count),38,"Title")
     label(44,245,"permanências aproximadas no Largo",9)
-    label(322,245,"pessoas · "+peak['date'][-2:]+"/12 · "+peak['civil']['occupancy'].get('peakLabel',peak['civil']['occupancy']['peakTime']),9)
+    label(322,245,"pessoas · "+peak['date'][-2:]+"/12 · "+peak_time,9)
     label(44,276,"Dados até "+dates[-1][-2:]+"/12 às "+last['cutoff']+" · hora de Lisboa.",9,"Body",mute)
     label(43,300,"Quem está incluído",21,"Title")
     paragraph(308,"O cálculo abrange o público de todas as idades, comerciantes e equipas. Uma pessoa pode regressar em dias diferentes. Os sensores captam sinais de aparelhos: a idade e o número de crianças sem telemóvel não são medidos separadamente.")
-    label(43,389,"Resultados e índice dos diários" if include_index else "Resultados por dia",22,"Title")
-    columns=[44,97,245,342,424,495]
-    for x,t in zip(columns,["Dia","Período","Presenças","Pico","Hora","Páginas" if include_index else " "]):
+    label(43,389,"Afluência por dia",22,"Title")
+    columns=[44,110,245,360,485]
+    for x,t in zip(columns,["Dia","Presenças no dia","Pessoas no pico","Hora do pico","Diário (pág.)" if include_index else ""]):
         label(x,414,t,9,"Bold",green)
     step=min(22,260/len(rows))
     cursor=2+appendix_pages
     for i,(day,r) in enumerate(zip(days,rows)):
-        civil=day['civil']
-        span="00:00–"+day['cutoff']
+        count_at_peak, time_at_peak, _ = pico_publico(day)
         if include_index:
             info=subprocess.check_output(['pdfinfo',root/'pdf'/('relatorio_'+day['date']+'.pdf')],text=True)
             count=int(re.search(r'^Pages:\s+(\d+)',info,re.M)[1])
@@ -71,10 +72,10 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
         y=416+i*step
         c.setStrokeColor(colors.HexColor("#dadfd6"))
         c.line(44,h-y-4,w-44,h-y-4)
-        for x,value in zip(columns,[r[0],span,number(day['publicVolume']['central']),number(civil['occupancy']['peak']),civil['occupancy'].get('peakLabel',civil['occupancy']['peakTime']),final]):
+        for x,value in zip(columns,[r[0],number(day['publicVolume']['central']),number(count_at_peak),time_at_peak,final]):
             label(x,y+step*.84,value,9)
     y=440+len(rows)*step
-    paragraph(y,"Nos dias 5–9, o motor reproduz os máximos das 18h00–20h59 apenas com o calendário. As faixas em falta recuperadas dos diários originais estão identificadas nas páginas horárias.")
+    paragraph(y,"De 5 a 9 de dezembro, o pico e a respetiva hora são os publicados nos diários originais. A partir de dia 10, ambos provêm da série de ocupação do Largo. Horas separadas por vírgula indicam que o mesmo pico se repetiu.")
     label(44,y+57,"Conferir as fontes e a calibração",10,"Bold",green)
     c.linkURL("https://iamgoncalo.github.io/planta-palmela/relatorios/validacao/conferir.html",(44,h-y-59,230,h-y-43),relative=0)
     c.save()
