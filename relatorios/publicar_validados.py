@@ -55,7 +55,7 @@ def html(path,title,paras,url):
     path.write_text('<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title><style>body{max-width:780px;margin:6vh auto;padding:1rem;font:17px/1.6 system-ui;color:#23483d}a{color:#176449}</style><main><h1>'+escape(title)+'</h1>'+''.join('<p>'+escape(t)+'</p>' for t in paras)+'<p><a href="'+escape(url)+'">Abrir relatório em PDF</a> · <a href="'+base+'validacao/validacao.html">Validação</a></p></main></html>')
 def caption(d):
     o=d['civil']['occupancy']
-    return f"Dia civil 00:00–{d['cutoff']}. Ocupação média durante a abertura {'–'.join(d['opening'])}: {fmt(opening_mean(d))}. Pico total: {fmt(o['peak'])} pessoas"+(f" às {o['peakTime']}" if o.get('peakTime') else '')+'.'
+    return f"Dia civil 00:00–{d['cutoff']}. Ocupação média durante a abertura {'–'.join(d['opening'])}: {fmt(opening_mean(d))}. Pico total: {fmt(o['peak'])} pessoas"+(f" · {o.get('peakLabel',o['peakTime'])}" if o.get('peakTime') else '')+'.'
 def dwell_text(d):
     v=d['visitors']
     return ('Permanência média observada: '+fmt(v['dwellMinutes'])+' minutos.') if v.get('dwellMinutes') is not None else 'A permanência e as visitas de público requerem observações independentes.'
@@ -138,20 +138,20 @@ def render():
         card['equivalentes']={k:v['stayEquivalents'][k] for k in ('central','min','max')}
         card['arquivo']=d['legacy']
         headline = dict(visitas=v['visits'], equivalentes=v['stayEquivalents']['central'],
-                        pico=o['peak'], horaPico=o['peakTime'], media=o['mean'],
+                        pico=o['peak'], horaPico=o.get('peakLabel',o['peakTime']), media=o['mean'],
                         origem='Série Supabase', periodo='00:00–'+d['cutoff'])
         card['destaque']=headline
         card['abertura']=dict(equivalentes=d['openingStayEquivalents']['central'], pico=d['occupancy']['peak'],
-                              media=d['occupancy']['mean'], horaPico=d['occupancy']['peakTime'],
+                              media=d['occupancy']['mean'], horaPico=d['occupancy'].get('peakLabel',d['occupancy']['peakTime']),
                               periodo='–'.join(d['opening']), corte=d['cutoff'])
         card['resumo']=(f"Dia civil {headline['periodo']} · {headline['equivalentes']} equivalentes de permanência. "
-                        f"Ocupação média de {str(o['mean']).replace('.', ',')} pessoas. Pico de {o['peak']} às {o['peakTime']}. "
+                        f"Ocupação média de {str(o['mean']).replace('.', ',')} pessoas. Pico de {o['peak']} · {o.get('peakLabel',o['peakTime'])}. "
                         "A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.")
         writejson(cards/(day+'.json'),card)
         op=card['abertura']
         comparison=f"Abertura oficial {op['periodo']} · edição até às {d['cutoff']}. "
         if op['pico'] is not None:
-            comparison+=f"{op['equivalentes']} equivalentes de permanência. Média de {str(op['media']).replace('.', ',')} pessoas. Pico de {op['pico']} às {op['horaPico']}."
+            comparison+=f"{op['equivalentes']} equivalentes de permanência. Média de {str(op['media']).replace('.', ',')} pessoas. Pico de {op['pico']} · {op['horaPico']}."
         else:
             comparison+="O período publicado antecede a abertura ou carece de observações."
         sections=[card['resumo'],comparison,d['stage']+' · '+d['revision']]
@@ -166,7 +166,7 @@ def render():
             civil=d['civil']
             occupancy=civil['occupancy']
             cover_rows.append((d['date'][8:]+'/12',civil['stayEquivalents']['central'],occupancy['mean'],
-                               occupancy['peak'],occupancy['peakTime'],'Série Supabase'))
+                               occupancy['peak'],occupancy.get('peakLabel',occupancy['peakTime']),'Série Supabase'))
         from capa_global import original_cover
         original_cover(pdf/f'relatorio_{target}.pdf',root,subset,cover_rows,short,0,key=='acumulado')
         volume=sum_equivalents(d['civil']['stayEquivalents'] for d in subset)['central']

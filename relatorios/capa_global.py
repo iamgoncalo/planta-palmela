@@ -47,7 +47,7 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
     label(43,225,number(equivalents),38,"Title")
     label(322,225,number(peak['civil']['occupancy']['peak']),38,"Title")
     label(44,245,"Exposição do período ÷ 45 min ÷ 1,15",9)
-    label(322,245,"pessoas · "+peak['date'][-2:]+"/12 às "+peak['civil']['occupancy']['peakTime'],9)
+    label(322,245,"pessoas · "+peak['date'][-2:]+"/12 · "+peak['civil']['occupancy'].get('peakLabel',peak['civil']['occupancy']['peakTime']),9)
     label(44,276,"Dados até "+dates[-1][-2:]+"/12 às "+last['cutoff']+" · hora de Lisboa.",9,"Body",mute)
     label(43,300,"Instalação e cobertura",21,"Title")
     paragraph(308,"De 5 a 9 de dezembro, a instalação foi progressiva. A Planta indica conclusão no dia 10. A receção varia por posto e minuto. O dia civil reúne todas as pessoas no recinto, incluindo equipas e comerciantes. Entradas e visitantes únicos exigem contagens independentes.")
@@ -70,7 +70,7 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
         y=416+i*step
         c.setStrokeColor(colors.HexColor("#dadfd6"))
         c.line(44,h-y-4,w-44,h-y-4)
-        for x,value in zip(columns,[r[0],span,number(civil['stayEquivalents']['central']),number(civil['occupancy']['peak']),civil['occupancy']['peakTime'],final]):
+        for x,value in zip(columns,[r[0],span,number(civil['stayEquivalents']['central']),number(civil['occupancy']['peak']),civil['occupancy'].get('peakLabel',civil['occupancy']['peakTime']),final]):
             label(x,y+step*.84,value,9)
     y=440+len(rows)*step
     paragraph(y,"Cada equivalente corresponde à transformação da exposição temporal em permanências de referência. O acumulado usa a exposição conjunta antes de arredondar. Os diários detalham o horário de abertura e distinguem os números do arquivo histórico.")

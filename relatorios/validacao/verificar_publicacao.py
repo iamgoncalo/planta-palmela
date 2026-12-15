@@ -73,7 +73,7 @@ def main():
             require((metrics['mean'], metrics['peak'], metrics['peakTime'], stay['central']) ==
                     (mean, high, when, eq), date+' · série '+label)
             require(tuple(view[k] for k in ('media','pico','horaPico','equivalentes')) ==
-                    (mean, high, when, eq), date+' · cartão '+label)
+                    (mean, high, metrics.get('peakLabel', when), eq), date+' · cartão '+label)
         require(card['destaque']['visitas'] == day['civil']['visits'], date+' · entradas verificadas')
         period = '00:00–'+day['cutoff']
         require(card['destaque']['periodo'] == period, date+' · período civil')
@@ -82,6 +82,7 @@ def main():
         for label in ('ocupação média', 'pico simultâneo', 'equivalentes de permanência'):
             require(label in first.lower(), date+' · definição '+label)
         require(all(printed_number(first, v) for v in (equivalents, peak, printed_mean)), date+' · capa civil')
+        hour = day['civil']['occupancy'].get('peakLabel', hour)
         if hour:
             require(hour in first or hour.replace(':','h') in first, date+' · hora do pico')
         entry = next((compact(line) for line in expected[0].splitlines()
