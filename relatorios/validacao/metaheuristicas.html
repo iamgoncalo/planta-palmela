@@ -10,7 +10,7 @@
 const day=document.querySelector('#day'),output=document.querySelector('#result'),run=document.querySelector('#run');
 async function load(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error();return response.json()}
 async function check(){
-  const target=day.value;run.disabled=true;
+  const target=day.value;run.disabled=true;day.disabled=true;
   try{
     const series=await load('../dados/serie_'+target+'.json');
     if(series.dia!==target||!Array.isArray(series.minutos)||!series.minutos.length)throw Error();
@@ -23,7 +23,7 @@ async function check(){
       previous={minute,value};
     }
     output.textContent=target+' · '+jumps+' ultrapassagens em '+pairs+' pares consecutivos. Corte às '+series.minutos.at(-1)[0]+'.';
-  }catch{output.textContent='Série indisponível. Tenta novamente.'}finally{run.disabled=false}
+  }catch{output.textContent='Série indisponível. Tenta novamente.'}finally{run.disabled=false;day.disabled=false}
 }
 try{const data=await load('indicadores.json');for(const d of [...data.days].reverse())day.add(new Option(d.date,d.date));run.onclick=check;day.onchange=check;await check()}catch{run.disabled=true;output.textContent='Índice de dias indisponível.'}
 </script></html>
