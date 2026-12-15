@@ -17,7 +17,7 @@ def main():
         civil=day['civil']
         civil_note=(f"Dia civil das 00h00 às {day['cutoff']}: {number(civil['stayEquivalents']['personMinutes'])} pessoas·minuto, "
                     f"{number(civil['stayEquivalents']['central'])} equivalentes de permanência e "
-                    f"pico de {number(civil['occupancy']['peak'])} pessoas às {civil['occupancy']['peakTime']}.")
+                    f"pico de {number(civil['occupancy']['peak'])} pessoas · {civil['occupancy'].get('peakLabel') or civil['occupancy']['peakTime']}.")
         rows = json.loads((REPORTS / path).read_text())['minutos']
         window = [row for row in rows if start <= row[0] < stop]
         if window:
