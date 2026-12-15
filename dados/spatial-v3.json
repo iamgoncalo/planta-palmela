@@ -8,6 +8,8 @@
     "relatorios/validacao/espaco.json"
   ],
   "grossM2": 7139.17,
+  "modelGridM2": 5979,
+  "areaReconciliation": "O desenho de implantação e a grelha de 5 979 m² que alimenta as estimativas de ocupação têm perímetros distintos. Os quocientes por zona combinam ocupação atribuída pelo motor com esta implantação e representam somente um cenário de utilização.",
   "method": "Partição pela atividade central mais próxima, recortada ao perímetro desenhado na planta. A série Z01–Z07 é a atribuição analítica do motor. Os polígonos representam zonas de interpretação e os discos nominais determinam os postos que podem contribuir, sem demonstrar deteção real.",
   "capacityMethod": "Área livre exterior = área da parcela menos a união das implantações desenhadas. Equipamentos e espaços dedicados (mesas, tendas e plateia) são reservados por implantação. O cenário desconta troncos de raio 0,25 m e reserva a implantação integral de túneis e pórticos. Cenários de circulação exterior excluem lugares internos, filas reais e certificação de saídas. Densidades de referência comuns do ficheiro lotacao.csv. A capacidade operacional real e a autorizada exigem validação por área.",
   "comfortableDensity": 0.5,
@@ -128,7 +130,38 @@
       "sensors": [
         "PAL26-01"
       ],
-      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta.",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -8.90345231,
+              38.57095309
+            ],
+            [
+              -8.90312301,
+              38.57117574
+            ],
+            [
+              -8.90305134,
+              38.57112432
+            ],
+            [
+              -8.90299527,
+              38.57104396
+            ],
+            [
+              -8.903269,
+              38.57078942
+            ],
+            [
+              -8.90345231,
+              38.57095309
+            ]
+          ]
+        ]
+      }
     },
     {
       "id": "Z02",
@@ -228,7 +261,46 @@
       "sensors": [
         "PAL26-02"
       ],
-      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta.",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -8.90284263,
+              38.57095957
+            ],
+            [
+              -8.90285804,
+              38.57094206
+            ],
+            [
+              -8.90285115,
+              38.57089856
+            ],
+            [
+              -8.90282458,
+              38.57086377
+            ],
+            [
+              -8.90312488,
+              38.57066073
+            ],
+            [
+              -8.903269,
+              38.57078942
+            ],
+            [
+              -8.90299527,
+              38.57104396
+            ],
+            [
+              -8.90284263,
+              38.57095957
+            ]
+          ]
+        ]
+      }
     },
     {
       "id": "Z03",
@@ -323,7 +395,62 @@
         "PAL26-03",
         "PAL26-07"
       ],
-      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta.",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -8.90312301,
+              38.57117574
+            ],
+            [
+              -8.9030027,
+              38.57125708
+            ],
+            [
+              -8.90292247,
+              38.57132509
+            ],
+            [
+              -8.90287572,
+              38.5713544
+            ],
+            [
+              -8.90285576,
+              38.57134955
+            ],
+            [
+              -8.90275175,
+              38.57141988
+            ],
+            [
+              -8.90273115,
+              38.57143839
+            ],
+            [
+              -8.90262667,
+              38.57149641
+            ],
+            [
+              -8.90254984,
+              38.57141834
+            ],
+            [
+              -8.90253345,
+              38.57137609
+            ],
+            [
+              -8.90305134,
+              38.57112432
+            ],
+            [
+              -8.90312301,
+              38.57117574
+            ]
+          ]
+        ]
+      }
     },
     {
       "id": "Z04",
@@ -441,7 +568,38 @@
       "sensors": [
         "PAL26-04"
       ],
-      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta.",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -8.9021303,
+              38.57162583
+            ],
+            [
+              -8.90195401,
+              38.57156706
+            ],
+            [
+              -8.90241747,
+              38.5712537
+            ],
+            [
+              -8.90253345,
+              38.57137609
+            ],
+            [
+              -8.90254984,
+              38.57141834
+            ],
+            [
+              -8.9021303,
+              38.57162583
+            ]
+          ]
+        ]
+      }
     },
     {
       "id": "Z05",
@@ -541,7 +699,66 @@
       "sensors": [
         "PAL26-05"
       ],
-      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta.",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -8.90249987,
+              38.57184246
+            ],
+            [
+              -8.90195967,
+              38.5722077
+            ],
+            [
+              -8.90176002,
+              38.57202619
+            ],
+            [
+              -8.90182468,
+              38.57190679
+            ],
+            [
+              -8.90184606,
+              38.57177995
+            ],
+            [
+              -8.90186079,
+              38.57167366
+            ],
+            [
+              -8.90192557,
+              38.57158629
+            ],
+            [
+              -8.90195401,
+              38.57156706
+            ],
+            [
+              -8.9021303,
+              38.57162583
+            ],
+            [
+              -8.90224492,
+              38.57174192
+            ],
+            [
+              -8.90219182,
+              38.57177782
+            ],
+            [
+              -8.90241163,
+              38.57182873
+            ],
+            [
+              -8.90249987,
+              38.57184246
+            ]
+          ]
+        ]
+      }
     },
     {
       "id": "Z06",
@@ -611,7 +828,38 @@
         "PAL26-04",
         "PAL26-06"
       ],
-      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta.",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -8.90262667,
+              38.57149641
+            ],
+            [
+              -8.90252231,
+              38.57155436
+            ],
+            [
+              -8.90224492,
+              38.57174192
+            ],
+            [
+              -8.9021303,
+              38.57162583
+            ],
+            [
+              -8.90254984,
+              38.57141834
+            ],
+            [
+              -8.90262667,
+              38.57149641
+            ]
+          ]
+        ]
+      }
     },
     {
       "id": "Z07",
@@ -694,7 +942,42 @@
       "sensors": [
         "PAL26-07"
       ],
-      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta.",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -8.90241747,
+              38.5712537
+            ],
+            [
+              -8.90282814,
+              38.57097604
+            ],
+            [
+              -8.90284263,
+              38.57095957
+            ],
+            [
+              -8.90299527,
+              38.57104396
+            ],
+            [
+              -8.90305134,
+              38.57112432
+            ],
+            [
+              -8.90253345,
+              38.57137609
+            ],
+            [
+              -8.90241747,
+              38.5712537
+            ]
+          ]
+        ]
+      }
     }
   ]
 }

@@ -89,13 +89,20 @@ console.log(JSON.stringify({square,structures,publicTrees,anchors:POINTS.map(p=>
             comfortableCapacity=math.floor(useful*density['confortável']),operationalCapacity=None,
             operationalScenarioCapacity=math.floor(useful*density['movimentado']),authorizedCapacity=None,
             activities=activities,equipment=equipment,sensors=stations,confidence='Delimitação analítica e área livre modeladas a partir da planta.'))
+    # Same local equirectangular conversion as the classic map. Coordinates in
+    # GeoJSON use longitude first. The workbook specifies the origin at the stage.
+    lat,lon=38.571191,-8.902782
+    kx=111319.49*math.cos(math.radians(lat))
+    ky=111132.954-559.822*math.cos(math.radians(2*lat))
+    for z in zones:
+        z['geometry']={'type':'Polygon','coordinates':[[[round(lon+x/kx,8),round(lat+y/ky,8)] for x,y in z['polygon']]]}
     assert abs(sum(c.Area() for c in cells)-site.Area())<.01
     for i,cell in enumerate(cells):
         for other in cells[i+1:]: assert cell.Intersection(other).Area()<.001
         assert all(zones[i]['id'] in zones[int(n[1:])-1]['adjacent'] for n in zones[i]['adjacent'])
     doc=dict(version='palmela-espaco-3.0',units='metros, referencial local com origem no palco',
         source=['relatorios/web/assets/mapa_recinto.jpg','dados/palmela_fxyzt_dados.xlsx','dados/lotacao.csv','relatorios/validacao/espaco.json'],
-        grossM2=round(site.Area(),2),method='Partição pela atividade central mais próxima, recortada ao perímetro desenhado na planta. A série Z01–Z07 é a atribuição analítica do motor. Os polígonos representam zonas de interpretação e os discos nominais determinam os postos que podem contribuir, sem demonstrar deteção real.',
+        grossM2=round(site.Area(),2),modelGridM2=model['area_motor_m2'],areaReconciliation='O desenho de implantação e a grelha de 5 979 m² que alimenta as estimativas de ocupação têm perímetros distintos. Os quocientes por zona combinam ocupação atribuída pelo motor com esta implantação e representam somente um cenário de utilização.',method='Partição pela atividade central mais próxima, recortada ao perímetro desenhado na planta. A série Z01–Z07 é a atribuição analítica do motor. Os polígonos representam zonas de interpretação e os discos nominais determinam os postos que podem contribuir, sem demonstrar deteção real.',
         capacityMethod='Área livre exterior = área da parcela menos a união das implantações desenhadas. Equipamentos e espaços dedicados (mesas, tendas e plateia) são reservados por implantação. O cenário desconta troncos de raio 0,25 m e reserva a implantação integral de túneis e pórticos. Cenários de circulação exterior excluem lugares internos, filas reais e certificação de saídas. Densidades de referência comuns do ficheiro lotacao.csv. A capacidade operacional real e a autorizada exigem validação por área.',
         comfortableDensity=density['confortável'],operationalScenarioDensity=density['movimentado'],zones=zones)
     (ROOT/'dados/spatial-v3.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
