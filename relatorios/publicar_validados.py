@@ -192,19 +192,36 @@ def render():
             if old.exists():html(old,title,[card['resumo'],coverage(d)+' '+measured_coverage(d)],url)
     for key,subset,target,short in [('acumulado',days,'acumulado','Relatório global de afluência'),('global',days[:5],'global','Histórico de 5 a 9 de dezembro')]:
         url=base+'pdf/relatorio_'+target+'.pdf'
-        story=[para('¹ Estimativa de visitas por permanência. As equipas estão incluídas. As médias durante a abertura são arredondadas por excesso.'),tab(['Dia','Visitas estimadas¹ na abertura','Média na abertura','Pico do dia','Hora','Calibração'],[(d['date'][8:]+'/12',d['openingStayEquivalents']['central'],opening_mean(d),d['civil']['occupancy']['peak'],d['civil']['occupancy']['peakTime'],d['stage']) for d in subset],[17,33,23,23,22,54]),Spacer(1,10),para('Visitas e pessoas únicas',15,'News'),para('A exposição em pessoas·minuto mede o uso do espaço. A conversão em entradas de visitantes depende de pessoal presente, ocupação inicial e final e duração das visitas. O relatório diário indica a evidência disponível.')];story += [para('Leitura espacial',15,'News'),para('Sete zonas são atribuídas pelo modelo. Os postos 01 e 02 acompanham o mercado. Presépio, rulotes, árvore, bosque e coreto têm funções e padrões de permanência distintos. Os raios nominais de cobertura variam entre 10 e 20 m. Os círculos podem sobrepor-se. A soma das zonas corresponde à ocupação estimada do recinto. Os equipamentos não contam passagens direcionais nas entradas e saídas.'),
+        cover_rows=[]
+        for d in subset:
+            if d['date'] <= '2026-12-09':
+                original=root/'arquivo/diarios'/f"relatorio_{d['date']}.pdf"
+                source_text=subprocess.check_output(['pdftotext','-layout','-f','1','-l','1',str(original),'-'],text=True)
+                peak,mean=map(int,re.search(r'(?m)^\s*(\d+)\s+(\d+)\s*\n\s*às \d+h\d+',source_text).groups())
+                visits,when,method=d['legacy']['visits'],d['legacy']['peakTime'],'Diário original'
+            else:
+                visits,mean=d['openingStayEquivalents']['central'],opening_mean(d)
+                peak,when,method=d['civil']['occupancy']['peak'],d['civil']['occupancy']['peakTime'],'Série Supabase'
+            cover_rows.append((d['date'][8:]+'/12',visits,mean,peak,when,method))
+        story=[para('Visitas e média durante o horário de abertura. Cada linha reproduz a capa do respetivo diário. O pico dos diários Supabase cobre o dia até ao corte publicado.'),tab(['Dia','Visitas estimadas','Média na abertura','Pico','Hora','Origem'],cover_rows,[17,33,23,23,22,54]),Spacer(1,10),para('Visitas e pessoas únicas',15,'News'),para('A exposição em pessoas·minuto mede o uso do espaço. A conversão em entradas de visitantes depende de pessoal presente, ocupação inicial e final e duração das visitas. O relatório diário indica a evidência disponível.')];story += [para('Leitura espacial',15,'News'),para('Sete zonas são atribuídas pelo modelo. Os postos 01 e 02 acompanham o mercado. Presépio, rulotes, árvore, bosque e coreto têm funções e padrões de permanência distintos. Os raios nominais de cobertura variam entre 10 e 20 m. Os círculos podem sobrepor-se. A soma das zonas corresponde à ocupação estimada do recinto. Os equipamentos não contam passagens direcionais nas entradas e saídas.'),
           para('Revisão municipal',15,'News'),para('Em 14/12, 4 651 pessoas·minuto ÷ 45 min ÷ 1,15 deram 89,87, arredondado para 90. O pico de 143 ocorreu às 13h04. O primeiro valor era um equivalente de permanências completas num período parcial. O segundo media ocupação simultânea de visitantes e equipas.' if key=='acumulado' else 'Os dias 5 a 9 são reavaliados segundo os mesmos conceitos populacionais dos diários seguintes.')]
         civil_peaks=[d['civil']['occupancy']['peak'] for d in subset if d['civil']['occupancy']['peak'] is not None]
         total_visits=sum(d['civil']['visits'] for d in subset) if all(d['civil']['visits'] is not None for d in subset) else None
         eq=sum_equivalents(d['civil']['stayEquivalents'] for d in subset)
-        story.insert(0,metrics([('Visitas estimadas pelo modelo',fmt(eq['central']),'Dia inteiro · exposição ÷ 45 min ÷ 1,15. Inclui equipas.'),('Pico simultâneo',fmt(max(civil_peaks)) if civil_peaks else fmt(None),'Pessoas de todas as funções no dia civil.')],para))
+        groups=[]
+        for name,label in [('Diário original','Diários originais · 5–9/12'),('Série Supabase','Modelo de visitas por permanência')]:
+            values=[row[1] for row in cover_rows if row[-1]==name and row[1] is not None]
+            if values:groups.append((label,fmt(sum(values)),'Soma das estimativas na abertura · '+('5 a 9/12' if name=='Diário original' else '10/12 até ao corte. Inclui equipas.')))
+        story.insert(0,metrics(groups,para))
         story.insert(0,para(f"{int(subset[0]['date'][-2:])} a {int(subset[-1]['date'][-2:])} de dezembro de 2026 · Até às {subset[-1]['cutoff']} · Hora de Lisboa"))
         archived=[d['legacy'] for d in subset if d['legacy']['visits'] is not None]
         if archived:
             story.insert(2,para('Estimativa publicada à data: '+fmt(sum(a['visits'] for a in archived))+' ('+fmt(sum(a['min'] for a in archived))+' a '+fmt(sum(a['max'] for a in archived))+'). Os cortes e os métodos de cada edição constam da tabela de arquivo.'))
         if key=='acumulado':story.append(para('Em 13/12, 101 648 pessoas·minuto entre as 10h00 e as 18h59, divididos por 45 e por 1,15, deram 1 964 equivalentes. O cálculo original juntava público e equipas e pressupunha a mesma duração. O volume de entradas de visitantes continua dependente de observação independente.'))
         opening_eq=sum_equivalents(d['openingStayEquivalents'] for d in subset)
-        story.insert(2,para('Sensibilidade civil (60–30 minutos): '+fmt(eq['min'])+' a '+fmt(eq['max'])+'. No horário de abertura: '+fmt(opening_eq['central'])+' equivalentes ('+fmt(opening_eq['min'])+' a '+fmt(opening_eq['max'])+'). Os equivalentes incluem todas as funções.'))
+        story.append(para('Reprocessamento uniforme pela exposição',17,'News'))
+        story.append(para('Em todos os minutos do período, a exposição corresponde a '+fmt(eq['central'])+' permanências equivalentes (cenários: '+fmt(eq['min'])+' a '+fmt(eq['max'])+'). Apenas na abertura: '+fmt(opening_eq['central'])+'. Este cálculo usa uma permanência convencional de 45 minutos e fator 1,15; inclui equipas e não identifica entradas individuais.'))
+
         archive=[d for d in subset if d['legacy']['visits'] is not None]
         if archive:
             story += [para('Estimativas publicadas à data',17,'News'),para('Dias 5 a 9: reconstruções históricas dos cartões. Nos diários posteriores, o valor publicado convertia a exposição da abertura em permanências de 45 minutos com um fator de 1,15. Os limites pertencem às edições originais.'),
