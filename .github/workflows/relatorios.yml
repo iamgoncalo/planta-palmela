@@ -53,6 +53,9 @@ jobs:
           "$RUNNER_TEMP/municipal-pdf/bin/pip" install --quiet reportlab
           "$RUNNER_TEMP/municipal-pdf/bin/python" relatorios/publicar_validados.py
           python3 relatorios/global_ao_minuto.py
+          google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer --print-to-pdf="$PWD/relatorios/validacao/validacao-municipal.pdf" "file://$PWD/relatorios/validacao/camara.html"
+          pdftotext relatorios/validacao/validacao-municipal.pdf "$RUNNER_TEMP/municipal.txt"
+          grep -q 'Protocolo de visita' "$RUNNER_TEMP/municipal.txt"
       - name: Reconciliar PDFs, geometrias e cartões produzidos
         run: python3 relatorios/validacao/verificar_publicacao.py
       - name: Publicar

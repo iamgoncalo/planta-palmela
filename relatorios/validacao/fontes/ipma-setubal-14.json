@@ -1,0 +1,24 @@
+{
+  "source": "https://api.ipma.pt/open-data/observation/meteorology/stations/observations.json",
+  "stationSource": "https://api.ipma.pt/open-data/observation/meteorology/stations/stations.json",
+  "station": 1210770,
+  "stationName": "Setúbal",
+  "coordinates": [
+    -8.89077058,
+    38.54846008
+  ],
+  "observationsUTC": {
+    "2026-12-14T17:00": {
+      "temperatura": 16.6,
+      "precAcumulada": 0.0
+    },
+    "2026-12-14T18:00": {
+      "temperatura": 13.6,
+      "precAcumulada": 0.0
+    },
+    "2026-12-14T19:00": {
+      "temperatura": 12.0,
+      "precAcumulada": 0.0
+    }
+  }
+}
