@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Como se calibra a ocupação · Palmela</title><style>body{margin:3rem auto;max-width:49rem;padding:0 1.15rem;color:#203e34;background:#fff;font:1rem/1.6 system-ui}h1,h2{line-height:1.13;color:#244938}h1{font:2.65rem/1.05 Georgia,serif}h2{font-size:1.35rem;margin-top:2rem}a{color:#1a6753}output{display:block;font-variant-numeric:tabular-nums;margin:1rem 0}button,select{font:inherit;padding:.45rem}</style><main><a href="../">Relatórios de Palmela</a><h1>Como se calibra a ocupação?</h1>
+<p>Revisão técnica de 15 de dezembro de 2026. A pesquisa tabu deixou uma alteração verificável no cálculo da ocupação. Os relatórios de visitas precisam, além disso, de uma referência independente sobre entradas, equipas e duração das visitas.</p>
+<h2>O que mudou no motor</h2><p>Desde 14 de dezembro às 13h40 de Lisboa, a mediana móvel passou de 5 para 15 leituras por posto. A proposta tabu previa uma variação de 26% por minuto. A versão publicada conservou o limite mais restritivo de 20%, com tolerância mínima de uma pessoa. A partir das 14h00, o último minuto consolidado serve de ponto de partida para o seguinte. Uma mediana mais longa amortece picos breves e também pode atrasar a resposta a uma subida real.</p>
+<h2>Quando corre a pesquisa</h2><p>O comando administrativo «Calibrar» avalia as últimas 24 horas e exige pelo menos 30 amostras de minuto por série utilizada. O operador escolhe pesquisa tabu, recozimento simulado ou evolução diferencial. A aceitação da proposta constitui um passo separado. O cálculo da série minuto a minuto reutiliza parâmetros. O intervalo de atualização dos relatórios é independente da frequência de pesquisa. O histórico disponível documenta a alteração de 14 de dezembro. A frequência de novas otimizações e o ganho numérico da proposta aceite permanecem por documentar num registo de execuções.</p>
+<h2>O que significa melhorar</h2><p>O objetivo J penaliza a variação da série suavizada, o afastamento do sinal de rádio (peso 0,8), a diferença entre permanência proposta e tempo de autocorrelação (0,6), a discordância entre sensores (0,5) e o afastamento das referências de 30 minutos e fator de reentrada 1,15. Menor J corresponde a melhor ajuste destes critérios. A autocorrelação caracteriza a persistência do sinal agregado. Uma fila constante pode ter visitantes a entrar e sair continuamente.</p>
+<p>A implementação auditada compara os melhores parâmetros antes do arredondamento apresentado ao operador. O motor canónico ainda aplica a restrição de 20%. Para demonstrar melhoria física é necessário voltar a avaliar os parâmetros efetivamente aplicados e comparar o erro com contagens de campo em períodos reservados para validação. Os agregados publicados sustentam testes de estabilidade e coerência.</p>
+<h2>Reproduzir o teste de estabilidade</h2><p>Escolhe uma data para testar a série publicada. O teste considera todos os pares consecutivos no mesmo dia civil. O limite é o maior de uma pessoa e 20% da ocupação anterior arredondado para baixo. As lacunas interrompem a comparação.</p><label>Dia <select id="day"></select></label> <button id="run">Testar série publicada</button><output id="result" aria-live="polite"></output><noscript>Consulta os resultados por data na validação diária.</noscript>
+<p>Proveniência: código de lançamento do motor 6d41567 e preparação da transição f9fe63b. O serviço público identificou-se como «palmela-api v68 pdf-em-cache regras-admin (10/12/2026)» em 15 de dezembro. Esta etiqueta identifica a API e não certifica, por si, a revisão do algoritmo. O teste local de equivalência comparou cinco componentes do objetivo em 160 combinações sintéticas de parâmetros.</p><a href="validacao.html">Auditoria diária</a> · <a href="indicadores.json">Indicadores publicados</a></main>
+<script type="module">
+const day=document.querySelector('#day'),output=document.querySelector('#result'),run=document.querySelector('#run');
+async function load(url){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error();return response.json()}
+async function check(){
+  const target=day.value;run.disabled=true;
+  try{
+    const series=await load('../dados/serie_'+target+'.json');
+    if(series.dia!==target||!Array.isArray(series.minutos)||!series.minutos.length)throw Error();
+    let previous=null,pairs=0,jumps=0;
+    for(const [stamp,value] of series.minutos){
+      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(stamp)||!Number.isSafeInteger(value)||value<0)throw Error();
+      const minute=Number(stamp.slice(0,2))*60+Number(stamp.slice(3));
+      if(previous&&minute<=previous.minute)throw Error();
+      if(previous&&minute===previous.minute+1){pairs++;if(Math.abs(value-previous.value)>Math.max(1,Math.floor(previous.value/5)))jumps++}
+      previous={minute,value};
+    }
+    output.textContent=target+' · '+jumps+' ultrapassagens em '+pairs+' pares consecutivos. Corte às '+series.minutos.at(-1)[0]+'.';
+  }catch{output.textContent='Série indisponível. Tenta novamente.'}finally{run.disabled=false}
+}
+try{const data=await load('indicadores.json');for(const d of [...data.days].reverse())day.add(new Option(d.date,d.date));run.onclick=check;day.onchange=check;await check()}catch{run.disabled=true;output.textContent='Índice de dias indisponível.'}
+</script></html>
