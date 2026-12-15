@@ -22,6 +22,11 @@ export async function operationalAnswer(q,{live,readSpatial,readIndicators,conte
   if(capacity){lines.push(z.comfortableCapacity>0?'Cenário de conforto: '+fmt(z.comfortableCapacity)+' pessoas.':'Capacidade confortável por determinar.');if(ratio!==null)lines.push(fmt(100*ratio)+'% de utilização · margem de '+fmt(Math.max(0,free))+' pessoas até ao patamar de conforto.');lines.push('Capacidade autorizada: '+(numeric(z.authorizedCapacity)?fmt(z.authorizedCapacity):'sem valor oficial')+'.')}
   return {a:lines.join(' '),action:'zone-'+z.id};
  }
+ if(/\b230\b/.test(q)&&/pico|pessoas/.test(q)&&!/(?:dia\s+\d|\d(?: de dezembro|\/12)|hoje|ontem)/.test(q)){
+  const {days}=await readIndicators();
+  const matches=days.filter(d=>d.occupancy?.peak===230);
+  if(matches.length)return {a:matches.map(d=>d.date.slice(-2)+'/12: pico estimado de 230 pessoas às '+d.occupancy.peakTime+' na série revista'+(Number.isFinite(d.legacy?.mean)?'; o diário original publicou pico de '+d.legacy.peak+' às '+d.legacy.peakTime:'')+'.').join(' '),action:'reports'};
+ }
  if(/1964|\b90\b|dia com mais visitas|mais visitas|desde (?:o dia |dia )?5|desde o inicio|calibrados recentemente|ultimas revisoes|melhor (?:altura|hora|horario) para visitar/.test(q)){
   const doc=await readIndicators(),days=doc.days,last=days.at(-1);
   if(!last)return {a:'A série publicada ainda não contém dias.',action:'reports'};

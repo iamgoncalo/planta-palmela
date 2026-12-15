@@ -1,6 +1,6 @@
 import {operationalAnswer} from './operational-chat.js?v=67fec025a4';
 import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js?v=d9715a8768';
-import {publishedIndicators,concernsAttendance,daySummary} from './visitor-indicators.js?v=0225278293';
+import {publishedIndicators,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=0225278293';
 const tz = 'Europe/Lisbon';
 const clock = t => new Date(t).toLocaleTimeString('pt-PT',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
 const iso = t => new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(new Date(t));
@@ -61,9 +61,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   if(reportMode==='diario')card=days.length?'<label class="pp-choice">Dia do festival<select data-pick="report">'+days.map(d=>option(d,reportDay)).join('')+'</select></label><article class="pp-doc"><small>Relatório diário</small><h3>'+dateLabel(reportDay)+'</h3>'+link(report('pdf/relatorio_'+reportDay+'.pdf'),'Abrir PDF diário')+'</article>':'<p class="pp-empty">'+(daysError?'Falha ao carregar os dias. '+button('retry','Tentar novamente'):'A carregar os dias publicados…')+'</p>';
   const day=validatedDays.find(d=>d.date===reportDay);
   if(reportMode==='diario'&&day){
-   const parts=[];
-   if(Number.isFinite(day.civil?.occupancy?.peak))parts.push('Pico no dia civil: '+day.civil.occupancy.peak+' pessoas');
-   if(Number.isFinite(day.civil?.occupancy?.mean))parts.push('Média: '+new Intl.NumberFormat('pt-PT',{maximumFractionDigits:1}).format(day.civil.occupancy.mean));
+   const parts=[dailyHeadline(day)];
    if(typeof day.stage==='string')parts.push(day.stage);
    if(parts.length)card+='<p class="pp-metrics">'+parts.map(escape).join(' · ')+'</p>';
   }
