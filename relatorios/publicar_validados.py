@@ -260,7 +260,14 @@ def render():
         story.append(para(f"A calibração geral do modelo começou a 9 de dezembro. Nesse dia, seis postos mediram simultaneamente em {observation['minutesByNumberOfStations']['6']} dos {observation['lengthThroughCutoff']} minutos de abertura."))
         story += [para('Estabilidade da série',15,'News'),
                   para(f"Na abertura, foram identificados {sum(d['stability']['opening']['count'] for d in subset)} saltos em {sum(d['stability']['opening']['compared'] for d in subset)} pares consecutivos. Os diários discriminam as transições por data. O teste utiliza 20% da ocupação anterior e admite um passo mínimo de uma pessoa.")]
-        writepdf(pdf/f'relatorio_{target}.pdf',short,story)
+        from capa_global import original_cover
+        with TemporaryDirectory() as tmp:
+            appendix=Path(tmp)/'anexo.pdf'
+            writepdf(appendix,short,story)
+            page_count=len(subprocess.check_output(['pdftotext','-layout',appendix,'-']).split(b'\f'))-1
+            cover=Path(tmp)/'capa.pdf'
+            original_cover(cover,root,subset,cover_rows,short,page_count,key=='acumulado')
+            subprocess.run(['pdfunite',cover,appendix,pdf/f'relatorio_{target}.pdf'],check=True)
         peaks=[d for d in subset if d['civil']['occupancy']['peak'] is not None];best=max(peaks,key=lambda d:d['civil']['occupancy']['peak']) if peaks else None
         summary = (f"De {subset[0]['date'][8:]}/12 a {subset[-1]['date'][8:]}/12, até às {subset[-1]['cutoff']} de Lisboa, "
                    f"a série do dia civil corresponde a {fmt(eq['central'])} equivalentes de permanência. "
