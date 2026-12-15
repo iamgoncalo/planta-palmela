@@ -14,6 +14,7 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
     historic = [r for r in rows if r[-1]=='Diário original']
     model = [r for r in rows if r[-1]!='Diário original']
     groups = model or historic
+    known_visits = [r[1] for r in groups if r[1] is not None]
     peak = max((r for r in rows if r[3] is not None),key=lambda r:r[3], default=None)
     def number(n):
         return f'{n:,}'.replace(',', ' ') if n is not None else 'Por medir'
@@ -43,18 +44,18 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
     label(43,114,title,33,"Title")
     label(44,139,f"5 a {int(dates[-1][-2:])} de dezembro de 2026  ·  Hora de Lisboa",11,"Body",mute)
     last = days[-1]
-    label(44,183,"VISITAS ESTIMADAS · "+groups[0][0]+" A "+groups[-1][0],9,"Bold",green)
+    label(44,183,"VISITAS PELO MODELO · "+groups[0][0]+" A "+groups[-1][0],9,"Bold",green)
     label(322,183,"PICO SIMULTÂNEO · ABERTURA",9,"Bold",green)
-    label(43,225,number(sum(r[1] for r in groups if r[1] is not None)),38,"Title")
+    label(43,225,number(sum(known_visits)) if known_visits else "Antes da abertura",38,"Title")
     label(322,225,number(peak[3]) if peak else "Por medir",38,"Title")
     label(44,245,"Soma dos diários · "+groups[0][-1],9)
     if peak:
         label(322,245,"pessoas · "+peak[0]+" às "+peak[4],9)
     if historic and model:
-        label(44,263,"5 a 9/12 · "+number(sum(r[1] for r in historic))+" visitas estimadas nas edições originais.",9,"Body",mute)
+        label(44,263,"5 a 9/12 · "+number(sum(r[1] for r in historic))+" visitas nos diários originais.",9,"Body",mute)
     label(44,276,"Dados até "+dates[-1][-2:]+"/12 às "+last['cutoff']+" · hora de Lisboa.",9,"Body",mute)
     label(43,300,"Calibração a partir de 9 de dezembro",21,"Title")
-    paragraph(308,("5–9/12: método das edições originais. Desde 10/12: ocupação na abertura convertida com permanência de 45 minutos e fator 1,15. Em 14/12 às 13h40 a pesquisa tabu passou de 5 para 15 leituras por posto. O motor limita a variação a 20% por minuto, com passo mínimo de uma pessoa." if model else "5–9/12: estimativas das edições originais, com cenários de permanência de 30 a 60 minutos. A média e o pico referem-se à abertura. As faixas com reconstrução estão assinaladas nos diários."))
+    paragraph(308,("5–9/12: método das edições originais. Desde 10/12: ocupação na abertura convertida com permanência de 45 minutos e fator 1,15. Em 14/12 às 13h40 o motor passou de 5 para 15 leituras por posto após calibração por pesquisa tabu." if model else "5–9/12: valores dos diários originais, com cenários de permanência de 30 a 60 minutos. A média e o pico referem-se à abertura. As faixas com reconstrução estão assinaladas nos diários."))
     label(43,389,"Resultados e índice dos diários" if include_index else "Resultados por dia",22,"Title")
     columns=[44,97,245,342,424,495]
     for x,t in zip(columns,["Dia","Período de abertura¹","Visitas²","Pico","Hora","Páginas" if include_index else "Média"]):
@@ -78,7 +79,7 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
         for x,value in zip(columns,[r[0],span,number(r[1]),number(r[3]),r[4] or "Por medir",final]):
             label(x,y+step*.84,value,9)
     y=440+len(rows)*step
-    paragraph(y,"¹ Período de abertura até ao corte da edição, incluindo minutos estimados. ² Visitas estimadas pelo método de cada diário. A ocupação pode incluir equipas e comerciantes. Uma pessoa pode regressar em dias diferentes.")
-    label(44,y+52,"Ocupação estimada no último minuto · "+last['cutoff']+" · "+number(last['civil']['current'])+" pessoas",9,"Bold",green)
-    paragraph(y+62,"Os números de página do índice referem-se ao PDF completo. Seguem-se os dados por período, as hipóteses de permanência, a cobertura das estações e a comparação com as estimativas arquivadas.")
+    paragraph(y,"¹ Horário de abertura observado até ao corte da edição. ² Os diários de 5 a 9 usam a reconstrução histórica. Desde dia 10, o modelo converte tempo de presença em visitas. Inclui equipas e regressos.")
+    label(44,y+57,"Conferir as fontes e a calibração",10,"Bold",green)
+    c.linkURL("https://iamgoncalo.github.io/planta-palmela/relatorios/validacao/conferir.html",(44,h-y-59,230,h-y-43),relative=0)
     c.save()

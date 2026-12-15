@@ -112,6 +112,11 @@ def validation_html(audit):
     out.append('<p><a href="metaheuristicas.html">Teste das metaheurísticas de calibração</a></p><p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>')
     (audit / 'validacao.html').write_text('\n'.join(out))
 
+def visits_by_dwell(day):
+    exposure = day['occupancy']['personMinutes']
+    return (exposure*4+206)//207 if day['coverage']['minutes'] and exposure is not None else None
+
+
 def render():
     audit=root/'validacao'
     if not (audit/'validacao.md').is_file():raise RuntimeError('Relatório de validação obrigatório')
@@ -133,26 +138,26 @@ def render():
         card['equivalentes']={k:v['stayEquivalents'][k] for k in ('central','min','max')}
         card['arquivo']=d['legacy']
         original = day <= '2026-12-09'
-        headline = dict(visitas=d['legacy']['visits'] if original else d['openingStayEquivalents']['central'],
+        headline = dict(visitas=d['legacy']['visits'] if original else visits_by_dwell(d),
                         pico=d['legacy']['peak'] if original else d['occupancy']['peak'],
                         horaPico=d['legacy']['peakTime'] if original else d['occupancy']['peakTime'],
                         media=d['legacy']['mean'] if original else opening_mean(d),
                         origem='Diário original' if original else 'Série Supabase',
                         periodo='–'.join(d['opening']))
         card['destaque']=headline
-        card['resumo']=(f"{headline['origem']} · abertura {headline['periodo']}. "
-                        f"Visitas estimadas pelo modelo: {fmt(headline['visitas'])}. "
-                        f"Pico de {fmt(headline['pico'])} pessoas às {fmt(headline['horaPico'])}. "
-                        f"Ocupação média: {fmt(headline['media'])} pessoas.")
-        if original:
-            card['resumo']+=f" Reprocessamento Supabase no mesmo horário: pico {fmt(d['occupancy']['peak'])}, média {fmt(opening_mean(d))}."
-        elif card['parcial']:
-            card['resumo']+=f" Série parcial até às {d['cutoff']}."
+        start, stop = d['opening']
+        end = min(stop, d['cutoff'])
+        if headline['pico'] is None:
+            card['resumo'] = f"Abertura prevista: {start}–{stop}. Edição das {d['cutoff']}."
+        else:
+            card['resumo'] = (f"{start}–{end} · {fmt(headline['visitas'])} visitas pelo modelo. "
+                              f"Ocupação média de {fmt(headline['media'])} pessoas. "
+                              f"Pico de {fmt(headline['pico'])} às {headline['horaPico']}.")
         writejson(cards/(day+'.json'),card)
-        for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,[card['resumo'],coverage(d)+' '+measured_coverage(d),staff_text(d),dwell_text(d)],url)
+        for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,[card['resumo']],url)
         for prefix in ['relatorio_','detalhe_']:
             old=root/'r'/(prefix+day+'.html')
-            if old.exists():html(old,title,[card['resumo'],coverage(d)+' '+measured_coverage(d)],url)
+            if old.exists():html(old,title,[card['resumo']],url)
     for key,subset,target,short in [('acumulado',days,'acumulado','Relatório global de afluência'),('global',days[:5],'global','Histórico de 5 a 9 de dezembro')]:
         url=base+'pdf/relatorio_'+target+'.pdf'
         cover_rows=[]
@@ -161,52 +166,22 @@ def render():
                 peak,mean=d['legacy']['peak'],d['legacy']['mean']
                 visits,when,method=d['legacy']['visits'],d['legacy']['peakTime'],'Diário original'
             else:
-                visits,mean=d['openingStayEquivalents']['central'],opening_mean(d)
+                visits,mean=visits_by_dwell(d),opening_mean(d)
                 peak,when,method=d['occupancy']['peak'],d['occupancy']['peakTime'],'Série Supabase'
             cover_rows.append((d['date'][8:]+'/12',visits,mean,peak,when,method))
-        story=[para('Visitas e média durante o horário de abertura. Cada linha reproduz a capa do respetivo diário. O pico e a média referem-se à mesma janela de abertura.'),tab(['Dia','Visitas estimadas','Média na abertura','Pico','Hora','Origem'],cover_rows,[17,33,23,23,22,54]),Spacer(1,10),para('Visitas e pessoas únicas',15,'News'),para('A exposição em pessoas·minuto mede o uso do espaço. A conversão em entradas de visitantes depende de pessoal presente, ocupação inicial e final e duração das visitas. O relatório diário indica a evidência disponível.')];story += [para('Leitura espacial',15,'News'),para('Sete zonas são atribuídas pelo modelo. Os postos 01 e 02 acompanham o mercado. Presépio, rulotes, árvore, bosque e coreto têm funções e padrões de permanência distintos. Os raios nominais de cobertura variam entre 10 e 20 m. Os círculos podem sobrepor-se. A soma das zonas corresponde à ocupação estimada do recinto. Os equipamentos não contam passagens direcionais nas entradas e saídas.'),
-          para('Revisão municipal',15,'News'),para('Em 14/12, 4 651 pessoas·minuto ÷ 45 min ÷ 1,15 deram 89,87, arredondado para 90. O pico de 143 ocorreu às 13h04. O primeiro valor era um equivalente de permanências completas num período parcial. O segundo media ocupação simultânea de visitantes e equipas.' if key=='acumulado' else 'Os dias 5 a 9 são reavaliados segundo os mesmos conceitos populacionais dos diários seguintes.')]
-        civil_peaks=[d['civil']['occupancy']['peak'] for d in subset if d['civil']['occupancy']['peak'] is not None]
-        total_visits=sum(d['civil']['visits'] for d in subset) if all(d['civil']['visits'] is not None for d in subset) else None
-        eq=sum_equivalents(d['civil']['stayEquivalents'] for d in subset)
-        groups=[]
-        for name,label in [('Diário original','Diários originais · 5–9/12'),('Série Supabase','Modelo de visitas por permanência')]:
-            values=[row[1] for row in cover_rows if row[-1]==name and row[1] is not None]
-            if values:groups.append((label,fmt(sum(values)),'Soma das estimativas na abertura · '+('5 a 9/12' if name=='Diário original' else '10/12 até ao corte. Inclui equipas.')))
-        story.insert(0,metrics(groups,para))
-        story.insert(0,para(f"{int(subset[0]['date'][-2:])} a {int(subset[-1]['date'][-2:])} de dezembro de 2026 · Até às {subset[-1]['cutoff']} · Hora de Lisboa"))
-        archived=[d['legacy'] for d in subset if d['legacy']['visits'] is not None]
-        if archived:
-            story.insert(2,para('Estimativa publicada à data: '+fmt(sum(a['visits'] for a in archived))+' ('+fmt(sum(a['min'] for a in archived))+' a '+fmt(sum(a['max'] for a in archived))+'). Os cortes e os métodos de cada edição constam da tabela de arquivo.'))
-        if key=='acumulado':story.append(para('Em 13/12, 101 648 pessoas·minuto entre as 10h00 e as 18h59, divididos por 45 e por 1,15, deram 1 964 equivalentes. O cálculo original juntava público e equipas e pressupunha a mesma duração. O volume de entradas de visitantes continua dependente de observação independente.'))
-        opening_eq=sum_equivalents(d['openingStayEquivalents'] for d in subset)
-        story.append(para('Reprocessamento uniforme pela exposição',17,'News'))
-        story.append(para('Em todos os minutos do período, a exposição corresponde a '+fmt(eq['central'])+' permanências equivalentes (cenários: '+fmt(eq['min'])+' a '+fmt(eq['max'])+'). Apenas na abertura: '+fmt(opening_eq['central'])+'. Este cálculo usa uma permanência convencional de 45 minutos e fator 1,15; inclui equipas e não identifica entradas individuais.'))
-
-        archive=[d for d in subset if d['legacy']['visits'] is not None]
-        if archive:
-            story += [para('Estimativas publicadas à data',17,'News'),para('Dias 5 a 9: reconstruções históricas dos cartões. Nos diários posteriores, o valor publicado convertia a exposição da abertura em permanências de 45 minutos com um fator de 1,15. Os limites pertencem às edições originais.'),
-                      tab(['Dia','Estimativa original','Intervalo original','Pico original','Corte do arquivo'],[(d['date'],d['legacy']['visits'],fmt(d['legacy']['min'])+'–'+fmt(d['legacy']['max']),d['legacy']['peak'],d['legacy']['cutoff'] or 'Arquivo diário') for d in archive],[33,36,35,28,40]),
-                      para('Soma publicada nos cartões de referência: '+fmt(sum(d['legacy']['visits'] for d in archive))+'. Soma dos limites: '+fmt(sum(d['legacy']['min'] for d in archive))+' a '+fmt(sum(d['legacy']['max'] for d in archive))+'. As datas e os cortes acima definem este total histórico.')]
-        observation = json.loads((audit / 'fontes/cobertura_recepcao.json').read_text())['days']['2026-12-09']['openingObservation']
-        story.append(para(f"A calibração geral do modelo começou a 9 de dezembro. Nesse dia, seis postos mediram simultaneamente em {observation['minutesByNumberOfStations']['6']} dos {observation['lengthThroughCutoff']} minutos de abertura."))
-        story += [para('Estabilidade da série',15,'News'),
-                  para(f"Na abertura, foram identificados {sum(d['stability']['opening']['count'] for d in subset)} saltos em {sum(d['stability']['opening']['compared'] for d in subset)} pares consecutivos. Os diários discriminam as transições por data. O teste utiliza 20% da ocupação anterior e admite um passo mínimo de uma pessoa.")]
         from capa_global import original_cover
-        with TemporaryDirectory() as tmp:
-            appendix=Path(tmp)/'anexo.pdf'
-            writepdf(appendix,short,story)
-            page_count=len(subprocess.check_output(['pdftotext','-layout',appendix,'-']).split(b'\f'))-1
-            cover=Path(tmp)/'capa.pdf'
-            original_cover(cover,root,subset,cover_rows,short,page_count,key=='acumulado')
-            subprocess.run(['pdfunite',cover,appendix,pdf/f'relatorio_{target}.pdf'],check=True)
-        peaks=[d for d in subset if d['civil']['occupancy']['peak'] is not None];best=max(peaks,key=lambda d:d['civil']['occupancy']['peak']) if peaks else None
-        summary = (f"De {subset[0]['date'][8:]}/12 a {subset[-1]['date'][8:]}/12, até às {subset[-1]['cutoff']} de Lisboa, "
-                   f"a série do dia civil corresponde a {fmt(eq['central'])} equivalentes de permanência. "
-                   f"Durante o horário oficial foram {fmt(opening_eq['central'])}. O cálculo inclui público e equipas.")
-        if archived:
-            summary += f" A soma dos valores nas edições originais foi {fmt(sum(row['visits'] for row in archived))}."
-        card=dict(dia=key,titulo=short,visitas_central=total_visits,min=None,max=None,pico=best['civil']['occupancy']['peak'] if best else None,hora_pico=best['civil']['occupancy']['peakTime'] if best else None,dia_pico=best['date'] if best else None,resumo=summary,url_pdf=url,url_vista=base+('acumulado.html' if key=='acumulado' else 'resumo.html'))
+        original_cover(pdf/f'relatorio_{target}.pdf',root,subset,cover_rows,short,0,key=='acumulado')
+        totals = []
+        for source in ('Diário original','Série Supabase'):
+            rows = [r for r in cover_rows if r[-1] == source and r[1] is not None]
+            if rows:
+                totals.append(f"{rows[0][0]} a {rows[-1][0]}: {fmt(sum(r[1] for r in rows))} visitas pelo modelo.")
+        best = max((r for r in cover_rows if r[3] is not None),key=lambda r:r[3],default=None)
+        if best:
+            totals.append(f"Pico de {fmt(best[3])} pessoas em {best[0]} às {best[4]}.")
+        eq=sum_equivalents(d['civil']['stayEquivalents'] for d in subset)
+        total_visits=sum(d['civil']['visits'] for d in subset) if all(d['civil']['visits'] is not None for d in subset) else None
+        card=dict(dia=key,titulo=short,visitas_central=total_visits,min=None,max=None,pico=best[3] if best else None,hora_pico=best[4] if best else None,dia_pico=next((d['date'] for d,r in zip(subset,cover_rows) if r is best),None),resumo=' '.join(totals),url_pdf=url,url_vista=base+('acumulado.html' if key=='acumulado' else 'resumo.html'))
         card['equivalentes']={k:eq[k] for k in ('central','min','max')}
         writejson(cards/(key+'.json'),card);html(root/('acumulado.html' if key=='acumulado' else 'resumo.html'),short,[card['resumo']],url)
         if key=='global':html(root/'r/relatorio_global.html',short,[card['resumo']],url)
