@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <base href="../version2/">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
+  <title>Viva o Natal · Mapa de Palmela | Planta Smart Homes</title>
+  <link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="app.css?v=72497d51de"><link rel="stylesheet" href="map.css?v=6c340d6a22">
+  <link rel="stylesheet" href="timeline.css?v=2fb7a01ee6"><link rel="stylesheet" href="family.css?v=2aa10ce472"><link rel="stylesheet" href="panels.css?v=82cd440d9a"><link rel="stylesheet" href="composer.css?v=25e69667eb">
+  <script src="../ocupacao-visor.js?v=2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Planta Smart Homes · início"><img src="../planta_logo.png" alt="Planta Smart Homes"></a>
+    <div class="brand-place"><img src="../relatorios/web/assets/brasao_palmela.png" alt="Brasão de Palmela"><div><h1>Viva o Natal</h1><span>Palmela · 2026</span></div></div>
+    <nav aria-label="Navegação principal">
+      <button class="nav-item active" data-view="map" aria-label="Mapa" title="Mapa" aria-current="page"><i data-icon="map"></i><span>Mapa</span></button>
+      <button class="nav-item" data-view="family" aria-label="Guias e jogos" title="Guias e jogos"><i data-icon="family"></i><span>Guias</span></button>
+      <button class="nav-item" data-view="agenda" aria-label="Agenda" title="Agenda"><i data-icon="calendar"></i><span>Agenda</span></button>
+      <button class="nav-item" data-view="reports" aria-label="Relatórios" title="Relatórios"><i data-icon="report"></i><span>Relatórios</span></button>
+      <button class="nav-item chat-nav" data-view="chat" aria-label="Chat Planta" title="Chat Planta"><i data-icon="chat"></i><span>Chat Planta</span></button>
+      <a class="admin-link" href="./#definicoes" aria-label="Administração" title="Administração"><i data-icon="settings"></i></a>
+    </nav>
+  </header>
+  <main>
+      <section class="atlas" aria-label="Mapa interativo do recinto">
+        <div id="map-host"></div>
+        <div class="live-pill" title="Ocupação estimada do recinto"><span id="signal"></span><strong id="people">…</strong><div><span>pessoas</span><small id="fresh">A consultar</small></div></div>
+        <div class="mode" role="group" aria-label="Perspetiva do mapa"><button data-mode="2d" aria-pressed="false">2D</button><button data-mode="3d" aria-pressed="true">3D</button><button data-mode="gta" aria-pressed="false" title="Explorar o recinto a pé">GTA</button></div>
+        <button id="mobile-zones" class="map-tag" aria-label="Abrir lista de zonas"><i data-icon="pin"></i>Zonas</button>
+        <div class="map-controls" role="group" aria-label="Controlos do mapa"><button id="turn-left" aria-label="Rodar à esquerda" title="Rodar à esquerda"><i data-icon="rotateLeft"></i></button><button id="turn-right" aria-label="Rodar à direita" title="Rodar à direita"><i data-icon="rotateRight"></i></button><button id="plus" aria-label="Aproximar" title="Aproximar"><i data-icon="plus"></i></button><button id="minus" aria-label="Afastar" title="Afastar"><i data-icon="minus"></i></button><button id="map-fullscreen" aria-pressed="false" aria-label="Ecrã inteiro" title="Ecrã inteiro">⛶</button><button id="fit" aria-label="Enquadrar recinto" title="Enquadrar recinto"><i data-icon="fit"></i></button></div>
+        <div id="zone-card" hidden><span class="zone-emblem" id="selected-id"></span><div><strong id="selected-name"></strong><small id="selected-count"></small></div><button id="dismiss-zone" aria-label="Fechar zona"><i data-icon="close"></i></button></div>
+      </section>
+      <div id="composer"></div>
+  </main>
+  <div id="trend-store" hidden><div class="trend" id="trend" hidden><canvas id="trend-line" aria-label="Evolução da ocupação na última hora" role="img"></canvas><div><span id="trend-start"></span><span id="trend-end"></span></div></div></div>
+
+  <div id="backdrop" hidden><section id="panel-host" hidden role="dialog" aria-modal="true" aria-label="Festival de Palmela" tabindex="-1"></section></div>
+  <script type="module" src="app.js?v=bb1fbb7389"></script>
+</body></html>

@@ -4,7 +4,7 @@
 <base href="../">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1210">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -219,6 +219,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 @media(max-width:370px){.rpr{grid-template-columns:minmax(0,1fr)}.rpl2{justify-self:start}}
 
 .zpr{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.zpt{display:flex;justify-content:space-between;gap:8px;font-size:13px}.zpr i{display:block;height:5px;border-radius:3px;background:var(--ac2);opacity:.85}
+.mk .bb small{font-size:12px;color:#e3ebe5}.mk .bb .c{font-size:15px}.mk .bb{flex-wrap:nowrap}
 </style>
 </head>
 <body>
@@ -305,14 +306,21 @@ async function loadFx(){if(!TOKEN())return;try{const d=await (await fetch(API+'/
 $$('#v3 button').forEach(b=>b.onclick=()=>{$$('#v3 button').forEach(x=>x.classList.toggle('sel',x===b));const p=+b.dataset.p;
   map.easeTo({pitch:p,bearing:p?-28:0,duration:900});map.setLayoutProperty('fx3','visibility',p?'visible':'none');map.setLayoutProperty('fx','visibility',p?'none':'visible');map.setLayoutProperty('ppl3','visibility',p?'visible':'none');map.setLayoutProperty('ppl','visibility',p?'none':'visible')});
 const markers={};
-function drawMap(){const d=LIVE;if(!d)return;const sel=selIds();
+function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
   for(const s of d.sensors){if(s.lat==null)continue;let m=markers[s.sensor_id];
     if(!m){const el=document.createElement('div');el.className='mk';el.innerHTML='<div class="bb"></div><div class="pin"></div>';el.onclick=e=>{e.stopPropagation();pickSensor(s.sensor_id)};
-      m=markers[s.sensor_id]=new maplibregl.Marker({element:el,anchor:'bottom',draggable:true}).setLngLat([s.lon,s.lat]).addTo(map);
+      m=markers[s.sensor_id]=new maplibregl.Marker({element:el,anchor:'bottom',draggable:!!TOKEN()}).setLngLat([s.lon,s.lat]).addTo(map);
       m.on('dragend',()=>{const p=m.getLngLat();SEL={scope:'sensor',keys:[s.sensor_id]};DRAFT={lat:+p.lat.toFixed(7),lon:+p.lng.toFixed(7)};SUB='calib';openView('sensores');setStt('posição nova por gravar','wa')})}
-    const el=m.getElement();el.classList.toggle('pi',s.estado!=='ligado');
+    m.setDraggable(!!TOKEN());const el=m.getElement();el.classList.toggle('pi',!!TOKEN() && s.estado!=='ligado');
     const zvM=(!TOKEN()?visorZonas.valores['Z'+s.sensor_id.slice(-2)]:null)??zonaPub().z['Z'+s.sensor_id.slice(-2)],nLbl=(!TOKEN()&&zvM!=null)?zvM:s.pessoas;   // c37: publico: etiqueta = numero da zona (igual ao separador Zonas); admin: estimativa do proprio sensor
-    el.querySelector('.bb').innerHTML=(!TOKEN()||s.estado==='ligado')?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${estTxt(s)}</small>`;   // t556u: admin mostra o número estimado junto ao estado
+    if(!TOKEN()){
+      const zone=d.zonas?.find(z=>z.id==='Z'+s.sensor_id.slice(-2));
+      const count=zone?(visorZonas.valores[zone.id]??zone.pessoas):null;
+      const name=zone?zNm(zone):s.zona;
+      const bb=el.querySelector('.bb');
+      bb.innerHTML='<small>'+esc(name||s.sensor_id)+'</small><span class="c tn">'+(Number.isFinite(count)?count+(count===1?' pessoa':' pessoas'):'A aguardar zona')+'</span>';
+      el.title=(name||s.sensor_id)+' · '+(s.online?'posto ligado':'ocupação por modelo')+' · '+hms(d.at);
+    }else{el.querySelector('.bb').innerHTML=(!TOKEN()||s.estado==='ligado')?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${estTxt(s)}</small>`;}
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
   map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
   map.getSource('cov')?.setData(fc(d.sensors.filter(s=>s.lat!=null).map(s=>({type:'Feature',properties:{on:s.online,sel:sel.includes(s.sensor_id)},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,rad(s))]}}))))}
@@ -389,8 +397,7 @@ function atualizarVisor(){
   if(tot.textContent!==texto)tot.textContent=texto;
   const lab=$('#big span');
   const faixa=LIVE.people_faixa;
-  const textoLab=n!==LIVE.people_total_est?'ocupação<br>suavizada':
-    (faixa && faixa!==String(n)?esc(faixa)+'<br>pessoas':'pessoas<br>agora');
+  const textoLab='pessoas<br>no Largo';
   if(lab && lab.innerHTML!==textoLab)lab.innerHTML=textoLab;
   tot.title='Última estimativa da série às '+hms(LIVE.at)+': '+(LIVE.people_total_est??'indisponível')+(faixa?' ('+faixa+')':'');
 }
@@ -626,7 +633,7 @@ function drawPesos(){const adm=!!TOKEN();const ids=LIVE.sensors.map(s=>s.sensor_
   const raw={};for(const s of LIVE.sensors)raw[s.sensor_id]=s.peso_manual!=null?s.peso_manual:s.peso;
   const pesos=normPesos(raw,ids),pb=LIVE.pesos_pct||pctPesos(pesos,ids),pef=LIVE.pesos_efetivos_pct||pb,pct=PBASE?pb:pef;
   $('#sb').innerHTML=`<div class="sh"><span></span><span>sensor</span><span style="text-align:right">${adm?'zona A':'pess.'}</span><span>${adm?'peso':''}</span><span style="text-align:right">conta</span></div>`+LIVE.sensors.map(s=>`<div class="sr ${TOKEN()&&s.estado!=='ligado'?'off':''} ${selIds().includes(s.sensor_id)&&SEL.scope==='sensor'?'sel':''}" data-id="${s.sensor_id}"><span class="dot ${!TOKEN()?'on':s.estado==='ligado'&&s.v2&&s.v2.subtitulo?'fr':s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><div class="n"><span data-share>${s.sensor_id.slice(-2)}${TOKEN()?` · ${pct[s.sensor_id]||0} %`:''}</span><small>${esc(s.zona||s.grupo)} · ${subTxt(s)}</small></div><div class="v tn" data-p>${s.online||!TOKEN()?pessV(s):'–'}</div><div class="pw" style="${adm?'':'display:none'}">${adm&&PBASE?`<input type="range" min="0" max="1" step="0.01" value="${pesos[s.sensor_id]}" data-w="${s.sensor_id}">`:''}<b class="tn" data-wv>${pct[s.sensor_id]||0} %</b></div><div class="v tn" data-c style="color:var(--ac2)">${s.online?(s.conta_det!=null?nf(s.conta_det,1):String(ni(s.contributo))):'–'}</div></div>`).join('')+
-  `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)" id="soma">Soma 100 %</span><b class="tn" id="stot" style="font-size:20px">${String(ni(LIVE.people_total_est))}</b></div>${adm?`<button type="button" class="btn2" id="pbt">${PBASE?'Fechar peso base':'Editar peso base'}</button>`:''}<div class="nota">${!adm?'Valores estimados por zona, em números inteiros.':PBASE?'Peso base (quando todos ligados): serve só para repartir; o que conta é o peso ativo.':'Pesos ativos: só contam os sensores com leituras nos últimos 60 min e somam 100 %; os outros ficam a 0 %.'}</div><div class="stt" id="wst">${adm?'':'Para mudar pesos e calibrar, entra em Definições.'}</div>`;
+  `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)" id="soma">Soma 100 %</span><b class="tn" id="stot" style="font-size:20px">${String(ni(LIVE.people_total_est))}</b></div>${adm?`<button type="button" class="btn2" id="pbt">${PBASE?'Fechar peso base':'Editar peso base'}</button>`:''}<div class="nota">${!adm?'O total reúne as sete zonas do Largo.':PBASE?'Peso base (quando todos ligados): serve só para repartir; o que conta é o peso ativo.':'Pesos ativos: só contam os sensores com leituras nos últimos 60 min e somam 100 %; os outros ficam a 0 %.'}</div><div class="stt" id="wst">${adm?'':'Para mudar pesos e calibrar, entra em Definições.'}</div>`;
   $$('.sr').forEach(r=>r.onclick=e=>{if(e.target.matches('input'))return;if(!TOKEN())return;SEL={scope:'sensor',keys:[r.dataset.id]};DRAFT={};PROF=null;SUB='calib';viewSensores()});
   PESO_REF=pesos;{const b=$('#pbt');if(b)b.onclick=()=>{PBASE=!PBASE;drawPesos()}}
   $$('input[data-w]').forEach(i=>{i.oninput=()=>applyPesosUI(rescalePesos(PESO_REF,i.dataset.w,+i.value));i.onclick=e=>e.stopPropagation();
@@ -983,9 +990,9 @@ async function viewRelPubEst(){
   box.innerHTML=main+doc.days.slice().reverse().map(d=>'<div class="rpr"><div class="rpn"><b>'+esc(dmTxt(d.date))+'</b><small>'+esc(Number.isFinite(d.occupancy?.peak)?'Pico de ocupação total · '+d.occupancy.peak+' pessoas':'Consultar cobertura no relatório')+'</small></div>'+link('pdf/relatorio_'+d.date+'.pdf','PDF diário')+'</div>').join('');
  }catch{if(box.isConnected)box.innerHTML=main+'<p>Índice diário temporariamente indisponível.</p>'}
 }
-function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Pessoas estimadas por zona · atualiza ao vivo')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
+function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Ocupação por zona · hora de Lisboa')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
 function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).map(z=>({...z,pessoas:visorZonas.valores[z.id]??z.pessoas})),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(visorOcupacao.valor??LIVE.people_total_est),fx=n===LIVE.people_total_est?faixaN():'ocupação suavizada';
-  b.innerHTML=zs.map(z=>'<div class="zpr"><div class="zpt"><b>'+esc(zNm(z))+'</b><span class="tn">'+ni(z.pessoas)+'</span></div><i style="width:'+Math.max(3,Math.round((z.pessoas||0)/mx*100))+'%"></i></div>').join('')+'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)">Total'+(fx?' · '+esc(fx):'')+'</span><b class="tn" style="font-size:20px">'+n+'</b></div><div class="nota">Valores estimados por zona, em números inteiros.</div>'}
+  b.innerHTML=zs.map(z=>'<div class="zpr"><div class="zpt"><b>'+esc(zNm(z))+'</b><span class="tn">'+ni(z.pessoas)+'</span></div><i style="width:'+Math.max(3,Math.round((z.pessoas||0)/mx*100))+'%"></i></div>').join('')+'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;border-top:1px solid var(--ln);margin-top:2px"><span style="color:var(--mu)">Total'+(fx?' · '+esc(fx):'')+'</span><b class="tn" style="font-size:20px">'+n+'</b></div><div class="nota">O total reúne as sete zonas do Largo.</div>'}
 
 // ---------- t601u: cartões de relatório no chat (público: JSON estático do site; admin: rota protegida com o token) ----------
 const REP_RE=/(dados.*dia|acumulado|total|resumo|relat[óo]rio|visitas|visitantes|balan[çc]o|como correu|quantas pessoas (?:vieram|visitaram|passaram))/i;
