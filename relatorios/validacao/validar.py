@@ -8,6 +8,7 @@ import re
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from evidencia import apply_evidence
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = ROOT / 'fontes'
@@ -101,12 +102,25 @@ def build_day(day,asof,legacy,receptions):
     evidence=['Série pública por minuto e repartição por sete postos.',
               'Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.']
     radio=receptions.get(ds)
-    return dict(date=ds,stage=stage,confidence=confidence,source=str(path.relative_to(ROOT.parent.parent)),
+    result=dict(date=ds,stage=stage,confidence=confidence,source=str(path.relative_to(ROOT.parent.parent)),
                 cutoff=cutoff,opening=[clock(start),clock(stop)],sourceSha256=digest(j),
                 coverage=dict(minutes=len(rows),expected=expected,stationUptime=None,radio=radio),occupancy=occ,
                 workers=dict(value=None,range=None),visitors=dict(simultaneous=None,visits=None,unique=None,dwellMinutes=None),
                 zones=zones,periods=periods,scenarios=scenarios,legacy=dict(visits=l.get('visitas_central'),min=l.get('min'),max=l.get('max'),peak=l.get('pico'),peakTime=l.get('hora_pico'),cutoff=l.get('ate')),
                 revision=VERSION,evidence=evidence)
+    hours = (radio or {}).get('minutesMeasuredByCivilHour')
+    if hours and start % 60 == 0:
+        if not 1<=len(hours)<=24 or any(type(n) is not int or not 0<=n<=60 for n in hours):
+            raise ValueError('Cobertura horária de rádio inválida')
+        last_hour=min(stop//60,(minute(cutoff)+1)//60,len(hours) if diff else len(hours)-1)
+        if start//60 < last_hour:
+            measured=sum(hours[start//60:last_hour])
+            result['coverage']['radioWindow']={'from':clock(start),'to':clock(last_hour*60),
+                    'expected':last_hour*60-start,'minutesWithPackets':measured}
+    field = SOURCES/'campo'/(ds+'.json')
+    if field.exists():
+        apply_evidence(result, rows, read(field), diff, minute)
+    return result
 
 
 def main():
@@ -140,6 +154,9 @@ def main():
         elif old['cutoff'] and old['cutoff']<'23:59' and old['cutoff']!=d['cutoff']:reason=f"Cartão arquivado até {old['cutoff']}; extração atual até {d['cutoff']}. O novo pico é restrito à abertura."
         elif old['peak']!=oc['peak']:reason='O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.'
         else:reason='Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.'
+        window=d['coverage'].get('radioWindow')
+        if window:
+            reason+=f" Das {window['from']} às {window['to']}, houve receção de pelo menos um posto em {window['minutesWithPackets']}/{window['expected']} minutos."
         audit.append(f"- **{ds}** — {reason}")
     audit+=['','Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).',
             'D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.',
@@ -155,6 +172,12 @@ def main():
             'unique':{'kind':'não identificado','confidence':'Sem referência independente para reentradas.'},
             'dwell':{'kind':'pressuposto de cenário','confidence':'Sem amostra longitudinal de permanências.'},
             'scenarios':{'kind':'análise de sensibilidade, todas as funções','confidence':'Hipóteses de permanência e renovação não aferidas.'}}
+        if d['workers']['value'] is not None:
+            d['indicators']['workers']={'kind':'efetivo médio observado','confidence':'Ver âmbito, método e responsável na evidência de campo.'}
+        if d['visitors']['simultaneous'] is not None:
+            d['indicators']['visitors']={'kind':'ocupação após dedução do efetivo observado','confidence':'O pico herda a incerteza da ocupação modelada.'}
+        if d['visitors']['dwellMinutes'] is not None:
+            d['indicators']['dwell']={'kind':'média amostral','confidence':'Distribuição de visitas completas na evidência de campo.'}
     results=dict(method=VERSION,reviewDate=str(asof),days=days)
     for d in days:d['revision'] += '-'+digest(d)[:12]
     (ROOT/'validacao.md').write_text('\n\n'.join(audit[:audit.index('## Auditoria diária')])+ '\n\n'+'\n'.join(audit[audit.index('## Auditoria diária'):])+'\n')

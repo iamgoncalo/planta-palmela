@@ -26,7 +26,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            25,
+            54,
+            59,
+            8,
+            32,
+            60,
+            29,
+            60,
+            60,
+            54,
+            47,
+            46,
+            42,
+            20
           ]
+        },
+        "radioWindow": {
+          "from": "10:00",
+          "to": "19:00",
+          "expected": 540,
+          "minutesWithPackets": 387
         }
       },
       "occupancy": {
@@ -221,7 +253,7 @@
         "peakTime": "17:15",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-346e5c46d48f",
+      "revision": "palmela-populacoes-1.0-761504c14d6a",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -278,7 +310,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            46,
+            42,
+            51,
+            43,
+            60,
+            58,
+            32,
+            60,
+            42,
+            11,
+            49,
+            54,
+            54,
+            45,
+            52,
+            33,
+            44,
+            47,
+            45,
+            43,
+            37,
+            38,
+            55,
+            52
           ]
+        },
+        "radioWindow": {
+          "from": "10:00",
+          "to": "19:00",
+          "expected": 540,
+          "minutesWithPackets": 423
         }
       },
       "occupancy": {
@@ -473,7 +537,7 @@
         "peakTime": "16:55",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-bae6fed95f1b",
+      "revision": "palmela-populacoes-1.0-97037d54f2b8",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -530,7 +594,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            43,
+            56,
+            50,
+            50,
+            48,
+            58,
+            59,
+            58,
+            33,
+            24,
+            43,
+            55,
+            51,
+            41,
+            48,
+            24,
+            36,
+            39,
+            45,
+            51,
+            60,
+            57,
+            52,
+            50
           ]
+        },
+        "radioWindow": {
+          "from": "13:00",
+          "to": "19:00",
+          "expected": 360,
+          "minutesWithPackets": 233
         }
       },
       "occupancy": {
@@ -695,7 +791,7 @@
         "peakTime": "15:45",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-7472921023b1",
+      "revision": "palmela-populacoes-1.0-2578fb703f58",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -753,7 +849,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            56,
+            45,
+            14,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            17,
+            60,
+            54,
+            55,
+            60,
+            51,
+            60,
+            52,
+            54,
+            60,
+            60,
+            54,
+            60,
+            51,
+            53
           ]
+        },
+        "radioWindow": {
+          "from": "10:00",
+          "to": "19:00",
+          "expected": 540,
+          "minutesWithPackets": 506
         }
       },
       "occupancy": {
@@ -948,7 +1076,7 @@
         "peakTime": "16:30",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-c6023af5d865",
+      "revision": "palmela-populacoes-1.0-bf14ecd4b880",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1008,7 +1136,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            56,
+            59,
+            60,
+            28,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            27,
+            51,
+            35,
+            60,
+            60,
+            60,
+            29,
+            4,
+            60,
+            60,
+            60
           ]
+        },
+        "radioWindow": {
+          "from": "13:00",
+          "to": "19:00",
+          "expected": 360,
+          "minutesWithPackets": 293
         }
       },
       "occupancy": {
@@ -1173,7 +1333,7 @@
         "peakTime": "17:50",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-4d85f0963cf9",
+      "revision": "palmela-populacoes-1.0-a789d162233a",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1233,7 +1393,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            60,
+            54,
+            52,
+            54,
+            9,
+            0,
+            52,
+            60,
+            56,
+            56,
+            10,
+            37,
+            40,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60
           ]
+        },
+        "radioWindow": {
+          "from": "13:00",
+          "to": "19:00",
+          "expected": 360,
+          "minutesWithPackets": 360
         }
       },
       "occupancy": {
@@ -1398,7 +1590,7 @@
         "peakTime": "12:56",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-fa9cf60cbdb9",
+      "revision": "palmela-populacoes-1.0-7e42e7136dfb",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1458,7 +1650,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            58,
+            43,
+            60,
+            60,
+            59,
+            60,
+            52,
+            58,
+            60,
+            60,
+            60,
+            60
           ]
+        },
+        "radioWindow": {
+          "from": "13:00",
+          "to": "19:00",
+          "expected": 360,
+          "minutesWithPackets": 334
         }
       },
       "occupancy": {
@@ -1623,7 +1847,7 @@
         "peakTime": "18:32",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-9d2f3b0d014f",
+      "revision": "palmela-populacoes-1.0-8f9ea973fd94",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1683,7 +1907,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            51,
+            60,
+            60,
+            60,
+            60,
+            59,
+            59,
+            60,
+            60,
+            60,
+            60,
+            60
           ]
+        },
+        "radioWindow": {
+          "from": "10:00",
+          "to": "19:00",
+          "expected": 540,
+          "minutesWithPackets": 529
         }
       },
       "occupancy": {
@@ -1878,7 +2134,7 @@
         "peakTime": "17:07",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-da65596dd8bd",
+      "revision": "palmela-populacoes-1.0-7443d08e8cf5",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1938,7 +2194,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            60,
+            60,
+            60,
+            60,
+            58,
+            59,
+            60,
+            60,
+            60,
+            57,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            54,
+            56,
+            57,
+            60,
+            60,
+            60,
+            60
           ]
+        },
+        "radioWindow": {
+          "from": "10:00",
+          "to": "19:00",
+          "expected": 540,
+          "minutesWithPackets": 530
         }
       },
       "occupancy": {
@@ -2133,7 +2421,7 @@
         "peakTime": "17:45",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-5381d89cf9c4",
+      "revision": "palmela-populacoes-1.0-c0e0614b6c53",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -2193,7 +2481,39 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            60,
+            60,
+            60,
+            59,
+            60,
+            60,
+            60,
+            60,
+            45,
+            60,
+            60,
+            60,
+            58,
+            60,
+            58,
+            60,
+            60,
+            59,
+            50,
+            60,
+            60,
+            60,
+            60,
+            60
           ]
+        },
+        "radioWindow": {
+          "from": "13:00",
+          "to": "19:00",
+          "expected": 360,
+          "minutesWithPackets": 347
         }
       },
       "occupancy": {
@@ -2358,7 +2678,7 @@
         "peakTime": "13:04",
         "cutoff": "14:06"
       },
-      "revision": "palmela-populacoes-1.0-70603ed62063",
+      "revision": "palmela-populacoes-1.0-12efb4baa731",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -2418,7 +2738,31 @@
             "PAL26-05",
             "PAL26-06",
             "PAL26-07"
+          ],
+          "minutesMeasuredByCivilHour": [
+            60,
+            60,
+            59,
+            60,
+            60,
+            60,
+            60,
+            60,
+            60,
+            42,
+            60,
+            60,
+            60,
+            60,
+            60,
+            52
           ]
+        },
+        "radioWindow": {
+          "from": "13:00",
+          "to": "15:00",
+          "expected": 120,
+          "minutesWithPackets": 120
         }
       },
       "occupancy": {
@@ -2553,7 +2897,7 @@
         "peakTime": "10:31",
         "cutoff": "10:51"
       },
-      "revision": "palmela-populacoes-1.0-29e743a1b926",
+      "revision": "palmela-populacoes-1.0-04b011fe11e7",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
