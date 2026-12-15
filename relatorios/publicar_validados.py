@@ -55,8 +55,14 @@ def dwell_text(d):
     v=d['visitors']
     return 'Permanência média observada: '+fmt(v.get('dwellMinutes'))+'.'
 def staff_text(d):
-    s=d['workers'];return 'Efetivo simultâneo: '+fmt(s.get('value'))+'. Intervalo independente: '+fmt(s.get('range'))+'.'
+    s=d['workers'];return 'Efetivo médio presente: '+fmt(s.get('value'))+'. Extremos observados: '+fmt(s.get('range'))+'.'
 def coverage(d):return f"{fmt(d['coverage'].get('minutes'))} de {fmt(d['coverage'].get('expected'))} minutos no período avaliado."
+def measured_coverage(d):
+    window = d['coverage'].get('radioWindow')
+    if not window:
+        return ''
+    return f"Cobertura medida na abertura: {window['minutesWithPackets']} de {window['expected']} minutos com pelo menos um posto, entre {window['from']} e {window['to']}."
+
 def evidence(d):
     sources = d.get('evidence') or []
     return sources if isinstance(sources,str) else ' · '.join(map(str,sources))
@@ -66,12 +72,12 @@ def day_report(d, review):
        tab(['Indicador','Estimativa','Interpretação'],[
        ('Ocupação média',o['mean'],'Pessoas simultâneas no recinto, incluindo equipas.'),
        ('Pico simultâneo total',o['peak'],f"Minuto do pico: {fmt(o.get('peakTime'))}."),
-       ('Trabalhadores e comerciantes',d['workers'].get('value'),'A separação exige escalas, turnos e presença efetiva.'),
-       ('Visitantes simultâneos',v.get('simultaneous'),'Ocupação após descontar equipas presentes no mesmo minuto.'),
+       ('Pessoal médio presente',d['workers'].get('value'),'Trabalhadores e comerciantes. A separação exige escalas e presença efetiva.'),
+       ('Pico de visitantes',v.get('simultaneous'),'Máximo simultâneo após descontar as equipas presentes em cada minuto.'),
        ('Visitas acumuladas',v.get('visits'),'Entradas ou episódios de visita no intervalo.'),
        ('Visitantes únicos',v.get('unique'),'Requer distinguir reentradas de pessoas diferentes.'),
        ('Permanência média',v.get('dwellMinutes'),'Minutos por visita. Exige observação independente.')],[53,33,86]),
-       Spacer(1,8),para('Cobertura e incerteza',15,'News'),para(coverage(d)+' Confiança: '+str(d['confidence'])+'.'),
+       Spacer(1,8),para('Cobertura e incerteza',15,'News'),para(coverage(d)+' '+measured_coverage(d)+' Confiança: '+str(d['confidence'])+'.'),
        para('A captação agregada inclui visitantes e pessoal do mercado, artesanato, rulotes, globo, igloo, presépio e demais atividades. A escala de pessoal e os tempos de permanência determinam a possibilidade de separar essas populações.'),
        para('Uma estação sem comunicação constitui uma lacuna de cobertura. Uma estimativa espacial pode usar outros postos. A precisão absoluta precisa de contagens independentes.'),
        para('Exposição no período: '+fmt(o.get('personMinutes'))+' pessoas·minuto. Ocupação inicial: '+fmt(o.get('initial'))+'.'),
@@ -144,12 +150,12 @@ def render():
         public=root/'dados'/('serie_'+day+'.json')
         if path.resolve()!=public.resolve():shutil.copyfile(path,public)
         title=day_report(d,doc['reviewDate']);url=base+'pdf/relatorio_'+day+'.pdf';o=d['occupancy'];v=d['visitors']
-        card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),min=None,max=None,pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Visitas de visitantes: '+fmt(v.get('visits'))+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])
+        card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),min=(v.get('independentVisitsRange') or [None,None])[0],max=(v.get('independentVisitsRange') or [None,None])[1],pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Visitas de visitantes: '+fmt(v.get('visits'))+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])
         writejson(cards/(day+'.json'),card)
-        for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,[card['resumo'],coverage(d),staff_text(d),dwell_text(d)],url)
+        for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,[card['resumo'],coverage(d)+' '+measured_coverage(d),staff_text(d),dwell_text(d)],url)
         for prefix in ['relatorio_','detalhe_']:
             old=root/'r'/(prefix+day+'.html')
-            if old.exists():html(old,title,[card['resumo'],coverage(d)],url)
+            if old.exists():html(old,title,[card['resumo'],coverage(d)+' '+measured_coverage(d)],url)
     for key,subset,target,short in [('acumulado',days,'acumulado','Síntese do festival'),('global',days[:5],'global','Histórico de 5 a 9 de dezembro')]:
         url=base+'pdf/relatorio_'+target+'.pdf'
         story=[para('Ocupação total do recinto por dia. As equipas de trabalho fazem parte da população estimada pelos postos.'),tab(['Data','Média','Pico','Hora','Calibração'],[(d['date'],d['occupancy']['mean'],d['occupancy']['peak'],d['occupancy']['peakTime'],d['stage']) for d in subset],[35,24,24,28,61]),Spacer(1,10),para('Visitas e pessoas únicas',15,'News'),para('A exposição em pessoas·minuto mede o uso do espaço. A conversão em entradas de visitantes depende de pessoal presente, ocupação inicial e final e duração das visitas. O relatório diário indica a evidência disponível.')];story += [para('Leitura espacial',15,'News'),para('Sete zonas são atribuídas pelo modelo. Os postos 01 e 02 acompanham o mercado. Presépio, rulotes, árvore, bosque e coreto têm funções e padrões de permanência distintos. Os raios nominais de cobertura variam entre 10 e 20 m. Os círculos podem sobrepor-se. A soma das zonas corresponde à ocupação estimada do recinto. Os equipamentos não contam passagens direcionais nas entradas e saídas.'),
