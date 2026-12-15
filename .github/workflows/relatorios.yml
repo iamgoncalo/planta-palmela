@@ -47,6 +47,8 @@ jobs:
           "$RUNNER_TEMP/municipal-pdf/bin/pip" install --quiet reportlab
           "$RUNNER_TEMP/municipal-pdf/bin/python" relatorios/publicar_validados.py
           python3 relatorios/global_ao_minuto.py
+      - name: Reconciliar PDFs, geometrias e cartões produzidos
+        run: python3 relatorios/validacao/verificar_publicacao.py
       - name: Publicar
         run: |
           git config user.name "Planta Smart Homes · relatórios"
