@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-14",
+  "interval": "13:00–14:59",
+  "rows": 7309,
+  "stations": [
+    [
+      "PAL26-02",
+      1719
+    ],
+    [
+      "PAL26-03",
+      160
+    ],
+    [
+      "PAL26-04",
+      972
+    ],
+    [
+      "PAL26-05",
+      130
+    ],
+    [
+      "PAL26-06",
+      2788
+    ],
+    [
+      "PAL26-07",
+      1540
+    ]
+  ],
+  "sourceSHA256": "5baecb1d1aa88e9b88e7dc37b0f9bfba4262606376d9dcd04d02adae70281bf7",
+  "engineSHA256": "e313a5bc7d620bb063986e2f009c356d9ad3150da7a0ac7f845a9712792d9605",
+  "minutes": 120,
+  "coverage": [
+    4,
+    6
+  ],
+  "baseline": {
+    "mae": 10.51,
+    "bias": 10.51,
+    "p90": 17,
+    "max": 33,
+    "exact": 0
+  },
+  "runs": [
+    {
+      "ids": [
+        "PAL26-02"
+      ],
+      "removed": 370,
+      "total": {
+        "mae": 1.68,
+        "bias": -0.2,
+        "p90": 5,
+        "max": 18,
+        "exact": 83
+      },
+      "zones": {
+        "mae": 1.02,
+        "bias": -0.63,
+        "p90": 4,
+        "max": 11,
+        "exact": 85
+      }
+    },
+    {
+      "ids": [
+        "PAL26-03"
+      ],
+      "removed": 65,
+      "total": {
+        "mae": 9.65,
+        "bias": 4.52,
+        "p90": 17,
+        "max": 34,
+        "exact": 7
+      },
+      "zones": {
+        "mae": 8.68,
+        "bias": 2.03,
+        "p90": 13,
+        "max": 25,
+        "exact": 1
+      }
+    },
+    {
+      "ids": [
+        "PAL26-04"
+      ],
+      "removed": 342,
+      "total": {
+        "mae": 9.46,
+        "bias": 3.02,
+        "p90": 22,
+        "max": 29,
+        "exact": 4
+      },
+      "zones": {
+        "mae": 8.51,
+        "bias": 1.89,
+        "p90": 20,
+        "max": 31,
+        "exact": 4
+      }
+    },
+    {
+      "ids": [
+        "PAL26-05"
+      ],
+      "removed": 40,
+      "total": {
+        "mae": 6.84,
+        "bias": 6.84,
+        "p90": 15,
+        "max": 28,
+        "exact": 58
+      },
+      "zones": {
+        "mae": 6.84,
+        "bias": 6.84,
+        "p90": 16,
+        "max": 26,
+        "exact": 56
+      }
+    },
+    {
+      "ids": [
+        "PAL26-06"
+      ],
+      "removed": 2330,
+      "total": {
+        "mae": 8.63,
+        "bias": -8.05,
+        "p90": 16,
+        "max": 27,
+        "exact": 7
+      },
+      "zones": {
+        "mae": 7.04,
+        "bias": -6.78,
+        "p90": 12,
+        "max": 24,
+        "exact": 3
+      }
+    },
+    {
+      "ids": [
+        "PAL26-07"
+      ],
+      "removed": 740,
+      "total": {
+        "mae": 4.22,
+        "bias": -0.28,
+        "p90": 7,
+        "max": 13,
+        "exact": 12
+      },
+      "zones": {
+        "mae": 5.13,
+        "bias": -3.39,
+        "p90": 9,
+        "max": 16,
+        "exact": 13
+      }
+    },
+    {
+      "ids": [
+        "PAL26-02",
+        "PAL26-03"
+      ],
+      "removed": 435,
+      "total": {
+        "mae": 10.9,
+        "bias": 5.68,
+        "p90": 22,
+        "max": 51,
+        "exact": 7
+      },
+      "zones": {
+        "mae": 8.18,
+        "bias": 1.44,
+        "p90": 14,
+        "max": 28,
+        "exact": 3
+      }
+    }
+  ]
+}
