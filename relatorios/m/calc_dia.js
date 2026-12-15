@@ -22,8 +22,7 @@
         r[1] === r.slice(2).reduce(function(a,b){return a+b;},0);
     });
     function visits(pm, dwell) {
-      var value = pm / dwell / 1.15;
-      return value > 0 && value < 0.5 ? Number(value.toFixed(2)) : Math.round(value);
+      return Math.ceil(pm * 100 / (dwell * 115));
     }
     function expected(a,b) { return Math.max(0, Math.min(endMinute,b*60,ab[1]*60) - Math.max(a,ab[0])*60); }
     var horas = [];

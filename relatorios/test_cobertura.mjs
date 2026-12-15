@@ -7,6 +7,6 @@ assert.equal(test([r('13:00',0)]).visitas.central,0);
 assert.equal(test([r('13:01',0)]).visitas,null);
 assert.equal(test([r('13:00',0),r('13:00',0)]).visitas,null);
 assert.equal(test([r('13:00',null)]).visitas,null);
-assert.equal(test([r('13:00',1)]).visitas.central,0.02);
-assert.equal(test([r('13:00',52)]).visitas.central,1);
+assert.equal(test([r('13:00',1)]).visitas.central,1);
+assert.equal(test([r('13:00',52)]).visitas.central,2);
 assert.equal(test([r('13:00',0)]).modo,'hoje');

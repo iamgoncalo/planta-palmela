@@ -38,6 +38,8 @@ jobs:
           python3 relatorios/atualizar_series.py "${datas[@]}"
       - name: Testar revisão de evidência independente
         run: python3 -m unittest discover -s relatorios/validacao -p "test_*.py"
+      - name: Testar cobertura e arredondamento no navegador
+        run: node relatorios/test_cobertura.mjs
       - name: Validar fontes e indicadores por dia
         run: |
           python3 relatorios/validacao/validar.py
