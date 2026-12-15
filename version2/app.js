@@ -1,7 +1,7 @@
 import {mountTimeline} from './timeline.js';
 import {mountFamily} from './family.js?v=7f4e178f09';
 import {mountComposer} from './composer.js?v=ec9e3162dc';
-import {createFestivalMap} from './map.js?v=areas3';
+import {createFestivalMap} from './map.js?v=e5097f0cbd';
 import {mountPanels} from './panels.js?v=6ef9495fb2';
 
 const api='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
