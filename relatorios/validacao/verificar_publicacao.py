@@ -62,7 +62,13 @@ def main():
         require(card['periodo'] in first and '–'.join(day['opening']) in first,date+' · períodos da capa')
         caption='VISITAS ESTIMADAS¹ PICO NA ABERTURA OCUPAÇÃO MÉDIA'
         numbers=' '.join(formatted(n) for n in (day['openingStayEquivalents']['central'],day['occupancy']['peak'],(-(-day['occupancy']['personMinutes']//day['coverage']['minutes']) if day['coverage']['minutes'] else None)))
-        require(caption+' '+numbers in first,date+' · três indicadores da capa')
+        if early:
+            require(caption+' '+numbers in first,date+' · três indicadores da capa')
+        else:
+            require('Pessoas por zona' in daily[1] and 'Localização dos postos' in daily[1],date+' · página municipal de zonas')
+            require('PICO SIMULTÂNEO NA ABERTURA' in first.upper() and all(n in first for n in numbers.split()),date+' · indicadores do modelo original')
+            if date>='2026-12-14':
+                require('Pesquisa tabu aplicada' in first,date+' · ativação da pesquisa tabu')
         body=compact(' '.join(daily))
         require(day['revision'] in body and geometry['version'] in body,date+' · versões do mapa e dos dados')
         last=source['minutos'][-1]

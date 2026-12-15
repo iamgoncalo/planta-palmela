@@ -132,6 +132,16 @@ def day_report(d, review, series, cumulative, spatial):
     story += [tab(['Zona','Total m²','Obstáculos m²','Útil m²'],area_rows,[73,33,33,33]),Spacer(1,8),tab(['Zona','Pessoas','Conforto¹','Operacional²','Utilização¹','Pessoas/m²'],[(a,b,c,g,e,str(f).replace('.',',') if f is not None else None) for a,b,c,g,e,f in use_rows],[51,21,23,29,23,25]),para('¹ Conforto a 0,5 pessoa/m². Utilização = ocupação / capacidade confortável. ² Cenário operacional a 1 pessoa/m². Os limites operacionais e as lotações autorizadas exigem validação da entidade responsável. A densidade refere-se aos metros quadrados úteis.',9)]
     if epoch:=d.get('revision'):story.append(para('Geometria '+str(spatial['version'])+' · Série '+epoch,8))
     target=pdf/f'relatorio_{day}.pdf'
+    if day >= '2026-12-10':
+        # The original municipal template supplies both the cover and zone map.
+        story = story[1+next(i for i,element in enumerate(story) if isinstance(element,PageBreak)):]
+        with TemporaryDirectory() as tmp:
+            front=Path(tmp)/'municipal.pdf'
+            annex=Path(tmp)/'anexo.pdf'
+            subprocess.run(['node',root/'pdf_afluencia.mjs',day,front],check=True)
+            writepdf(annex,title,story)
+            subprocess.run(['pdfunite',front,annex,target],check=True)
+        return title
     writepdf(target,title,story)
     if day <= '2026-12-09':
         archive=root/'arquivo/diarios'/target.name
