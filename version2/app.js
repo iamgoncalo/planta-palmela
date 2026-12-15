@@ -1,6 +1,7 @@
+import {mountTimeline} from './timeline.js';
 import {mountFamily} from './family.js?v=7f4e178f09';
 import {mountComposer} from './composer.js?v=ec9e3162dc';
-import {createFestivalMap} from './map.js?v=d516e2d3f9';
+import {createFestivalMap} from './map.js?v=areas3';
 import {mountPanels} from './panels.js?v=6ef9495fb2';
 
 const api='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
@@ -45,6 +46,15 @@ window.addEventListener('pagehide',()=>{
  try{sessionStorage.setItem(stateKey,JSON.stringify({at:Date.now(),total,stations:zones.postos}))}catch{}
 });
 const map=createFestivalMap($('#map-host'),{onSelect:chooseZone});
+let historyRow=null;
+mountTimeline({host:$('.atlas'),reportRoot,onFrame(frame){
+ historyRow=frame;
+ if(!frame){displayed={};updateNumbers();return}
+ const d={at:frame.day+'T'+frame.row[0]+':00Z',people_total_est:frame.row[1],zonas:ids.map((id,i)=>({id,nome:names[i],pessoas:frame.row[i+2]}))};
+ displayed=Object.fromEntries(d.zonas.map(z=>[z.id,z.pessoas]));
+ map.setSnapshot(d,displayed);renderZones();renderSelected();$('#people').textContent=d.people_total_est;
+ $('#signal').classList.remove('fresh');$('#fresh').textContent='Histórico · '+frame.day.slice(-2)+'/12 '+frame.row[0];
+}});
 const panelHost=$('#panel-host');
 const panels=mountPanels({host:panelHost,api,getLive:()=>live,openZone:chooseZone,onClose:closePanel,onNavigate:openPanel,reportRoot,logo:new URL('../planta_logo.png',document.baseURI).href});
 const family=mountFamily(panelHost,{onClose:closePanel,onZone:chooseZone,onAsk:q=>{openPanel('chat',true);panels.askQuestion(q)}});
@@ -125,8 +135,14 @@ document.addEventListener('keydown',e=>{if(view==='map')return;if(e.key==='Escap
  if(e.shiftKey&&(active===first||active===panelHost)){e.preventDefault();last.focus()}else if(!e.shiftKey&&active===last){e.preventDefault();first.focus()}
 }});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{map.setMode(b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
-$('#plus').onclick=()=>map.zoom(1);$('#minus').onclick=()=>map.zoom(-1);$('#fit').onclick=()=>map.reset();
+$('#plus').onclick=()=>map.zoom(1);$('#minus').onclick=()=>map.zoom(-1);$('#fit').onclick=()=>{$('#dismiss-zone').click();map.reset()};
+const atlas=$('.atlas'),full=$('#map-fullscreen');
+function fullscreenState(){full.setAttribute('aria-pressed',String(!!document.fullscreenElement||atlas.classList.contains('is-expanded')))}
+full.onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else if(atlas.requestFullscreen){try{await atlas.requestFullscreen()}catch{atlas.classList.toggle('is-expanded')}}else atlas.classList.toggle('is-expanded');fullscreenState()};
+document.addEventListener('fullscreenchange',fullscreenState);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){atlas.classList.remove('is-expanded');fullscreenState()}});
 function updateNumbers(){
+ if(historyRow)return;
  if(!live||document.hidden)return;
  const recentResponse=Date.now()-lastResponse<20000;
  const changed=recentResponse&&zones.atualizar(live.zonas,live.people_total_est,total,performance.timeOrigin+performance.now());
