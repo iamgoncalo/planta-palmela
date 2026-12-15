@@ -9,5 +9,10 @@
   "dia_pico": "2026-12-05",
   "resumo": "5 dias analisados. Visitas de visitantes sem separação independente das equipas.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_global.pdf",
-  "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/resumo.html"
+  "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/resumo.html",
+  "equivalentes": {
+    "central": 7065,
+    "min": 5299,
+    "max": 10598
+  }
 }

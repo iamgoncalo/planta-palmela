@@ -1,16 +1,31 @@
 {
   "dia": "2026-12-06",
-  "titulo": "Diário municipal · 06/12/2026",
+  "titulo": "Domingo, 6 de dezembro",
   "parcial": false,
   "ate": "23:59",
   "visitas_central": null,
+  "visitas_desde_inicio": null,
+  "periodo": "00:00–23:59",
   "min": null,
   "max": null,
   "pico": 229,
   "hora_pico": "18:00",
-  "resumo": "Ocupação total média: 125,4. Pico total: 229 pessoas às 18:00. Visitas de visitantes: Indisponível.",
+  "resumo": "Dia civil 00:00–23:59. Ocupação média: 66,1. Pico total: 229 pessoas às 18:00. Equivalentes civis de permanência: 1 840.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-06.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-06.html",
   "calibracao": "D+9 · revisão aberta",
-  "versao": "palmela-populacoes-1.0-146bad9026ca"
+  "versao": "palmela-espacial-3.0-6b45a7740d49",
+  "equivalentes": {
+    "central": 1840,
+    "min": 1380,
+    "max": 2760
+  },
+  "arquivo": {
+    "visits": 760,
+    "min": 640,
+    "max": 970,
+    "peak": 150,
+    "peakTime": "16:55",
+    "cutoff": null
+  }
 }

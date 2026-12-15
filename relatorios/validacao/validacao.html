@@ -1,6 +1,10 @@
 <!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Validação dos indicadores · Viva o Natal</title><style>body{max-width:54rem;margin:3rem auto;padding:0 1.2rem;color:#24433a;font:17px/1.6 system-ui}table{border-collapse:collapse;font-size:.85em}td,th{padding:.35rem;border-bottom:1px solid #ccd8d0;text-align:left}section{overflow-x:auto}a{color:#176449}</style><main><a href="../index.html">Relatórios</a>
 <h1>Validação da afluência · Viva o Natal</h1>
-<p>Revisão de 2026-12-15 · palmela-populacoes-1.0.</p>
+<p>Revisão de 2026-12-15 · palmela-espacial-3.0.</p>
+<h2>Dia civil e total desde a abertura do evento</h2>
+<p>O período principal começa às 00h00 de Lisboa e termina no último minuto publicado do dia. A abertura oficial é um filtro. A ocupação média usa os minutos modelados disponíveis. A cobertura de rádio e o corte da sua auditoria são apresentados separadamente. A estimativa de visitas exige distinguir os visitantes e documentar o fluxo; entradas contam no dia de chegada, incluindo regressos. Pessoas que permanecem à meia-noite contam como ocupação inicial no dia seguinte. A soma de entradas só é publicada quando todos os dias têm evidência comparável. O total de pessoas distintas requer deduplicação adicional.</p>
+<h2>Origem das 1964 visitas de 13 de dezembro</h2>
+<p>O arquivo 2e282c1 contém 540 minutos de abertura, das 10h00 às 18h59, com 58 pessoas no início e 133 no fim. A exposição foi de 101 648 pessoas·minuto. Dividir por 45 minutos e por 1,15 produziu 1 964,21, arredondado para 1 964. As hipóteses de 60 e 30 minutos davam 1 473 e 2 946. A ocupação incluía todas as funções. Este equivalente de permanências foi apresentado como visitas. O resultado não identifica entradas nem visitantes únicos.</p>
 <h2>Caso municipal de 14 de dezembro</h2>
 <p>Arquivo Git c3f2681. Entre as 13:00 e as 14:06 (67 linhas), a série estimava 69 pessoas no início, 143 às 13:04 e 71 no fim. A soma de 4 651 pessoas-minuto dividida por 45 minutos e por 1,15 produziu 89,87, publicado como 90. Os cenários de 60 e 30 minutos davam 67 e 135. Estes totais incluíam dispositivos de visitantes, comerciantes e equipas, com atribuição espacial modelada. O modelo não identificava pessoas nem discriminava funções; os sete postos somavam 143 no pico (6+5+32+63+19+5+13).</p>
 <p>O gerador usava exposição durante a abertura, um pico pesquisado em todo o dia civil, permanências pressupostas e um fator de reentrada. Neste caso o pico ocorreu dentro da janela. A divisão converteu exposição parcial em equivalentes de permanência completa e misturou visitas com reentradas. O relatório não adicionou a população nas fronteiras. Corrige-se a definição dos indicadores, preservando a série original.</p>
@@ -59,4 +63,21 @@
 <p>D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.</p>
 <p>Receções às 13:04 de 14/12: na base Planta, duas do PAL26-03 e três do PAL26-04; o arquivo all-sensors contém adicionalmente 38 do PAL26-06. Os outros postos podem contribuir por histórico ou reconstrução. Compare o detalhe de ts/receção em <a href="fontes/cobertura_recepcao.json">cobertura SQL</a>.</p>
 <p>Testes executados: ordenação e unicidade, horário de Lisboa e carimbo de corte, valores inteiros não negativos, soma das zonas em cada minuto, cobertura da janela de abertura, reconciliação horária, coerência dos fluxos condicionais e reprodução exata do caso histórico.</p>
-<p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>
+<h2>Equivalentes de permanência e valores publicados</h2>
+<p>Os equivalentes convertem exposição modelada de todas as pessoas em permanências de 45 minutos e aplicam o fator histórico de 1,15. As hipóteses de 60 e 30 minutos definem o intervalo de sensibilidade. Os totais correntes são calculados a partir da exposição agregada antes do arredondamento. Uma janela sem minutos não produz estimativa. O arquivo soma os inteiros que constavam de cada relatório original, com as respetivas definições e cortes.</p>
+<section><table>
+<tr><th>Dia</th><th>Arquivo (intervalo)</th><th>Corte do arquivo</th><th>Equivalentes dia civil (intervalo)</th><th>Equivalentes abertura (intervalo)</th></tr>
+<tr><td>2026-12-05</td><td>220 (180–290)</td><td>Hora sem registo</td><td>1875 (1406–2812)</td><td>1341 (1006–2012)</td></tr>
+<tr><td>2026-12-06</td><td>760 (640–970)</td><td>Hora sem registo</td><td>1840 (1380–2760)</td><td>1309 (982–1963)</td></tr>
+<tr><td>2026-12-07</td><td>280 (230–350)</td><td>Hora sem registo</td><td>779 (584–1169)</td><td>450 (337–675)</td></tr>
+<tr><td>2026-12-08</td><td>1140 (940–1420)</td><td>Hora sem registo</td><td>1850 (1388–2776)</td><td>1319 (990–1979)</td></tr>
+<tr><td>2026-12-09</td><td>400 (320–500)</td><td>Hora sem registo</td><td>721 (541–1081)</td><td>407 (305–610)</td></tr>
+<tr><td>2026-12-10</td><td>593 (445–890)</td><td>24:00</td><td>978 (733–1466)</td><td>593 (445–890)</td></tr>
+<tr><td>2026-12-11</td><td>1037 (777–1555)</td><td>24:00</td><td>1538 (1153–2307)</td><td>1037 (777–1555)</td></tr>
+<tr><td>2026-12-12</td><td>1836 (1377–2753)</td><td>24:00</td><td>2234 (1675–3351)</td><td>1836 (1377–2753)</td></tr>
+<tr><td>2026-12-13</td><td>1964 (1473–2946)</td><td>24:00</td><td>2301 (1726–3452)</td><td>1964 (1473–2946)</td></tr>
+<tr><td>2026-12-14</td><td>90 (67–135)</td><td>14:06</td><td>721 (541–1082)</td><td>561 (421–842)</td></tr>
+<tr><td>2026-12-15</td><td>0 (0–0)</td><td>10:51</td><td>433 (325–650)</td><td>362 (272–543)</td></tr>
+<tr><td>Total dos períodos disponíveis</td><td>8320 (6449–11809)</td><td>Cortes individuais</td><td>15270 (11453–22905)</td><td>11180 (8385–16770)</td></tr>
+</table></section>
+<p><a href="metaheuristicas.html">Teste das metaheurísticas de calibração</a></p><p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>
