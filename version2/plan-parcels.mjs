@@ -1,4 +1,4 @@
-import {entities} from './map-geometry.js?v=4b69899958';
+import {entities} from './map-geometry.js?v=71d4fadafe';
 function planPoint(px,py) {
  return [.1460099449*px+.1259153435*py-81.59456473,.1259153435*px-.1460099449*py-19.222957];
 }
