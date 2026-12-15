@@ -61,7 +61,11 @@ def measured_coverage(d):
     window = d['coverage'].get('radioWindow')
     if not window:
         return ''
-    return f"Cobertura medida na abertura: {window['minutesWithPackets']} de {window['expected']} minutos com pelo menos um posto, entre {window['from']} e {window['to']}."
+    message = f"Cobertura medida na abertura: {window['minutesWithPackets']} de {window['expected']} minutos com pelo menos um posto, entre {window['from']} e {window['to']}."
+    if 'peakStations' in window and window.get('peakTime'):
+        stations = ', '.join(window['peakStations']) or 'nenhuma estação'
+        message += f" No minuto do pico ({window['peakTime']}), houve medição de {stations}."
+    return message
 
 def evidence(d):
     sources = d.get('evidence') or []
