@@ -1,8 +1,8 @@
 {
  "dia": "acumulado",
- "titulo": "Viva o Natal 2026 · Acumulado 5 a 14 de dezembro",
+ "titulo": "Viva o Natal 2026 · Acumulado 5 a 15 de dezembro",
  "inicio": "2026-12-05",
- "fim": "2026-12-14",
+ "fim": "2026-12-15",
  "dias": [
   "2026-12-05",
   "2026-12-06",
@@ -13,7 +13,8 @@
   "2026-12-11",
   "2026-12-12",
   "2026-12-13",
-  "2026-12-14"
+  "2026-12-14",
+  "2026-12-15"
  ],
  "dias_incluidos": [
   "2026-12-05",
@@ -25,7 +26,8 @@
   "2026-12-11",
   "2026-12-12",
   "2026-12-13",
-  "2026-12-14"
+  "2026-12-14",
+  "2026-12-15"
  ],
  "dias_sem_total": [],
  "visitas_central": 8320,
@@ -33,8 +35,8 @@
  "max": 11809,
  "pico": 380,
  "ultimo_dia_encerrado": "2026-12-13",
- "dia_parcial": "2026-12-14",
- "ate_parcial": "14:06",
+ "dia_parcial": "2026-12-15",
+ "ate_parcial": "10:51",
  "resultados_diarios": [
   {
    "dia": "2026-12-05",
@@ -135,11 +137,21 @@
    "max": 135,
    "pico": 143,
    "hora_pico": "13:04"
+  },
+  {
+   "dia": "2026-12-15",
+   "parcial": true,
+   "ate": "10:51",
+   "visitas_central": 0,
+   "min": 0,
+   "max": 0,
+   "pico": 16,
+   "hora_pico": "10:31"
   }
  ],
  "hora_pico": "17:45",
  "dia_pico": "2026-12-13",
- "resumo": "10 de 10 dias com visitas publicadas. Dia 14/12 até às 14:06. Pico publicado: 380 pessoas · 13/12 às 17:45.",
+ "resumo": "11 de 11 dias com visitas publicadas. Dia 14/12 até às 14:06 · Dia 15/12 até às 10:51. Pico publicado: 380 pessoas · 13/12 às 17:45.",
  "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_acumulado.pdf",
  "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/acumulado.html"
 }
