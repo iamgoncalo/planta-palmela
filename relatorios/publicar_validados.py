@@ -144,14 +144,14 @@ def render():
         card['abertura']=dict(equivalentes=d['openingStayEquivalents']['central'], pico=d['occupancy']['peak'],
                               media=d['occupancy']['mean'], horaPico=d['occupancy'].get('peakLabel',d['occupancy']['peakTime']),
                               periodo='–'.join(d['opening']), corte=d['cutoff'])
-        card['resumo']=(f"Dia civil {headline['periodo']} · {headline['equivalentes']} equivalentes de permanência. "
-                        f"Ocupação média de {str(o['mean']).replace('.', ',')} pessoas. Pico de {o['peak']} · {o.get('peakLabel',o['peakTime'])}. "
+        card['resumo']=(f"Dia civil {headline['periodo']}. "
+                        f"Ocupação média de {(o['personMinutes']+v['minutes']-1)//v['minutes']} pessoas. Pico de {o['peak']} · {o.get('peakLabel',o['peakTime'])}. "
                         "A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.")
         writejson(cards/(day+'.json'),card)
         op=card['abertura']
         comparison=f"Abertura oficial {op['periodo']} · edição até às {d['cutoff']}. "
         if op['pico'] is not None:
-            comparison+=f"{op['equivalentes']} equivalentes de permanência. Média de {str(op['media']).replace('.', ',')} pessoas. Pico de {op['pico']} · {op['horaPico']}."
+            comparison+=f"Média de {opening_mean(d)} pessoas. Pico de {op['pico']} · {op['horaPico']}."
         else:
             comparison+="O período publicado antecede a abertura ou carece de observações."
         sections=[card['resumo'],comparison,d['stage']+' · '+d['revision']]
@@ -169,8 +169,7 @@ def render():
                                occupancy['peak'],occupancy.get('peakLabel',occupancy['peakTime']),'Série Supabase'))
         from capa_global import original_cover
         original_cover(pdf/f'relatorio_{target}.pdf',root,subset,cover_rows,short,0,key=='acumulado')
-        volume=sum_equivalents(d['civil']['stayEquivalents'] for d in subset)['central']
-        totals=[f"{subset[0]['date'][8:]}/12 a {subset[-1]['date'][8:]}/12 às {subset[-1]['cutoff']} · {fmt(volume)} equivalentes de permanência no período civil. Entradas e pessoas únicas requerem contagem independente."]
+        totals=[f"{subset[0]['date'][8:]}/12 a {subset[-1]['date'][8:]}/12 às {subset[-1]['cutoff']}. Ocupação do Largo durante o período."]
         best = max((r for r in cover_rows if r[3] is not None),key=lambda r:r[3],default=None)
         if best:
             totals.append(f"Pico de {fmt(best[3])} pessoas em {best[0]} às {best[4]}.")

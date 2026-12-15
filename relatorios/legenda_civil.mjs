@@ -1,11 +1,7 @@
 export function legendaCivil(day) {
   const civil = day.civil;
-  const total = civil.occupancy.personMinutes.toLocaleString('pt-PT');
-  const exposicao = total + ' pessoas-minuto de público e equipas. Equivalentes = exposição ÷ 45 min ÷ 1,15, arredondada por excesso.';
-  if (Number.isInteger(civil.visits)) {
-    return exposicao + ' Entradas verificadas: ' + civil.visits + '. Visitantes já presentes à meia-noite: ' + civil.visitorsAtMidnight + '.';
-  }
-  return exposicao + ' A contagem de entradas requer observação nas entradas do Largo.';
+  const note = 'A ocupação inclui visitantes, comerciantes e equipas.';
+  return Number.isInteger(civil.visits) ? note + ' Entradas verificadas: ' + civil.visits + '.' : note;
 }
 
 export function contextoPico(day) {

@@ -6,7 +6,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-FORBIDDEN = re.compile(r'%|\bestima(?:tiv|d|ç)[\w]*|último minuto civil|minutos (?:modelados|disponíveis|no período avaliado)|visitas equivalentes|áreas do largo', re.I)
+FORBIDDEN = re.compile(r'%|\bestima(?:tiv|d|ç)[\w]*|último minuto civil|minutos (?:modelados|disponíveis|no período avaliado)|equivalentes|÷|pessoas no dia civil|áreas do largo', re.I)
 
 def read(path):
     return json.loads(path.read_bytes())
@@ -59,8 +59,7 @@ def main():
         rows = [r for r in source['minutos'] if start <= r[0] < end]
         require(all(sum(row[2:]) == row[1] for row in source['minutos']), date+' · soma das zonas')
         civil_rows = source['minutos']
-        equivalents, peak, hour, _ = opening_headline(civil_rows)
-        printed_mean = day['civil']['occupancy']['mean']
+        _, peak, hour, printed_mean = opening_headline(civil_rows)
         card = read(ROOT / 'cartao' / f'{date}.json')
         require(card['ate'] == day['cutoff'] and card['versao'] == day['revision'], date+' · versão')
         require(len(set(r[0] for r in civil_rows)) == len(civil_rows), date+' · minutos duplicados')
@@ -79,15 +78,15 @@ def main():
         require(card['destaque']['periodo'] == period, date+' · período civil')
         doc = clean(pdf / f'relatorio_{date}.pdf', 2)
         first = compact(doc[0])
-        for label in ('ocupação média', 'pico simultâneo', 'equivalentes de permanência'):
+        for label in ('ocupação média', 'pico simultâneo', 'planta smart homes'):
             require(label in first.lower(), date+' · definição '+label)
-        require(all(printed_number(first, v) for v in (equivalents, peak, printed_mean)), date+' · capa civil')
+        require(all(printed_number(first, v) for v in (peak, printed_mean)), date+' · capa civil')
         hour = day['civil']['occupancy'].get('peakLabel', hour)
         if hour:
             require(hour in first or hour.replace(':','h') in first, date+' · hora do pico')
         entry = next((compact(line) for line in expected[0].splitlines()
                       if line.strip().startswith(date[-2:]+'/12 ')), '')
-        require(period in entry and printed_number(entry, equivalents) and printed_number(entry, peak)
+        require(period in entry and printed_number(entry, printed_mean) and printed_number(entry, peak)
                 and f'{len(expected)+1}–{len(expected)+2}' in entry, date+' · índice civil')
         if hour:
             require(hour in entry or hour.replace(':','h') in entry, date+' · hora no índice')
