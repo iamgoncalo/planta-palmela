@@ -59,7 +59,7 @@ def main():
         for z,n in zip(geometry['zones'],last[2:],strict=True):
             c=z['comfortableCapacity']
             if c:
-                values=' '.join((formatted(n),formatted(c),formatted(100*n/c)+'%'))
+                values=' '.join((z['name'],formatted(n),formatted(c),formatted(z['operationalScenarioCapacity']),formatted(100*n/c)+'%'))
                 require(values in body,date+' · percentagem de '+z['id']+' '+values)
         expected_pages.extend(daily)
     full=pdf/'relatorio_completo.pdf'; receipt=read(ROOT/'global_ao_minuto.json')
