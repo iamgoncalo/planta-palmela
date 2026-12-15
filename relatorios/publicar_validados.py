@@ -113,7 +113,12 @@ def day_report(d, review, series, cumulative, spatial):
           tab(['Permanência hipotética','Visitas de todas as pessoas no cenário'],[(str(c['dwell'])+' min',round(c['visits']) if c.get('visits') is not None else None) for c in scenarios],[75,97])]
     stability = d['stability']
     civil, opening = stability['wholeDay'], stability['opening']
-    story += [para('Variação da ocupação por minuto',15,'News'),
+    if day < '2026-12-14':
+        method_note = 'A primeira aplicação documentada da pesquisa tabu nesta série ocorreu em 14/12 às 13h40, depois deste dia.'
+    else:
+        method_note = ('A partir de 14/12 às 13h40, o motor aplicou o resultado da pesquisa tabu: mediana móvel de 15 leituras por posto, anteriormente 5. '
+                       'A otimização é iniciada pelo administrador. A série utiliza os parâmetros aplicados em cada novo minuto.')
+    story += [para('Calibração e estabilidade da ocupação',15,'News'),para(method_note),
               para(f"Dia civil: {civil['count']} saltos em {civil['compared']} pares consecutivos. Durante a abertura: {opening['count']} em {opening['compared']}. Lacunas interiores: {civil['missingBetweenSamples']} minutos."),
               para('O teste assinala variações acima de 20% da ocupação anterior, com tolerância mínima de uma pessoa. Compara minutos consecutivos e preserva as estimativas originais.')]
     story+=[para('Base de revisão',15,'News'),para(str(d['source'])+' · '+d['revision']),para(evidence(d)),Paragraph('<a color="#28563e" href="'+base+'validacao/conferir.html">Conferir as contas a partir da série minuto a minuto</a>',ParagraphStyle('conferir',fontName='Inter',fontSize=9)), Paragraph('<a color="#28563e" href="'+base+'validacao/metaheuristicas.html">Consultar a auditoria das metaheurísticas</a>',ParagraphStyle('link',fontName='Inter',fontSize=9))]
