@@ -17,7 +17,7 @@ export function rollup(series, now) {
   const stability = {compared: 0, jumps: 0};
   for (let i = 1; i < rows.length; i++) {
     const previous = rows[i - 1], current = rows[i];
-    if (current.t - previous.t !== minute || current.day !== previous.day) continue;
+    if (current.t - previous.t !== minute) continue;
     stability.compared++;
     if (Math.abs(current.n - previous.n) > Math.max(1, Math.floor(previous.n / 5))) stability.jumps++;
   }
