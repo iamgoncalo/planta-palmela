@@ -483,12 +483,7 @@ const RTABS=[['resumo','Resumo'],['dias','Dias'],['horas','Horas'],['minutos','M
 const hh2=h=>String(h).padStart(2,'0')+':00';
 const estLbl=e=>e==='ligado'?'ligado':e==='sem_leitura'?'sem leitura':e==='caiu'?'sem sinal':e==='desativado'?'desativado':'por instalar';
 const estTxt=s=>s.estado==='sem_leitura'?(s.last_ts?'sem leitura':'por instalar'):s.estado==='caiu'?'sem sinal'+(s.age_s!=null?' · '+idade(s.age_s):''):s.estado==='desativado'?'desativado':'por instalar';
-async function viewRelatorio(){if(!TOKEN())return viewRelPub();const pn=$('#pn');
-  pn.innerHTML=head('Relatório','Interno · dados reais (Plano A) · hora de Lisboa')+`<div class="pb"><div class="chips" id="rt">${RTABS.map(([k,n])=>`<button type="button" class="chip ${k===RTAB?'sel':''}" data-rt="${k}">${n}</button>`).join('')}</div><div class="sc" id="rb"><div class="stt wa">a calcular o relatório…</div></div><div class="bar"><button type="button" class="btn" id="rpdf">Descarregar PDF</button><button type="button" class="btn2" data-ask="Faz um resumo do relatório do evento">Perguntar ao assistente</button></div></div>`;
-  $$('#rt .chip').forEach(c=>c.onclick=()=>{RTAB=c.dataset.rt;$$('#rt .chip').forEach(x=>x.classList.toggle('sel',x===c));drawRel()});$('#rpdf').onclick=()=>pdf();
-  let ok=false;jget('/checks?site='+BUILD).then(c=>{CHK=c;if(VIEW&&(RTAB==='verif'||RTAB==='alertas')&&$('#rb'))drawRel()}).catch(()=>{});for(let i=0;i<2&&!ok;i++){try{REL=await jget('/relatorio');ok=!!(REL&&REL.geral)}catch(e){ok=false}if(!ok)await new Promise(r=>setTimeout(r,1500))}
-  if(!ok){$('#rb').innerHTML='<div class="stt no">Não foi possível calcular o relatório agora.</div><button type="button" class="btn2" id="rtry">Tentar de novo</button>';$('#rtry').onclick=()=>viewRelatorio();return}
-  const ds=(REL.dias||[]).map(d=>d.dia);if(!RDAY||!ds.includes(RDAY))RDAY=ds[ds.length-1]||dLx(Date.now());drawRel()}
+function viewRelatorio(){return viewRelPubEst()}
 function relDias(){return(REL.dias||[]).map(d=>d.dia)}
 function diaChips(){return `<div class="chips">${relDias().map(d=>`<button type="button" class="chip ${d===RDAY?'sel':''}" data-rd="${d}">${esc((REL.dias.find(x=>x.dia===d)||{}).rotulo||d)}</button>`).join('')}</div>`}
 function bindDia(f){$$('[data-rd]').forEach(c=>c.onclick=()=>{RDAY=c.dataset.rd;MPAGE=0;MINS=null;f()})}
@@ -1000,112 +995,26 @@ function repDia(q){const s=String(q).toLowerCase();const dt=/\b(0?[5-9]|1\d|2[0-
   return{id:f(new Date()),exp:false}}
 async function repBusca(url,opt){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);try{const r=await fetch(url,Object.assign({},opt||{},{signal:ac.signal}));if(!r.ok)return null;const j=await r.json();return j&&typeof j==='object'?j:null}catch(e){return null}finally{clearTimeout(t)}}
 async function repCartao(q){if(!REP_RE.test(q)||/pessoas agora|neste momento/i.test(q))return null;const d=repDia(q),ids=d.exp?[d.id]:[d.id,'global'];
-  for(const id of ids){let j=null,adm=false;
-    if(TOKEN()&&id!=='global'&&id!=='acumulado'){j=await repBusca(API+'/cartao?dia='+encodeURIComponent(id),{headers:{'x-admin-token':TOKEN()}});adm=!!j}
-    if(!j)j=await repBusca(new URL('relatorios/cartao/'+id+'.json',document.baseURI).href);
-    if(j&&([j.visitas_central,j.min,j.max].every(x=>x!=null&&x!==''&&Number.isFinite(+x))||(j.dia===id&&typeof j.titulo==='string'&&typeof j.url_pdf==='string')))return{c:j,adm:adm,id:id}}
+  for(const id of ids){const card=await repGet(id);if(card)return card}
   return null}
 const visFmt=n=>Number(n).toLocaleString('pt-PT',{maximumSignificantDigits:6});
 const nfm=n=>String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
 function repUrl(u){try{const x=new URL(u,document.baseURI);return x.protocol==='https:'&&x.hostname==='iamgoncalo.github.io'?x.href:''}catch(e){return ''}}
-function repPdf(j,id){if(id==='acumulado')return {url:new URL('relatorios/pdf/relatorio_completo.pdf',document.baseURI).href,label:'PDF global completo'};if(j.pdf_parcial&&repUrl(j.pdf_parcial))return {url:repUrl(j.pdf_parcial),label:'PDF parcial · hora no documento'};if(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&id<new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}))return {url:new URL('relatorios/pdf/relatorio_'+id+'.pdf',document.baseURI).href,label:'PDF diário'};const daily=API+'/relatorio.pdf?dia='+id;return {url:repUrl(j.url_pdf)||(/^2026-12-(?:1[0-9]|2[0-3])$/.test(id)&&j.url_pdf===daily?daily:''),label:j.url_pdf===daily?'PDF de ocupação':'PDF'}}
+function repPdf(j,id){
+  const name=id==='acumulado'?'completo':id;
+  if(!/^(?:global|completo|2026-12-(?:0[5-9]|1[0-9]|2[0-3]))$/.test(name))return {url:'',label:'PDF'};
+  return {url:new URL('relatorios/pdf/relatorio_'+name+'.pdf',document.baseURI).href,label:name==='completo'?'PDF global completo':name==='global'?'PDF histórico':'PDF diário'}
+}
 function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';const hp=String(j.hora_pico||'').replace(':','h');
-  let links='';
-  if(R.adm)links='<button type="button" data-adoc="pdf" data-dia="'+esc(R.id)+'">PDF</button>';
-  else{const pdf=repPdf(j,R.id),a0=pdf.url,a=a0?a0+(a0.includes('?')?'&':'?')+'t='+Date.now():'',b='';links=(a?'<a href="'+esc(a)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'')+(b?'<a href="'+esc(b)+'" target="_blank" rel="noopener">Ver vista</a>':'')}
+  const pdf=repPdf(j,R.id),links=pdf.url?'<a href="'+esc(pdf.url)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'';
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
    +(j.visitas_central==null||j.min==null||j.max==null?'<div class="rn"><span>Visitas ainda indisponíveis neste período</span></div>':j.antes_abertura&&j.visitas_central===0?'<div class="rn"><b>0</b><span>visitas no horário de abertura até às '+esc(j.ate)+'</span></div>':'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>visitas estimadas<small>entre '+visFmt(j.min)+' e '+visFmt(j.max)+'</small></span></div>')
    +(j.pico!=null&&Number.isFinite(+j.pico)?'<div class="rp">Pico: <b>'+nfm(j.pico)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
    +(R.adm&&j.metodo_escolhido?'<div class="rp">Método '+esc(j.metodo_escolhido)+' · só administração</div>':'')
    +(links?'<div class="rl">'+links+'</div>':'');
   return w}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-adoc]');if(!b)return;e.preventDefault();const tk=TOKEN();if(!tk)return;const fmt=b.dataset.adoc==='vista'?'vista':'pdf',dia=b.dataset.dia||'';
-  const w=fmt==='vista'?window.open('','_blank'):null;
-  try{const r=await fetch(API+'/cartao?dia='+encodeURIComponent(dia)+'&fmt='+fmt,{headers:{'x-admin-token':tk}});if(!r.ok)throw new Error('x');let bl;if(fmt==='vista'){let h=await r.text();try{const rp=await fetch(API+'/cartao?dia='+encodeURIComponent(dia)+'&fmt=pdf',{headers:{'x-admin-token':tk}});if(rp.ok){const pb=await rp.blob();const pu=URL.createObjectURL(new Blob([pb],{type:'application/pdf'}));h=h.replace(/<a class="pr" href="[^"]*">Abrir PDF<\/a>/,'<a class="pr" href="'+pu+'" target="_blank" rel="noopener">Abrir PDF</a>')}}catch(e){}
-    h=h.replace(/<a class="sc" href="[^"]*">Local<\/a>/,'<a class="sc" href="https://iamgoncalo.github.io/planta-palmela/relatorios/m/'+encodeURIComponent(dia)+'.html" target="_blank" rel="noopener">Vista pública</a>');
-    bl=new Blob([h],{type:'text/html;charset=utf-8'})}else bl=await r.blob();const u=URL.createObjectURL(bl);
-    if(fmt==='vista'&&w){w.location=u}else{const a=document.createElement('a');a.href=u;a.download='relatorio_admin_'+dia+'.pdf';document.body.appendChild(a);a.click();a.remove()}
-    setTimeout(()=>URL.revokeObjectURL(u),120000)}catch(x){if(w)w.close();toast('no','Não foi possível abrir o documento.')}},true);
-// ---------- relatório PDF histórico (gerado no navegador com os dados reais do servidor) ----------
 function loadJs(src){return new Promise((ok,ko)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
-async function pdf(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')}catch(e){alert('Não foi possível gerar o PDF (sem rede).');return}
-  let rel,chk,live;try{rel=await jget('/relatorio?f=1');chk=await jget('/checks?site='+BUILD);live=await jget('/live')}catch(e){alert('Não foi possível ler os dados do servidor para o PDF.');return}
-  REL=rel;CHK=chk;
-  const dias=rel.dias||[],mins={};
-  for(const d of dias.slice(-2)){try{const a=new Date(d.dia+'T00:00:00Z'),z=new Date(Math.min(a.getTime()+864e5,Date.now()));mins[d.dia]=(await jget(`/distil?gran=minute&desde=${a.toISOString()}&ate=${z.toISOString()}`)).total||[]}catch(e){mins[d.dia]=null}}
-  const T=s=>tx(s).replace(/Σ/g,'soma').replace(/[—–‑]/g,'-').replace(/≈/g,'~').replace(/→/g,'->').replace(/✓/g,'ok').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xff]/g,'');
-  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const L0=16,W=178;let y=16;
-  const need=h=>{if(y+h>283){doc.addPage();y=18}};
-  const col=(r,g,b)=>doc.setTextColor(r,g,b);
-  const h2=t=>{need(16);y+=4;doc.setFont('helvetica','bold');doc.setFontSize(12);col(97,128,92);doc.text(T(t),L0,y);doc.setDrawColor(200,214,196);doc.line(L0,y+1.6,L0+W,y+1.6);col(0,0,0);y+=7};
-  const p=(t,sz=9.5,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);for(const ln of doc.splitTextToSize(T(t),W)){need(5);doc.text(ln,L0,y);y+=sz*0.5}y+=1.2};
-  const sum=a=>a.reduce((x,z)=>x+z,0);
-  const table=(head,rows,w)=>{const fs=8.2;const draw=(cols,bold,fill)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(fs);const cells=cols.map((c,i)=>doc.splitTextToSize(T(c),w[i]-2));const hgt=Math.max(...cells.map(c=>c.length))*3.9+2;need(hgt+1);
-      if(fill){doc.setFillColor(...fill);doc.rect(L0,y-3.5,sum(w),hgt,'F')}let x=L0;cells.forEach((c,i)=>{doc.text(c,x+1,y);x+=w[i]});y+=hgt;doc.setDrawColor(230,236,228);doc.line(L0,y-3.5,L0+sum(w),y-3.5)};
-    draw(head,true,[232,240,228]);rows.forEach(r=>draw(r,false));y+=2};
-  // capa
-  doc.setDrawColor(210,214,208);doc.setFillColor(255,255,255);doc.roundedRect(L0,y-4,34,28,3,3,'FD');
-  try{const img=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='planta_logo.png'});if(img)doc.addImage(img,'PNG',L0+5.02,y-2,23.96,24.5)}catch(e){}
-  doc.setFont('helvetica','bold');doc.setFontSize(19);col(40,53,28);doc.text('Relatório do evento',L0+42,y+6);doc.setFontSize(13);col(97,128,92);doc.text('Viva o Natal · Palmela 2026 · Largo de São João',L0+42,y+13);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);col(110,120,114);doc.text(T('Planta Smart Homes · gerado a '+new Date().toLocaleString('pt-PT',TZ)+' (hora de Lisboa) · só dados reais'),L0+42,y+19.5);col(0,0,0);y+=32;
-  {const vc=chk.veredicto==='tudo_forte'?[61,160,110]:chk.veredicto==='atencao'?[214,150,40]:[150,155,150];doc.setFillColor(...vc);doc.circle(L0+1.6,y-1,1.1,'F');doc.setFont('helvetica','normal');doc.setFontSize(8.6);col(110,120,114);doc.text(T(notasTxt(chk)+(notasN(chk)?' · detalhes em Verificações':'')),L0+5,y);col(0,0,0);y+=6}
-  const g=rel.geral||{};
-  doc.setFont('helvetica','bold');doc.setFontSize(11);col(40,53,28);
-  const kp=[['Máximo em simultâneo',g.pico?ni(g.pico.pessoas)+' às '+hh2(g.pico.hora)+'h':'-'],['Média presente',g.presenca_media!=null?ni(g.presenca_media)+' pessoas':'-'],['Visitantes diferentes',visR(g)],['Sensores ativos',(g.sensores_ativos??'-')+' de '+(g.sensores_total??'-')]];
-  const kw=W/4;kp.forEach((k,i)=>{doc.setFillColor(243,247,241);doc.roundedRect(L0+i*kw,y-4,kw-2,15,2,2,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);col(40,53,28);doc.text(T(k[1]),L0+i*kw+2,y+2.5);doc.setFont('helvetica','normal');doc.setFontSize(7.5);col(110,120,114);doc.text(T(k[0]),L0+i*kw+2,y+8)});col(0,0,0);y+=17;
-  h2('Resumo');for(const n of rel.narrativa||[])p('- '+n);
-  p(g.criterio||'',8.2);
-  h2('Por dia');
-  table(['Dia','Média','Máximo (hora)','Visitantes','Horas com dados'],dias.map(d=>[d.rotulo,String(ni(d.media)),ni(d.pico)+' às '+hh2(d.hora_pico),visR(d),String(d.horas_com_dados)]),[28,30,42,38,40]);
-  if(!dias.length)p('Ainda sem dias com dados.');
-  for(const d of dias){if(!(d.blocos||[]).length)continue;p('Dia '+d.rotulo+' · TOTAL do dia: '+(d.total_dia&&d.total_dia.media!=null?ni(d.total_dia.media)+' em média, pico '+ni(d.total_dia.pico):'-')+(d.zonas_dia?' · '+d.zonas_dia.filter(z=>z.media!=null).map(z=>znc(z.zona)+' '+z.media).join(', '):''),9,true);
-    table(['Bloco','TOTAL','Por área'],d.blocos.map(b=>b.total==null?[b.id,'-',b.estado||'sem dados']:[b.id,String(b.total)+(b.pico>b.total?' (pico '+b.pico+')':'')+(b.horas<b.de_horas?' · '+b.horas+'/'+b.de_horas+' h':''),b.zonas.filter(z=>z.media!=null).map(z=>znc(z.zona)+' '+z.media).join(' · ')||'-']),[20,42,116])}
-  for(const d of dias){const m=(rel.minutos||[]).find(x=>x.dia===d.dia),L=((m&&m.lacunas)||[]).filter(l=>l.min>=5).map(l=>hm(l.de)+'-'+hm(l.ate));const f=(d.horas_em_falta||[]).map(hh2);if(L.length||f.length)p(d.rotulo+': '+(L.length?'sem leituras '+L.join(', ')+'. ':'')+(f.length?'horas sem dados '+f.join(', ')+'.':''),8.6)}
-  if((rel.dias_futuros||[]).length){p('Ainda não aconteceu',9.5,true);table(['Dia','Estado','Horário'],rel.dias_futuros.map(d=>[d.rotulo,'ainda não aconteceu',d.abre+'-'+d.fecha]),[30,70,78])}
-  if((rel.instalacao||[]).length){p('Testes de instalação (antes do evento; não entram nos totais)',9.5,true);table(['Dia','Leituras por sensor'],rel.instalacao.map(d=>[d.rotulo,Object.entries(d.leituras||{}).map(([k,v])=>k.slice(-2)+': '+v).join(' · ')]),[30,148])}
-  if((rel.leituras_por_dia||[]).length){p('Leituras gravadas por dia',9.5,true);table(['Dia','Tipo','Total','Por sensor'],rel.leituras_por_dia.map(d=>[d.rotulo,d.tipo,String(d.total),Object.entries(d.por_sensor).map(([k,v])=>k.slice(-2)+' '+v).join(' · ')]),[22,42,24,90])}
-  h2('Por hora');
-  for(const d of dias.slice(-4)){const hs=(rel.horas||[]).filter(h=>h.dia===d.dia);need(52);p(d.rotulo,9.5,true);
-    const mx=Math.max(1,...hs.map(h=>h.pessoas)),by={};hs.forEach(h=>by[h.h]=h);const base=y+30;doc.setFontSize(7);
-    for(let h=0;h<24;h++){const x=L0+h*7.4,r=by[h];if(r){const hh=r.pessoas/mx*24;doc.setFillColor(106,141,85);doc.rect(x,base-hh,5.6,hh,'F');col(40,53,28);doc.text(String(ni(r.pessoas)),x+2.8,base-hh-1,{align:'center'})}else{doc.setDrawColor(205);doc.line(x,base,x+5.6,base)}col(120,120,120);doc.text(String(h).padStart(2,'0'),x+2.8,base+3.6,{align:'center'})}
-    col(0,0,0);y=base+8;
-    table(['Hora','Pessoas','Zona com mais presença'],hs.map(h=>[hh2(h.h),String(ni(h.pessoas)),h.zona?h.zona.nome:'-']),[22,30,36,90])}
-  if(!dias.length)p('Sem registos por hora.');
-  h2('Minuto a minuto e janelas relevantes');
-  for(const m of (rel.minutos||[])){p(m.rotulo+' · '+m.minutos_com_dados+' minutos com dados',9.5,true);
-    const l=[];if(m.pico)l.push(`pico às ${m.pico.hora} (${ni(m.pico.pessoas)} pessoas)`);if(m.subida)l.push(`maior subida ${m.subida.de}-${m.subida.ate} (${ni(m.subida.de_p)} -> ${ni(m.subida.para_p)})`);if(m.queda)l.push(`maior queda ${m.queda.de}-${m.queda.ate} (${ni(m.queda.de_p)} -> ${ni(m.queda.para_p)})`);(m.lacunas||[]).forEach(z=>l.push(`sem registos ${hm(z.de)}-${hm(z.ate)} (${z.min} min)`));
-    p(l.length?l.join('; ')+'.':'Sem variações relevantes.',8.8);
-    const R=mins[m.dia];if(R&&R.length){doc.setFont('courier','normal');doc.setFontSize(7.4);const per=6,cw=W/per;for(let i=0;i<R.length;i+=per){need(4);R.slice(i,i+per).forEach((r,k)=>doc.text(`${hm(r.t)} ${String(ni(r.pessoas)).padStart(3,' ')}`,L0+k*cw,y));y+=3.5}y+=2;doc.setFont('helvetica','normal')}
-    else p('(minuto a minuto indisponível agora)',8)}
-  h2('Por espetáculo (programa oficial)');
-  const sh=(rel.espetaculos||[]);
-  if(sh.length){table(['Espetáculo','Horário','Média','Pico','Fonte'],sh.map(s=>[s.titulo_curto||s.titulo,dm(s.inicio)+' '+hm(s.inicio)+'-'+hm(s.fim),s.pessoas_media!=null?String(ni(s.pessoas_media)):'sem registos',s.pessoas_pico!=null?String(ni(s.pessoas_pico)):'-',/pdf|cm-palmela/i.test(s.fonte||'')?'Programa oficial (cm-palmela.pt)':(s.fonte||'programa oficial')]),[66,34,20,16,42]);p('Só espetáculos do programa oficial guardado. Horas sem espetáculo ficam «sem espetáculo registado».',8.2)}else p('Sem espetáculo registado.');
-  h2('Por zona e sensor');
-  table(['Sensor','Zona','Estado','Média','Pico','Peso'],(rel.zonas||[]).map(z=>[z.id.slice(-2),z.zona,estLbl(z.estado),z.media!=null?String(ni(z.media)):'-',z.pico?String(ni(z.pico.pessoas)):'-',(z.peso_pct??0)+' %']),[16,70,28,20,20,24]);
-  p('Zonas sem sensor ativo não são estimadas; a compensação pelos vizinhos só afeta o total, nunca inventa valores por zona.',8.2);
-  h2('Estado dos sensores e calibração');
-  const cal=Object.fromEntries((chk.calibracao||[]).map(x=>[x.id,x]));
-  table(['Sensor','Estado','Rede / último contacto','Calibração em vigor'],(chk.sensores||[]).map(s=>{const k=cal[s.id]||{};return [s.id.slice(-2)+' '+(s.zona||''),s.estado==='ligado'?'ativo':estTxt(s),s.estado==='ligado'?(s.rede||'-')+(s.rssi_dbm!=null?' '+s.rssi_dbm+' dBm':'')+' · fw '+(s.fw||'-')+' · '+idade(s.idade_s):'sem comunicação'+(s.ultimo?' · '+hrel(s.ultimo):''),`raio ${nf(k.raio_m,1)} m, limiar ${k.limiar_dbm} dBm, fator x${pc(nf(k.fator,2))}, offset ${nf(k.offset,1)}, peso ${k.peso_pct??0} %, v${k.versao}`]}),[34,22,52,70]);
-  for(const c of chk.cobertura_linhas||[])p('Cobertura: '+c.texto,8.6);
-  const hist=(chk.historico||[]).slice().sort((a,b)=>Date.parse(b.t)-Date.parse(a.t)).slice(0,15);
-  p('Calibrações e alterações registadas',9.5,true);if(hist.length)table(['Quando','O quê'],hist.map(h=>[hrel(h.t),h.texto]),[34,144]);else p('Sem alterações registadas desde que o registo foi ligado.',8.6);
-  h2('Território, cobertura e redundância');
-  { const T0=rel.territorio||{},M0=(live&&live.meta)||{};p(T0.modo||'Sem informação de território.',9);
-    table(['Sensor','Estado','Raio','Peso ativo'],(T0.raios||[]).map(r=>[r.id.slice(-2),estLbl(r.estado),r.raio_efetivo_m!=null?nf(r.raio_efetivo_m,0)+' m':'sem área',((T0.pesos_ativos||{})[r.id]??0)+' %']),[18,52,50,58]);
-    if(T0.foco)p(`Foco de evento no sensor ${T0.foco.sensor_id.slice(-2)}: reforço x${nf(T0.foco.fator,1)} até às ${hm(T0.foco.ate)}.`,8.8);
-    p(`Regras em vigor: bloqueio anti-queda ${M0.antiqueda&&M0.antiqueda.on?M0.antiqueda.s+' s':'desligado'}; limites de oscilação ${M0.lim20&&M0.lim20.on?M0.lim20.pct+' % em 20 s':'-'} e ${M0.lim60&&M0.lim60.on?M0.lim60.pct+' % em 1 min':'-'}; mediana de ${M0.mediana_n||'-'} leituras e média aparada ${M0.aparada&&M0.aparada.on?M0.aparada.pct+' %':'desligada'}; permanência ${M0.dwell_min||'-'} min; método de calibração ${NMET[M0.metodo]||'-'}.`,8.6)}
-  h2('Alertas');
-  { const A=rel.alertas||{};p((A.ativos||[]).length?'Alertas ativos: '+A.ativos.map(a=>a.texto).join('; ')+'.':'Sem alertas ativos.',9);
-    if((A.log||[]).length)table(['Quando','Evento','Alerta'],A.log.slice(0,10).map(l=>[hrel(l.t),l.evento==='abriu'?'abriu':'resolvido',l.texto]),[34,26,118]);else p('Ainda sem alertas registados.',8.6);
-    p(`Email: os avisos ficam numa fila para a administração; o envio ainda não está ligado (${(A.fila||[]).filter(f=>f.estado==='pendente').length} em fila).`,8.6)}
-  h2('Ações: FEITA e NÃO aplicada');
-  { const ac=acoesLer().slice(0,12);if(ac.length)table(['Quando','Resultado','Ação'],ac.map(a=>[hrel(a.t),a.e,a.x]),[34,28,116]);else p('Sem ações registadas neste dispositivo.',8.6)}
-  h2('Verificações');
-  table(['Estado','Verificação','Resultado'],(chk.verificacoes||[]).map(v=>[v.estado==='ok'?'OK':v.estado==='atencao'?'AVISO':v.estado==='aviso'?'AVISO':'ERRO',v.nome,v.texto]),[18,56,104]);
-  if((chk.recomendacoes||[]).length){p('Recomendações',9.5,true);for(const r of chk.recomendacoes)p('- '+(r.texto||r),8.8)}
-  h2('Agora (nota breve)');p(`Neste momento: ${live.people_faixa||live.people_total_est} pessoas no recinto; ${live.sensors.filter(s=>s.online).length} de ${live.sensors.length} sensores a comunicar.`,9);
-  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);col(130,138,133);doc.text(T('Planta Smart Homes · Viva o Natal Palmela 2026 · relatório histórico'),L0,291);doc.text(`${i} / ${n}`,L0+W,291,{align:'right'})}
-  doc.save(`palmela_relatorio_${dLx(Date.now())}.pdf`)}
+function pdf(){window.open(new URL('relatorios/pdf/relatorio_completo.pdf',document.baseURI).href,'_blank','noopener')}
 
 const h0=location.hash.slice(1).replace('hora','relatorio');if(['relatorio','sensores','definicoes','chat'].includes(h0))setTimeout(()=>openView(h0),700);
 // ---------- Smart · Wave Flow Control v2 (edição manual de todos os parâmetros) ----------
@@ -1182,12 +1091,7 @@ function faixaCard(f,adm){const zs=f.zonas.map(z=>`${esc(z.id.replace('Z0','Z'))
 function drawRelPubAntigo(){const b=$('#rb');if(!b||!RPUB)return;const d=(RPUB.dias||[]).find(x=>x.dia===RPDAY);
   if(!d){b.innerHTML='<div class="stt">Ainda sem faixas completas para mostrar.</div>';return}
   b.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px">${FXP.map(id=>{const f=d.faixas.find(x=>x.faixa===id);return f?faixaCard(f,false):`<div class="card" style="padding:8px 10px;opacity:.6"><b>${id.replace('-','–')}</b> <span class="nota">sem registo</span></div>`}).join('')}</div>`}
-async function pdfPub(){try{await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')}catch(e){alert('Não foi possível gerar o PDF (sem rede).');return}
-  const r=RPUB||await jget('/relatorio?x=1');const T=s=>String(s).replace(/[—–]/g,'-').replace(/[^\x00-\xff]/g,'');const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});let y=16;
-  doc.setFontSize(14);doc.text('Viva o Natal Palmela 2026 - Largo de Sao Joao',16,y);y+=7;doc.setFontSize(9);doc.text(T('Relatório por faixas horárias (hora de Lisboa) · gerado '+new Date().toLocaleString('pt-PT',{timeZone:'Europe/Lisbon'})),16,y);y+=8;
-  for(const d of r.dias||[]){if(y>260){doc.addPage();y=16}doc.setFontSize(11);doc.text(T(dmTxt(d.dia)),16,y);y+=6;doc.setFontSize(8);
-    for(const f of d.faixas){if(y>275){doc.addPage();y=16}doc.text(T(`${f.faixa}  TOTAL ${f.total}  pico ${f.pico}  ${f.etiqueta||''}`),18,y);y+=4;doc.text(T(f.zonas.map(z=>z.id+' '+(z.media??'-')).join('  ')),22,y);y+=4;doc.text(T(f.areas.map(a=>a.nome+' '+(a.media??'-')).join('  ')),22,y);y+=5}y+=2}
-  doc.save('palmela_relatorio_faixas.pdf')}
+function pdfPub(){pdf()}
 // admin: merge de relatórios (dias e faixas à escolha) → tabela + PDF
 const MSEL={dias:new Set(),faixas:new Set()};
 async function drawMerge(){const b=$('#rb');if(!b)return;let base;try{base=await jget('/relatorio?merge=1')}catch(e){b.innerHTML='<div class="stt no">Sem acesso ao merge.</div>';return}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-PT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validação municipal · Viva o Natal</title>
+<style>
+body{max-width:76ch;margin:auto;padding:2rem min(5vw,3rem);background:white;color:#233c34;font:1rem/1.6 system-ui,sans-serif}
+h1,h2{line-height:1.2;text-wrap:balance}h1{font:2.5rem/1.1 Georgia,serif}h2{margin-top:2rem}a{color:#1b614a}
+.audit{overflow:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:.5rem;text-align:left;border-bottom:1px solid #ccd9d1}
+</style>
+<nav aria-label="Relatórios"><a href="../index.html">Relatórios</a> · <a href="espaco.html">Estações e cobertura</a> · <a href="validacao.md">Fonte da validação</a></nav>
+<main id="report" aria-busy="true"><p>A carregar a validação publicada…</p></main>
+<script type="module">
+const host = document.querySelector('#report');
+function tag(name, text) {
+  const node=document.createElement(name);
+  if(text) node.textContent=text;
+  return node;
+}
+try {
+  const response=await fetch('validacao.md',{cache:'no-cache'});
+  if(!response.ok) throw Error();
+  const content=document.createDocumentFragment();
+  for(const block of (await response.text()).trim().split(/\n\s*\n/)) {
+    let table;
+    for(const line of block.split('\n')){
+      if(line.startsWith('|')){
+        if(/^\|[ \-:|]+$/.test(line)) continue;
+        const header=!table;
+        if(!table){
+          const box=tag('div'); box.className='audit'; table=tag('table'); box.append(table); content.append(box);
+        }
+        const row=table.insertRow();
+        for(const cell of line.slice(1,-1).split('|')) row.append(tag(header?'th':'td',cell.trim()));
+      } else {
+        const link=/^\[([^\]]+)\]\((espaco\.html)\)\.?$/.exec(line);
+        if(link){const p=tag('p'),a=tag('a',link[1]);a.href=link[2];p.append(a);content.append(p)}
+        else if(line.trim()) content.append(tag(line.startsWith('## ')?'h2':line.startsWith('# ')?'h1':'p',line.replace(/^#{1,2} /,'')));
+      }
+    }
+  }
+  host.replaceChildren(content);
+} catch {host.textContent='Falha ao carregar a validação. Abre a fonte da validação acima.'}
+host.setAttribute('aria-busy','false');
+</script>
+</html>
