@@ -2,23 +2,23 @@
   "dia": "2026-12-15",
   "titulo": "Terça-feira, 15 de dezembro",
   "parcial": true,
-  "ate": "16:35",
+  "ate": "16:42",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–16:35",
+  "periodo": "00:00–16:42",
   "min": null,
   "max": null,
   "pico": 230,
   "hora_pico": "15:49",
-  "resumo": "13:00–16:35 · 441 visitas pelo modelo. Ocupação média de 106 pessoas. Pico de 230 às 15:49.",
+  "resumo": "13:00–16:42 · 454 visitas pelo modelo. Ocupação média de 106 pessoas. Pico de 230 às 15:49.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-15.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-15.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-espacial-3.0-9968aa6bcb97",
+  "versao": "palmela-espacial-3.0-167a0befcf56",
   "equivalentes": {
-    "central": 512,
-    "min": 384,
-    "max": 768
+    "central": 524,
+    "min": 393,
+    "max": 786
   },
   "arquivo": {
     "visits": 0,
@@ -29,7 +29,7 @@
     "cutoff": "10:51"
   },
   "destaque": {
-    "visitas": 441,
+    "visitas": 454,
     "pico": 230,
     "horaPico": "15:49",
     "media": 106,
