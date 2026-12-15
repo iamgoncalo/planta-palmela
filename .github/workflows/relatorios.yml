@@ -5,11 +5,11 @@ name: Relatórios Palmela
 on:
   schedule:
     - cron: '7,22,37,52 * 5-23 12 *'  # Durante o festival, incluindo a madrugada (Lisboa)
-    - cron: '7 0 24 12 *'              # Fechar o diário de 23 de dezembro
+    - cron: '7 1 24-28 12 *'           # Até à revisão D+5 do último dia
   workflow_dispatch:
     inputs:
       dias:
-        description: 'Dias (AAAA-MM-DD separados por espaço); vazio = hoje (e ontem antes das 09:00)'
+        description: 'Dias (AAAA-MM-DD separados por espaço); vazio = dias do festival entre D+0 e D+5'
         required: false
         default: ''
       arquivo:
@@ -27,20 +27,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - name: Gerar relatórios
+      - name: Atualizar séries da plataforma para D+0 a D+5
         if: ${{ !inputs.arquivo }}
         env:
-          TZ: Europe/Lisbon
+          DIAS: ${{ inputs.dias }}
         run: |
-          H=$(date +%H)
-          if [ "$H" = "00" ] && [ -z "${{ github.event.inputs.dias }}" ]; then
-            node relatorios/gerar_relatorios.mjs "$(date -d yesterday +%F)" "$(date +%F)"
-          else
-            node relatorios/gerar_relatorios.mjs ${{ github.event.inputs.dias }}
-          fi
+          read -ra datas <<< "$DIAS"
+          python3 relatorios/atualizar_series.py "${datas[@]}"
       - name: Validar fontes e indicadores por dia
         run: python3 relatorios/validacao/validar.py
       - name: Gerar relatório municipal a partir da validação
