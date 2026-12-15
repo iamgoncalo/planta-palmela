@@ -1,0 +1,700 @@
+{
+  "version": "palmela-espaco-3.0",
+  "units": "metros, referencial local com origem no palco",
+  "source": [
+    "relatorios/web/assets/mapa_recinto.jpg",
+    "dados/palmela_fxyzt_dados.xlsx",
+    "dados/lotacao.csv",
+    "relatorios/validacao/espaco.json"
+  ],
+  "grossM2": 7139.17,
+  "method": "Partição pela atividade central mais próxima, recortada ao perímetro desenhado na planta. A série Z01–Z07 é a atribuição analítica do motor. Os polígonos representam zonas de interpretação e os discos nominais determinam os postos que podem contribuir, sem demonstrar deteção real.",
+  "capacityMethod": "Área livre exterior = área da parcela menos a união das implantações desenhadas. Equipamentos e espaços dedicados (mesas, tendas e plateia) são reservados por implantação. O cenário desconta troncos de raio 0,25 m e reserva a implantação integral de túneis e pórticos. Cenários de circulação exterior excluem lugares internos, filas reais e certificação de saídas. Densidades de referência comuns do ficheiro lotacao.csv. A capacidade operacional real e a autorizada exigem validação por área.",
+  "comfortableDensity": 0.5,
+  "operationalScenarioDensity": 1.0,
+  "zones": [
+    {
+      "id": "Z01",
+      "name": "Mercado superior",
+      "areaName": "Mercado",
+      "center": [
+        -43.926916382,
+        -27.474706964
+      ],
+      "polygon": [
+        [
+          -58.3389566672,
+          -26.4096930898
+        ],
+        [
+          -29.678936804710155,
+          -1.694005071605069
+        ],
+        [
+          -23.441548718572868,
+          -7.401544218081662
+        ],
+        [
+          -18.56161525554809,
+          -16.322719464451996
+        ],
+        [
+          -42.38558471111668,
+          -44.5784839758911
+        ],
+        [
+          -58.3389566672,
+          -26.4096930898
+        ]
+      ],
+      "adjacent": [
+        "Z02",
+        "Z03",
+        "Z07"
+      ],
+      "grossM2": 802.73,
+      "obstacleM2": 81.86,
+      "usableM2": 720.87,
+      "comfortableCapacity": 360,
+      "operationalCapacity": null,
+      "operationalScenarioCapacity": 720,
+      "authorizedCapacity": null,
+      "activities": [
+        "Mercado de Natal",
+        "Artesanato"
+      ],
+      "equipment": [
+        {
+          "id": "PLAN-BARRACA-0",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-1",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-2",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-3",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-4",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-5",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-6",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-12",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-13",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-14",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-15",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-16",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-17",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-18",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-19",
+          "name": "Barraquinha do mercado 1"
+        }
+      ],
+      "sensors": [
+        "PAL26-01"
+      ],
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+    },
+    {
+      "id": "Z02",
+      "name": "Mercado inferior",
+      "areaName": "Mercado",
+      "center": [
+        -25.2672995465,
+        -43.207643206499995
+      ],
+      "polygon": [
+        [
+          -5.27700966005049,
+          -25.690537113463744
+        ],
+        [
+          -6.618215802099996,
+          -27.6343298153
+        ],
+        [
+          -6.018132817199998,
+          -32.463353467199994
+        ],
+        [
+          -3.706119696300007,
+          -36.325243573899996
+        ],
+        [
+          -29.841899833400007,
+          -58.864090060399995
+        ],
+        [
+          -42.38558471111668,
+          -44.5784839758911
+        ],
+        [
+          -18.561615255548023,
+          -16.322719464451914
+        ],
+        [
+          -5.27700966005049,
+          -25.690537113463744
+        ]
+      ],
+      "adjacent": [
+        "Z01",
+        "Z07"
+      ],
+      "grossM2": 826.39,
+      "obstacleM2": 47.46,
+      "usableM2": 778.93,
+      "comfortableCapacity": 389,
+      "operationalCapacity": null,
+      "operationalScenarioCapacity": 778,
+      "authorizedCapacity": null,
+      "activities": [
+        "Mercado de Natal",
+        "Artesanato"
+      ],
+      "equipment": [
+        {
+          "id": "SEM-BALOICO",
+          "name": "Baloiço"
+        },
+        {
+          "id": "PLAN-BARRACA-6",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-7",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-8",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-9",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-10",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-11",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-15",
+          "name": "Barraquinha do mercado 1"
+        },
+        {
+          "id": "PLAN-BARRACA-19",
+          "name": "Barraquinha do mercado 1"
+        }
+      ],
+      "sensors": [
+        "PAL26-02"
+      ],
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+    },
+    {
+      "id": "Z03",
+      "name": "Presépio",
+      "areaName": "Tradições",
+      "center": [
+        -5.261019658999999,
+        14.780667440000002
+      ],
+      "polygon": [
+        [
+          -29.678936804710155,
+          -1.694005071605069
+        ],
+        [
+          -19.208291434,
+          7.335618968200002
+        ],
+        [
+          -12.22525641530001,
+          14.885191843100003
+        ],
+        [
+          -8.157072559500008,
+          18.1388961727
+        ],
+        [
+          -6.41970008700001,
+          17.600393331
+        ],
+        [
+          2.632916496800007,
+          25.407144628
+        ],
+        [
+          4.425225038399986,
+          27.461979326799998
+        ],
+        [
+          13.519048847459763,
+          33.90310663105553
+        ],
+        [
+          20.205482619113575,
+          25.236731953300776
+        ],
+        [
+          21.631772157035464,
+          20.54623138637745
+        ],
+        [
+          -23.441548718572697,
+          -7.401544218081817
+        ],
+        [
+          -29.678936804710155,
+          -1.694005071605069
+        ]
+      ],
+      "adjacent": [
+        "Z01",
+        "Z04",
+        "Z06",
+        "Z07"
+      ],
+      "grossM2": 688.9,
+      "obstacleM2": 35.37,
+      "usableM2": 653.53,
+      "comfortableCapacity": 326,
+      "operationalCapacity": null,
+      "operationalScenarioCapacity": 653,
+      "authorizedCapacity": null,
+      "activities": [
+        "Presépio tradicional",
+        "Casa do Pai Natal"
+      ],
+      "equipment": [
+        {
+          "id": "EST-CASA-PAI-NATAL",
+          "name": "Casa do Pai Natal"
+        },
+        {
+          "id": "EST-TUNEL-LUZES",
+          "name": "Túnel de luzes"
+        },
+        {
+          "id": "EST-PLATEIA-60",
+          "name": "60 cadeiras (frente ao palco)"
+        }
+      ],
+      "sensors": [
+        "PAL26-03",
+        "PAL26-07"
+      ],
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+    },
+    {
+      "id": "Z04",
+      "name": "Rulotes e restauração",
+      "areaName": "Restauração",
+      "center": [
+        47.181830517499975,
+        30.727513086500004
+      ],
+      "polygon": [
+        [
+          56.71988188969402,
+          48.26927734359392
+        ],
+        [
+          72.06280534900861,
+          41.745802329405386
+        ],
+        [
+          31.726428017984528,
+          6.960714158459081
+        ],
+        [
+          21.631772157035464,
+          20.54623138637746
+        ],
+        [
+          20.20548261911359,
+          25.236731953300737
+        ],
+        [
+          56.71988188969402,
+          48.26927734359392
+        ]
+      ],
+      "adjacent": [
+        "Z03",
+        "Z05",
+        "Z06",
+        "Z07"
+      ],
+      "grossM2": 878.75,
+      "obstacleM2": 96.75,
+      "usableM2": 782.01,
+      "comfortableCapacity": 391,
+      "operationalCapacity": null,
+      "operationalScenarioCapacity": 782,
+      "authorizedCapacity": null,
+      "activities": [
+        "Restauração",
+        "Farturas"
+      ],
+      "equipment": [
+        {
+          "id": "PLAN-RULOTE-0",
+          "name": "Rulote de comida 1"
+        },
+        {
+          "id": "PLAN-RULOTE-1",
+          "name": "Rulote de comida 2"
+        },
+        {
+          "id": "PLAN-RULOTE-2",
+          "name": "Rulote de comida 3"
+        },
+        {
+          "id": "PLAN-RULOTE-3",
+          "name": "Rulote de comida 4"
+        },
+        {
+          "id": "PLAN-RULOTE-4",
+          "name": "Rulote de comida 5"
+        },
+        {
+          "id": "PLAN-RULOTE-5",
+          "name": "Farturas"
+        },
+        {
+          "id": "PLAN-RULOTE-6",
+          "name": "Rulote de comida 1"
+        },
+        {
+          "id": "SEM-MESA-01",
+          "name": "Mesa 1 (restauração)"
+        },
+        {
+          "id": "SEM-MESA-02",
+          "name": "Mesa 2 (restauração)"
+        },
+        {
+          "id": "SEM-MESA-03",
+          "name": "Mesa 3 (restauração)"
+        },
+        {
+          "id": "SEM-MESA-04",
+          "name": "Mesa 4 (restauração)"
+        },
+        {
+          "id": "SEM-MESA-05",
+          "name": "Mesa 5 (restauração)"
+        },
+        {
+          "id": "SEM-MESA-06",
+          "name": "Mesa 6 (restauração)"
+        },
+        {
+          "id": "SEM-MESA-07",
+          "name": "Mesa 7 (restauração)"
+        },
+        {
+          "id": "SEM-MESA-08",
+          "name": "Mesa 8 (restauração)"
+        }
+      ],
+      "sensors": [
+        "PAL26-04"
+      ],
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+    },
+    {
+      "id": "Z05",
+      "name": "Árvore de Natal",
+      "areaName": "Animação de Natal",
+      "center": [
+        62.7353740655,
+        67.30875661989998
+      ],
+      "polygon": [
+        [
+          24.554665212991225,
+          72.31749772468987
+        ],
+        [
+          71.56986747007228,
+          112.86223833103467
+        ],
+        [
+          88.94618487269852,
+          92.71286593523627
+        ],
+        [
+          83.3187249024061,
+          79.45820971052956
+        ],
+        [
+          81.4580297638172,
+          65.37837855798044
+        ],
+        [
+          80.1760266684698,
+          53.57977040330847
+        ],
+        [
+          74.53787122547898,
+          43.88023755781123
+        ],
+        [
+          72.06280534894492,
+          41.74580232980729
+        ],
+        [
+          56.71988188989625,
+          48.26927734385909
+        ],
+        [
+          46.74418187007007,
+          61.1562364830834
+        ],
+        [
+          51.36539510600814,
+          65.14145751843995
+        ],
+        [
+          32.23420482655048,
+          70.79306307418777
+        ],
+        [
+          24.554665212991225,
+          72.31749772468987
+        ]
+      ],
+      "adjacent": [
+        "Z04",
+        "Z06"
+      ],
+      "grossM2": 2268.72,
+      "obstacleM2": 194.47,
+      "usableM2": 2074.24,
+      "comfortableCapacity": 1037,
+      "operationalCapacity": null,
+      "operationalScenarioCapacity": 2074,
+      "authorizedCapacity": null,
+      "activities": [
+        "Árvore de Natal",
+        "Comboio de Natal"
+      ],
+      "equipment": [
+        {
+          "id": "EST-CARROSSEL",
+          "name": "Carrossel (r = 4 m)"
+        },
+        {
+          "id": "EST-ARVORE-NATAL",
+          "name": "Árvore de Natal (círculo Ø ~13 m)"
+        },
+        {
+          "id": "EST-COMBOIO-ESTACAO",
+          "name": "Comboio de Natal — partida/chegada"
+        },
+        {
+          "id": "EST-PORTICO",
+          "name": "Pórtico de entrada (Este)"
+        }
+      ],
+      "sensors": [
+        "PAL26-05"
+      ],
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+    },
+    {
+      "id": "Z06",
+      "name": "Bosque",
+      "areaName": "Animação de Natal",
+      "center": [
+        36.78044534099999,
+        47.217237729
+      ],
+      "polygon": [
+        [
+          13.519048847459764,
+          33.90310663105553
+        ],
+        [
+          22.601437480399994,
+          40.336134435400005
+        ],
+        [
+          46.744181869614984,
+          61.15623648312501
+        ],
+        [
+          56.71988188969403,
+          48.26927734359393
+        ],
+        [
+          20.205482619113603,
+          25.236731953300744
+        ],
+        [
+          13.519048847459764,
+          33.90310663105553
+        ]
+      ],
+      "adjacent": [
+        "Z03",
+        "Z04",
+        "Z05"
+      ],
+      "grossM2": 568.35,
+      "obstacleM2": 112.16,
+      "usableM2": 456.2,
+      "comfortableCapacity": 228,
+      "operationalCapacity": null,
+      "operationalScenarioCapacity": 456,
+      "authorizedCapacity": null,
+      "activities": [
+        "Bosque Feliz",
+        "Globo de neve"
+      ],
+      "equipment": [
+        {
+          "id": "EST-GLOBO-NEVE",
+          "name": "Globo de neve 6×6 m"
+        },
+        {
+          "id": "EST-BOSQUE",
+          "name": "Bosque Feliz 12×5 m"
+        },
+        {
+          "id": "EST-CARROSSEL",
+          "name": "Carrossel (r = 4 m)"
+        }
+      ],
+      "sensors": [
+        "PAL26-04",
+        "PAL26-06"
+      ],
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+    },
+    {
+      "id": "Z07",
+      "name": "Coreto e atividades centrais",
+      "areaName": "Palco e oficinas",
+      "center": [
+        4.5107888,
+        -0.9790074779999998
+      ],
+      "polygon": [
+        [
+          31.726428017984528,
+          6.960714158459081
+        ],
+        [
+          -4.01547913040001,
+          -23.862217245400004
+        ],
+        [
+          -5.27700966005049,
+          -25.690537113463744
+        ],
+        [
+          -18.561615255548208,
+          -16.322719464451787
+        ],
+        [
+          -23.44154871857276,
+          -7.401544218081856
+        ],
+        [
+          21.631772157035467,
+          20.546231386377453
+        ],
+        [
+          31.726428017984528,
+          6.960714158459081
+        ]
+      ],
+      "adjacent": [
+        "Z01",
+        "Z02",
+        "Z03",
+        "Z04"
+      ],
+      "grossM2": 1105.33,
+      "obstacleM2": 179.46,
+      "usableM2": 925.86,
+      "comfortableCapacity": 462,
+      "operationalCapacity": null,
+      "operationalScenarioCapacity": 925,
+      "authorizedCapacity": null,
+      "activities": [
+        "Palco",
+        "Oficinas na tenda",
+        "Coreto"
+      ],
+      "equipment": [
+        {
+          "id": "EST-PALCO",
+          "name": "Palco 4×8 m"
+        },
+        {
+          "id": "EST-TUNEL-LUZES",
+          "name": "Túnel de luzes"
+        },
+        {
+          "id": "EST-TENDA",
+          "name": "Tenda (Ø ~11 m) — oficinas"
+        },
+        {
+          "id": "EST-CORETO",
+          "name": "Coreto (existente)"
+        },
+        {
+          "id": "EST-PLATEIA-60",
+          "name": "60 cadeiras (frente ao palco)"
+        }
+      ],
+      "sensors": [
+        "PAL26-07"
+      ],
+      "confidence": "Delimitação analítica e área livre modeladas a partir da planta."
+    }
+  ]
+}
