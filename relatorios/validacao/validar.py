@@ -13,7 +13,7 @@ from civil import civil_summary, event_summary, equivalents, sum_equivalents
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = ROOT / 'fontes'
-VERSION = 'palmela-espacial-3.0'
+VERSION = 'palmela-civil-3.1'
 TZ = ZoneInfo('Europe/Lisbon')
 WINDOWS = (30, 45, 60)
 ZONE_NAMES = ['Mercado superior', 'Mercado inferior', 'Presépio', 'Rulotes', 'Árvore de Natal', 'Bosque', 'Coreto']
@@ -109,7 +109,7 @@ def build_day(day,asof,legacy,receptions):
     stage=('D+0 · preliminar' if diff==0 else 'D+1 · primeira revisão' if diff==1 else
            'D+2 · revisão de cobertura' if diff==2 else f'D+{diff} · revisão aberta')
     confidence='Ocupação modelada; erro absoluto por validar no terreno.'
-    if ds<'2026-12-09':confidence='Reconstrução anterior à calibração geral de 9/12; divergência histórica documentada.'
+    if ds<'2026-12-10':confidence='Instalação progressiva até 9/12 inclusive. A reconstrução histórica depende da cobertura de cada posto.'
     zones=[dict(id=f'Z{i+1:02}',name=name,mean=round(sum(r[i+2] for r in rows)/len(rows),2) if rows else None) for i,name in enumerate(ZONE_NAMES)]
     periods=[]
     for h in range(start//60,stop//60):
@@ -161,6 +161,17 @@ def build_day(day,asof,legacy,receptions):
         raise ValueError('Censo civil de outra data')
     result['civil'] = civil_summary(data,mask_hex,summarize,minute,field_data)
     result['civil']['stayEquivalents']=equivalents(sum(r[1] for r in data),len(data))
+    civil=result['civil']
+    audited=civil['radioAuditedMinutes']
+    civil['coverageAssessment']={
+        'source':'fontes/cobertura_recepcao.json' if audited is not None else None,
+        'auditedThrough':clock(audited-1) if audited else None,
+        'minutesWithoutReceptionInAudit':audited-civil['radioObservedMinutes'] if audited is not None else None,
+        'minutesBeyondAudit':civil['expected']-(audited or 0),
+        'meaning':'Aquisição de pelo menos um posto por minuto. A cobertura posterior ao corte da consulta SQL é desconhecida.'}
+    result['installationPhase']='Instalação progressiva' if ds<'2026-12-10' else 'Instalação concluída segundo a Planta; cobertura conforme receção'
+    if ds in ('2026-12-07','2026-12-14'):
+        result['evidence'].append('Observação de Ana Filipa Rodrigues comunicada pela Planta: mercado pouco movimentado em 14/12, 13h00–19h00; perceção de maior afluência em 7/12. Comparação qualitativa localizada, sem contagem simultânea. Nenhum ganho foi ajustado por esta observação.')
     result['openingStayEquivalents']=equivalents(sum(r[1] for r in rows),len(rows))
     oldcut=result['legacy']['cutoff']
     # Preserve missing cutoffs for the reconstructed reports of 5–9 December.
@@ -263,12 +274,37 @@ def main():
     audit.append(f"| Total dos períodos disponíveis | {format_range(historical,'visits')} | Cortes individuais | {format_range(event['civilStayEquivalents'])} | {format_range(event['openingStayEquivalents'])} |")
     for d in days:d['revision'] += '-'+digest(d)[:12]
     (ROOT/'validacao.md').write_text('\n\n'.join(audit[:audit.index('## Auditoria diária')])+ '\n\n'+'\n'.join(audit[audit.index('## Auditoria diária'):])+'\n')
-    (ROOT/'indicadores.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
     history=ROOT/'revisoes.jsonl'
-    known={json.loads(line)['revision'] for line in history.read_text().splitlines()} if history.exists() else set()
+    latest={}
+    for line in history.read_text().splitlines() if history.exists() else []:
+        entry=json.loads(line)
+        latest[entry['date']]=entry
+    stamp=datetime.now(TZ).isoformat(timespec='seconds')
     with history.open('a') as f:
         for d in days:
-            if d['revision'] not in known:f.write(json.dumps({'updated':str(asof),**d},ensure_ascii=False,separators=(',',':'))+'\n')
+            old=latest.get(d['date'])
+            if old and old['revision']==d['revision']:
+                d['revisionInfo']=old['revisionInfo']
+                continue
+            def values(row):
+                civil=row.get('civil',{})
+                return {'cutoff':row.get('cutoff'),'mean':civil.get('occupancy',{}).get('mean'),
+                        'peak':civil.get('occupancy',{}).get('peak'),'exposure':civil.get('stayEquivalents',{}).get('personMinutes'),
+                        'equivalents':civil.get('stayEquivalents',{}).get('central'),'visits':civil.get('visits'),
+                        'auditedMinutes':civil.get('radioAuditedMinutes'),'minutesWithReception':civil.get('radioObservedMinutes')}
+            reasons=[]
+            if not old: reasons.append('Primeira edição.')
+            else:
+                if old.get('sourceSha256')!=d['sourceSha256']: reasons.append('Atualização da série por minuto.')
+                if old['stage']!=d['stage']: reasons.append('Revisão do estado de calibração.')
+                if not old['revision'].startswith(VERSION+'-'): reasons.append('Revisão metodológica: dia civil como período principal.')
+                if old.get('evidence')!=d['evidence']: reasons.append('Revisão das referências de evidência.')
+                if old.get('coverage')!=d['coverage']: reasons.append('Revisão da cobertura auditada.')
+            d['revisionInfo']={'previousRevision':old['revision'] if old else None,'updatedAt':stamp,
+                'reason':' '.join(reasons) or 'Revisão dos indicadores, metadados ou acumulação do evento.',
+                'previousValues':values(old) if old else None,'currentValues':values(d)}
+            f.write(json.dumps({'updated':stamp,**d},ensure_ascii=False,separators=(',',':'))+'\n')
+    (ROOT/'indicadores.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
     print(f'{len(days)} dias validados; caso 90/143 reproduzido.')
 
 
