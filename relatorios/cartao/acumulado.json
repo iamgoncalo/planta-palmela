@@ -7,12 +7,12 @@
   "pico": 380,
   "hora_pico": "17:45",
   "dia_pico": "2026-12-13",
-  "resumo": "05/12 a 09/12: 2 800 visitas pelo modelo. 10/12 a 15/12: 6 485 visitas pelo modelo. Pico de 380 pessoas em 13/12 às 17:45.",
+  "resumo": "05/12 a 15/12 às 17:09 · 15 420 equivalentes de permanência no período civil. Entradas e pessoas únicas requerem contagem independente. Pico de 380 pessoas em 13/12 às 17:45.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_acumulado.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/acumulado.html",
   "equivalentes": {
-    "central": 15399,
-    "min": 11549,
-    "max": 23098
+    "central": 15420,
+    "min": 11565,
+    "max": 23129
   }
 }

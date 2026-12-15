@@ -10,11 +10,11 @@
   "max": null,
   "pico": 182,
   "hora_pico": "12:56",
-  "resumo": "13:00–19:00 · 594 visitas pelo modelo. Ocupação média de 86 pessoas. Pico de 166 às 17:17.",
+  "resumo": "Dia civil 00:00–23:59 · 978 equivalentes de permanência. Ocupação média de 35,13 pessoas. Pico de 182 às 12:56. A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-10.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-10.html",
   "calibracao": "D+5 · revisão aberta",
-  "versao": "palmela-espacial-3.0-6623cea3d2b5",
+  "versao": "palmela-civil-3.1-f702f749696b",
   "equivalentes": {
     "central": 978,
     "min": 734,
@@ -29,11 +29,20 @@
     "cutoff": "24:00"
   },
   "destaque": {
-    "visitas": 594,
-    "pico": 166,
-    "horaPico": "17:17",
-    "media": 86,
+    "visitas": null,
+    "equivalentes": 978,
+    "pico": 182,
+    "horaPico": "12:56",
+    "media": 35.13,
     "origem": "Série Supabase",
-    "periodo": "13:00–19:00"
+    "periodo": "00:00–23:59"
+  },
+  "abertura": {
+    "equivalentes": 594,
+    "pico": 166,
+    "media": 85.3,
+    "horaPico": "17:17",
+    "periodo": "13:00–19:00",
+    "corte": "23:59"
   }
 }
