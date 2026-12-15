@@ -1,0 +1,201 @@
+{
+  "source": "Planta Smart Homes / public.festival_sensor_readings",
+  "timezone": "Europe/Lisbon",
+  "exclusiveCutoff": "2026-12-15T15:55:00Z",
+  "query": "SELECT (received_at AT TIME ZONE 'Europe/Lisbon')::date AS dia, count(*) AS registos, count(distinct sensor_id) AS postos, count(distinct date_trunc('minute',received_at)) AS minutos, string_agg(distinct sensor_id, ',' ORDER BY sensor_id) AS sensores FROM public.festival_sensor_readings WHERE received_at >= '2026-12-05 00:00+00' AND received_at < '2026-12-15 15:55+00' GROUP BY 1 ORDER BY 1",
+  "method": "Distinct Lisbon reception minutes with >=1 packet from any station, over civil days. Measurement time is ts. Counts are packets, not visits.",
+  "days": {
+    "2026-12-05": {
+      "rows": 20225,
+      "minutes": 551,
+      "stations": 4,
+      "ids": [
+        "PAL26-01",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-06": {
+      "rows": 31930,
+      "minutes": 967,
+      "stations": 3,
+      "ids": [
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-07": {
+      "rows": 31120,
+      "minutes": 1037,
+      "stations": 3,
+      "ids": [
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-08": {
+      "rows": 35789,
+      "minutes": 894,
+      "stations": 4,
+      "ids": [
+        "PAL26-01",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-09": {
+      "rows": 36584,
+      "minutes": 694,
+      "stations": 6,
+      "ids": [
+        "PAL26-02",
+        "PAL26-03",
+        "PAL26-04",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-10": {
+      "rows": 58359,
+      "minutes": 1097,
+      "stations": 6,
+      "ids": [
+        "PAL26-02",
+        "PAL26-03",
+        "PAL26-04",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-11": {
+      "rows": 75494,
+      "minutes": 1326,
+      "stations": 6,
+      "ids": [
+        "PAL26-02",
+        "PAL26-03",
+        "PAL26-04",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-12": {
+      "rows": 86461,
+      "minutes": 1420,
+      "stations": 6,
+      "ids": [
+        "PAL26-02",
+        "PAL26-03",
+        "PAL26-04",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-13": {
+      "rows": 55570,
+      "minutes": 1362,
+      "stations": 6,
+      "ids": [
+        "PAL26-02",
+        "PAL26-03",
+        "PAL26-04",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-14": {
+      "rows": 41942,
+      "minutes": 1345,
+      "stations": 6,
+      "ids": [
+        "PAL26-02",
+        "PAL26-03",
+        "PAL26-04",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    },
+    "2026-12-15": {
+      "rows": 42756,
+      "minutes": 908,
+      "stations": 6,
+      "ids": [
+        "PAL26-02",
+        "PAL26-03",
+        "PAL26-04",
+        "PAL26-05",
+        "PAL26-06",
+        "PAL26-07"
+      ]
+    }
+  },
+  "day14_opening": {
+    "source": "festival_ref_dias",
+    "local_start": "13:00",
+    "local_end_exclusive": "19:00",
+    "measurement_field": "ts",
+    "by_station": {
+      "PAL26-02": {
+        "primary_packets": 2260,
+        "primary_minutes": 125,
+        "secondary_packets": 2260,
+        "secondary_minutes": 125
+      },
+      "PAL26-03": {
+        "primary_packets": 93,
+        "primary_minutes": 39,
+        "secondary_packets": 93,
+        "secondary_minutes": 39
+      },
+      "PAL26-04": {
+        "primary_packets": 1025,
+        "primary_minutes": 305,
+        "secondary_packets": 1025,
+        "secondary_minutes": 305
+      },
+      "PAL26-05": {
+        "primary_packets": 740,
+        "primary_minutes": 53,
+        "secondary_packets": 740,
+        "secondary_minutes": 53
+      },
+      "PAL26-06": {
+        "primary_packets": 4630,
+        "primary_minutes": 196,
+        "secondary_packets": 4960,
+        "secondary_minutes": 205
+      },
+      "PAL26-07": {
+        "primary_packets": 2510,
+        "primary_minutes": 130,
+        "secondary_packets": 2510,
+        "secondary_minutes": 130
+      }
+    }
+  },
+  "peak_14_1304": {
+    "measurement_window": "[2026-12-14T13:04:00Z, 2026-12-14T13:05:00Z)",
+    "source_primary": "Planta Smart Homes / public.festival_sensor_readings",
+    "source_secondary": "all-sensors-palmela / public.leituras_brutas",
+    "primary_packets": {
+      "PAL26-03": 2,
+      "PAL26-04": 3
+    },
+    "secondary_packets": {
+      "PAL26-03": 2,
+      "PAL26-04": 3,
+      "PAL26-06": 38
+    },
+    "note": "Both PAL26-03 samples arrived after 13:05; all-sensors-palmela shows received at 13:05:50.858 UTC. Secondary and primary packet counts cannot be added."
+  }
+}
