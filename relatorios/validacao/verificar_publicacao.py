@@ -40,7 +40,8 @@ def opening_headline(rows):
 def printed_number(text, n):
     if n is None:
         return True
-    number = f'{n:,}'.replace(',', r'\s?')
+    whole, _, fraction = format(n, ',.2f').rstrip('0').rstrip('.').partition('.')
+    number = whole.replace(',', r'\s?') + (','+fraction if fraction else '')
     return re.search(r'(?<!\d)' + number + r'(?!\d)', text) is not None
 
 def main():
@@ -58,7 +59,8 @@ def main():
         rows = [r for r in source['minutos'] if start <= r[0] < end]
         require(all(sum(row[2:]) == row[1] for row in source['minutos']), date+' · soma das zonas')
         civil_rows = source['minutos']
-        equivalents, peak, hour, printed_mean = opening_headline(civil_rows)
+        equivalents, peak, hour, _ = opening_headline(civil_rows)
+        printed_mean = day['civil']['occupancy']['mean']
         card = read(ROOT / 'cartao' / f'{date}.json')
         require(card['ate'] == day['cutoff'] and card['versao'] == day['revision'], date+' · versão')
         require(len(set(r[0] for r in civil_rows)) == len(civil_rows), date+' · minutos duplicados')
