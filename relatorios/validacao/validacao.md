@@ -1,6 +1,14 @@
 # Validação da afluência · Viva o Natal
 
-Revisão de 2026-12-15 · palmela-populacoes-1.0.
+Revisão de 2026-12-15 · palmela-espacial-3.0.
+
+## Dia civil e total desde a abertura do evento
+
+O período principal começa às 00h00 de Lisboa e termina no último minuto publicado do dia. A abertura oficial é um filtro. A ocupação média usa os minutos modelados disponíveis. A cobertura de rádio e o corte da sua auditoria são apresentados separadamente. A estimativa de visitas exige distinguir os visitantes e documentar o fluxo; entradas contam no dia de chegada, incluindo regressos. Pessoas que permanecem à meia-noite contam como ocupação inicial no dia seguinte. A soma de entradas só é publicada quando todos os dias têm evidência comparável. O total de pessoas distintas requer deduplicação adicional.
+
+## Origem das 1964 visitas de 13 de dezembro
+
+O arquivo 2e282c1 contém 540 minutos de abertura, das 10h00 às 18h59, com 58 pessoas no início e 133 no fim. A exposição foi de 101 648 pessoas·minuto. Dividir por 45 minutos e por 1,15 produziu 1 964,21, arredondado para 1 964. As hipóteses de 60 e 30 minutos davam 1 473 e 2 946. A ocupação incluía todas as funções. Este equivalente de permanências foi apresentado como visitas. O resultado não identifica entradas nem visitantes únicos.
 
 ## Caso municipal de 14 de dezembro
 

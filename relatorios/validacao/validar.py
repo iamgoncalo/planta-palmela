@@ -9,10 +9,11 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from evidencia import apply_evidence
+from civil import civil_summary, event_summary
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = ROOT / 'fontes'
-VERSION = 'palmela-populacoes-1.0'
+VERSION = 'palmela-espacial-3.0'
 TZ = ZoneInfo('Europe/Lisbon')
 WINDOWS = (30, 45, 60)
 ZONE_NAMES = ['Mercado superior', 'Mercado inferior', 'Presépio', 'Rulotes', 'Árvore de Natal', 'Bosque', 'Coreto']
@@ -152,6 +153,14 @@ def build_day(day,asof,legacy,receptions):
     field = SOURCES/'campo'/(ds+'.json')
     if field.exists():
         apply_evidence(result, rows, read(field), diff, minute)
+    census = SOURCES/'campo'/('civil-'+ds+'.json')
+    field_data = read(census) if census.exists() else None
+    if field_data and field_data.get('date') != ds:
+        raise ValueError('Censo civil de outra data')
+    result['civil'] = civil_summary(data,mask_hex,summarize,minute,field_data)
+    for population in (result['occupancy'],result['civil']['occupancy']):
+        if population['mean'] is not None and population['mean'] > population['peak']:
+            raise ValueError('Média superior ao pico')
     return result
 
 
@@ -164,8 +173,16 @@ def main():
     days=[build_day(start+timedelta(days=i),asof,legacy,receptions) for i in range((end-start).days+1)]
     case=read(SOURCES/'caso-90.json')
     if (len(case),sum(r[1] for r in case),case[0][:2],max(case,key=lambda r:r[1])[:2],case[-1][:2])!=(67,4651,['13:00',69],['13:04',143],['14:06',71]):raise ValueError('Caso 90/143 não reproduzido')
+    archived=read(SOURCES/'caso-1964.json')
+    exposure=sum(r[1] for r in archived)
+    if (len(archived), archived[0], archived[-1], exposure, [round(exposure/d/1.15) for d in (60,45,30)]) != (540,['10:00',58],['18:59',133],101648,[1473,1964,2946]):
+        raise ValueError('Caso 1964 não reproduzido')
     r=scenario(case,45)
     audit=['# Validação da afluência · Viva o Natal',f'Revisão de {asof.isoformat()} · {VERSION}.',
+           '## Dia civil e total desde a abertura do evento',
+           'O período principal começa às 00h00 de Lisboa e termina no último minuto publicado do dia. A abertura oficial é um filtro. A ocupação média usa os minutos modelados disponíveis. A cobertura de rádio e o corte da sua auditoria são apresentados separadamente. A estimativa de visitas exige distinguir os visitantes e documentar o fluxo; entradas contam no dia de chegada, incluindo regressos. Pessoas que permanecem à meia-noite contam como ocupação inicial no dia seguinte. A soma de entradas só é publicada quando todos os dias têm evidência comparável. O total de pessoas distintas requer deduplicação adicional.',
+           '## Origem das 1964 visitas de 13 de dezembro',
+           'O arquivo 2e282c1 contém 540 minutos de abertura, das 10h00 às 18h59, com 58 pessoas no início e 133 no fim. A exposição foi de 101 648 pessoas·minuto. Dividir por 45 minutos e por 1,15 produziu 1 964,21, arredondado para 1 964. As hipóteses de 60 e 30 minutos davam 1 473 e 2 946. A ocupação incluía todas as funções. Este equivalente de permanências foi apresentado como visitas. O resultado não identifica entradas nem visitantes únicos.',
            '## Caso municipal de 14 de dezembro',
            'Arquivo Git c3f2681. Entre as 13:00 e as 14:06 (67 linhas), a série estimava 69 pessoas no início, 143 às 13:04 e 71 no fim. A soma de 4 651 pessoas-minuto dividida por 45 minutos e por 1,15 produziu 89,87, publicado como 90. Os cenários de 60 e 30 minutos davam 67 e 135. Estes totais incluíam dispositivos de visitantes, comerciantes e equipas, com atribuição espacial modelada. O modelo não identificava pessoas nem discriminava funções; os sete postos somavam 143 no pico (6+5+32+63+19+5+13).',
            'O gerador usava exposição durante a abertura, um pico pesquisado em todo o dia civil, permanências pressupostas e um fator de reentrada. Neste caso o pico ocorreu dentro da janela. A divisão converteu exposição parcial em equivalentes de permanência completa e misturou visitas com reentradas. O relatório não adicionou a população nas fronteiras. Corrige-se a definição dos indicadores, preservando a série original.',
@@ -217,7 +234,7 @@ def main():
             d['indicators']['visitors']={'kind':'ocupação após dedução do efetivo observado','confidence':'O pico herda a incerteza da ocupação modelada.'}
         if d['visitors']['dwellMinutes'] is not None:
             d['indicators']['dwell']={'kind':'média amostral','confidence':'Distribuição de visitas completas na evidência de campo.'}
-    results=dict(method=VERSION,reviewDate=str(asof),days=days)
+    results=dict(method=VERSION,reviewDate=str(asof),days=days,event=event_summary(days))
     for d in days:d['revision'] += '-'+digest(d)[:12]
     (ROOT/'validacao.md').write_text('\n\n'.join(audit[:audit.index('## Auditoria diária')])+ '\n\n'+'\n'.join(audit[audit.index('## Auditoria diária'):])+'\n')
     (ROOT/'indicadores.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')

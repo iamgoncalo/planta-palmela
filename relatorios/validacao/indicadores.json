@@ -1,5 +1,5 @@
 {
-  "method": "palmela-populacoes-1.0",
+  "method": "palmela-espacial-3.0",
   "reviewDate": "2026-12-15",
   "days": [
     {
@@ -287,7 +287,7 @@
         "peakTime": "17:15",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-6f69a7000411",
+      "revision": "palmela-espacial-3.0-22d5171bdc1c",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -360,6 +360,28 @@
             }
           ]
         }
+      },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 67.38,
+          "peak": 230,
+          "peakTime": "18:00",
+          "personMinutes": 97020,
+          "initial": 0
+        },
+        "current": 0,
+        "radioObservedMinutes": 596,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
       },
       "indicators": {
         "occupancy": {
@@ -674,7 +696,7 @@
         "peakTime": "16:55",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-146bad9026ca",
+      "revision": "palmela-espacial-3.0-2897d1bc6327",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -747,6 +769,28 @@
             }
           ]
         }
+      },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 66.12,
+          "peak": 229,
+          "peakTime": "18:00",
+          "personMinutes": 95220,
+          "initial": 0
+        },
+        "current": 0,
+        "radioObservedMinutes": 1093,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
       },
       "indicators": {
         "occupancy": {
@@ -1030,7 +1074,7 @@
         "peakTime": "15:45",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-f36f488bdc9d",
+      "revision": "palmela-espacial-3.0-8e7ea32fe541",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1089,6 +1133,28 @@
             }
           ]
         }
+      },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 28.0,
+          "peak": 142,
+          "peakTime": "18:00",
+          "personMinutes": 40320,
+          "initial": 0
+        },
+        "current": 0,
+        "radioObservedMinutes": 1131,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
       },
       "indicators": {
         "occupancy": {
@@ -1403,7 +1469,7 @@
         "peakTime": "16:30",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-3d7944d59dc5",
+      "revision": "palmela-espacial-3.0-be79ac21fece",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1476,6 +1542,28 @@
             }
           ]
         }
+      },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 66.5,
+          "peak": 229,
+          "peakTime": "18:00",
+          "personMinutes": 95760,
+          "initial": 0
+        },
+        "current": 0,
+        "radioObservedMinutes": 916,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
       },
       "indicators": {
         "occupancy": {
@@ -1768,7 +1856,7 @@
         "peakTime": "17:50",
         "cutoff": null
       },
-      "revision": "palmela-populacoes-1.0-beb791f620b2",
+      "revision": "palmela-espacial-3.0-087375cc90d6",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -2213,6 +2301,28 @@
           ]
         }
       },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 25.9,
+          "peak": 129,
+          "peakTime": "18:00",
+          "personMinutes": 37300,
+          "initial": 0
+        },
+        "current": 4,
+        "radioObservedMinutes": 709,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
+      },
       "indicators": {
         "occupancy": {
           "kind": "estimativa do modelo",
@@ -2501,7 +2611,7 @@
         "peakTime": "12:56",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-8773d78d412a",
+      "revision": "palmela-espacial-3.0-28b3e1ebcc69",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -4296,6 +4406,28 @@
           ]
         }
       },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 35.13,
+          "peak": 182,
+          "peakTime": "12:56",
+          "personMinutes": 50592,
+          "initial": 6
+        },
+        "current": 8,
+        "radioObservedMinutes": 1200,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
+      },
       "indicators": {
         "occupancy": {
           "kind": "estimativa do modelo",
@@ -4582,7 +4714,7 @@
         "peakTime": "18:32",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-58eab5341f62",
+      "revision": "palmela-espacial-3.0-9a936a2885ca",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -6286,6 +6418,28 @@
           ]
         }
       },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 55.27,
+          "peak": 370,
+          "peakTime": "18:32",
+          "personMinutes": 79583,
+          "initial": 7
+        },
+        "current": 1,
+        "radioObservedMinutes": 1410,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
+      },
       "indicators": {
         "occupancy": {
           "kind": "estimativa do modelo",
@@ -6605,7 +6759,7 @@
         "peakTime": "17:07",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-4cbe60f8534a",
+      "revision": "palmela-espacial-3.0-1e0f1a48dd7a",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -7910,6 +8064,28 @@
           ]
         }
       },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 80.28,
+          "peak": 329,
+          "peakTime": "17:07",
+          "personMinutes": 115604,
+          "initial": 1
+        },
+        "current": 4,
+        "radioObservedMinutes": 1429,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
+      },
       "indicators": {
         "occupancy": {
           "kind": "estimativa do modelo",
@@ -8226,7 +8402,7 @@
         "peakTime": "17:45",
         "cutoff": "24:00"
       },
-      "revision": "palmela-populacoes-1.0-0e1fc5a57185",
+      "revision": "palmela-espacial-3.0-0c6dbea3cf73",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -9678,6 +9854,28 @@
           ]
         }
       },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 82.7,
+          "peak": 380,
+          "peakTime": "17:45",
+          "personMinutes": 119095,
+          "initial": 3
+        },
+        "current": 1,
+        "radioObservedMinutes": 1421,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
+      },
       "indicators": {
         "occupancy": {
           "kind": "estimativa do modelo",
@@ -9966,7 +10164,7 @@
         "peakTime": "13:04",
         "cutoff": "14:06"
       },
-      "revision": "palmela-populacoes-1.0-58819e423cd3",
+      "revision": "palmela-espacial-3.0-2e4c9398d8a3",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -10802,6 +11000,28 @@
           ]
         }
       },
+      "civil": {
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
+        "occupancy": {
+          "mean": 25.92,
+          "peak": 152,
+          "peakTime": "16:52",
+          "personMinutes": 37322,
+          "initial": 1
+        },
+        "current": 1,
+        "radioObservedMinutes": 1409,
+        "radioAuditedMinutes": 1440,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
+      },
       "indicators": {
         "occupancy": {
           "kind": "estimativa do modelo",
@@ -11064,7 +11284,7 @@
         "peakTime": "10:31",
         "cutoff": "10:51"
       },
-      "revision": "palmela-populacoes-1.0-ed0bc03a7645",
+      "revision": "palmela-espacial-3.0-88f78723e038",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -11085,6 +11305,28 @@
           "count": 0,
           "violations": []
         }
+      },
+      "civil": {
+        "to": "16:01",
+        "minutes": 962,
+        "expected": 962,
+        "occupancy": {
+          "mean": 23.3,
+          "peak": 230,
+          "peakTime": "15:49",
+          "personMinutes": 22418,
+          "initial": 1
+        },
+        "current": 183,
+        "radioObservedMinutes": 933,
+        "radioAuditedMinutes": 955,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "eventVisitsToCutoff": null
       },
       "indicators": {
         "occupancy": {
@@ -11114,5 +11356,14 @@
         }
       }
     }
-  ]
+  ],
+  "event": {
+    "from": "2026-12-05",
+    "to": "2026-12-15",
+    "cutoff": "16:01",
+    "visits": null,
+    "unique": null,
+    "daysWithVisits": 0,
+    "totalDays": 11
+  }
 }
