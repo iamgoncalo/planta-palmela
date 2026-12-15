@@ -905,7 +905,11 @@ async function repGet(id){const j=await repBusca(new URL('relatorios/cartao/'+id
   const num=x=>x!=null&&x!==''&&Number.isFinite(+x);return j&&((num(j.visitas_central)&&num(j.min)&&num(j.max))||(j.dia===id&&typeof j.titulo==='string'&&typeof j.url_pdf==='string'))?{c:j,adm:false,id:id}:null}   // c47: null nunca vira 0–0
 function faixaN(){const f=LIVE&&LIVE.people_faixa;const n=ni(LIVE&&LIVE.people_total_est);return f&&f!==String(n)?(/^entre/i.test(f)?f:'entre '+String(f).replace(/\s*[-–]\s*/,' e ')):''}
 function lxHM(){const p=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+(p.find(x=>x.type===t)||{value:0}).value;return{h:g('hour')%24,m:g('minute')}}
-function textoRel(R,quando){const j=R.c;if((j.parcial||R.id==='acumulado'||R.id==='2026-12-09')&&j.resumo)return String(j.resumo);if(j.visitas_central==null||j.min==null||j.max==null)return j.resumo||'Cobertura insuficiente para calcular as visitas neste período.';return quando+' houve cerca de '+visFmt(j.visitas_central)+' visitas estimadas'+(R.id==='global'?' (soma das visitas por dia de 5 a 9/12)':' (visitas desse dia)')+' (entre '+visFmt(j.min)+' e '+visFmt(j.max)+')'+(Number.isFinite(+j.pico)?', com pico de '+nfm(j.pico)+' pessoas em simultâneo'+(j.hora_pico?' às '+String(j.hora_pico).replace(':','h'):''):'')+'. São visitas acumuladas, não o número de pessoas que estão agora no Largo.'}
+function textoRel(R,quando){
+  const j=R.c;
+  if(j.resumo)return String(j.resumo);
+  return quando+' o pico de ocupação foi de '+visFmt(j.pico)+' pessoas às '+j.hora_pico+'.';
+}
 async function ocupacaoArquivo(dia,h,m,end,visitas){
   const rep=await repGet(dia), hh=n=>String(n).padStart(2,'0'), tm=hh(h)+':'+hh(m??0);
   const unavailable={t:'O arquivo de '+dmTxt(dia)+' carece de cobertura para o período pedido.',rep};
@@ -1008,7 +1012,8 @@ function repPdf(j,id){
 function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';const hp=String(j.hora_pico||'').replace(':','h');
   const pdf=repPdf(j,R.id),links=pdf.url?'<a href="'+esc(pdf.url)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'';
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
-   +(j.visitas_central==null||j.min==null||j.max==null?'<div class="rn"><span>Visitas ainda indisponíveis neste período</span></div>':j.antes_abertura&&j.visitas_central===0?'<div class="rn"><b>0</b><span>visitas no horário de abertura até às '+esc(j.ate)+'</span></div>':'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>visitas estimadas<small>entre '+visFmt(j.min)+' e '+visFmt(j.max)+'</small></span></div>')
+   +(Number.isFinite(j.visitas_central)?'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>visitas estimadas no período do relatório</span></div>':Number.isFinite(j.equivalentes?.central)?'<div class="rn"><b>'+visFmt(j.equivalentes.central)+'</b><span>equivalentes de permanência<small>cenários de '+visFmt(j.equivalentes.min)+' a '+visFmt(j.equivalentes.max)+'</small></span></div>':'')
+
    +(j.pico!=null&&Number.isFinite(+j.pico)?'<div class="rp">Pico: <b>'+nfm(j.pico)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
    +(R.adm&&j.metodo_escolhido?'<div class="rp">Método '+esc(j.metodo_escolhido)+' · só administração</div>':'')
    +(links?'<div class="rl">'+links+'</div>':'');
