@@ -1,3 +1,4 @@
+import {operationalAnswer} from './operational-chat.js';
 import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js?v=6ce192b657';
 import {publishedIndicators,concernsAttendance,daySummary} from './visitor-indicators.js?v=c9c4a48977';
 const tz = 'Europe/Lisbon';
@@ -61,8 +62,8 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   const day=validatedDays.find(d=>d.date===reportDay);
   if(reportMode==='diario'&&day){
    const parts=[];
-   if(Number.isFinite(day.occupancy?.peak))parts.push('Pico total: '+day.occupancy.peak+' pessoas');
-   if(Number.isFinite(day.occupancy?.mean))parts.push('Média: '+new Intl.NumberFormat('pt-PT',{maximumFractionDigits:1}).format(day.occupancy.mean));
+   if(Number.isFinite(day.civil?.occupancy?.peak))parts.push('Pico no dia civil: '+day.civil.occupancy.peak+' pessoas');
+   if(Number.isFinite(day.civil?.occupancy?.mean))parts.push('Média: '+new Intl.NumberFormat('pt-PT',{maximumFractionDigits:1}).format(day.civil.occupancy.mean));
    if(typeof day.stage==='string')parts.push(day.stage);
    if(parts.length)card+='<p class="pp-metrics">'+parts.map(escape).join(' · ')+'</p>';
   }
@@ -102,7 +103,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   }
   chatPage=chatPage===Infinity?latestStart:Math.max(0,Math.min(chatPage,flatten.length-1));
   const m=flatten[chatPage];
-  const content=m?'<article class="pp-message">'+(m.q?'<div class="pp-user"><small>Tu</small><p>'+escape(m.q)+'</p></div>':'')+(m.a?'<div class="pp-answer"><img src="'+escape(logo)+'" alt="Planta Smart Homes"><div><small>Planta</small><p>'+escape(m.a)+'</p></div></div>':'')+(m.action?button(m.action,m.action==='retry-chat'?'Repetir pergunta':m.action==='reports'?'Abrir relatórios':'Ver programa'):'')+'</article>'+(flatten.length>1?pageNav(chatPage,flatten.length):''):
+  const content=m?'<article class="pp-message">'+(m.q?'<div class="pp-user"><small>Tu</small><p>'+escape(m.q)+'</p></div>':'')+(m.a?'<div class="pp-answer"><img src="'+escape(logo)+'" alt="Planta Smart Homes"><div><small>Planta</small><p>'+escape(m.a)+'</p></div></div>':'')+(m.action?button(m.action,m.action==='retry-chat'?'Repetir pergunta':m.action==='reports'?'Abrir relatórios':m.action.startsWith('zone-')?'Mostrar zona':m.action.startsWith('day-')?'Abrir diário':'Ver programa'):'')+'</article>'+(flatten.length>1?pageNav(chatPage,flatten.length):''):
   '<section class="pp-welcome"><h3>O que queres saber sobre o festival?</h3><div class="pp-chips">'+['Quantas pessoas estão agora?','Onde há mais pessoas?','Ver programa','Ver relatórios'].map((q,i)=>button('q'+i,q)).join('')+'</div></section>';
   const modelChoice=local?'<button type="button" class="pp-model" data-action="local" aria-pressed="'+Boolean(session)+'" '+(pending||starting?'disabled':'')+'>'+(starting?'A ativar…':session?'Modelo local ativo':'Ativar modelo local')+'</button>':'';
   return content+modelChoice+(modelNotice?'<small role="status">'+escape(modelNotice)+'</small>':'')+'<form class="pp-form"><input aria-label="Mensagem para a Planta" placeholder="Pergunta à Planta…" maxlength="300" value="'+escape(draft)+'"><button type="submit" '+(pending?'disabled':'')+'>'+(pending?'A responder…':'Enviar')+'</button></form>';
@@ -132,7 +133,9 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     const label=await festivalIntent(session,q);
     if(labels[label])norm+=' '+labels[label];
    }
-   if(q.includes('\n\nTexto anexado:\n')&&!session)await remote();
+   const operational=q.includes('Texto anexado:')?null:await operationalAnswer(norm,{live:l,readSpatial:()=>request(new URL('../dados/spatial-v3.json',root)),readIndicators:()=>publishedIndicators(root)});
+   if(operational){Object.assign(m,operational)}
+   else if(q.includes('\n\nTexto anexado:\n')&&!session)await remote();
    else if(/horario|a que horas|quando abre|quando fecha|atividades|concertos|programacao|programa de/.test(norm)){
     m.topic='programacao';const data=(await request(api+'/calendario')).eventos;
     const entries=data.filter(e=>e.inicio&&iso(e.inicio)===askedDate);
@@ -168,7 +171,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
    if(session){session.destroy();session=null;modelNotice='';draw();return}
    starting=true;const creation=Promise.resolve().then(()=>startLocal());draw();
    creation.then(s=>{session=s;modelNotice='Interpretação neste dispositivo. Respostas com dados do festival.'}).catch(()=>{modelNotice='Modelo indisponível. A conversa com dados do festival continua disponível.'}).finally(()=>{starting=false;if(view==='chat')draw()});return
-  }if(a==='close')return onClose();if(a==='retry-chat')return ask(messages[chatPageMessageIndex()].q,true,true);if(a==='day-prev'||a==='day-next'||a==='upcoming'){const dates=[...new Set(agenda.map(e=>iso(e.inicio)))];agendaDay=a==='upcoming'?iso(agenda.find(e=>e.tipo!=='horario'&&iso(e.inicio)>agendaDay).inicio):dates[dates.indexOf(agendaDay)+(a==='day-next'?1:-1)];page=0;draw();host.querySelector('select')?.focus();return}if(['reports','agenda'].includes(a))return onNavigate?onNavigate(a):open(a);if(a==='retry'){if(view==='agenda')getAgenda();else getDays()}else if(a==='prev'||a==='next'){const p=a==='next'?1:-1;if(view==='chat')chatPage+=p;else page+=p}else if(['geral','diario','24h'].includes(a))reportMode=a;else if(/^q[0-3]$/.test(a))return ask(b.textContent);draw();host.querySelector('[data-action="'+a+'"]:not(:disabled)')?.focus()});
+  }if(/^zone-Z0[1-7]$/.test(a)){onClose();openZone(a.slice(5));return}if(/^day-2026-12-\d{2}$/.test(a)){reportDay=a.slice(4);reportMode='diario';onNavigate('reports');return}if(a==='close')return onClose();if(a==='retry-chat')return ask(messages[chatPageMessageIndex()].q,true,true);if(a==='day-prev'||a==='day-next'||a==='upcoming'){const dates=[...new Set(agenda.map(e=>iso(e.inicio)))];agendaDay=a==='upcoming'?iso(agenda.find(e=>e.tipo!=='horario'&&iso(e.inicio)>agendaDay).inicio):dates[dates.indexOf(agendaDay)+(a==='day-next'?1:-1)];page=0;draw();host.querySelector('select')?.focus();return}if(['reports','agenda'].includes(a))return onNavigate?onNavigate(a):open(a);if(a==='retry'){if(view==='agenda')getAgenda();else getDays()}else if(a==='prev'||a==='next'){const p=a==='next'?1:-1;if(view==='chat')chatPage+=p;else page+=p}else if(['geral','diario','24h'].includes(a))reportMode=a;else if(/^q[0-3]$/.test(a))return ask(b.textContent);draw();host.querySelector('[data-action="'+a+'"]:not(:disabled)')?.focus()});
  new ResizeObserver(()=>{if(!host.hidden&&view&&document.activeElement?.tagName!=='INPUT')draw()}).observe(host);
  return {open,askQuestion(text){open('chat');return ask(String(text||''),true)},close(){view=''},refresh(){if(view==='agenda'&&agendaError&&!agendaBusy)getAgenda()}};
 }

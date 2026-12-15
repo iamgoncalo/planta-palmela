@@ -13,9 +13,10 @@ export function concernsAttendance(q){
 
 export function daySummary(d){
  if(!d)return 'Ainda não existe uma revisão publicada para esse dia.';
- const o=d.occupancy||{}, w=d.workers||{}, v=d.visitors||{};
+ const o=d.civil?.occupancy||d.occupancy||{}, w=d.workers||{}, v=d.visitors||{};
  const text=[];
- if(Number.isFinite(o.peak))text.push('Pico de ocupação total: '+number(o.peak)+' pessoas'+(o.peakTime?' às '+o.peakTime:'')+'.');
+ if(Number.isFinite(d.civil?.stayEquivalents?.central))text.push('00h00–'+d.cutoff+': '+number(d.civil.stayEquivalents.central)+' equivalentes de permanência de todas as pessoas (hipótese de 45 min e fator 1,15).');
+ if(Number.isFinite(o.peak))text.push('Pico de ocupação no dia civil: '+number(o.peak)+' pessoas'+(o.peakTime?' às '+o.peakTime:'')+'.');
  if(Number.isFinite(o.mean))text.push('Ocupação média: '+number(o.mean)+' pessoas.');
  if(Number.isFinite(w.value))text.push('Equipa e comerciantes: '+number(w.value)+' pessoas estimadas.');
  else text.push('A ocupação pode incluir equipas e comerciantes. A parcela de trabalhadores carece de uma contagem independente.');
