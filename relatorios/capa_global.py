@@ -73,7 +73,7 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
         for x,value in zip(columns,[r[0],span,number(civil['stayEquivalents']['central']),number(civil['occupancy']['peak']),civil['occupancy'].get('peakLabel',civil['occupancy']['peakTime']),final]):
             label(x,y+step*.84,value,9)
     y=440+len(rows)*step
-    paragraph(y,"Cada equivalente corresponde à transformação da exposição temporal em permanências de referência. O acumulado usa a exposição conjunta antes de arredondar. Os diários detalham o horário de abertura e distinguem os números do arquivo histórico.")
+    paragraph(y,"Nos dias 5–9, o motor reproduz os máximos das 18h00–20h59 apenas com o calendário. Os diários identificam os picos da edição original. O acumulado resulta da exposição conjunta antes do arredondamento.")
     label(44,y+57,"Conferir as fontes e a calibração",10,"Bold",green)
     c.linkURL("https://iamgoncalo.github.io/planta-palmela/relatorios/validacao/conferir.html",(44,h-y-59,230,h-y-43),relative=0)
     c.save()
