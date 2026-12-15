@@ -932,7 +932,7 @@ function lxHM(){const p=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon
 function textoRel(R,quando){
   const j=R.c;
   if(j.resumo)return String(j.resumo);
-  return quando+' o pico de ocupação foi de '+visFmt(j.pico)+' pessoas às '+j.hora_pico+'.';
+  return quando+' o pico de ocupação foi de '+visFmt(j.pico)+' pessoas · '+(j.peakLabel??j.hora_pico)+'.';
 }
 async function ocupacaoArquivo(dia,h,m,end,visitas){
   const rep=await repGet(dia), hh=n=>String(n).padStart(2,'0'), tm=hh(h)+':'+hh(m??0);
@@ -997,7 +997,7 @@ async function viewRelPubEst(){
        if(c.dia===date && d && [d.equivalentes,d.media,d.pico].every(Number.isFinite)){
          const [start,end]=d.periodo.split('–');
          const period=c.parcial && c.ate>=start && c.ate<end ? start+'–'+c.ate : d.periodo;
-         content='<small>'+esc(period)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(d.equivalentes)+'</strong>Equiv. de permanência</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(d.pico)+'</strong>Pico · '+esc(d.horaPico)+'</span></div>';
+         content='<small>'+esc(period)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(d.equivalentes)+'</strong>Equiv. de permanência</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(d.pico)+'</strong>Pico · '+esc(d.peakLabel??d.horaPico)+'</span></div>';
        }
      }catch{}
      return '<a class="report-day" href="'+href+'" target="_blank" rel="noopener"><span class="report-title"><strong>'+title+'</strong><b>PDF ↗</b></span>'+content+'</a>';
@@ -1032,12 +1032,12 @@ function repPdf(j,id){
   return {url:new URL('relatorios/pdf/relatorio_'+name+'.pdf',document.baseURI).href,label:name==='completo'?'PDF global completo':name==='global'?'PDF histórico':'PDF diário'}
 }
 function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';
-  const face=j.destaque, peak=face?.pico??j.pico, hp=String(face?.horaPico??j.hora_pico??'').replace(':','h');
+  const face=j.destaque, peak=face?.pico??j.pico, hp=String(face?.peakLabel??face?.horaPico??j.peakLabel??j.hora_pico??'');
   const pdf=repPdf(j,R.id),links=pdf.url?'<a href="'+esc(pdf.url)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'';
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
    +(Number.isFinite(face?.equivalentes)?'<div class="rn"><b>'+visFmt(face.equivalentes)+'</b><span>equivalentes de permanência no dia civil<small>'+esc(face.periodo)+' · '+esc(face.origem)+'</small></span></div>':Number.isFinite(j.visitas_central)?'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>entradas verificadas no período do relatório</span></div>':'')
 
-   +(Number.isFinite(peak)?'<div class="rp">Pico: <b>'+nfm(peak)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
+   +(Number.isFinite(peak)?'<div class="rp">Pico: <b>'+nfm(peak)+'</b> pessoas'+(hp?' · '+esc(hp):'')+'</div>':'')
    +(R.adm&&j.metodo_escolhido?'<div class="rp">Método '+esc(j.metodo_escolhido)+' · só administração</div>':'')
    +(links?'<div class="rl">'+links+'</div>':'');
   return w}
