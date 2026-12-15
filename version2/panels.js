@@ -1,5 +1,5 @@
-import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js';
-import {publishedIndicators,concernsAttendance,daySummary} from './visitor-indicators.js';
+import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js?v=6ce192b657';
+import {publishedIndicators,concernsAttendance,daySummary} from './visitor-indicators.js?v=c9c4a48977';
 const tz = 'Europe/Lisbon';
 const clock = t => new Date(t).toLocaleTimeString('pt-PT',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
 const iso = t => new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(new Date(t));
