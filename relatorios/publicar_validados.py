@@ -208,7 +208,12 @@ def render():
                   para(f"Na abertura, foram identificados {sum(d['stability']['opening']['count'] for d in subset)} saltos em {sum(d['stability']['opening']['compared'] for d in subset)} pares consecutivos. Os diários discriminam as transições por data. O teste utiliza 20% da ocupação anterior e admite um passo mínimo de uma pessoa.")]
         writepdf(pdf/f'relatorio_{target}.pdf',short,story)
         peaks=[d for d in subset if d['civil']['occupancy']['peak'] is not None];best=max(peaks,key=lambda d:d['civil']['occupancy']['peak']) if peaks else None
-        card=dict(dia=key,titulo=short,visitas_central=total_visits,min=None,max=None,pico=best['civil']['occupancy']['peak'] if best else None,hora_pico=best['civil']['occupancy']['peakTime'] if best else None,dia_pico=best['date'] if best else None,resumo=f"{len(subset)} dias analisados. Visitas de visitantes sem separação independente das equipas.",url_pdf=url,url_vista=base+('acumulado.html' if key=='acumulado' else 'resumo.html'))
+        summary = (f"De {subset[0]['date'][8:]}/12 a {subset[-1]['date'][8:]}/12, até às {subset[-1]['cutoff']} de Lisboa, "
+                   f"a série do dia civil corresponde a {fmt(eq['central'])} equivalentes de permanência. "
+                   f"Durante o horário oficial foram {fmt(opening_eq['central'])}. O cálculo inclui público e equipas.")
+        if archived:
+            summary += f" A soma dos valores nas edições originais foi {fmt(sum(row['visits'] for row in archived))}."
+        card=dict(dia=key,titulo=short,visitas_central=total_visits,min=None,max=None,pico=best['civil']['occupancy']['peak'] if best else None,hora_pico=best['civil']['occupancy']['peakTime'] if best else None,dia_pico=best['date'] if best else None,resumo=summary,url_pdf=url,url_vista=base+('acumulado.html' if key=='acumulado' else 'resumo.html'))
         card['equivalentes']={k:eq[k] for k in ('central','min','max')}
         writejson(cards/(key+'.json'),card);html(root/('acumulado.html' if key=='acumulado' else 'resumo.html'),short,[card['resumo']],url)
         if key=='global':html(root/'r/relatorio_global.html',short,[card['resumo']],url)
