@@ -1,5 +1,5 @@
 import {attachSpatial,inside} from './spatial-navigation.js?v=066fb23484';
-import {entities} from './map-geometry.js?v=4b69899958';
+import {entities} from './map-geometry.js?v=71d4fadafe';
 const tau=Math.PI*2;
 const colours=['#518773','#467f89','#a26353','#c48648','#537d52','#738c55','#73799c'];
 const names=['Mercado superior','Mercado inferior','Presépio','Rulotes','Árvore de Natal','Bosque','Coreto'];
@@ -10,7 +10,7 @@ const rect=(x,y,w,d,z=0)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*w/2,y+
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 // Similarity registration of the 1050 × 420 municipal plan on seven surveyed centres.
 // Stage, bandstand, tree, tent, carousel, globe and grove: max residual 0.91 m.
-import {planPoint,planAngle,square,structures,publicTrees} from './plan-parcels.mjs';
+import {planPoint,planAngle,square,structures,publicTrees} from './plan-parcels.mjs?v=c41468b0e4';
 export function createFestivalMap(host,{onSelect}={}){
  const scene=document.createElement('div');scene.className='festival-scene';scene.tabIndex=0;scene.setAttribute('aria-label','Mapa do Largo de São João. Use as setas para deslocar o mapa.');
  const canvas=document.createElement('canvas'),pins=document.createElement('div'),scaleBar=document.createElement('div');

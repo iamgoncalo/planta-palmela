@@ -1,8 +1,8 @@
-import {mountTimeline} from './timeline.js';
-import {mountFamily} from './family.js?v=7f4e178f09';
-import {mountComposer} from './composer.js?v=ec9e3162dc';
-import {createFestivalMap} from './map.js?v=e5097f0cbd';
-import {mountPanels} from './panels.js?v=6ef9495fb2';
+import {mountTimeline} from './timeline.js?v=c41f9939b5';
+import {mountFamily} from './family.js?v=d4757f4cf0';
+import {mountComposer} from './composer.js?v=07e1048ce8';
+import {createFestivalMap} from './map.js?v=d9ebc0e9d2';
+import {mountPanels} from './panels.js?v=bf102b4f1f';
 
 const api='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const reportRoot=new URL('../relatorios/',document.baseURI).href;
