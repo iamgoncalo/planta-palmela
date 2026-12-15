@@ -46,10 +46,26 @@ def printed_number(text, n):
 
 BAND_EDGES = (0, 4, 8, 10, 12, 15, 17, 19, 21, 24)
 
-def check_grouped_page(page, date):
+def check_grouped_page(page, date, rows, archive):
     bands = re.findall(r'^\s*(\d{2}:00–\d{2}:00)\s', page, re.M)
     expected = [f'{a:02}:00–{b:02}:00' for a,b in zip(BAND_EDGES, BAND_EDGES[1:])]
     require(bands == expected, date+' · faixas do dia civil')
+    for start, end in zip(BAND_EDGES, BAND_EDGES[1:]):
+        prefix = f'{start:02}:00–{end:02}:00'
+        line = next(compact(line) for line in page.splitlines() if line.strip().startswith(prefix))
+        sample = [r for r in rows if start <= int(r[0][:2]) < end]
+        recovered = next((b for b in archive if b['start'] == start*60 and b['end'] == end*60
+                          and len(sample) == (end-start)*60 and all(r[1] == 0 for r in sample)), None)
+        if not sample:
+            cells = ['Após o último minuto publicado']
+        elif recovered:
+            cells = [recovered['mean'], recovered['peak'], 'Arquivo sem repartição por zona']
+        else:
+            def mean(values):
+                return (sum(values) + len(sample) - 1) // len(sample)
+            cells = [mean(r[1] for r in sample),max(r[1] for r in sample),
+                     mean(r[2]+r[3] for r in sample),*[mean(r[i] for r in sample) for i in range(4,9)]]
+        require(line == ' '.join(map(str,[prefix,*cells])), date+' · valores por zona '+line)
     require('Mercado' in page and '01' in page and '02' in page, date+' · grupo do mercado')
 
 def main():
@@ -91,7 +107,7 @@ def main():
         require(card['destaque']['periodo'] == period, date+' · período civil')
         doc = clean(pdf / f'relatorio_{date}.pdf', 2)
         first = compact(doc[0])
-        for label in ('ocupação média', 'pico simultâneo', 'planta smart homes'):
+        for label in ('ocupação média', 'pico do diário original' if date <= '2026-12-09' else 'pico simultâneo', 'planta smart homes'):
             require(label in first.lower(), date+' · definição '+label)
         if date <= '2026-12-09':
             peak, hour = day['legacy']['peak'], day['legacy']['peakTime']
@@ -113,7 +129,7 @@ def main():
         volume=(100*exp+5174)//5175
         require(card['afluencia']['central']==volume,date+' · afluência diária')
         total_exposure+=exp
-        check_grouped_page(doc[1], date)
+        check_grouped_page(doc[1], date, civil_rows, archive.get(date,[]))
         cells = [date[-2:]+'/12', format(volume,',').replace(',',' '),
                  str(peak), hour, f'{len(expected)+1}–{len(expected)+2}']
         require(entry.replace('h', ':') == ' '.join(cells), date+' · valores e hora no índice: '+entry)
