@@ -40,7 +40,7 @@ def opening_headline(rows):
 def printed_number(text, n):
     if n is None:
         return True
-    number = f'{n:,}'.replace(',', ' ')
+    number = f'{n:,}'.replace(',', r'\s?')
     return re.search(r'(?<!\d)' + number + r'(?!\d)', text) is not None
 
 def main():
