@@ -1,0 +1,117 @@
+{
+  "metodo": "espaco-2026-12-15.1",
+  "base": "Planta municipal e levantamento do recinto. Coordenadas métricas relativas ao palco.",
+  "area_motor_m2": 5979,
+  "area_metadados_live_legado_m2": 5986,
+  "postos": [
+    {
+      "id": "PAL26-01",
+      "zona": "Mercado superior",
+      "leitura_do_espaco": "Passagem entre bancas e permanência de comerciantes",
+      "x_m": -48.83,
+      "y_m": -23.1,
+      "raio_nominal_m": 15,
+      "disco_nominal_m2": 706.9,
+      "territorio_modelo_m2": {
+        "calmo": 786,
+        "refeicoes": 794,
+        "crescimento": 767
+      }
+    },
+    {
+      "id": "PAL26-02",
+      "zona": "Mercado inferior",
+      "leitura_do_espaco": "Artesanato, compras e circulação no extremo do mercado",
+      "x_m": -20.38,
+      "y_m": -50.59,
+      "raio_nominal_m": 10,
+      "disco_nominal_m2": 314.2,
+      "territorio_modelo_m2": {
+        "calmo": 588,
+        "refeicoes": 594,
+        "crescimento": 577
+      }
+    },
+    {
+      "id": "PAL26-03",
+      "zona": "Presépio e Casa do Pai Natal",
+      "leitura_do_espaco": "Fila, visita ao presépio e equipa de animação",
+      "x_m": -3.6,
+      "y_m": 23.41,
+      "raio_nominal_m": 15,
+      "disco_nominal_m2": 706.9,
+      "territorio_modelo_m2": {
+        "calmo": 542,
+        "refeicoes": 565,
+        "crescimento": 551
+      }
+    },
+    {
+      "id": "PAL26-04",
+      "zona": "Rulotes e fila",
+      "leitura_do_espaco": "Fila da restauração, refeições e equipas das rulotes",
+      "x_m": 49.38,
+      "y_m": 28.42,
+      "raio_nominal_m": 15,
+      "disco_nominal_m2": 706.9,
+      "territorio_modelo_m2": {
+        "calmo": 718,
+        "refeicoes": 921,
+        "crescimento": 712
+      }
+    },
+    {
+      "id": "PAL26-05",
+      "zona": "Árvore de Natal",
+      "leitura_do_espaco": "Paragens para observar a árvore e passagem junto ao carrossel",
+      "x_m": 67.11,
+      "y_m": 65.17,
+      "raio_nominal_m": 15,
+      "disco_nominal_m2": 706.9,
+      "territorio_modelo_m2": {
+        "calmo": 1238,
+        "refeicoes": 1206,
+        "crescimento": 1238
+      }
+    },
+    {
+      "id": "PAL26-06",
+      "zona": "Bosque",
+      "leitura_do_espaco": "Percursos a pé e permanência junto às atividades",
+      "x_m": 37.75,
+      "y_m": 50.92,
+      "raio_nominal_m": 10,
+      "disco_nominal_m2": 314.2,
+      "territorio_modelo_m2": {
+        "calmo": 605,
+        "refeicoes": 514,
+        "crescimento": 603
+      }
+    },
+    {
+      "id": "PAL26-07",
+      "zona": "Coreto, palco e tenda",
+      "leitura_do_espaco": "Espetáculos, plateia, oficinas e equipas do palco",
+      "x_m": 9.14,
+      "y_m": -1.22,
+      "raio_nominal_m": 20,
+      "disco_nominal_m2": 1256.6,
+      "territorio_modelo_m2": {
+        "calmo": 1502,
+        "refeicoes": 1385,
+        "crescimento": 1531
+      }
+    }
+  ],
+  "intersecoes_nominais": [
+    {
+      "postos": [
+        "PAL26-03",
+        "PAL26-07"
+      ],
+      "distancia_m": 27.73,
+      "intersecao_m2": 104.4
+    }
+  ],
+  "limite": "Raios de configuração nominal do motor. Firmware, raio efetivo de cada leitura, obstáculos e exposição fora do recinto podem alterar a deteção. Territórios de atribuição modelam todos os pontos do recinto mesmo quando um posto silencia."
+}
