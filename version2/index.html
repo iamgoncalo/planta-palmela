@@ -1009,12 +1009,13 @@ function repPdf(j,id){
   if(!/^(?:global|completo|2026-12-(?:0[5-9]|1[0-9]|2[0-3]))$/.test(name))return {url:'',label:'PDF'};
   return {url:new URL('relatorios/pdf/relatorio_'+name+'.pdf',document.baseURI).href,label:name==='completo'?'PDF global completo':name==='global'?'PDF histórico':'PDF diário'}
 }
-function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';const hp=String(j.hora_pico||'').replace(':','h');
+function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';
+  const face=j.destaque, peak=face?.pico??j.pico, hp=String(face?.horaPico??j.hora_pico??'').replace(':','h');
   const pdf=repPdf(j,R.id),links=pdf.url?'<a href="'+esc(pdf.url)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'';
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
-   +(Number.isFinite(j.visitas_central)?'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>visitas estimadas no período do relatório</span></div>':Number.isFinite(j.equivalentes?.central)?'<div class="rn"><b>'+visFmt(j.equivalentes.central)+'</b><span>equivalentes de permanência<small>cenários de '+visFmt(j.equivalentes.min)+' a '+visFmt(j.equivalentes.max)+'</small></span></div>':'')
+   +(Number.isFinite(face?.visitas)?'<div class="rn"><b>'+visFmt(face.visitas)+'</b><span>visitas estimadas<small>'+esc(face.periodo)+' · '+esc(face.origem)+'</small></span></div>':Number.isFinite(j.visitas_central)?'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>visitas estimadas no período do relatório</span></div>':Number.isFinite(j.equivalentes?.central)?'<div class="rn"><b>'+visFmt(j.equivalentes.central)+'</b><span>equivalentes de permanência<small>cenários de '+visFmt(j.equivalentes.min)+' a '+visFmt(j.equivalentes.max)+'</small></span></div>':'')
 
-   +(j.pico!=null&&Number.isFinite(+j.pico)?'<div class="rp">Pico: <b>'+nfm(j.pico)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
+   +(Number.isFinite(peak)?'<div class="rp">Pico: <b>'+nfm(peak)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
    +(R.adm&&j.metodo_escolhido?'<div class="rp">Método '+esc(j.metodo_escolhido)+' · só administração</div>':'')
    +(links?'<div class="rl">'+links+'</div>':'');
   return w}
