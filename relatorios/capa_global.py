@@ -11,11 +11,9 @@ from reportlab.platypus import Paragraph
 
 def original_cover(path, root, days, rows, title, appendix_pages, include_index):
     dates = [d['date'] for d in days]
-    historic = [r for r in rows if r[-1]=='Diário original']
-    model = [r for r in rows if r[-1]!='Diário original']
-    groups = model or historic
-    known_visits = [r[1] for r in groups if r[1] is not None]
-    peak = max((r for r in rows if r[3] is not None),key=lambda r:r[3], default=None)
+    exposure=sum(d['civil']['occupancy']['personMinutes'] for d in days)
+    equivalents=(exposure*100+5174)//5175
+    peak=max(days,key=lambda d:d['civil']['occupancy']['peak'])
     def number(n):
         return f'{n:,}'.replace(',', ' ') if n is not None else 'Por medir'
 
@@ -44,42 +42,38 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
     label(43,114,title,33,"Title")
     label(44,139,f"5 a {int(dates[-1][-2:])} de dezembro de 2026  ·  Hora de Lisboa",11,"Body",mute)
     last = days[-1]
-    label(44,183,"VISITAS PELO MODELO · "+groups[0][0]+" A "+groups[-1][0],9,"Bold",green)
-    label(322,183,"PICO SIMULTÂNEO · ABERTURA",9,"Bold",green)
-    label(43,225,number(sum(known_visits)) if known_visits else "Antes da abertura",38,"Title")
-    label(322,225,number(peak[3]) if peak else "Por medir",38,"Title")
-    label(44,245,"Soma dos diários · "+groups[0][-1],9)
-    if peak:
-        label(322,245,"pessoas · "+peak[0]+" às "+peak[4],9)
-    if historic and model:
-        label(44,263,"5 a 9/12 · "+number(sum(r[1] for r in historic))+" visitas nos diários originais.",9,"Body",mute)
+    label(44,183,"EQUIVALENTES DE PERMANÊNCIA",9,"Bold",green)
+    label(322,183,"PICO SIMULTÂNEO · DIA CIVIL",9,"Bold",green)
+    label(43,225,number(equivalents),38,"Title")
+    label(322,225,number(peak['civil']['occupancy']['peak']),38,"Title")
+    label(44,245,"Exposição do período ÷ 45 min ÷ 1,15",9)
+    label(322,245,"pessoas · "+peak['date'][-2:]+"/12 às "+peak['civil']['occupancy']['peakTime'],9)
     label(44,276,"Dados até "+dates[-1][-2:]+"/12 às "+last['cutoff']+" · hora de Lisboa.",9,"Body",mute)
-    label(43,300,"Calibração a partir de 9 de dezembro",21,"Title")
-    paragraph(308,("5–9/12: método das edições originais. Desde 10/12: ocupação na abertura convertida com permanência de 45 minutos e fator 1,15. Em 14/12 às 13h40 o motor passou de 5 para 15 leituras por posto após calibração por pesquisa tabu." if model else "5–9/12: valores dos diários originais, com cenários de permanência de 30 a 60 minutos. A média e o pico referem-se à abertura. As faixas com reconstrução estão assinaladas nos diários."))
+    label(43,300,"Instalação e cobertura",21,"Title")
+    paragraph(308,"De 5 a 9 de dezembro, a instalação foi progressiva. A Planta indica conclusão no dia 10. A receção varia por posto e minuto. O dia civil reúne todas as pessoas no recinto, incluindo equipas e comerciantes. Entradas e visitantes únicos exigem contagens independentes.")
     label(43,389,"Resultados e índice dos diários" if include_index else "Resultados por dia",22,"Title")
     columns=[44,97,245,342,424,495]
-    for x,t in zip(columns,["Dia","Período de abertura¹","Visitas²","Pico","Hora","Páginas" if include_index else "Média"]):
+    for x,t in zip(columns,["Dia","Período civil","Equivalentes","Pico","Hora","Páginas" if include_index else "Média"]):
         label(x,414,t,9,"Bold",green)
     step=min(22,260/len(rows))
     cursor=2+appendix_pages
     for i,(day,r) in enumerate(zip(days,rows)):
-        start,end=day['opening']
-        end=min(end,day['cutoff'])
-        span=start+"–"+end if start<=end else "Antes da abertura"
+        civil=day['civil']
+        span="00:00–"+day['cutoff']
         if include_index:
             info=subprocess.check_output(['pdfinfo',root/'pdf'/('relatorio_'+day['date']+'.pdf')],text=True)
             count=int(re.search(r'^Pages:\s+(\d+)',info,re.M)[1])
             final=f"{cursor}–{cursor+count-1}"
             cursor+=count
         else:
-            final=number(r[2])
+            final=str(civil["occupancy"]["mean"]).replace(".",",")
         y=416+i*step
         c.setStrokeColor(colors.HexColor("#dadfd6"))
         c.line(44,h-y-4,w-44,h-y-4)
-        for x,value in zip(columns,[r[0],span,number(r[1]),number(r[3]),r[4] or "Por medir",final]):
+        for x,value in zip(columns,[r[0],span,number(civil['stayEquivalents']['central']),number(civil['occupancy']['peak']),civil['occupancy']['peakTime'],final]):
             label(x,y+step*.84,value,9)
     y=440+len(rows)*step
-    paragraph(y,"¹ Horário de abertura observado até ao corte da edição. ² Os diários de 5 a 9 usam a reconstrução histórica. Desde dia 10, o modelo converte tempo de presença em visitas. Inclui equipas e regressos.")
+    paragraph(y,"Cada equivalente corresponde à transformação da exposição temporal em permanências de referência. O acumulado usa a exposição conjunta antes de arredondar. Os diários detalham o horário de abertura e distinguem os números do arquivo histórico.")
     label(44,y+57,"Conferir as fontes e a calibração",10,"Bold",green)
     c.linkURL("https://iamgoncalo.github.io/planta-palmela/relatorios/validacao/conferir.html",(44,h-y-59,230,h-y-43),relative=0)
     c.save()
