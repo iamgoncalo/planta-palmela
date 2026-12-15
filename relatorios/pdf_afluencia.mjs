@@ -31,19 +31,23 @@ const asset = '../web/assets/';
 const header = '<header class="hd"><img class="brasao" src="'+asset+'brasao_palmela.png"><div class="hdt"><b>Vila de Palmela</b><span>Viva o Natal 2026 · Largo de São João · Palmela, Portugal</span></div><img class="logo" src="'+asset+'logo_planta_smart_homes.png"></header>';
 const footer = n=>'<footer class="ft"><span>Largo de São João · '+day+' · hora de Lisboa</span><span>'+n+' / 2</span></footer>';
 const kpi=(name,value,note)=>'<div><span class="k">'+name+'</span><span class="v">'+value+'</span><span class="u">'+note+'</span></div>';
-const bands = c.faixas.filter(f => f.media !== null).map(f => {
-  const sample = rows.filter(r => +r[0].slice(0,2) >= f.a && +r[0].slice(0,2) < f.b);
-  return {...f, sample, media:Math.ceil(sample.reduce((sum,r)=>sum+r[1],0)/sample.length), presence: sample.reduce((sum,r) => sum + r[1], 0)};
-});
-const range = f => f.sample.length === (f.b-f.a)*60 ? f.a+'h–'+f.b+'h' :
-  f.sample[0][0]+'–'+f.sample.at(-1)[0];
+const visits = exposure => Math.ceil(exposure * 100 / 5175);
+let cumulative = 0;
+const bands = [];
+for (let hour=0; hour<24; hour++) {
+  const sample=measured.filter(r=>Number(r[0].slice(0,2))===hour);
+  if (!sample.length) continue;
+  const exposure=sample.reduce((total,row)=>total+row[1],0);
+  cumulative+=exposure;
+  bands.push({sample,media:Math.ceil(exposure/sample.length),pico:Math.max(...sample.map(r=>r[1])),visits:visits(cumulative)});
+}
+const range = f => f.sample[0][0]+'–'+f.sample.at(-1)[0];
 const max=Math.max(1,...bands.map(f=>f.pico));
 const bars=bands.map(f=>'<div class="bar"><div class="bwrap"><div class="pk" style="bottom:'+100*f.pico/max+'%"></div><div class="bv" style="height:'+100*f.media/max+'%"></div></div><span class="bn">'+f.media+'</span><span class="bl">'+range(f)+'</span></div>').join('');
-const equivalent = pm => new Intl.NumberFormat('pt-PT',{maximumFractionDigits:2}).format(pm / 45 / 1.15);
-const tableRows=bands.map(f=>'<tr><td>'+range(f)+'</td><td class="num">'+equivalent(f.presence)+'</td><td class="num">'+f.sample.length+'</td><td class="num">'+f.media+'</td><td class="num">'+f.pico+'</td></tr>').join('');
+const tableRows=bands.map(f=>'<tr><td>'+range(f)+'</td><td class="num">'+fmt(f.visits)+'</td><td class="num">'+f.media+'</td><td class="num">'+f.pico+'</td></tr>').join('');
 const coords=[[10.94,29.98],[12.70,78.80],[42.98,23.14],[64.47,61.47],[83.03,41.45],[67.4,30.95],[39.77,56.55]];
 const pins=c.zonas.map((z,i)=>'<div class="pin" style="left:'+coords[i][0]+'%;top:'+coords[i][1]+'%"><b>'+z.id+'</b></div>').join('');
-const stationDetails=c.zonas.map(z=>'<tr><td>Posto '+z.id+'</td><td>'+z.nome+'</td><td>'+ (c.n_min ? z.media : 'Sem dados')+'</td></tr>').join('');
+const stationDetails=c.zonas.map(z=>'<tr><td>Posto '+z.id+'</td><td>'+z.nome+'</td><td>'+ (measured.length ? z.media : 'Sem dados')+'</td></tr>').join('');
 const areas=[['Mercado',[2,3]],['Presépio',[4]],['Rulotes',[5]],['Árvore de Natal',[6]],['Bosque',[7]],['Coreto',[8]]];
 const byZone=bands.map(f=>{
   const cells=areas.map(([,columns])=>{
@@ -54,11 +58,11 @@ const byZone=bands.map(f=>{
 }).join('');
 const top=c.zonas.reduce((a,b)=>a.media>=b.media?a:b);
 const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link rel="stylesheet" href="../web/municipal.css"><title>Viva o Natal · ${day}</title><style>.tz.zonas-principais td{font-size:10pt;padding:2.1mm 1mm}.tz.zonas-principais th{font-size:8pt;line-height:1.2;padding:2mm 1mm;letter-spacing:0;text-transform:none}.tz.zonas-principais td:first-child{white-space:nowrap}</style></head><body>
-<section class="page">${header}<div class="ttl"><h1>${title[0].toUpperCase()+title.slice(1)}</h1><p>${period} · série 00:00–${d.cutoff} · recinto ${open} · hora de Lisboa</p></div>
-<div class="big visitas">${preview && rows.length ? kpi('Ocupação do recinto às '+rows.at(-1)[0],fmt(rows.at(-1)[1]),'pessoas em simultâneo · último minuto publicado') : kpi('Visitas estimadas na abertura',c.visitas?fmt(c.visitas.central):'Sem cobertura',c.visitas?'Modelo de permanência · '+fmt(c.visitas.min)+' a '+fmt(c.visitas.max):'Sem cobertura na abertura')}${kpi('Pico simultâneo na abertura',c.pico?c.pico.v:'Sem cobertura',c.pico?'pessoas às '+c.pico.hora:'A aguardar dados')}${kpi(c.visitas?'Ocupação média na abertura':'Ocupação média no período',c.media??'Sem cobertura',c.visitas?'pessoas em simultâneo · '+open:'pessoas em simultâneo · período observado')}</div>
-<div class="resumo"><div><h2>O dia em resumo</h2><ul><li>${c.pico?'A ocupação do recinto atingiu '+c.pico.v+' pessoas às '+c.pico.hora+'.':'A aguardar dados do dia.'}</li>${c.visitas?'<li>Durante a abertura, '+top.nome+' teve a maior ocupação média por posto ('+top.media+' pessoas).</li>':''}${day>='2026-12-14'?'<li>Pesquisa tabu aplicada a partir de 14/12 às 13h40 · mediana de 15 leituras por posto.</li>':''}</ul></div><figure><img src="${asset}ilustracoes/web/mercado_alegre.jpg"><figcaption>Ilustração · gerada por IA · Mercado</figcaption></figure></div>
-<h2>Ao longo do dia</h2><p class="lead">Pessoas em simultâneo por faixa. A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Visitas equivalentes</th><th class="num">Minutos disponíveis</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
-<p class="nota">As visitas equivalentes por faixa aplicam a mesma referência à soma da ocupação por minuto: 45 minutos de permanência e fator 1,15. Fora do horário do evento, a permanência efetiva é desconhecida. As visitas são calculadas a partir de pessoas-minuto durante a abertura, com permanência central de 45 minutos e fator de reentrada de 1,15. O intervalo usa 30 a 60 minutos. Cada faixa é arredondada separadamente.</p>${footer(1)}</section>
+<section class="page">${header}<div class="ttl"><h1>${title[0].toUpperCase()+title.slice(1)}</h1><p>${period} · recinto ${open} · hora de Lisboa</p></div>
+<div class="big visitas">${measured.length ? kpi('Visitas pelo modelo',fmt(visits(sum)),'desde a abertura')+kpi('Pico na abertura',c.pico.v,'pessoas às '+c.pico.hora)+kpi('Ocupação média',c.media,'pessoas durante a abertura') : kpi('Abertura do recinto',d.opening[0],'O relatório será atualizado durante o evento.')}</div>
+<div class="resumo"><div><h2>O dia em resumo</h2><ul><li>${c.pico?'A ocupação do recinto atingiu '+c.pico.v+' pessoas às '+c.pico.hora+'.':'A aguardar dados do dia.'}</li>${c.visitas?'<li>Durante a abertura, '+top.nome+' teve a maior ocupação média por posto ('+top.media+' pessoas).</li>':''}${day==='2026-12-14'?'<li>Até às 14h06: 90 visitas pelo modelo. A tabela acompanha as horas seguintes até ao fecho.</li>':''}${(day>'2026-12-14'||day==='2026-12-14'&&d.cutoff>='13:40')?'<li>Pesquisa tabu aplicada a partir de 14/12 às 13h40 · mediana de 15 leituras por posto.</li>':''}</ul></div><figure><img src="${asset}ilustracoes/web/mercado_alegre.jpg"><figcaption>Ilustração · gerada por IA · Mercado</figcaption></figure></div>
+<h2>Ao longo do dia</h2><p class="lead">Pessoas em simultâneo por faixa. A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Visitas desde a abertura</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
+<p class="nota">Visitas pelo modelo de permanência: a ocupação acumulada desde a abertura é dividida por 45 minutos e pelo fator 1,15. O cálculo inclui equipas e visitantes. Cada acumulado é apresentado por excesso.</p>${footer(1)}</section>
 <section class="page">${header}<div class="ttl s"><h1>Pessoas por zona</h1><p>${title} · ocupação média em cada faixa horária</p></div>
 <p class="lead">Cada valor indica quantas pessoas estavam, em média, em simultâneo na zona. O total do recinto inclui as seis zonas.</p>
 <table class="tz zonas-principais"><thead><tr><th>Horário</th><th>Recinto inteiro</th>${areas.map(([name])=>'<th>'+name+'</th>').join('')}</tr></thead><tbody>${byZone}</tbody></table>

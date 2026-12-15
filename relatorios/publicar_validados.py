@@ -76,80 +76,12 @@ def evidence(d):
     sources = d.get('evidence') or []
     return sources if isinstance(sources,str) else ' · '.join(map(str,sources))
 def day_report(d, review, series, cumulative, spatial):
-    day=d['date'];o=d['occupancy'];v=d['visitors'];title=title_date(day)
-    story=cover(d,series,cumulative,root,para,tab,fmt)+[para('Durante a abertura · '+'–'.join(d['opening']),21,'News'),para(f"{d['stage']}   ·   Corte {fmt(d.get('cutoff'))}   ·   Atualizado {review}",10,'Medium'),para('Público, trabalhadores e comerciantes presentes durante a abertura.',13),
-       tab(['Indicador','Estimativa','Interpretação'],[
-       ('Ocupação média',opening_mean(d),'Pessoas simultâneas no recinto, incluindo equipas.'),
-       ('Pico simultâneo total',o['peak'],f"Minuto do pico: {fmt(o.get('peakTime'))}."),
-       ('Pessoal médio presente',d['workers'].get('value'),'Trabalhadores e comerciantes. A separação exige escalas e presença efetiva.'),
-       ('Pico de visitantes',v.get('simultaneous'),'Máximo simultâneo após descontar as equipas presentes em cada minuto.'),
-       ('Visitas acumuladas',v.get('visits'),'Entradas ou episódios de visita no intervalo.'),
-       ('Visitantes únicos',v.get('unique'),'Requer distinguir reentradas de pessoas diferentes.'),
-       ('Permanência média',v.get('dwellMinutes'),'Minutos por visita. Exige observação independente.')],[53,33,86]),
-       Spacer(1,8),para('Cobertura e incerteza',15,'News'),para(coverage(d)+' '+measured_coverage(d)+' Confiança: '+str(d['confidence'])+'.'),
-       para('A captação agregada inclui visitantes e pessoal do mercado, artesanato, rulotes, globo, igloo, presépio e demais atividades. A escala de pessoal e os tempos de permanência determinam a possibilidade de separar essas populações.'),
-       para('Uma estação sem comunicação constitui uma lacuna de cobertura. Uma estimativa espacial pode usar outros postos. A precisão absoluta precisa de contagens independentes.'),
-       para('Exposição no período: '+fmt(o.get('personMinutes'))+' pessoas·minuto. Ocupação inicial: '+fmt(o.get('initial'))+'.'),
-       para('Distribuição temporal',15,'News')]
-    raw_file=root/'validacao/fontes/cobertura_recepcao.json'
-    if raw_file.exists():
-        raw_doc=json.loads(raw_file.read_text())
-        record=raw_doc.get('days',raw_doc).get(day)
-        if record:
-            stations=record['stations']
-            stations=', '.join(stations) if isinstance(stations,list) else str(stations)
-            story.insert(-1,para('Receção de dados no dia civil: '+stations+' postos ('+', '.join(record.get('ids',[]))+') · '+fmt(record['minutes'])+' minutos com pelo menos uma receção. A receção pode ocorrer depois da medição.'))
-    periods=d.get('periods') or []
-    if periods:story.append(tab(['Início','Fim','Média total','Pico total'],[(p.get('from'),p.get('to'),ceil(p['personMinutes']/p['minutes']),p.get('peak')) for p in periods],[37,37,48,50]))
-    else:story.append(para('Série temporal comparável indisponível para este período.'))
-    story.append(para('Distribuição espacial',15,'News'))
-    zones=d.get('zones') or []
-    names=['Mercado superior','Mercado inferior','Presépio e Pai Natal','Rulotes','Árvore de Natal','Bosque','Coreto, palco e tenda']
-    if zones:story.append(tab(['Zona','Ocupação média estimada'],[(str(z['id'])+' · '+names[i] if i<len(names) else z['id'],(ceil(sum(row[i+2] for row in series['minutos'] if d['opening'][0]<=row[0]<d['opening'][1])/d['coverage']['minutes']) if d['coverage']['minutes'] else None)) for i,z in enumerate(zones)],[95,77]))
-    else:story.append(para('Série zonal comparável indisponível para este período.'))
-    scenarios=d.get('scenarios') or []
-    if scenarios:
-        story += [para('Sensibilidade da afluência',15,'News'),para('Hipótese ilustrativa: todos os presentes tratados em conjunto. O cálculo inclui a ocupação inicial, as variações líquidas e uma substituição probabilística dos lugares ocupados. Estes cenários não medem a duração real nem isolam o público.'),
-          tab(['Permanência hipotética','Visitas de todas as pessoas no cenário'],[(str(c['dwell'])+' min',round(c['visits']) if c.get('visits') is not None else None) for c in scenarios],[75,97])]
-    stability = d['stability']
-    civil, opening = stability['wholeDay'], stability['opening']
-    if day < '2026-12-14':
-        method_note = 'A primeira aplicação documentada da pesquisa tabu nesta série ocorreu em 14/12 às 13h40, depois deste dia.'
-    else:
-        method_note = ('A partir de 14/12 às 13h40, o motor aplicou o resultado da pesquisa tabu: mediana móvel de 15 leituras por posto, anteriormente 5. '
-                       'A otimização é iniciada pelo administrador. A série utiliza os parâmetros aplicados em cada novo minuto.')
-    story += [para('Calibração e estabilidade da ocupação',15,'News'),para(method_note),
-              para(f"Dia civil: {civil['count']} saltos em {civil['compared']} pares consecutivos. Durante a abertura: {opening['count']} em {opening['compared']}. Lacunas interiores: {civil['missingBetweenSamples']} minutos."),
-              para('O teste assinala variações acima de 20% da ocupação anterior, com tolerância mínima de uma pessoa. Compara minutos consecutivos e preserva as estimativas originais.')]
-    story+=[para('Base de revisão',15,'News'),para(str(d['source'])+' · '+d['revision']),para(evidence(d)),Paragraph('<a color="#28563e" href="'+base+'validacao/conferir.html">Conferir as contas a partir da série minuto a minuto</a>',ParagraphStyle('conferir',fontName='Inter',fontSize=9)), Paragraph('<a color="#28563e" href="'+base+'validacao/metaheuristicas.html">Consultar a auditoria das metaheurísticas</a>',ParagraphStyle('link',fontName='Inter',fontSize=9))]
-    if day=='2026-12-14':story.append(para('Na edição parcial até às 14h06, 90 era a estimativa de visitas do modelo anterior e 143 era a ocupação simultânea estimada às 13h04. A contagem agregada também inclui trabalhadores. A validação documenta o cálculo e as suas hipóteses.'))
-    story += [PageBreak(),para('Áreas do Largo',22,'News'),para('Último minuto civil · '+d['cutoff']+' · hora de Lisboa. Cada zona representa um polígono analítico. A área útil desconta os obstáculos cartografados.'),Image(str(root/'web/assets/mapa_recinto.jpg'),172*mm,69*mm)]
-    area_rows=[]; use_rows=[]
-    for z, n in zip(spatial['zones'],series['minutos'][-1][2:]):
-        area_rows.append((z['name'],z['grossM2'],z['obstacleM2'],z['usableM2']))
-        cc=z['comfortableCapacity']
-        use_rows.append((z['name'],n,cc,z['operationalScenarioCapacity'],fmt(100*n/cc)+'%' if cc else None,round(n/z['usableM2'],3) if z['usableM2'] else None))
-    story += [tab(['Zona','Total m²','Obstáculos m²','Útil m²'],area_rows,[73,33,33,33]),Spacer(1,8),tab(['Zona','Pessoas','Conforto¹','Operacional²','Utilização¹','Pessoas/m²'],[(a,b,c,g,e,str(f).replace('.',',') if f is not None else None) for a,b,c,g,e,f in use_rows],[51,21,23,29,23,25]),para('¹ Conforto a 0,5 pessoa/m². Utilização = ocupação / capacidade confortável. ² Cenário operacional a 1 pessoa/m². Os limites operacionais e as lotações autorizadas exigem validação da entidade responsável. A densidade refere-se aos metros quadrados úteis.',9)]
-    if epoch:=d.get('revision'):story.append(para('Geometria '+str(spatial['version'])+' · Série '+epoch,8))
-    target=pdf/f'relatorio_{day}.pdf'
-    if day >= '2026-12-10':
-        # The original municipal template supplies both the cover and zone map.
-        story = story[1+next(i for i,element in enumerate(story) if isinstance(element,PageBreak)):]
-        with TemporaryDirectory() as tmp:
-            front=Path(tmp)/'municipal.pdf'
-            annex=Path(tmp)/'anexo.pdf'
-            subprocess.run(['node',root/'pdf_afluencia.mjs',day,front],check=True)
-            writepdf(annex,title,story)
-            subprocess.run(['pdfunite',front,annex,target],check=True)
-        return title
-    writepdf(target,title,story)
-    if day <= '2026-12-09':
-        archive=root/'arquivo/diarios'/target.name
-        with TemporaryDirectory() as tmp:
-            combined=Path(tmp)/target.name
-            subprocess.run(['pdfunite',archive,target,combined],check=True)
-            combined.replace(target)
-    return title
+    day = d['date']
+    script = 'pdf_inicial.mjs' if day < '2026-12-10' else 'pdf_afluencia.mjs'
+    target = root/'pdf'/f'relatorio_{day}.pdf'
+    subprocess.run(['node', root/script, day, target], check=True)
+    return title_date(day)
+
 def validation_html(audit):
     lines = (audit / 'validacao.md').read_text().splitlines()
     out = ['<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Validação dos indicadores · Viva o Natal</title><style>body{max-width:54rem;margin:3rem auto;padding:0 1.2rem;color:#24433a;font:17px/1.6 system-ui}table{border-collapse:collapse;font-size:.85em}td,th{padding:.35rem;border-bottom:1px solid #ccd8d0;text-align:left}section{overflow-x:auto}a{color:#176449}</style><main><a href="../index.html">Relatórios</a>']
