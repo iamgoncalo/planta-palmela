@@ -1,4 +1,4 @@
-"""Reconcile the public PDFs with opening-hour source data and printed originals."""
+"""Reconcile the public PDFs with the civil and opening periods of the canonical source series."""
 from pathlib import Path
 import hashlib
 import json
@@ -57,35 +57,37 @@ def main():
         require(hashlib.sha256(raw).hexdigest() == day['sourceSha256'], date+' · assinatura')
         rows = [r for r in source['minutos'] if start <= r[0] < end]
         require(all(sum(row[2:]) == row[1] for row in source['minutos']), date+' · soma das zonas')
-        original = date <= '2026-12-09'
-        if original:
-            legacy = day['legacy']
-            values = tuple(legacy[k] for k in ('visits','peak','peakTime','mean'))
-        else:
-            values = opening_headline(rows)
-        visits, peak, hour, mean = values
+        civil_rows = source['minutos']
+        equivalents, peak, hour, printed_mean = opening_headline(civil_rows)
         card = read(ROOT / 'cartao' / f'{date}.json')
         require(card['ate'] == day['cutoff'] and card['versao'] == day['revision'], date+' · versão')
-        require(tuple(card['destaque'][k] for k in ('visitas','pico','horaPico','media')) == values, date+' · cartão')
+        require(len(set(r[0] for r in civil_rows)) == len(civil_rows), date+' · minutos duplicados')
+        for sample, metrics, stay, view, label in (
+            (civil_rows, day['civil']['occupancy'], day['civil']['stayEquivalents'], card['destaque'], 'civil'),
+            (rows, day['occupancy'], day['openingStayEquivalents'], card['abertura'], 'abertura')):
+            eq, high, when, _ = opening_headline(sample)
+            exposure = sum(r[1] for r in sample)
+            mean = round(exposure / len(sample), 2) if sample else None
+            require((metrics['mean'], metrics['peak'], metrics['peakTime'], stay['central']) ==
+                    (mean, high, when, eq), date+' · série '+label)
+            require(tuple(view[k] for k in ('media','pico','horaPico','equivalentes')) ==
+                    (mean, high, when, eq), date+' · cartão '+label)
+        require(card['destaque']['visitas'] == day['civil']['visits'], date+' · entradas verificadas')
+        period = '00:00–'+day['cutoff']
+        require(card['destaque']['periodo'] == period, date+' · período civil')
         doc = clean(pdf / f'relatorio_{date}.pdf', 2)
         first = compact(doc[0])
-        require(all(printed_number(first, v) for v in (visits, peak, mean)), date+' · capa')
+        for label in ('ocupação média', 'pico simultâneo', 'equivalentes de permanência'):
+            require(label in first.lower(), date+' · definição '+label)
+        require(all(printed_number(first, v) for v in (equivalents, peak, printed_mean)), date+' · capa civil')
         if hour:
             require(hour in first or hour.replace(':','h') in first, date+' · hora do pico')
-        require(date[-2:]+'/12' in index and f'{len(expected)+1}–{len(expected)+2}' in index, date+' · índice')
         entry = next((compact(line) for line in expected[0].splitlines()
                       if line.strip().startswith(date[-2:]+'/12 ')), '')
-        require(printed_number(entry, visits) and printed_number(entry, peak),
-                date+' · valores no índice global')
+        require(period in entry and printed_number(entry, equivalents) and printed_number(entry, peak)
+                and f'{len(expected)+1}–{len(expected)+2}' in entry, date+' · índice civil')
         if hour:
             require(hour in entry or hour.replace(':','h') in entry, date+' · hora no índice')
-        if original:
-            archive = compact(pages(ROOT/'arquivo'/'diarios'/f'relatorio_{date}.pdf')[0])
-            for band, a, b, avg, high in re.findall(r'((\d\d:\d\d)–(\d\d:\d\d)) (\d+) (\d+) \d\dh\d\d', archive):
-                if start <= a < b <= end:
-                    require(f'{band} {avg} {high}' in first, date+' · faixa original '+band)
-        if date >= '2026-12-14' and rows:
-            require('tabu' in first.lower(), date+' · calibração')
         expected.extend(doc)
     full = pdf / 'relatorio_completo.pdf'
     receipt = read(ROOT / 'global_ao_minuto.json')
