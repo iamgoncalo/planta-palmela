@@ -68,10 +68,21 @@ def check_series(j):
 
 
 def summarize(rows):
-    if not rows:return dict(mean=None,peak=None,peakTime=None,personMinutes=None,initial=None)
-    peak=max(rows,key=lambda r:r[1])
-    return dict(mean=round(sum(r[1] for r in rows)/len(rows),2),peak=peak[1],peakTime=peak[0],
-                personMinutes=sum(r[1] for r in rows),initial=rows[0][1])
+    if not rows:
+        return dict(mean=None,peak=None,peakTime=None,peakLabel=None,peakRanges=[],personMinutes=None,initial=None)
+    peak=max(row[1] for row in rows)
+    ranges=[]
+    for hour,value,*_ in rows:
+        if value!=peak:
+            continue
+        if ranges and minute(hour)==minute(ranges[-1]['to'])+1:
+            ranges[-1]['to']=hour
+        else:
+            ranges.append({'from':hour,'to':hour})
+    label=', '.join(r['from'] if r['from']==r['to'] else r['from']+'–'+r['to'] for r in ranges)
+    exposure=sum(row[1] for row in rows)
+    return dict(mean=round(exposure/len(rows),2),peak=peak,peakTime=ranges[0]['from'],peakLabel=label,
+                peakRanges=ranges,personMinutes=exposure,initial=rows[0][1])
 
 
 def stability(rows):
