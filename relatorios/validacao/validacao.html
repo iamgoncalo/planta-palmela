@@ -28,7 +28,7 @@
 <tr><td>2026-12-12</td><td>23:59</td><td>540 / 540</td><td>329</td><td>329</td><td>1836</td><td>4779.2</td></tr>
 <tr><td>2026-12-13</td><td>23:59</td><td>540 / 540</td><td>380</td><td>380</td><td>1964</td><td>5258.0</td></tr>
 <tr><td>2026-12-14</td><td>23:59</td><td>360 / 360</td><td>152</td><td>143</td><td>90</td><td>1466.0</td></tr>
-<tr><td>2026-12-15</td><td>17:09</td><td>250 / 250</td><td>230</td><td>16</td><td>0</td><td>1424.4</td></tr>
+<tr><td>2026-12-15</td><td>17:13</td><td>254 / 254</td><td>230</td><td>16</td><td>0</td><td>1436.8</td></tr>
 </table></section>
 <h2>Estabilidade da série por minuto</h2>
 <p>Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.</p>
@@ -44,7 +44,7 @@
 <tr><td>2026-12-12</td><td>179 / 1439</td><td>4 / 539</td><td>0</td></tr>
 <tr><td>2026-12-13</td><td>195 / 1439</td><td>9 / 539</td><td>0</td></tr>
 <tr><td>2026-12-14</td><td>111 / 1439</td><td>5 / 359</td><td>0</td></tr>
-<tr><td>2026-12-15</td><td>0 / 1029</td><td>0 / 249</td><td>0</td></tr>
+<tr><td>2026-12-15</td><td>0 / 1033</td><td>0 / 253</td><td>0</td></tr>
 </table></section>
 <p>Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.</p>
 <h3>Motivo das diferenças por dia</h3>
@@ -58,7 +58,7 @@
 <p><strong>2026-12-12</strong> — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 529/540 minutos.</p>
 <p><strong>2026-12-13</strong> — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 530/540 minutos.</p>
 <p><strong>2026-12-14</strong> — Cartão arquivado até 14:06; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 347/360 minutos.</p>
-<p><strong>2026-12-15</strong> — Cartão arquivado até 10:51; extração atual até 17:09. O novo pico é restrito à abertura. Das 13:00 às 15:55, houve receção de pelo menos um posto em 172/175 minutos.</p>
+<p><strong>2026-12-15</strong> — Cartão arquivado até 10:51; extração atual até 17:13. O novo pico é restrito à abertura. Das 13:00 às 17:14, houve receção de pelo menos um posto em 251/254 minutos.</p>
 <p>Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).</p>
 <p>D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.</p>
 <p>Receções às 13:04 de 14/12: na base Planta, duas do PAL26-03 e três do PAL26-04; o arquivo all-sensors contém adicionalmente 38 do PAL26-06. Os outros postos podem contribuir por histórico ou reconstrução. Compare o detalhe de ts/receção em <a href="fontes/cobertura_recepcao.json">cobertura SQL</a>.</p>
@@ -77,7 +77,7 @@
 <tr><td>2026-12-12</td><td>1836 (1377–2753)</td><td>24:00</td><td>2234 (1676–3351)</td><td>1836 (1377–2754)</td></tr>
 <tr><td>2026-12-13</td><td>1964 (1473–2946)</td><td>24:00</td><td>2302 (1727–3453)</td><td>1965 (1474–2947)</td></tr>
 <tr><td>2026-12-14</td><td>90 (67–135)</td><td>14:06</td><td>722 (541–1082)</td><td>562 (422–843)</td></tr>
-<tr><td>2026-12-15</td><td>0 (0–0)</td><td>10:51</td><td>583 (437–874)</td><td>512 (384–767)</td></tr>
-<tr><td>Total dos períodos disponíveis</td><td>8320 (6449–11809)</td><td>Cortes individuais</td><td>15420 (11565–23129)</td><td>11330 (8497–16994)</td></tr>
+<tr><td>2026-12-15</td><td>0 (0–0)</td><td>10:51</td><td>592 (444–888)</td><td>521 (391–781)</td></tr>
+<tr><td>Total dos períodos disponíveis</td><td>8320 (6449–11809)</td><td>Cortes individuais</td><td>15429 (11572–23143)</td><td>11339 (8504–17008)</td></tr>
 </table></section>
 <p><a href="camara.html">Validação municipal e protocolo de visita</a> · <a href="ocultacao.html">Ensaio de reconstrução por zona</a></p><p><a href="metaheuristicas.html">Teste das metaheurísticas de calibração</a></p><p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>
