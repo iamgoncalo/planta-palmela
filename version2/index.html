@@ -220,6 +220,16 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 
 .zpr{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.zpt{display:flex;justify-content:space-between;gap:8px;font-size:13px}.zpr i{display:block;height:5px;border-radius:3px;background:var(--ac2);opacity:.85}
 .mk .bb small{font-size:12px;color:#e3ebe5}.mk .bb .c{font-size:15px}.mk .bb{flex-wrap:nowrap}
+.report-list{gap:9px;overflow-wrap:normal}
+.report-list a,.report-list a:visited{display:block;color:var(--tx);text-decoration:none;border:1px solid var(--ln);border-radius:14px;padding:13px 15px}
+.report-list a:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+.report-list .report-cover,.report-title,.report-list .report-window{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.report-list .report-cover{background:#d6eedc;color:#163323;padding-block:16px}
+.report-cover small,.report-day small{display:block}.report-cover small{font-size:10px;letter-spacing:.1em;margin-bottom:3px}
+.report-cover strong{font-size:21px}.report-title strong{font-size:16px}.report-cover b,.report-title b{font-size:12px;white-space:nowrap}
+.report-title b{color:var(--ac2)}.report-day{background:var(--g2)}.report-day small{color:#b6c4bb;margin-top:3px}
+.report-values{display:flex;gap:12px;justify-content:space-between;margin-top:12px}
+.report-values span{font-size:11px;color:#c5d0c8}.report-values strong{display:block;font:650 21px/1.2 var(--f);color:var(--tx);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -979,16 +989,29 @@ async function respPub(q){const s=String(q).toLowerCase();
 function chatMode(){if(MSGK!==chatKey())MSG=loadMsg()}
 function reportIds(){const hoje=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),o=['acumulado','global'];for(let d=23;d>=5;d--){const id='2026-12-'+String(d).padStart(2,'0');if(id<=hoje)o.push(id)}return o}
 async function viewRelPubEst(){
- const pn=$('#pn');pn.innerHTML=head('Relatórios','Ocupação e indicadores de visitantes')+'<div class="pb"><div class="sc" id="rb">A consultar os relatórios publicados…</div></div>';
- const box=$('#rb'),root=new URL('relatorios/',document.baseURI);
- const link=(u,t)=>'<a class="btn2" href="'+esc(new URL(u,root).href)+'" target="_blank" rel="noopener">'+esc(t)+'</a>';
- const main=link('pdf/relatorio_completo.pdf','PDF global')+' '+link('ocupacao24.html','Últimas 24 horas');
+ const pn=$('#pn'),root=new URL('relatorios/',document.baseURI);
+ pn.innerHTML=head('Relatórios','Viva o Natal · Largo de São João')+'<div class="pb"><div class="sc report-list" id="rb">A abrir os relatórios…</div></div>';
+ const box=$('#rb');
+ const num=n=>n.toLocaleString('pt-PT');
+ const url=p=>esc(new URL(p,root).href);
+ const globalLink='<a class="report-cover" href="'+url('pdf/relatorio_completo.pdf')+'" target="_blank" rel="noopener"><span><small>VIVA O NATAL</small><strong>Relatório completo</strong></span><b>PDF ↗</b></a>';
+ const rolling='<a class="report-window" href="'+url('ocupacao24.html')+'" target="_blank" rel="noopener">Ocupação nas últimas 24 horas <b>↗</b></a>';
  try{
-  const {publishedIndicators}=await import(new URL('version2/visitor-indicators.js',document.baseURI).href);
-  const doc=await publishedIndicators(root);
-  if(!box.isConnected)return;
-  box.innerHTML=main+doc.days.slice().reverse().map(d=>'<div class="rpr"><div class="rpn"><b>'+esc(dmTxt(d.date))+'</b><small>'+esc(Number.isFinite(d.occupancy?.peak)?'Pico de ocupação total · '+d.occupancy.peak+' pessoas':'Consultar cobertura no relatório')+'</small></div>'+link('pdf/relatorio_'+d.date+'.pdf','PDF diário')+'</div>').join('');
- }catch{if(box.isConnected)box.innerHTML=main+'<p>Índice diário temporariamente indisponível.</p>'}
+   const get=async path=>{const r=await fetch(new URL(path,root),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+   const {dias}=await get('dados/dias.json');
+   const entries=await Promise.all(dias.slice().reverse().map(async date=>{
+     const title=esc(dmTxt(date)),href=url('pdf/relatorio_'+date+'.pdf');
+     let content='';
+     try{
+       const c=await get('cartao/'+date+'.json'),d=c.destaque;
+       if(c.dia===date && d && [d.visitas,d.media,d.pico].every(Number.isFinite)){
+         content='<small>'+esc(d.periodo)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(d.visitas)+'</strong>Visitas</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(d.pico)+'</strong>Pico · '+esc(d.horaPico)+'</span></div>';
+       }
+     }catch{}
+     return '<a class="report-day" href="'+href+'" target="_blank" rel="noopener"><span class="report-title"><strong>'+title+'</strong><b>PDF ↗</b></span>'+content+'</a>';
+   }));
+   if(box.isConnected)box.innerHTML=globalLink+rolling+entries.join('');
+ }catch{if(box.isConnected)box.innerHTML=globalLink+rolling+'<a class="report-window" href="'+url('index.html')+'">Abrir o índice de relatórios ↗</a>'}
 }
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Ocupação por zona · hora de Lisboa')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
 function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).map(z=>({...z,pessoas:visorZonas.valores[z.id]??z.pessoas})),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(visorOcupacao.valor??LIVE.people_total_est),fx=n===LIVE.people_total_est?faixaN():'ocupação suavizada';
