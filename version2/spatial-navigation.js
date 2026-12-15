@@ -38,6 +38,14 @@ export function attachSpatial(scene,choose,refresh){
   for(const id of z.adjacent){const next=zones.find(a=>a.id===id);if(next){const b=text('button',next.name);b.onclick=()=>choose(id);nav.append(b)}}
   const spare=Number.isFinite(n)&&Number.isFinite(z.comfortableCapacity)?Math.max(0,z.comfortableCapacity-n):null;
   more.append(text('p','Margem de conforto: '+format(spare)+' pessoas · área total: '+format(z.grossM2)+' m².'),text('small','Cenário operacional: '+format(z.operationalScenarioCapacity)+' pessoas. '+(Number.isFinite(z.authorizedCapacity)?'Lotação autorizada: '+format(z.authorizedCapacity)+' pessoas.':'A lotação autorizada depende de confirmação municipal.')),text('small','Permanência: requer observação por visita.'));
+  more.querySelectorAll('p')[1].className='zone-margin';
+  if(detail.dataset.zone===z.id){
+   detail.querySelector('.zone-usage').textContent=metric.textContent;
+   detail.querySelector('.zone-density').textContent=caption.textContent;
+   detail.querySelector('.zone-margin').textContent=more.querySelector('.zone-margin').textContent;
+   return;
+  }
+  detail.dataset.zone=z.id;metric.className='zone-usage';caption.className='zone-density';
   const wasOpen=detail.querySelector('details')?.open;detail.replaceChildren(text('small','Viva o Natal › Largo › '+z.areaName),metric,caption,area,more,nav);more.open=!!wasOpen;
  }
  function repaint(){for(const p of svg.children){const z=zones.find(z=>z.id===p.dataset.id);p.setAttribute('fill',state(z)[0]);p.setAttribute('stroke',z.id===selected?'#172e24':'white')}}
