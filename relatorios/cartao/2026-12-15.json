@@ -2,15 +2,15 @@
   "dia": "2026-12-15",
   "titulo": "Diário municipal · 15/12/2026",
   "parcial": true,
-  "ate": "15:49",
+  "ate": "16:01",
   "visitas_central": null,
   "min": null,
   "max": null,
   "pico": 230,
   "hora_pico": "15:49",
-  "resumo": "Ocupação total média: 96,6. Pico total: 230 pessoas às 15:49. Visitas de visitantes: Indisponível.",
+  "resumo": "Ocupação total média: 103. Pico total: 230 pessoas às 15:49. Visitas de visitantes: Indisponível.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-15.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-15.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-populacoes-1.0-11f409a8e342"
+  "versao": "palmela-populacoes-1.0-ed0bc03a7645"
 }
