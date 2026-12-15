@@ -245,7 +245,7 @@ const SITE_RELEASE='20261214-zonas-20';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
-const chatKey=()=>'palmela_chat_'+(TOKEN()?'adm':'pub')+'_'+VID;
+const chatKey=()=>'palmela_chat_revisao2_'+(TOKEN()?'adm':'pub')+'_'+VID;
 function loadMsg(){MSGK=chatKey();try{localStorage.removeItem('palmela_chat');const a=JSON.parse(localStorage.getItem(MSGK)||'[]');return Array.isArray(a)?a.filter(m=>m&&typeof m.t==='string'&&(m.w==='u'||m.w==='b')&&m.t!=='…').slice(-40):[]}catch(e){return []}}
 function saveMsg(){try{localStorage.setItem(chatKey(),JSON.stringify(MSG.filter(m=>m&&m.t&&m.t!=='…').slice(-40).map(m=>m.rep&&m.rep.adm?{w:m.w,t:'Resumo (cartão da administração)'}:m)))}catch(e){}}
 let MSG=[];
@@ -914,6 +914,7 @@ function textoRel(R,quando){const j=R.c;if((j.parcial||R.id==='acumulado'||R.id=
 async function ocupacaoArquivo(dia,h,m,end,visitas){
   const rep=await repGet(dia), hh=n=>String(n).padStart(2,'0'), tm=hh(h)+':'+hh(m??0);
   const unavailable={t:'O arquivo de '+dmTxt(dia)+' carece de cobertura para o período pedido.',rep};
+  if(visitas)return {t:'As leituras deste período medem ocupação total. As entradas de visitantes exigem evidência adicional sobre equipas e permanência.',rep};
   if(dia<'2026-12-10'){
     const html=await fetch(new URL('relatorios/r/relatorio_'+dia+'.html',document.baseURI)).then(r=>r.ok?r.text():'').catch(()=>'');
     const doc=new DOMParser().parseFromString(html,'text/html');
@@ -926,10 +927,6 @@ async function ocupacaoArquivo(dia,h,m,end,visitas){
         const times=cells[0]?.match(/\d{1,2}(?=[:h])/g)?.map(Number);
         if(!times||times.length<2||h<times[0]||h>=(times[1]||24)||end!=null&&(h!==times[0]||end!==(times[1]||24)))continue;
         if(!/^\d+$/.test(cells[i])||!/^\d+$/.test(cells[j]))continue;
-        if(visitas){
-          const col=cols.findIndex(v=>/^visitas/i.test(v)),v=row.getAttribute('data-visitas')??cells[col];
-          if(v!=null&&/^\d+$/.test(v))return {t:'Na faixa '+cells[0]+' de '+dmTxt(dia)+', o relatório publicou '+v+' visitas acumuladas.',rep};
-        }
         return {t:(visitas?'A fonte publica ocupação para esta faixa. ':'')+'No relatório histórico de '+dmTxt(dia)+', a faixa '+cells[0]+' tem ocupação média de '+cells[i]+' pessoas e pico de '+cells[j]+'. A resolução publicada é a faixa completa.',rep};
       }
     }
@@ -940,15 +937,6 @@ async function ocupacaoArquivo(dia,h,m,end,visitas){
   const until=end??h+1;
   const sample=rows.filter(r=>m!=null?r[0]===tm:(r[0]>=hh(h)+':00'&&r[0]<hh(until)+':00'));
   if(!sample.length||new Set(sample.map(r=>r[0])).size!==sample.length)return unavailable;
-  if(visitas&&m==null){
-    const abertura=dia==='2026-12-12'||dia==='2026-12-13'||dia==='2026-12-19'||dia==='2026-12-20'?10:13;
-    const dentro=sample.filter(r=>+r[0].slice(0,2)>=abertura&&+r[0].slice(0,2)<19);
-    const esperado=60*Math.max(0,Math.min(until,19)-Math.max(h,abertura));
-    if(esperado&&dentro.length===esperado){
-      const total=dentro.reduce((a,r)=>a+r[1],0)/45/1.15;
-      return {t:'De '+h+'h a '+until+'h em '+dmTxt(dia)+', o modelo de permanência dá '+(total>0&&total<0.5?total.toFixed(2).replace('.',','):Math.round(total))+' visitas no horário de abertura.',rep};
-    }
-  }
   if(m!=null)return {t:'Às '+tm+' de '+dmTxt(dia)+', a ocupação calibrada do Largo era de '+sample[0][1]+' pessoas.',rep};
   const media=sample.reduce((sum,r)=>sum+r[1],0)/sample.length;
   return {t:'De '+h+'h a '+until+'h em '+dmTxt(dia)+', a série calibrada indica uma média de '+media.toLocaleString('pt-PT',{maximumFractionDigits:2})+' pessoas e pico de '+Math.max(...sample.map(r=>r[1]))+'. Cobertura: '+sample.length+' de '+((until-h)*60)+' minutos.',rep};

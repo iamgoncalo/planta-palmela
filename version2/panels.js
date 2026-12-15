@@ -17,9 +17,9 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
  const today=()=>iso(Date.now()),root=new URL(reportRoot||'../relatorios/',document.baseURI),report=p=>new URL(p,root).href;
  let view='',page=0,agenda=null,agendaBusy=false,agendaError=false,agendaDay=today(),reportDay='',reportMode='geral',days=[],loadingDays=false,daysError=false;
  let pending=false,draft='',messages=[],flatten=[],chatPage=0,cid='';
- try{messages=JSON.parse(sessionStorage.getItem('planta-v2-dialogo')||'[]').filter(m=>typeof m.q==='string'&&typeof m.a==='string');cid=sessionStorage.getItem('planta-v2-cid')||''}catch{}
+ try{messages=JSON.parse(sessionStorage.getItem('planta-v2-dialogo-rev2')||'[]').filter(m=>typeof m.q==='string'&&typeof m.a==='string');cid=sessionStorage.getItem('planta-v2-cid')||''}catch{}
  if(!cid){cid=crypto.randomUUID();try{sessionStorage.setItem('planta-v2-cid',cid)}catch{}}
- const current=()=>getLive?.(),saved=()=>{try{sessionStorage.setItem('planta-v2-dialogo',JSON.stringify(messages.slice(-32)))}catch{}};
+ const current=()=>getLive?.(),saved=()=>{try{sessionStorage.setItem('planta-v2-dialogo-rev2',JSON.stringify(messages.slice(-32)))}catch{}};
  const rowsPerPage=()=>host.clientHeight<450?1:host.clientWidth<450?2:3;
  async function getAgenda(){
   if(agendaBusy)return;agendaBusy=true;agendaError=false;
