@@ -863,6 +863,13 @@ function viewChat(){chatMode();const pn=$('#pn');const u=MSG.filter(m=>m.w==='u'
   const b=$('#msgs');if(!MSG.length)b.appendChild(bolha({w:'b',t:TOKEN()?'Olá! Pergunta-me quantas pessoas há, onde estão ou como estão os sensores.':'Olá! Pergunta-me quantas pessoas há, onde estão ou como foi o dia.'}));{const ul=MSG[MSG.length-1];for(const m of MSG.slice((ul&&ul.rep)?-2:-6))b.appendChild(bolha(m))}b.scrollTop=b.scrollHeight}
 async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w:'u',t:q});openView('chat');
   const indicators=await import(new URL('version2/visitor-indicators.js',document.baseURI).href).catch(()=>null);
+  if(indicators?.isMarketReview(q)){
+    const root=new URL('relatorios/',document.baseURI);
+    let t;
+    try{t=indicators.marketSummary((await indicators.publishedIndicators(root)).days)}
+    catch{t='Consulta a comparação do mercado no relatório municipal.'}
+    MSG.push({w:'b',t,reportLinks:[{name:'Conferência municipal',url:new URL('validacao/camara.html',root).href}]});saveMsg();viewChat();return
+  }
   if(indicators?.concernsAttendance(q)){
     let t;
     try{const id=repDia(q).id, doc=await indicators.publishedIndicators(new URL('relatorios/',document.baseURI));t=dmTxt(id)+'. '+indicators.daySummary(doc.days.find(d=>d.date===id))}
@@ -978,7 +985,7 @@ async function viewRelPubEst(){
  const num=n=>n.toLocaleString('pt-PT');
  const url=p=>esc(new URL(p,root).href);
  const globalLink='<a class="report-cover" href="'+url('pdf/relatorio_completo.pdf')+'" target="_blank" rel="noopener"><span><small>VIVA O NATAL</small><strong>Relatório completo</strong></span><b>PDF ↗</b></a>';
- const rolling='<a class="report-window" href="'+url('ocupacao24.html')+'" target="_blank" rel="noopener">Ocupação nas últimas 24 horas <b>↗</b></a>';
+ const rolling='<a class="report-window" href="'+url('validacao/camara.html')+'" target="_blank" rel="noopener">Mercado · conferência municipal <b>↗</b></a><a class="report-window" href="'+url('ocupacao24.html')+'" target="_blank" rel="noopener">Ocupação nas últimas 24 horas <b>↗</b></a>';
  try{
    const get=async path=>{const r=await fetch(new URL(path,root),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
    const {dias}=await get('dados/dias.json');

@@ -1,6 +1,6 @@
-import {operationalAnswer} from './operational-chat.js?v=dd68b8357c';
+import {operationalAnswer} from './operational-chat.js?v=cdd0c96071';
 import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js?v=d9715a8768';
-import {eventHeadline,publishedIndicators,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=c33b7ca5da';
+import {eventHeadline,publishedIndicators,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=85dd053913';
 const tz = 'Europe/Lisbon';
 const clock = t => new Date(t).toLocaleTimeString('pt-PT',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
 const iso = t => new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(new Date(t));
@@ -56,7 +56,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
  function reportsBody(){
   const tabs='<div class="pp-tabs">'+['geral','diario','24h'].map((m,i)=>'<button type="button" data-action="'+m+'" aria-pressed="'+(m===reportMode)+'">'+['Global','Por dia','Últimas 24 h'][i]+'</button>').join('')+'</div>';
   let card='';
-  if(reportMode==='geral')card='<article class="pp-doc"><small>Festival · todos os dias disponíveis</small><h3>Relatório global</h3>'+link(report('pdf/relatorio_completo.pdf'),'Abrir PDF completo')+'</article><div class="pp-alt">'+link(report('pdf/relatorio_acumulado.pdf'),'Síntese acumulada')+link(report('pdf/relatorio_global.pdf'),'Histórico inicial')+link(report('validacao/index.html'),'Validação e metodologia')+link(report('validacao/espaco.html'),'Estações e cobertura')+'</div>';
+  if(reportMode==='geral')card='<article class="pp-doc"><small>Festival · todos os dias disponíveis</small><h3>Relatório global</h3>'+link(report('pdf/relatorio_completo.pdf'),'Abrir PDF completo')+'</article><div class="pp-alt">'+link(report('pdf/relatorio_acumulado.pdf'),'Síntese acumulada')+link(report('pdf/relatorio_global.pdf'),'Histórico inicial')+link(report('validacao/camara.html'),'Conferência municipal')+link(report('validacao/index.html'),'Validação e metodologia')+link(report('validacao/espaco.html'),'Estações e cobertura')+'</div>';
   if(reportMode==='24h')card='<article class="pp-doc"><small>Janela móvel · hora de Lisboa</small><h3>Ocupação nas últimas 24 horas</h3>'+link(report('ocupacao24.html'),'Abrir relatório e PDF')+'</article>';
   if(reportMode==='diario')card=days.length?'<label class="pp-choice">Dia do festival<select data-pick="report">'+days.map(d=>option(d,reportDay)).join('')+'</select></label><article class="pp-doc"><small>Relatório diário</small><h3>'+dateLabel(reportDay)+'</h3>'+link(report('pdf/relatorio_'+reportDay+'.pdf'),'Abrir PDF diário')+'</article>':'<p class="pp-empty">'+(daysError?'Falha ao carregar os dias. '+button('retry','Tentar novamente'):'A carregar os dias publicados…')+'</p>';
   const day=validatedDays.find(d=>d.date===reportDay);
@@ -101,7 +101,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   }
   chatPage=chatPage===Infinity?latestStart:Math.max(0,Math.min(chatPage,flatten.length-1));
   const m=flatten[chatPage];
-  const content=m?'<article class="pp-message">'+(m.q?'<div class="pp-user"><small>Tu</small><p>'+escape(m.q)+'</p></div>':'')+(m.a?'<div class="pp-answer"><img src="'+escape(logo)+'" alt="Planta Smart Homes"><div><small>Planta</small><p>'+escape(m.a)+'</p></div></div>':'')+(m.action?button(m.action,m.action==='retry-chat'?'Repetir pergunta':m.action==='reports'?'Abrir relatórios':m.action.startsWith('zone-')?'Mostrar zona':m.action.startsWith('day-')?'Abrir diário':'Ver programa'):'')+'</article>'+(flatten.length>1?pageNav(chatPage,flatten.length):''):
+  const content=m?'<article class="pp-message">'+(m.q?'<div class="pp-user"><small>Tu</small><p>'+escape(m.q)+'</p></div>':'')+(m.a?'<div class="pp-answer"><img src="'+escape(logo)+'" alt="Planta Smart Homes"><div><small>Planta</small><p>'+escape(m.a)+'</p></div></div>':'')+(m.action==='municipal'?link(report('validacao/camara.html'),'Conferência municipal'):m.action?button(m.action,m.action==='retry-chat'?'Repetir pergunta':m.action==='reports'?'Abrir relatórios':m.action.startsWith('zone-')?'Mostrar zona':m.action.startsWith('day-')?'Abrir diário':'Ver programa'):'')+'</article>'+(flatten.length>1?pageNav(chatPage,flatten.length):''):
   '<section class="pp-welcome"><h3>O que queres saber sobre o festival?</h3><div class="pp-chips">'+['Quantas pessoas estão agora?','Onde há mais pessoas?','Ver programa','Ver relatórios'].map((q,i)=>button('q'+i,q)).join('')+'</div></section>';
   const modelChoice=local?'<button type="button" class="pp-model" data-action="local" aria-pressed="'+Boolean(session)+'" '+(pending||starting?'disabled':'')+'>'+(starting?'A ativar…':session?'Modelo local ativo':'Ativar modelo local')+'</button>':'';
   return content+modelChoice+(modelNotice?'<small role="status">'+escape(modelNotice)+'</small>':'')+'<form class="pp-form"><input aria-label="Mensagem para a Planta" placeholder="Pergunta à Planta…" maxlength="300" value="'+escape(draft)+'"><button type="submit" '+(pending?'disabled':'')+'>'+(pending?'A responder…':'Enviar')+'</button></form>';

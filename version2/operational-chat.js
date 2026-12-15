@@ -1,8 +1,9 @@
-import {eventHeadline} from './visitor-indicators.js?v=c33b7ca5da';
+import {eventHeadline,isMarketReview,marketSummary} from './visitor-indicators.js?v=85dd053913';
 const numeric=n=>typeof n==='number'&&Number.isFinite(n);
 const fmt=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:1});
 const patterns=[/mercado superior/,/mercado inferior/,/presepio/,/rulotes|restauracao/,/arvore/,/bosque/,/coreto/];
 export async function operationalAnswer(q,{live,readSpatial,readIndicators,contextZone}){
+ if(isMarketReview(q))return {a:marketSummary((await readIndicators()).days),action:"municipal"};
  let matched=patterns.findIndex(p=>p.test(q));
  if(matched<0&&/d[ae]ssa|d[ae]sta|nessa|nesta|ali/.test(q)&&/^Z0[1-7]$/.test(contextZone||''))matched=Number(contextZone.slice(1))-1;
  const capacity=/capacidade|espaco disponivel|espaco livre|pressao/.test(q);

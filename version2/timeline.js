@@ -32,10 +32,15 @@ export function mountTimeline({host,reportRoot,onFrame}){
   const r=series?.get(h);const col=Number(zone.value),s=second?.get(h);
   drawChart(col);if(!r){emit(null);toggle.textContent='Histórico';out.textContent=h+' · minuto indisponível. Mapa em direto.';return}
   emit({day:day.value,row:r});toggle.textContent=day.value.slice(-2)+'/12 · '+h;
-  const mask=coverage?.[day.value]?.measuredStationMaskHex?.slice(2*Number(range.value),2*Number(range.value)+2);
-  const stations=mask?.length===2?parseInt(mask,16).toString(2).replaceAll('0','').length:null;
-  const source=stations===null?' · cobertura física por verificar':stations?' · '+stations+' postos com medição no Largo':' · reconstrução sem medição nesse minuto';
-  out.textContent=h+' · '+zoneNames[col-1]+' · '+r[col]+' pessoas estimadas'+(compare.value?(s?' · '+compare.value.slice(-2)+'/12 às '+h+': '+s[col]+' pessoas':' · comparação indisponível'):'')+source;
+  const reception=(date)=>{
+   const mask=coverage?.[date]?.measuredStationMaskHex?.slice(2*Number(range.value),2*Number(range.value)+2);
+   if(mask?.length!==2)return 'receção por verificar';
+   const bits=parseInt(mask,16), stations=bits.toString(2).replaceAll('0','').length;
+   if(col===1)return stations?stations+' postos com receção no Largo':'reconstrução sem receção no Largo';
+   return (bits & (1<<(col-2)))?'posto local com receção · ocupação modelada':stations?'posto local sem receção · ocupação reconstruída com cobertura parcial':'posto local sem receção · reconstrução sem receção no Largo';
+  };
+  out.textContent=h+' · '+zoneNames[col-1]+' · '+r[col]+' pessoas · '+reception(day.value)+(compare.value?(s?' · '+compare.value.slice(-2)+'/12 às '+h+': '+s[col]+' pessoas · '+reception(compare.value):' · comparação sem série neste minuto'):'');
+
  }
  async function load(d){
   if(!d)return null;

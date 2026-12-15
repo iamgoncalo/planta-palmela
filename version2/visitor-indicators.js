@@ -23,3 +23,13 @@ export function dailyHeadline(d){
 export function daySummary(d){
  return d?dailyHeadline(d)+' Trabalhadores e visitantes podem contribuir para a ocupação. A contagem de entradas requer validação presencial.':'Ainda não existe uma revisão publicada para esse dia.';
 }
+
+export function isMarketReview(q){
+ const text=q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ return /ana filipa/.test(text)||/mercado/.test(text)&&(/\b0?7\b/.test(text)&&/\b14\b/.test(text)||/duas segundas|testemunho|observacao presencial/.test(text));
+}
+export function marketSummary(days){
+ const a=days.find(d=>d.date==='2026-12-07')?.marketReview,b=days.find(d=>d.date==='2026-12-14')?.marketReview;
+ if(!a||!b||![a.modeledMean,b.modeledMean].every(Number.isFinite))return 'Consulta a conferência municipal para a comparação entre as duas segundas-feiras.';
+ return b.municipalObservation+' Ana Filipa esteve no mercado no dia 14, das '+b.period.join(' às ')+'. Para o mercado superior e inferior em conjunto, o modelo indica uma média de '+number(a.modeledMean)+' pessoas no dia 7 e '+number(b.modeledMean)+' no dia 14, durante o mesmo período. '+b.confidence+' A observação refere-se ao mercado e não quantifica as entradas no Largo.';
+}
