@@ -14,7 +14,7 @@
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-09.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-09.html",
   "calibracao": "D+6 · revisão aberta",
-  "versao": "palmela-espacial-3.0-757f9ef6bb7a",
+  "versao": "palmela-espacial-3.0-bafa61cf2c09",
   "equivalentes": {
     "central": 721,
     "min": 541,
@@ -26,6 +26,8 @@
     "max": 500,
     "peak": 222,
     "peakTime": "17:50",
-    "cutoff": null
+    "cutoff": null,
+    "mean": 57,
+    "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-09.pdf · página 1 · Ocupação média"
   }
 }
