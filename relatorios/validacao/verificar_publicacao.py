@@ -73,6 +73,12 @@ def main():
         if hour:
             require(hour in first or hour.replace(':','h') in first, date+' · hora do pico')
         require(date[-2:]+'/12' in index and f'{len(expected)+1}–{len(expected)+2}' in index, date+' · índice')
+        entry = next((compact(line) for line in expected[0].splitlines()
+                      if line.strip().startswith(date[-2:]+'/12 ')), '')
+        require(printed_number(entry, visits) and printed_number(entry, peak),
+                date+' · valores no índice global')
+        if hour:
+            require(hour in entry or hour.replace(':','h') in entry, date+' · hora no índice')
         if original:
             archive = compact(pages(ROOT/'arquivo'/'diarios'/f'relatorio_{date}.pdf')[0])
             for band, a, b, avg, high in re.findall(r'((\d\d:\d\d)–(\d\d:\d\d)) (\d+) (\d+) \d\dh\d\d', archive):
