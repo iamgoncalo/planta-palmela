@@ -8,7 +8,7 @@ export function mountTimeline({host,reportRoot,onFrame}){
  host.append(wrap);
  const el=s=>wrap.querySelector(s), sheet=el('.time-sheet'), toggle=el('.time-toggle'),day=el('.time-day'), compare=el('.time-compare'),zone=el('.time-zone'), range=el('.time-range'),clock=el('.time-clock'),out=el('output');
  zoneNames.forEach((v,i)=>zone.add(new Option(v,String(i+1))));
- let series=null,second=null,token=0,days=[],cache=new Map(),coverage=null;
+ let series=null,second=null,token=0,days=[],coverage=null;
  let checking=false;
  async function loadCoverage(){if(checking||coverage)return;checking=true;try{const response=await fetch(new URL("validacao/fontes/cobertura_recepcao.json",reportRoot));if(response.ok)coverage=(await response.json()).days;if(series&&!sheet.hidden)render()}catch{}finally{checking=false}}
  function emit(frame){onFrame(frame);document.dispatchEvent(new CustomEvent('palmela-frame',{detail:frame}))}
@@ -39,11 +39,11 @@ export function mountTimeline({host,reportRoot,onFrame}){
  }
  async function load(d){
   if(!d)return null;
-  if(cache.has(d))return cache.get(d);
+
   const res=await fetch(new URL('dados/serie_'+d+'.json',reportRoot),{cache:'no-store'});if(!res.ok)throw Error();
   const data=await res.json();if(data.dia!==d)throw Error();
   const rows=new Map(data.minutos.filter(r=>r.length===9&&r.slice(1).every(n=>Number.isSafeInteger(n)&&n>=0)&&r[1]===r.slice(2).reduce((a,b)=>a+b,0)).map(r=>[r[0],r]));
-  if(!rows.size)throw Error();cache.set(d,rows);return rows;
+  if(!rows.size)throw Error();return rows;
  }
  async function refresh(){
   const id=++token;series=null;second=null;out.textContent='A carregar o período…';range.disabled=clock.disabled=true;

@@ -1,6 +1,6 @@
-import {operationalAnswer} from './operational-chat.js?v=6c984bf4c0';
+import {operationalAnswer} from './operational-chat.js?v=dd68b8357c';
 import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js?v=d9715a8768';
-import {eventHeadline,publishedIndicators,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=81f716e4b2';
+import {eventHeadline,publishedIndicators,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=c33b7ca5da';
 const tz = 'Europe/Lisbon';
 const clock = t => new Date(t).toLocaleTimeString('pt-PT',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
 const iso = t => new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(new Date(t));

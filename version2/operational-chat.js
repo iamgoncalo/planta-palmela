@@ -1,4 +1,4 @@
-import {eventHeadline} from './visitor-indicators.js?v=81f716e4b2';
+import {eventHeadline} from './visitor-indicators.js?v=c33b7ca5da';
 const numeric=n=>typeof n==='number'&&Number.isFinite(n);
 const fmt=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:1});
 const patterns=[/mercado superior/,/mercado inferior/,/presepio/,/rulotes|restauracao/,/arvore/,/bosque/,/coreto/];
@@ -25,8 +25,8 @@ export async function operationalAnswer(q,{live,readSpatial,readIndicators,conte
  }
  if(/\b230\b/.test(q)&&/pico|pessoas/.test(q)&&!/(?:dia\s+\d|\d(?: de dezembro|\/12)|hoje|ontem)/.test(q)){
   const {days}=await readIndicators();
-  const matches=days.filter(d=>d.occupancy?.peak===230);
-  if(matches.length)return {a:matches.map(d=>d.date.slice(-2)+'/12: pico de 230 pessoas às '+d.occupancy.peakTime+' na série revista'+(Number.isFinite(d.legacy?.mean)?'; o diário original publicou pico de '+d.legacy.peak+' às '+d.legacy.peakTime:'')+'.').join(' '),action:'reports'};
+  const matches=days.filter(d=>d.civil.occupancy?.peak===230);
+  if(matches.length)return {a:matches.map(d=>d.date.slice(-2)+'/12: pico de 230 pessoas às '+d.civil.occupancy.peakTime+' no dia civil'+(Number.isFinite(d.legacy?.mean)?'; o diário original publicou pico de '+d.legacy.peak+' às '+d.legacy.peakTime:'')+'.').join(' '),action:'reports'};
  }
  if(/1964|\b90\b|dia com mais visitas|mais visitas|desde (?:o dia |dia )?5|desde o inicio|calibrados recentemente|ultimas revisoes|melhor (?:altura|hora|horario) para visitar/.test(q)){
   const doc=await readIndicators(),days=doc.days,last=days.at(-1);
