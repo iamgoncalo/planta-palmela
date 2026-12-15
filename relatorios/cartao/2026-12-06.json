@@ -8,9 +8,9 @@
   "periodo": "00:00–23:59",
   "min": null,
   "max": null,
-  "pico": 229,
-  "hora_pico": "18:00",
-  "resumo": "Dia civil 00:00–23:59. Ocupação média de 67 pessoas. Pico de 229 · 18:00–20:59. A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.",
+  "pico": 150,
+  "hora_pico": "16:55",
+  "resumo": "Dia civil 00:00–23:59. Ocupação média de 67 pessoas. Pico de 150 pessoas às 16:55 (diário original). A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-06.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-06.html",
   "calibracao": "D+9 · revisão aberta",
@@ -60,11 +60,13 @@
     "mean": 72,
     "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-06.pdf · página 1 · Ocupação média"
   },
+  "origem_pico": "Diário original",
   "destaque": {
     "visitas": null,
     "equivalentes": 1840,
-    "pico": 229,
-    "horaPico": "18:00–20:59",
+    "pico": 150,
+    "horaPico": "16:55",
+    "origemPico": "Diário original",
     "media": 66.12,
     "origem": "Série Supabase",
     "periodo": "00:00–23:59"
