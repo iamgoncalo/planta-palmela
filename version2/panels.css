@@ -33,3 +33,5 @@
 .pp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pp .pp-event{border-top:0;border-bottom:1px solid #e1ece3;padding:clamp(7px,1.3vh,12px) 0}
 .pp-event time{border-radius:8px;background:#eff7f0;padding:4px 7px;font-size:13px}.pp-upcoming{background:#f6faf5;border-radius:12px;padding:clamp(8px,2vh,16px)}.pp-upcoming>small{font-weight:650}.pp-upcoming .pp-event{border-bottom:0}.pp-list>.pp-empty{margin:0}
+.pp-model{align-self:flex-start;border:1px solid #cadece;border-radius:1rem;background:white;color:#365240;padding:.35rem .7rem;cursor:pointer}
+.pp-model[aria-pressed=true]{background:#e8f3e8}

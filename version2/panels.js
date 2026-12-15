@@ -1,3 +1,4 @@
+import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js';
 import {publishedIndicators,concernsAttendance,daySummary} from './visitor-indicators.js';
 const tz = 'Europe/Lisbon';
 const clock = t => new Date(t).toLocaleTimeString('pt-PT',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
@@ -16,6 +17,8 @@ async function request(url,options={},timeout=15000){
 export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, reportRoot, logo}){
  const today=()=>iso(Date.now()),root=new URL(reportRoot||'../relatorios/',document.baseURI),report=p=>new URL(p,root).href;
  let view='',page=0,agenda=null,agendaBusy=false,agendaError=false,agendaDay=today(),reportDay='',reportMode='geral',days=[],loadingDays=false,daysError=false;
+ let local=false,session=null,starting=false,modelNotice='';
+ localAvailable().then(available=>{local=available;if(view==='chat'&&!host.hidden)draw()});
  let pending=false,draft='',messages=[],flatten=[],chatPage=0,cid='';
  try{messages=JSON.parse(sessionStorage.getItem('planta-v2-dialogo-rev2')||'[]').filter(m=>typeof m.q==='string'&&typeof m.a==='string');cid=sessionStorage.getItem('planta-v2-cid')||''}catch{}
  if(!cid){cid=crypto.randomUUID();try{sessionStorage.setItem('planta-v2-cid',cid)}catch{}}
@@ -101,7 +104,8 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   const m=flatten[chatPage];
   const content=m?'<article class="pp-message">'+(m.q?'<div class="pp-user"><small>Tu</small><p>'+escape(m.q)+'</p></div>':'')+(m.a?'<div class="pp-answer"><img src="'+escape(logo)+'" alt="Planta Smart Homes"><div><small>Planta</small><p>'+escape(m.a)+'</p></div></div>':'')+(m.action?button(m.action,m.action==='retry-chat'?'Repetir pergunta':m.action==='reports'?'Abrir relatórios':'Ver programa'):'')+'</article>'+(flatten.length>1?pageNav(chatPage,flatten.length):''):
   '<section class="pp-welcome"><h3>O que queres saber sobre o festival?</h3><div class="pp-chips">'+['Quantas pessoas estão agora?','Onde há mais pessoas?','Ver programa','Ver relatórios'].map((q,i)=>button('q'+i,q)).join('')+'</div></section>';
-  return content+'<form class="pp-form"><input aria-label="Mensagem para a Planta" placeholder="Pergunta à Planta…" maxlength="300" value="'+escape(draft)+'"><button type="submit" '+(pending?'disabled':'')+'>'+(pending?'A responder…':'Enviar')+'</button></form>';
+  const modelChoice=local?'<button type="button" class="pp-model" data-action="local" aria-pressed="'+Boolean(session)+'" '+(pending||starting?'disabled':'')+'>'+(starting?'A ativar…':session?'Modelo local ativo':'Ativar modelo local')+'</button>':'';
+  return content+modelChoice+(modelNotice?'<small role="status">'+escape(modelNotice)+'</small>':'')+'<form class="pp-form"><input aria-label="Mensagem para a Planta" placeholder="Pergunta à Planta…" maxlength="300" value="'+escape(draft)+'"><button type="submit" '+(pending?'disabled':'')+'>'+(pending?'A responder…':'Enviar')+'</button></form>';
  }
  function chatPageMessageIndex(){return flatten[chatPage]?.index??messages.length-1}
  function draw(){if(!view)return;const titles={agenda:'Agenda',reports:'Relatórios',chat:'Conversa com a Planta'};host.innerHTML='<div class="pp"><header>'+(view==='chat'?'<img src="'+escape(logo)+'" alt="Planta Smart Homes">':'')+'<h2>'+titles[view]+'</h2><button type="button" data-action="close" aria-label="Fechar painel">×</button></header><div class="pp-body">'+(view==='agenda'?agendaBody():view==='reports'?reportsBody():chatBody())+'</div></div>'}
@@ -123,7 +127,12 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     const relevant=/pessoas|visitantes|multidao|ocupacao|lotacao|movimento|gente/.test(norm)&&!q.includes('Texto anexado:');
     m.a=standard&&!relevant?'Os dados publicados do festival não respondem a essa pergunta. Posso consultar o programa, a ocupação por zona e os relatórios.':d.text.trim();
    };
-   if(q.includes('\n\nTexto anexado:\n'))await remote();
+   if(session&&!q.includes('Texto anexado:')&&!concernsAttendance(norm)&&!followup){
+    const labels={schedule:'atividades',live:'quantas pessoas agora',busy:'onde ha mais pessoas',reports:'relatorio'};
+    const label=await festivalIntent(session,q);
+    if(labels[label])norm+=' '+labels[label];
+   }
+   if(q.includes('\n\nTexto anexado:\n')&&!session)await remote();
    else if(/horario|a que horas|quando abre|quando fecha|atividades|concertos|programacao|programa de/.test(norm)){
     m.topic='programacao';const data=(await request(api+'/calendario')).eventos;
     const entries=data.filter(e=>e.inicio&&iso(e.inicio)===askedDate);
@@ -144,8 +153,9 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     m.action='reports';
    } else if(/relatorio|\bpdf\b/.test(norm)&&!/quant|visit|pico|ocupacao/.test(norm)){m.a='Podes consultar o relatório global, escolher um dia do festival ou abrir a ocupação das últimas 24 horas.';m.action='reports'}
    else if(/^(ver programa|agenda|programa)$/.test(norm)){m.a='A agenda reúne as atividades, os locais e os horários publicados. Escolhe uma data para ver o programa completo.';m.action='agenda'}
-   else if(l?.at&&Array.isArray(l.zonas)&&/onde ha mais pessoas/.test(norm)){const z=[...l.zonas].sort((a,b)=>b.pessoas-a.pessoas)[0];m.a=z?'Às '+clock(l.at)+', a maior ocupação estimada era em '+z.nome+', com '+z.pessoas+' pessoas.':'A distribuição por zona está indisponível.'}
+   else if(l?.at&&Array.isArray(l.zonas)&&/onde ha mais pessoas/.test(norm)){const z=l.zonas.filter(z=>Number.isFinite(z.pessoas)).sort((a,b)=>b.pessoas-a.pessoas)[0];m.a=z?'Às '+clock(l.at)+', a maior ocupação estimada era em '+z.nome+', com '+z.pessoas+' pessoas.':'A distribuição por zona está indisponível.'}
    else if(l?.at&&l.people_total_est!=null&&/quantas pessoas.*agora/.test(norm)){m.a='Às '+clock(l.at)+' de '+dateLabel(iso(l.at))+', a ocupação estimada do recinto era de '+l.people_total_est+' pessoas.'}
+   else if(session)m.a='Posso consultar o programa, a ocupação atual e os relatórios publicados. Qual queres explorar?';
    else await remote();
    return true;
   }catch{m.a='Não foi possível obter a resposta neste momento.';m.action='retry-chat';return false}finally{pending=false;saved();chatPage=Infinity;if(view==='chat'&&!host.hidden)draw()}
@@ -153,7 +163,12 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
  host.addEventListener('input',e=>{if(e.target.matches('.pp-form input'))draft=e.target.value});
  host.addEventListener('submit',e=>{if(!e.target.matches('.pp-form'))return;e.preventDefault();ask(draft)});
  host.addEventListener('change',e=>{if(e.target.dataset.pick==='day'){agendaDay=e.target.value;page=0}else if(e.target.dataset.pick==='report')reportDay=e.target.value;else return;draw();host.querySelector('select')?.focus()});
- host.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='close')return onClose();if(a==='retry-chat')return ask(messages[chatPageMessageIndex()].q,true,true);if(a==='day-prev'||a==='day-next'||a==='upcoming'){const dates=[...new Set(agenda.map(e=>iso(e.inicio)))];agendaDay=a==='upcoming'?iso(agenda.find(e=>e.tipo!=='horario'&&iso(e.inicio)>agendaDay).inicio):dates[dates.indexOf(agendaDay)+(a==='day-next'?1:-1)];page=0;draw();host.querySelector('select')?.focus();return}if(['reports','agenda'].includes(a))return onNavigate?onNavigate(a):open(a);if(a==='retry'){if(view==='agenda')getAgenda();else getDays()}else if(a==='prev'||a==='next'){const p=a==='next'?1:-1;if(view==='chat')chatPage+=p;else page+=p}else if(['geral','diario','24h'].includes(a))reportMode=a;else if(/^q[0-3]$/.test(a))return ask(b.textContent);draw();host.querySelector('[data-action="'+a+'"]:not(:disabled)')?.focus()});
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='local'){
+   if(pending||starting)return;
+   if(session){session.destroy();session=null;modelNotice='';draw();return}
+   starting=true;const creation=Promise.resolve().then(()=>startLocal());draw();
+   creation.then(s=>{session=s;modelNotice='Interpretação neste dispositivo. Respostas com dados do festival.'}).catch(()=>{modelNotice='Modelo indisponível. A conversa com dados do festival continua disponível.'}).finally(()=>{starting=false;if(view==='chat')draw()});return
+  }if(a==='close')return onClose();if(a==='retry-chat')return ask(messages[chatPageMessageIndex()].q,true,true);if(a==='day-prev'||a==='day-next'||a==='upcoming'){const dates=[...new Set(agenda.map(e=>iso(e.inicio)))];agendaDay=a==='upcoming'?iso(agenda.find(e=>e.tipo!=='horario'&&iso(e.inicio)>agendaDay).inicio):dates[dates.indexOf(agendaDay)+(a==='day-next'?1:-1)];page=0;draw();host.querySelector('select')?.focus();return}if(['reports','agenda'].includes(a))return onNavigate?onNavigate(a):open(a);if(a==='retry'){if(view==='agenda')getAgenda();else getDays()}else if(a==='prev'||a==='next'){const p=a==='next'?1:-1;if(view==='chat')chatPage+=p;else page+=p}else if(['geral','diario','24h'].includes(a))reportMode=a;else if(/^q[0-3]$/.test(a))return ask(b.textContent);draw();host.querySelector('[data-action="'+a+'"]:not(:disabled)')?.focus()});
  new ResizeObserver(()=>{if(!host.hidden&&view&&document.activeElement?.tagName!=='INPUT')draw()}).observe(host);
  return {open,askQuestion(text){open('chat');return ask(String(text||''),true)},close(){view=''},refresh(){if(view==='agenda'&&agendaError&&!agendaBusy)getAgenda()}};
 }
