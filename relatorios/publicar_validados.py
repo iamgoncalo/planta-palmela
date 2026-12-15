@@ -195,9 +195,7 @@ def render():
         cover_rows=[]
         for d in subset:
             if d['date'] <= '2026-12-09':
-                original=root/'arquivo/diarios'/f"relatorio_{d['date']}.pdf"
-                source_text=subprocess.check_output(['pdftotext','-layout','-f','1','-l','1',str(original),'-'],text=True)
-                peak,mean=map(int,re.search(r'(?m)^\s*(\d+)\s+(\d+)\s*\n\s*às \d+h\d+',source_text).groups())
+                peak,mean=d['legacy']['peak'],d['legacy']['mean']
                 visits,when,method=d['legacy']['visits'],d['legacy']['peakTime'],'Diário original'
             else:
                 visits,mean=d['openingStayEquivalents']['central'],opening_mean(d)
