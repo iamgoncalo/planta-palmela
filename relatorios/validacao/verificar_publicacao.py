@@ -47,10 +47,12 @@ def main():
             require(card.get(k)==value,date+' · cartão '+k)
         daily=pages(pdf/f'relatorio_{date}.pdf')
         require(bool(daily),date+' · PDF vazio')
-        first=compact(daily[0])
+        original=pages(ROOT/'arquivo'/'diarios'/f'relatorio_{date}.pdf') if date<='2026-12-09' else []
+        require(daily[:len(original)]==original,date+' · arquivo original')
+        first=compact(daily[len(original)])
         require(card['periodo'] in first and '–'.join(day['opening']) in first,date+' · períodos da capa')
-        caption='EQUIVALENTES NA ABERTURA PICO SIMULTÂNEO DO DIA MÉDIA NA ABERTURA'
-        numbers=' '.join(formatted(n) for n in (day['openingStayEquivalents']['central'],occ['peak'],day['occupancy']['mean']))
+        caption='VISITAS ESTIMADAS¹ PICO SIMULTÂNEO DO DIA OCUPAÇÃO MÉDIA'
+        numbers=' '.join(formatted(n) for n in (day['openingStayEquivalents']['central'],occ['peak'],(-(-day['occupancy']['personMinutes']//day['coverage']['minutes']) if day['coverage']['minutes'] else None)))
         require(caption+' '+numbers in first,date+' · três indicadores da capa')
         body=compact(' '.join(daily))
         require(day['revision'] in body and geometry['version'] in body,date+' · versões do mapa e dos dados')

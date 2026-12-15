@@ -4,6 +4,11 @@ from reportlab.lib import colors
 from reportlab.lib.units import mm
 from reportlab.platypus import Table, TableStyle, Image, Spacer, PageBreak
 from datetime import date
+from math import ceil
+
+def opening_mean(day):
+    count=day["coverage"]["minutes"]
+    return (day["occupancy"]["personMinutes"]+count-1)//count if count else None
 
 WEEK = ('Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo')
 def title_date(day):
@@ -22,9 +27,9 @@ def metrics(items, para):
 def cover(day, series, cumulative, root, para, tab, fmt):
     c=day['civil']; o=c['occupancy']; rows=series['minutos']
     window='00:00–'+day['cutoff']; opening='–'.join(day['opening'])
-    story=[para(f"Dia civil {window} · Abertura oficial {opening} · Hora de Lisboa",10),
-        metrics([('Equivalentes na abertura',fmt(day['openingStayEquivalents']['central']),f"Todas as funções · {opening}"),('Pico simultâneo do dia',fmt(o['peak']),f"Pessoas às {o['peakTime']}"),('Média na abertura',fmt(day['occupancy']['mean']),f"Pessoas simultâneas · {opening}")],para)]
-    summary=[para('O dia em resumo',17,'News'),para('Às '+day['cutoff']+': '+fmt(c['current'])+(' pessoa.' if c['current']==1 else ' pessoas.')+' Média civil: '+fmt(o['mean'])+'. Exposição no dia civil: '+fmt(o['personMinutes'])+' pessoas·minuto. Equivalentes de permanência no dia: '+fmt(c['stayEquivalents']['central'])+' ('+fmt(c['stayEquivalents']['min'])+' a '+fmt(c['stayEquivalents']['max'])+').'),
+    story=[para(f"{'Reprocessamento Supabase · ' if day['date'] <= '2026-12-09' else ''}Série {window} · Abertura {opening} · Lisboa",10),
+        metrics([('Visitas estimadas¹',fmt(day['openingStayEquivalents']['central']),f"Todas as funções · {opening}"),('Pico simultâneo do dia',fmt(o['peak']),f"Pessoas às {o['peakTime']}"),('Ocupação média',fmt(opening_mean(day)),f"Pessoas simultâneas · {opening}")],para)]
+    summary=[para('O dia em resumo',17,'News'),para('Às '+day['cutoff']+': '+fmt(c['current'])+(' pessoa.' if c['current']==1 else ' pessoas.')+' Exposição no dia inteiro: '+fmt(o['personMinutes'])+' pessoas·minuto. Equivalentes de permanência no dia: '+fmt(c['stayEquivalents']['central'])+' ('+fmt(c['stayEquivalents']['min'])+' a '+fmt(c['stayEquivalents']['max'])+').'),
         para('Estimativa publicada à data: '+fmt(day['legacy']['visits'])+' ('+fmt(day['legacy']['min'])+' a '+fmt(day['legacy']['max'])+'). '+('Corte de arquivo às '+day['legacy']['cutoff']+'. ' if day['legacy'].get('cutoff') else 'Arquivo diário. ')+'Revisão da abertura: '+fmt(day['openingStayEquivalents']['central'])+' equivalentes.' if day['legacy']['visits'] is not None else 'Os dados do dia entram na série desde o primeiro minuto disponível.'),
         para(f"{c['minutes']} minutos modelados. Cobertura de medição direta: {fmt(c['radioObservedMinutes'])} minutos em {fmt(c['radioAuditedMinutes'])} auditados.",9)]
     art=[Image(str(root/'web/assets/ilustracoes/web/mercado_alegre.jpg'),54*mm,34*mm),para('Ilustração · gerada por IA · Mercado',7)]
@@ -40,5 +45,5 @@ def cover(day, series, cumulative, root, para, tab, fmt):
         graph.add(Rect(x,17,width,35*mean/top,fillColor=colors.HexColor('#809e74'),strokeWidth=0,strokeColor=None))
         graph.add(Line(x,17+35*peak/top,x+width,17+35*peak/top,strokeColor=colors.HexColor('#526449'),strokeWidth=.7))
         graph.add(String(x+width/2,4,label,fontName='Inter',fontSize=7,textAnchor='middle'))
-    story.extend([graph,tab(['Faixa civil','Equivalentes¹','Minutos modelados','Ocupação média','Pico simultâneo'],[(label,fmt(n*mean/45/1.15),n,fmt(mean),peak) for label,n,mean,peak in bands],[32,33,38,34,35]),para('¹ Exposição de todas as pessoas no intervalo ÷ 45 minutos ÷ 1,15. Cada equivalente exprime uma permanência convencional. O último intervalo termina no corte indicado acima.',8),PageBreak()])
+    story.extend([graph,tab(['Faixa civil','Equivalentes¹','Minutos modelados','Ocupação média','Pico simultâneo'],[(label,fmt(n*mean/45/1.15),n,fmt(ceil(mean)),peak) for label,n,mean,peak in bands],[32,33,38,34,35]),para('¹ Exposição de todas as pessoas no intervalo ÷ 45 minutos ÷ 1,15. Modelo de visitas por permanência; inclui equipas e regressos. As médias são apresentadas em pessoas inteiras, arredondadas para cima. O último intervalo termina no corte indicado acima.',8),PageBreak()])
     return story
