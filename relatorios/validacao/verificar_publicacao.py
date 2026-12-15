@@ -50,6 +50,8 @@ def main():
     expected = clean(pdf / 'relatorio_acumulado.pdf', 1)
     clean(pdf / 'relatorio_global.pdf', 1)
     index = compact(expected[0])
+    total_exposure=0
+    archive=read(ROOT/'validacao/fontes/faixas-recuperadas.json')
     for day in report['days']:
         date = day['date']
         start, end = day['opening']
@@ -86,11 +88,23 @@ def main():
             require(hour in first or hour.replace(':','h') in first, date+' · hora do pico')
         entry = next((compact(line) for line in expected[0].splitlines()
                       if line.strip().startswith(date[-2:]+'/12 ')), '')
-        require(period in entry and printed_number(entry, printed_mean) and printed_number(entry, peak)
+        recovered=0
+        by_minute={int(r[0][:2])*60+int(r[0][3:]):r[1] for r in civil_rows}
+        for band in archive.get(date,[]):
+            span=range(band['start'],band['end'])
+            if all(by_minute.get(t)==0 for t in span):
+                recovered+=len(span)*band['mean']
+        exp=sum(r[1] for r in civil_rows)+recovered
+        volume=(100*exp+5174)//5175
+        require(card['afluencia']['central']==volume,date+' · afluência diária')
+        total_exposure+=exp
+        require(re.findall(r'^\s*(\d{2})h\s',doc[1],re.M)==[f'{h:02}' for h in range(24)],date+' · 24 horas')
+        require(period in entry and printed_number(entry, volume) and printed_number(entry, peak)
                 and f'{len(expected)+1}–{len(expected)+2}' in entry, date+' · índice civil')
         if hour:
             require(hour in entry or hour.replace(':','h') in entry, date+' · hora no índice')
         expected.extend(doc)
+    require(printed_number(index,(100*total_exposure+5174)//5175) and 'todas as idades' in index,'Capa acumulada')
     full = pdf / 'relatorio_completo.pdf'
     receipt = read(ROOT / 'global_ao_minuto.json')
     require(expected == pages(full), 'Conteúdo ou ordem dos diários no global')

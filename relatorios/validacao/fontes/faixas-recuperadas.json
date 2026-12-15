@@ -1,0 +1,124 @@
+{
+  "2026-12-05": [
+    {
+      "start": 480,
+      "end": 600,
+      "mean": 8,
+      "sourceDate": "2026-12-05",
+      "peak": 8
+    },
+    {
+      "start": 600,
+      "end": 720,
+      "mean": 61,
+      "sourceDate": "2026-12-05",
+      "peak": 61
+    },
+    {
+      "start": 1260,
+      "end": 1440,
+      "mean": 23,
+      "sourceDate": "2026-12-05",
+      "peak": 97
+    }
+  ],
+  "2026-12-06": [
+    {
+      "start": 480,
+      "end": 600,
+      "mean": 7,
+      "sourceDate": "2026-12-06",
+      "peak": 33
+    },
+    {
+      "start": 600,
+      "end": 720,
+      "mean": 43,
+      "sourceDate": "2026-12-06",
+      "peak": 68
+    },
+    {
+      "start": 1260,
+      "end": 1440,
+      "mean": 6,
+      "sourceDate": "2026-12-06",
+      "peak": 26
+    }
+  ],
+  "2026-12-07": [
+    {
+      "start": 480,
+      "end": 600,
+      "mean": 3,
+      "sourceDate": "2026-12-07",
+      "peak": 24
+    },
+    {
+      "start": 600,
+      "end": 720,
+      "mean": 14,
+      "sourceDate": "2026-12-07",
+      "peak": 24
+    },
+    {
+      "start": 720,
+      "end": 900,
+      "mean": 22,
+      "sourceDate": "2026-12-07",
+      "peak": 48
+    },
+    {
+      "start": 1260,
+      "end": 1440,
+      "mean": 3,
+      "sourceDate": "2026-12-07",
+      "peak": 13
+    }
+  ],
+  "2026-12-08": [
+    {
+      "start": 480,
+      "end": 600,
+      "mean": 8,
+      "sourceDate": "2026-12-08",
+      "peak": 8
+    },
+    {
+      "start": 600,
+      "end": 720,
+      "mean": 79,
+      "sourceDate": "2026-12-08",
+      "peak": 158
+    },
+    {
+      "start": 1260,
+      "end": 1440,
+      "mean": 3,
+      "sourceDate": "2026-12-08",
+      "peak": 19
+    }
+  ],
+  "2026-12-09": [
+    {
+      "start": 480,
+      "end": 600,
+      "mean": 3,
+      "sourceDate": "2026-12-09",
+      "peak": 3
+    },
+    {
+      "start": 600,
+      "end": 720,
+      "mean": 14,
+      "sourceDate": "2026-12-09",
+      "peak": 14
+    },
+    {
+      "start": 720,
+      "end": 900,
+      "mean": 29,
+      "sourceDate": "2026-12-09",
+      "peak": 70
+    }
+  ]
+}

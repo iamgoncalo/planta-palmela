@@ -1,3 +1,4 @@
+import { hourlyPage } from './horas_publicas.mjs';
 import { legendaCivil, contextoPico } from './legenda_civil.mjs';
 // Faixas e atividades transcritas dos relatórios municipais da edição 2e282c1.
 import fs from 'node:fs';
@@ -25,11 +26,12 @@ const bars=d.bands.map(([period,mean,peak])=>'<div class="bar"><div class="bwrap
 const agenda=d.activities.slice(0,6).map(x=>'<li>'+esc(x.time)+' · '+esc(x.name)+'</li>').join('');
 const note=(day.endsWith('07')||day.endsWith('09'))?' A faixa das 12h00 às 15h00 conserva o intervalo do arquivo e começa antes da abertura.':'';
 const html='<!doctype html><html lang="pt-PT"><meta charset="utf-8"><link rel="stylesheet" href="../web/municipal.css"><section class="page">'+header+'<div class="ttl"><h1>'+heading+'</h1><p>Dia civil 00:00–'+audit.cutoff+' · Hora de Lisboa</p></div><div class="big visitas" style="grid-template-columns:repeat(2,1fr)">'+kpi('Ocupação média',Math.ceil(occ.personMinutes/civil.minutes),'pessoas em simultâneo, em média')+kpi('Pico simultâneo',occ.peak,'reconstrução · '+(occ.peakLabel??occ.peakTime))+'</div><div class="resumo"><div><h2>Abertura · '+opening+'</h2><ul><li>O diário original registou um pico de '+a.pico+' às '+a.hora_pico+'.</li><li>Na reconstrução, o máximo prolonga-se das 18h00 às 20h59. O horário resulta do calendário do evento.</li>'+fieldNote+agenda+'</ul></div>'+d.art+'</div><h2>Faixas do diário original</h2><p class="lead">Cada barra mostra a ocupação média. A linha indica o pico.</p><div class="bars">'+bars+'</div>'+table(['Faixa','Ocupação média','Pico','Hora','Atividades'],d.bands)+'<p class="nota">Fonte: diário original. As faixas com sinal parcial incluem reconstrução por faixa. '+legendaCivil(audit)+' '+contextoPico(audit)+''+note+'</p>'+footer(1)+'</section><section class="page">'+header+'<div class="ttl"><h1>Distribuição do diário original</h1><p>'+heading+' · Pessoas em simultâneo por zona</p></div>'+d.map+'<p class="lead">O mercado reúne os postos superior e inferior. Os valores da tabela são médias de ocupação.</p>'+table(['Faixa','Recinto','Mercado','Presépio','Rulotes','Árvore','Bosque','Coreto'],d.zones)+footer(2)+'</section></html>';
-if(mode==='--html')fs.writeFileSync(output,html);
+const printable=hourlyPage(html,day,JSON.parse(fs.readFileSync(path.join(root,'dados','serie_'+day+'.json'))),header,footer);
+if(mode==='--html')fs.writeFileSync(output,printable);
 else{
  const dir=fs.mkdtempSync(path.join(root,'pdf-tmp-'));
  try{
-  const input=path.join(dir,'dia.html');fs.writeFileSync(input,html);
+  const input=path.join(dir,'dia.html');fs.writeFileSync(input,printable);
   const chrome=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
   execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-pdf-header-footer','--user-data-dir='+path.join(dir,'profile'),'--print-to-pdf='+path.resolve(output),pathToFileURL(input).href],{timeout:60000,stdio:'ignore'});
  }finally{fs.rmSync(dir,{recursive:true,force:true})}

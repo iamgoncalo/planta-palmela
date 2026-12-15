@@ -1,4 +1,5 @@
 """Public municipal reports derived only from the audited daily indicator set."""
+from afluencia_publica import daily_volume
 from validacao.civil import sum_equivalents
 from municipal_layout import cover, title_date, metrics, opening_mean
 from math import ceil
@@ -136,6 +137,8 @@ def render():
         title=day_report(d,doc['reviewDate'],series,cumulative,spatial);url=base+'pdf/relatorio_'+day+'.pdf';o=d['civil']['occupancy'];v=d['civil']
         card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),visitas_desde_inicio=cumulative,periodo='00:00–'+d['cutoff'],min=(v.get('independentVisitsRange') or [None,None])[0],max=(v.get('independentVisitsRange') or [None,None])[1],pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Equivalentes civis de permanência: '+fmt(v['stayEquivalents']['central'])+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])
         card['equivalentes']={k:v['stayEquivalents'][k] for k in ('central','min','max')}
+        d['publicVolume']=daily_volume(day,series['minutos'])
+        card['afluencia']=d['publicVolume']
         card['arquivo']=d['legacy']
         headline = dict(visitas=v['visits'], equivalentes=v['stayEquivalents']['central'],
                         pico=o['peak'], horaPico=o.get('peakLabel',o['peakTime']), media=o['mean'],
@@ -176,6 +179,9 @@ def render():
         eq=sum_equivalents(d['civil']['stayEquivalents'] for d in subset)
         total_visits=sum(d['civil']['visits'] for d in subset) if all(d['civil']['visits'] is not None for d in subset) else None
         card=dict(dia=key,titulo=short,visitas_central=total_visits,min=None,max=None,pico=best[3] if best else None,hora_pico=best[4] if best else None,dia_pico=next((d['date'] for d,r in zip(subset,cover_rows) if r is best),None),resumo=' '.join(totals),url_pdf=url,url_vista=base+('acumulado.html' if key=='acumulado' else 'resumo.html'))
+        volume=sum_equivalents(d['publicVolume'] for d in subset)
+        card['afluencia']=volume
+        card['resumo']=f"{fmt(volume['central'])} permanências aproximadas de todas as idades. "+card['resumo']
         card['equivalentes']={k:eq[k] for k in ('central','min','max')}
         writejson(cards/(key+'.json'),card);html(root/('acumulado.html' if key=='acumulado' else 'resumo.html'),short,[card['resumo']],url)
         if key=='global':html(root/'r/relatorio_global.html',short,[card['resumo']],url)

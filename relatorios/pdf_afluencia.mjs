@@ -1,3 +1,4 @@
+import { hourlyPage } from './horas_publicas.mjs';
 import { legendaCivil, contextoPico } from './legenda_civil.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,11 +68,12 @@ const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link 
 <p class="nota">Mercado superior e inferior aparecem separadamente. As médias por zona são arredondadas separadamente.</p>
 <h2>Localização dos postos</h2><p class="lead">Os números no mapa identificam os postos. A tabela apresenta a ocupação atribuída à zona de cada posto ${c.visitas?'durante a abertura ('+open+')':'no período disponível'}.</p>
 <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:4mm;align-items:start"><div class="mapa mapa-s" style="height:auto;aspect-ratio:178 / 72"><img src="${asset}mapa_recinto.jpg">${pins}</div><table class="tz"><thead><tr><th>Posto</th><th>Local</th><th>Pessoas</th></tr></thead><tbody>${stationDetails}</tbody></table></div>${footer(2)}</section></body></html>`;
-if(process.argv[4]==='--html'){fs.writeFileSync(output,html);process.exit(0)}
+const printable=hourlyPage(html,day,series,header,footer);
+if(process.argv[4]==='--html'){fs.writeFileSync(output,printable);process.exit(0)}
 const dir=fs.mkdtempSync(path.join(root,'pdf-tmp-'));
 try {
   const page=path.join(dir,'dia.html');
-  fs.writeFileSync(page,html);
+  fs.writeFileSync(page,printable);
   const chrome=process.env.CHROME_BIN || (process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
   const generated=path.join(dir,'dia.pdf');
   execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-pdf-header-footer','--user-data-dir='+path.join(dir,'profile'),'--print-to-pdf='+generated,pathToFileURL(page).href],{stdio:'ignore',timeout:60000});
