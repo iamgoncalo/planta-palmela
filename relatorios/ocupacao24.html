@@ -73,8 +73,8 @@ async function generate(){
   }
   let y=152;
   for(const b of r.bands){line(y+2);y+=10;for(const [x,s] of [[16,date(b.first)],[36,b.first.hour+' – '+b.last.hour],[98,b.count],[125,b.mean],[151,b.peak.n],[194,b.peak.hour]])text(x,y,s,10,'Inter',x===151?'bold':'normal',INK,x<90?'left':'right')}
-  text(16,y+12,'Média e pico de pessoas estimadas em simultâneo nos minutos publicados.',9,'Inter','normal',MUTE);
-  text(16,y+18,'Cada linha pertence ao dia indicado na primeira coluna.',9,'Inter','normal',MUTE);
+  text(16,y+12,'Ocupação total do recinto: visitantes e equipas presentes nos minutos publicados.',9,'Inter','normal',MUTE);
+  text(16,y+18,'Cada faixa indica a data e os minutos disponíveis. A ausência de sinal reduz a cobertura.',9,'Inter','normal',MUTE);
   doc.addPage();page(2);text(16,42,'Ocupação por zona',27,'Newsreader');
   text(16,50,'Último minuto publicado · '+date(last)+' às '+last.hour,10,'Inter','normal',MUTE);
   doc.addImage(map,'JPEG',16,59,178,71.2);

@@ -1,12 +1,16 @@
 {
- "dia": "2026-12-05",
- "titulo": "Viva o Natal 2026 · Sábado, 5 de dezembro",
- "visitas_central": 220,
- "min": 180,
- "max": 290,
- "pico": 136,
- "hora_pico": "17:15",
- "resumo": "Fim de semana: entre 180 e 290 visitas estimadas, com pico de 136 pessoas às 17h15. Zona mais procurada: Coreto (18 % da ocupação).",
- "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-05.pdf",
- "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-05.html"
+  "dia": "2026-12-05",
+  "titulo": "Diário municipal · 05/12/2026",
+  "parcial": false,
+  "ate": "23:59",
+  "visitas_central": null,
+  "min": null,
+  "max": null,
+  "pico": 230,
+  "hora_pico": "18:00",
+  "resumo": "Ocupação total média: 128,6. Pico total: 230 pessoas às 18:00. Visitas de visitantes: Indisponível.",
+  "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-05.pdf",
+  "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-05.html",
+  "calibracao": "D+10 · revisão aberta",
+  "versao": "palmela-populacoes-1.0-346e5c46d48f"
 }

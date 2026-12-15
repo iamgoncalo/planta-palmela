@@ -16,10 +16,6 @@ on:
         description: 'Gerar PDFs a partir das séries e cartões já publicados, sem atualizar a fonte'
         type: boolean
         default: false
-      reimprimir:
-        description: 'sim = volta a imprimir os PDF diários antigos (5–9/12) a partir de relatorios/r/*.html'
-        required: false
-        default: ''
 permissions:
   contents: write
 concurrency:
@@ -45,32 +41,14 @@ jobs:
           else
             node relatorios/gerar_relatorios.mjs ${{ github.event.inputs.dias }}
           fi
-      - name: PDF municipal de afluência
-        env:
-          TZ: Europe/Lisbon
-          DIAS: ${{ github.event.inputs.dias }}
-        run: |
-          if [ -z "$DIAS" ]; then
-            DIAS="$(date +%F)"
-            if (( 10#$(date +%H) < 9 )); then DIAS="$(date -d yesterday +%F) $DIAS"; fi
-          fi
-          for D in $DIAS; do
-            [[ "$D" =~ ^2026-12-(1[0-9]|2[0-3])$ ]] || continue
-            node relatorios/pdf_afluencia.mjs "$D" "relatorios/pdf/relatorio_$D.pdf"
-          done
-      - name: Reimprimir PDF diários antigos (só a pedido)
-        if: ${{ github.event.inputs.reimprimir == 'sim' }}
-        run: |
-          cd relatorios
-          for f in r/relatorio_*.html; do b=$(basename "$f" .html); google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=4000 --print-to-pdf="pdf/$b.pdf" "file://$PWD/$f"; done
-      - name: Atualizar o acumulado dos dias fechados
-        run: node relatorios/acumulado.mjs
-      - name: Reunir síntese e diários no relatório global
+      - name: Validar fontes e indicadores por dia
+        run: python3 relatorios/validacao/validar.py
+      - name: Gerar relatório municipal a partir da validação
         run: |
           command -v pdfunite >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
-          python3 -m venv "$RUNNER_TEMP/global-pdf"
-          "$RUNNER_TEMP/global-pdf/bin/pip" install --quiet reportlab
-          "$RUNNER_TEMP/global-pdf/bin/python" relatorios/global_completo.py
+          python3 -m venv "$RUNNER_TEMP/municipal-pdf"
+          "$RUNNER_TEMP/municipal-pdf/bin/pip" install --quiet reportlab
+          "$RUNNER_TEMP/municipal-pdf/bin/python" relatorios/publicar_validados.py
           python3 relatorios/global_ao_minuto.py
       - name: Publicar
         run: |

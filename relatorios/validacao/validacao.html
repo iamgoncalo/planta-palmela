@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Validação dos indicadores · Viva o Natal</title><style>body{max-width:54rem;margin:3rem auto;padding:0 1.2rem;color:#24433a;font:17px/1.6 system-ui}table{border-collapse:collapse;font-size:.85em}td,th{padding:.35rem;border-bottom:1px solid #ccd8d0;text-align:left}section{overflow-x:auto}a{color:#176449}</style><main><a href="../index.html">Relatórios</a>
+<h1>Validação da afluência · Viva o Natal</h1>
+<p>Revisão de 2026-12-15 · palmela-populacoes-1.0.</p>
+<h2>Caso municipal de 14 de dezembro</h2>
+<p>Arquivo Git c3f2681. Entre as 13:00 e as 14:06 (67 linhas), a série estimava 69 pessoas no início, 143 às 13:04 e 71 no fim. A soma de 4 651 pessoas-minuto dividida por 45 minutos e por 1,15 produziu 89,87, publicado como 90. Os cenários de 60 e 30 minutos davam 67 e 135. Estes totais incluíam dispositivos de visitantes, comerciantes e equipas, com atribuição espacial modelada. O modelo não identificava pessoas nem discriminava funções; os sete postos somavam 143 no pico (6+5+32+63+19+5+13).</p>
+<p>O gerador usava exposição durante a abertura, um pico pesquisado em todo o dia civil, permanências pressupostas e um fator de reentrada. Neste caso o pico ocorreu dentro da janela. A divisão converteu exposição parcial em equivalentes de permanência completa e misturou visitas com reentradas. O relatório não adicionou a população nas fronteiras. Corrige-se a definição dos indicadores, preservando a série original.</p>
+<p><a href="espaco.html">Geometria, implantação, zonas de permanência e sobreposição nominal</a>.</p>
+<h2>Cenários e limites</h2>
+<p>Ocupação, pico e média referem-se a todas as funções em horário de abertura. A soma dos valores minuto a minuto exprime exposição em intervalos de um minuto. O cálculo de fluxos entre instantes usa integração trapezoidal entre o primeiro e o último carimbo. Uma falha de medição não é zero; a existência de linhas modeladas não mede a cobertura física.</p>
+<p>Se S(t) for a escala de trabalhadores e N(t) a ocupação total, a ocupação de visitantes será V=N−S. Para estimar visitas contam-se os visitantes presentes no início e as entradas posteriores. No balanço agregado com permanência exponencial média d, o número esperado de saídas é a integral de V/d; visitas = V(final) + saídas. Este balanço pode ser incompatível com as oscilações minuto a minuto da série.</p>
+<p>Para a análise de sensibilidade, o modelo alternativo atribui o crescimento líquido a entradas e o decréscimo líquido a saídas. Em cada par de minutos, min(Va,Vb) lugares podem mudar de ocupante com probabilidade 1−exp(−1/d). Visitas de cenário = V(inicial) + soma dos aumentos positivos + soma dos lugares sobrepostos × probabilidade. A distribuição exponencial e a hipótese de até uma substituição por minuto são hipóteses, testadas com médias 30, 45 e 60. A trajetória suavizada pode transformar ruído em entradas e ocultar fluxos simultâneos. Os resultados incluem todos os papéis no cenário S=0. Não são contagens reais nem limites estatísticos para o festival.</p>
+<p>No recorte histórico, o balanço agregado a 45 minutos dá 172.8, contra um mínimo algébrico de 287 na trajetória modelada incluindo os presentes às 13:00. O cenário de substituição a 45 minutos dá 382.9 presenças/visitas de todas as funções. Só uma amostra de entradas, permanências e turnos pode selecionar entre os modelos.</p>
+<p>Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por pessoa. Bancas, receções de rádio e zonas de cobertura não equivalem a trabalhadores, pessoas ou entradas. A incerteza de calibração e a sobreposição de aparelhos não têm distribuição validada por contagem independente. O intervalo dos cenários é apenas sensibilidade ao pressuposto de permanência. Visitantes únicos exigem referência independente sobre reentradas.</p>
+<h2>Auditoria diária</h2>
+<section><table>
+<tr><th>Dia</th><th>Corte</th><th>Minutos de abertura disponíveis / previstos até ao corte</th><th>Pico canónico na abertura</th><th>Pico arquivado</th><th>Visitas legadas</th><th>Cenário global 45 min</th></tr>
+<tr><td>2026-12-05</td><td>23:59</td><td>540 / 540</td><td>230</td><td>136</td><td>220</td><td>1750.6</td></tr>
+<tr><td>2026-12-06</td><td>23:59</td><td>540 / 540</td><td>229</td><td>150</td><td>760</td><td>1712.7</td></tr>
+<tr><td>2026-12-07</td><td>23:59</td><td>360 / 360</td><td>142</td><td>91</td><td>280</td><td>650.5</td></tr>
+<tr><td>2026-12-08</td><td>23:59</td><td>540 / 540</td><td>229</td><td>274</td><td>1140</td><td>1724.6</td></tr>
+<tr><td>2026-12-09</td><td>23:59</td><td>360 / 360</td><td>129</td><td>222</td><td>400</td><td>589.0</td></tr>
+<tr><td>2026-12-10</td><td>23:59</td><td>360 / 360</td><td>166</td><td>182</td><td>593</td><td>2135.1</td></tr>
+<tr><td>2026-12-11</td><td>23:59</td><td>360 / 360</td><td>370</td><td>370</td><td>1037</td><td>3426.5</td></tr>
+<tr><td>2026-12-12</td><td>23:59</td><td>540 / 540</td><td>329</td><td>329</td><td>1836</td><td>4779.2</td></tr>
+<tr><td>2026-12-13</td><td>23:59</td><td>540 / 540</td><td>380</td><td>380</td><td>1964</td><td>5258.0</td></tr>
+<tr><td>2026-12-14</td><td>23:59</td><td>360 / 360</td><td>152</td><td>143</td><td>90</td><td>1466.0</td></tr>
+<tr><td>2026-12-15</td><td>15:49</td><td>170 / 170</td><td>230</td><td>16</td><td>0</td><td>1003.6</td></tr>
+</table></section>
+<h3>Motivo das diferenças por dia</h3>
+<p><strong>2026-12-05</strong> — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença.</p>
+<p><strong>2026-12-06</strong> — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença.</p>
+<p><strong>2026-12-07</strong> — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença.</p>
+<p><strong>2026-12-08</strong> — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença.</p>
+<p><strong>2026-12-09</strong> — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença.</p>
+<p><strong>2026-12-10</strong> — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.</p>
+<p><strong>2026-12-11</strong> — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.</p>
+<p><strong>2026-12-12</strong> — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.</p>
+<p><strong>2026-12-13</strong> — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.</p>
+<p><strong>2026-12-14</strong> — Cartão arquivado até 14:06; extração atual até 23:59. O novo pico é restrito à abertura.</p>
+<p><strong>2026-12-15</strong> — Cartão arquivado até 10:51; extração atual até 15:49. O novo pico é restrito à abertura.</p>
+<p>Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).</p>
+<p>D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.</p>
+<p>Receções às 13:04 de 14/12: na base Planta, duas do PAL26-03 e três do PAL26-04; o arquivo all-sensors contém adicionalmente 38 do PAL26-06. Os outros postos podem contribuir por histórico ou reconstrução. Compare o detalhe de ts/receção em <a href="fontes/cobertura_recepcao.json">cobertura SQL</a>.</p>
+<p>Testes executados: ordenação e unicidade, horário de Lisboa e carimbo de corte, valores inteiros não negativos, soma das zonas em cada minuto, cobertura da janela de abertura, reconciliação horária, coerência dos fluxos condicionais e reprodução exata do caso histórico.</p>
+<p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>
