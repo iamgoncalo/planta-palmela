@@ -67,7 +67,7 @@ Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receçã
 - **2026-12-12** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 529/540 minutos.
 - **2026-12-13** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 530/540 minutos.
 - **2026-12-14** — Cartão arquivado até 14:06; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 347/360 minutos.
-- **2026-12-15** — Cartão arquivado até 10:51; extração atual até 15:49. O novo pico é restrito à abertura. Das 13:00 às 15:00, houve receção de pelo menos um posto em 120/120 minutos.
+- **2026-12-15** — Cartão arquivado até 10:51; extração atual até 15:49. O novo pico é restrito à abertura. Das 13:00 às 15:50, houve receção de pelo menos um posto em 167/170 minutos.
 
 Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).
 D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.

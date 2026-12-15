@@ -120,22 +120,32 @@ def build_day(day,asof,legacy,receptions):
     l=legacy.get(ds,{})
     evidence=['Série pública por minuto e repartição por sete postos.',
               'Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.']
-    radio=receptions.get(ds)
+    radio=dict(receptions[ds]) if ds in receptions else None
+    mask_hex=radio.pop('measuredStationMaskHex',None) if radio else None
     result=dict(date=ds,stage=stage,confidence=confidence,source=str(path.relative_to(ROOT.parent.parent)),
                 cutoff=cutoff,opening=[clock(start),clock(stop)],sourceSha256=digest(j),
                 coverage=dict(minutes=len(rows),expected=expected,stationUptime=None,radio=radio),occupancy=occ,
                 workers=dict(value=None,range=None),visitors=dict(simultaneous=None,visits=None,unique=None,dwellMinutes=None),
                 zones=zones,periods=periods,scenarios=scenarios,legacy=dict(visits=l.get('visitas_central'),min=l.get('min'),max=l.get('max'),peak=l.get('pico'),peakTime=l.get('hora_pico'),cutoff=l.get('ate')),
                 revision=VERSION,evidence=evidence)
-    hours = (radio or {}).get('minutesMeasuredByCivilHour')
-    if hours and start % 60 == 0:
-        if not 1<=len(hours)<=24 or any(type(n) is not int or not 0<=n<=60 for n in hours):
-            raise ValueError('Cobertura horária de rádio inválida')
-        last_hour=min(stop//60,(minute(cutoff)+1)//60,len(hours) if diff else len(hours)-1)
-        if start//60 < last_hour:
-            measured=sum(hours[start//60:last_hour])
-            result['coverage']['radioWindow']={'from':clock(start),'to':clock(last_hour*60),
-                    'expected':last_hour*60-start,'minutesWithPackets':measured}
+    if mask_hex is not None:
+        masks=bytes.fromhex(mask_hex)
+        if len(masks)>1440 or any(v>=128 for v in masks):
+            raise ValueError('Máscara de medição inválida')
+        counts=[sum(bool(v) for v in masks[i:i+60]) for i in range(0,len(masks),60)]
+        if counts!=radio['minutesMeasuredByCivilHour']:
+            raise ValueError('Cobertura por minuto e hora diverge')
+        end=min(stop,minute(cutoff)+1,len(masks))
+        if end>start:
+            sample=masks[start:end]
+            stations={f'PAL26-0{i+1}':sum(bool(v & (1<<i)) for v in sample) for i in range(7)}
+            peak_minute=minute(occ['peakTime']) if occ['peakTime'] else None
+            peak_stations=None
+            if peak_minute is not None and start<=peak_minute<end:
+                peak_stations=[station for i,station in enumerate(stations) if masks[peak_minute] & (1<<i)]
+            result['coverage']['radioWindow']={'from':clock(start),'to':clock(end),'expected':len(sample),
+                    'minutesWithPackets':sum(bool(v) for v in sample),'minutesByStation':stations,
+                    'peakTime':occ['peakTime'],'peakStations':peak_stations}
     result['stability']={'wholeDay':stability(data),'opening':stability(rows)}
     if ds<='2026-12-09':
         result['evidence'].append('A reconstrução histórica pode formar patamares e saltos quando o motor atualiza blocos ou recompõe zonas com sinal intermitente. Uma variação estimada pode refletir o modelo; a causa física de cada salto exige observação independente.')
