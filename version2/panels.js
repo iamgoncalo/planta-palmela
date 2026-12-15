@@ -52,7 +52,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
  function reportsBody(){
   const tabs='<div class="pp-tabs">'+['geral','diario','24h'].map((m,i)=>'<button type="button" data-action="'+m+'" aria-pressed="'+(m===reportMode)+'">'+['Global','Por dia','Últimas 24 h'][i]+'</button>').join('')+'</div>';
   let card='';
-  if(reportMode==='geral')card='<article class="pp-doc"><small>Festival · todos os dias disponíveis</small><h3>Relatório global</h3>'+link(report('pdf/relatorio_completo.pdf'),'Abrir PDF completo')+'</article><div class="pp-alt">'+link(report('pdf/relatorio_acumulado.pdf'),'Síntese acumulada')+link(report('pdf/relatorio_global.pdf'),'Histórico inicial')+'</div>';
+  if(reportMode==='geral')card='<article class="pp-doc"><small>Festival · todos os dias disponíveis</small><h3>Relatório global</h3>'+link(report('pdf/relatorio_completo.pdf'),'Abrir PDF completo')+'</article><div class="pp-alt">'+link(report('pdf/relatorio_acumulado.pdf'),'Síntese acumulada')+link(report('pdf/relatorio_global.pdf'),'Histórico inicial')+link(report('validacao/validacao.md'),'Validação e metodologia')+'</div>';
   if(reportMode==='24h')card='<article class="pp-doc"><small>Janela móvel · hora de Lisboa</small><h3>Ocupação nas últimas 24 horas</h3>'+link(report('ocupacao24.html'),'Abrir relatório e PDF')+'</article>';
   if(reportMode==='diario')card=days.length?'<label class="pp-choice">Dia do festival<select data-pick="report">'+days.map(d=>option(d,reportDay)).join('')+'</select></label><article class="pp-doc"><small>Relatório diário</small><h3>'+dateLabel(reportDay)+'</h3>'+link(report('pdf/relatorio_'+reportDay+'.pdf'),'Abrir PDF diário')+'</article>':'<p class="pp-empty">'+(daysError?'Falha ao carregar os dias. '+button('retry','Tentar novamente'):'A carregar os dias publicados…')+'</p>';
   const day=validatedDays.find(d=>d.date===reportDay);
@@ -113,7 +113,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   const followup=/^(e )?(ontem|amanha|hoje|no dia|dia|em \d)/.test(norm);
   if(followup&&previous?.topic)norm=previous.topic+' '+norm;
   try{
-   const diaM=norm.match(/\bdia\s+(\d{1,2})\b|\b(\d{1,2})\/(12)\b/);
+   const diaM=norm.match(/\bdia\s+(\d{1,2})\b|\b(\d{1,2})(?:\/12| de dezembro)\b/);
    const askedDate=diaM?'2026-12-'+String(diaM[1]||diaM[2]).padStart(2,'0'):iso(Date.now()+(/amanha/.test(norm)?86400000:/ontem/.test(norm)?-86400000:0));
    const remote=async()=>{
     const history=messages.slice(0,messages.indexOf(m)).filter(x=>x.action!=='retry-chat').slice(-3).flatMap(x=>[{papel:'user',texto:x.q.slice(0,500)},{papel:'assistente',texto:x.a.slice(0,500)}]);
@@ -132,8 +132,16 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     m.a=dateLabel(askedDate)+'. '+(hours.length?'Horário do recinto: '+hours.map(e=>clock(e.inicio)+(e.fim?'–'+clock(e.fim):'')).join(', ')+'. ':'')+(acts.length?acts.map(e=>clock(e.inicio)+' · '+e.titulo+(e.local?' ('+e.local+')':'')).join('\n'):'Sem atividades especiais publicadas para este dia.');m.action='agenda';agendaDay=askedDate;
    } else if(concernsAttendance(norm)){
     m.topic='afluencia';const document=await publishedIndicators(root);
-    const day=document.days.find(d=>d.date===askedDate);
-    m.a=dateLabel(askedDate)+'. '+daySummary(day);m.action='reports';reportMode='diario';reportDay=askedDate;
+    const global=!diaM&&/festival (todo|inteiro)|todos os dias|total do festival|global/.test(norm);
+    if(global){
+     m.a='O PDF global reúne os indicadores diários revistos. A contagem acumulada de visitantes exige informação de presença das equipas e permanência dos visitantes.';
+     reportMode='geral';
+    }else{
+     const day=document.days.find(d=>d.date===askedDate);
+     m.a=dateLabel(askedDate)+'. '+daySummary(day);
+     reportMode='diario';reportDay=askedDate;
+    }
+    m.action='reports';
    } else if(/relatorio|\bpdf\b/.test(norm)&&!/quant|visit|pico|ocupacao/.test(norm)){m.a='Podes consultar o relatório global, escolher um dia do festival ou abrir a ocupação das últimas 24 horas.';m.action='reports'}
    else if(/^(ver programa|agenda|programa)$/.test(norm)){m.a='A agenda reúne as atividades, os locais e os horários publicados. Escolhe uma data para ver o programa completo.';m.action='agenda'}
    else if(l?.at&&Array.isArray(l.zonas)&&/onde ha mais pessoas/.test(norm)){const z=[...l.zonas].sort((a,b)=>b.pessoas-a.pessoas)[0];m.a=z?'Às '+clock(l.at)+', a maior ocupação estimada era em '+z.nome+', com '+z.pessoas+' pessoas.':'A distribuição por zona está indisponível.'}
