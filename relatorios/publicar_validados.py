@@ -147,6 +147,9 @@ def render():
         card['resumo']=(f"Dia civil {headline['periodo']} · {headline['equivalentes']} equivalentes de permanência. "
                         f"Ocupação média de {str(o['mean']).replace('.', ',')} pessoas. Pico de {o['peak']} às {o['peakTime']}. "
                         "A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.")
+        if day in ('2026-12-07','2026-12-14'):
+            review = json.loads((audit/'revisao-mercado-07.json').read_text())
+            card['resumo'] += ' '+review['texto'+day[-2:]]
         writejson(cards/(day+'.json'),card)
         op=card['abertura']
         comparison=f"Abertura oficial {op['periodo']} · edição até às {d['cutoff']}. "

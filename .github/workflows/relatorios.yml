@@ -45,6 +45,7 @@ jobs:
           python3 relatorios/validacao/validar.py
           python3 relatorios/validacao/conferir.py
           python3 relatorios/validacao/ocultacao.py
+          python3 relatorios/validacao/rever_mercado.py
           python3 relatorios/validacao/camara.py
       - name: Gerar relatório municipal a partir da validação
         run: |

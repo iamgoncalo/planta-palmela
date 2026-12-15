@@ -1,0 +1,34 @@
+{
+  "largo": {
+    "shares": {
+      "10": 0.6214999669027603,
+      "11": 0.827701689493152,
+      "14": 0.7576138451126365,
+      "15": 0.8687127024722933
+    },
+    "maePeer": 0.11436906717776987,
+    "maeUniform": 0.12479873421049706,
+    "share": 0.7926577673028943,
+    "archiveMean": 22,
+    "openingPersonMinutes": 26418.92475851946,
+    "openingMean": 73.3859021069985,
+    "openingEquivalents": 511
+  },
+  "mercado": {
+    "shares": {
+      "10": 0.8785714285714286,
+      "11": 0.9466415568110483,
+      "14": 0.8267558528428094,
+      "15": 0.9394230769230769
+    },
+    "maePeer": 0.075610162255796,
+    "maeUniform": 0.23118131212042417,
+    "share": 0.9089972527472527,
+    "archiveMean": 5,
+    "openingPersonMinutes": 6543.097527472528,
+    "openingMean": 18.17527090964591,
+    "openingEquivalents": null
+  },
+  "texto07": "Revisão da abertura: 511 equivalentes ao recuperar a faixa inicial do arquivo. Mercado: 18,2 pessoas em média, com os dois postos locais sem aquisição.",
+  "texto14": "A Câmara observou pouca afluência no mercado. Média na abertura: 17,3 pessoas no dia 14 e 18,2 na revisão retrospetiva do dia 7."
+}
