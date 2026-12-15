@@ -28,10 +28,12 @@ def cover(day, series, cumulative, root, para, tab, fmt):
     c=day['civil']; o=c['occupancy']; rows=series['minutos']
     window='00:00–'+day['cutoff']; opening='–'.join(day['opening'])
     story=[para(f"{'Reprocessamento Supabase · ' if day['date'] <= '2026-12-09' else ''}Série {window} · Abertura {opening} · Lisboa",10),
-        metrics([('Visitas estimadas¹',fmt(day['openingStayEquivalents']['central']),f"Todas as funções · {opening}"),('Pico simultâneo do dia',fmt(o['peak']),f"Pessoas às {o['peakTime']}"),('Ocupação média',fmt(opening_mean(day)),f"Pessoas simultâneas · {opening}")],para)]
+        metrics([('Visitas estimadas¹',fmt(day['openingStayEquivalents']['central']),f"Todas as funções · {opening}"),('Pico na abertura',fmt(day['occupancy']['peak']),f"Pessoas às {day['occupancy']['peakTime'] or 'hora por apurar'}"),('Ocupação média',fmt(opening_mean(day)),f"Pessoas simultâneas · {opening}")],para)]
     summary=[para('O dia em resumo',17,'News'),para('Às '+day['cutoff']+': '+fmt(c['current'])+(' pessoa.' if c['current']==1 else ' pessoas.')+' Exposição no dia inteiro: '+fmt(o['personMinutes'])+' pessoas·minuto. Equivalentes de permanência no dia: '+fmt(c['stayEquivalents']['central'])+' ('+fmt(c['stayEquivalents']['min'])+' a '+fmt(c['stayEquivalents']['max'])+').'),
         para('Estimativa publicada à data: '+fmt(day['legacy']['visits'])+' ('+fmt(day['legacy']['min'])+' a '+fmt(day['legacy']['max'])+'). '+('Corte de arquivo às '+day['legacy']['cutoff']+'. ' if day['legacy'].get('cutoff') else 'Arquivo diário. ')+'Revisão da abertura: '+fmt(day['openingStayEquivalents']['central'])+' equivalentes.' if day['legacy']['visits'] is not None else 'Os dados do dia entram na série desde o primeiro minuto disponível.'),
         para(f"{c['minutes']} minutos modelados. Cobertura de medição direta: {fmt(c['radioObservedMinutes'])} minutos em {fmt(c['radioAuditedMinutes'])} auditados.",9)]
+    if o['peak'] != day['occupancy']['peak']:
+        summary.insert(1,para(f"Pico do dia inteiro: {fmt(o['peak'])} pessoas às {o['peakTime']}."))
     art=[Image(str(root/'web/assets/ilustracoes/web/mercado_alegre.jpg'),54*mm,34*mm),para('Ilustração · gerada por IA · Mercado',7)]
     block=Table([[summary,art]],colWidths=[112*mm,60*mm]);block.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP')]))
     story.extend([Spacer(1,8),block,para('Ao longo do dia',17,'News'),para('Pessoas em simultâneo. Cada barra indica a média e cada traço o pico do período.',9)])

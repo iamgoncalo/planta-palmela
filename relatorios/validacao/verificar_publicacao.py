@@ -51,8 +51,8 @@ def main():
         require(daily[:len(original)]==original,date+' · arquivo original')
         first=compact(daily[len(original)])
         require(card['periodo'] in first and '–'.join(day['opening']) in first,date+' · períodos da capa')
-        caption='VISITAS ESTIMADAS¹ PICO SIMULTÂNEO DO DIA OCUPAÇÃO MÉDIA'
-        numbers=' '.join(formatted(n) for n in (day['openingStayEquivalents']['central'],occ['peak'],(-(-day['occupancy']['personMinutes']//day['coverage']['minutes']) if day['coverage']['minutes'] else None)))
+        caption='VISITAS ESTIMADAS¹ PICO NA ABERTURA OCUPAÇÃO MÉDIA'
+        numbers=' '.join(formatted(n) for n in (day['openingStayEquivalents']['central'],day['occupancy']['peak'],(-(-day['occupancy']['personMinutes']//day['coverage']['minutes']) if day['coverage']['minutes'] else None)))
         require(caption+' '+numbers in first,date+' · três indicadores da capa')
         body=compact(' '.join(daily))
         require(day['revision'] in body and geometry['version'] in body,date+' · versões do mapa e dos dados')
