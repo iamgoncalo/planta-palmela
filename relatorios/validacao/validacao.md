@@ -86,15 +86,15 @@ Testes executados: ordenação e unicidade, horário de Lisboa e carimbo de cort
 Os equivalentes convertem exposição modelada de todas as pessoas em permanências de 45 minutos e aplicam o fator histórico de 1,15. As hipóteses de 60 e 30 minutos definem o intervalo de sensibilidade. Os totais correntes são calculados a partir da exposição agregada antes do arredondamento. Uma janela sem minutos não produz estimativa. O arquivo soma os inteiros que constavam de cada relatório original, com as respetivas definições e cortes.
 | Dia | Arquivo (intervalo) | Corte do arquivo | Equivalentes dia civil (intervalo) | Equivalentes abertura (intervalo) |
 |---|---|---|---|---|
-| 2026-12-05 | 220 (180–290) | Hora sem registo | 1875 (1406–2812) | 1341 (1006–2012) |
-| 2026-12-06 | 760 (640–970) | Hora sem registo | 1840 (1380–2760) | 1309 (982–1963) |
-| 2026-12-07 | 280 (230–350) | Hora sem registo | 779 (584–1169) | 450 (337–675) |
-| 2026-12-08 | 1140 (940–1420) | Hora sem registo | 1850 (1388–2776) | 1319 (990–1979) |
-| 2026-12-09 | 400 (320–500) | Hora sem registo | 721 (541–1081) | 407 (305–610) |
-| 2026-12-10 | 593 (445–890) | 24:00 | 978 (733–1466) | 593 (445–890) |
-| 2026-12-11 | 1037 (777–1555) | 24:00 | 1538 (1153–2307) | 1037 (777–1555) |
-| 2026-12-12 | 1836 (1377–2753) | 24:00 | 2234 (1675–3351) | 1836 (1377–2753) |
-| 2026-12-13 | 1964 (1473–2946) | 24:00 | 2301 (1726–3452) | 1964 (1473–2946) |
-| 2026-12-14 | 90 (67–135) | 14:06 | 721 (541–1082) | 561 (421–842) |
-| 2026-12-15 | 0 (0–0) | 10:51 | 524 (393–786) | 453 (340–680) |
-| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 15361 (11521–23042) | 11271 (8453–16907) |
+| 2026-12-05 | 220 (180–290) | Hora sem registo | 1875 (1407–2813) | 1342 (1007–2013) |
+| 2026-12-06 | 760 (640–970) | Hora sem registo | 1840 (1380–2760) | 1309 (982–1964) |
+| 2026-12-07 | 280 (230–350) | Hora sem registo | 780 (585–1169) | 450 (338–675) |
+| 2026-12-08 | 1140 (940–1420) | Hora sem registo | 1851 (1388–2776) | 1320 (990–1980) |
+| 2026-12-09 | 400 (320–500) | Hora sem registo | 721 (541–1082) | 407 (306–611) |
+| 2026-12-10 | 593 (445–890) | 24:00 | 978 (734–1467) | 594 (446–891) |
+| 2026-12-11 | 1037 (777–1555) | 24:00 | 1538 (1154–2307) | 1037 (778–1555) |
+| 2026-12-12 | 1836 (1377–2753) | 24:00 | 2234 (1676–3351) | 1836 (1377–2754) |
+| 2026-12-13 | 1964 (1473–2946) | 24:00 | 2302 (1727–3453) | 1965 (1474–2947) |
+| 2026-12-14 | 90 (67–135) | 14:06 | 722 (541–1082) | 562 (422–843) |
+| 2026-12-15 | 0 (0–0) | 10:51 | 525 (394–787) | 454 (340–680) |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 15362 (11521–23042) | 11272 (8454–16907) |

@@ -14,10 +14,10 @@
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-11.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-11.html",
   "calibracao": "D+4 · revisão aberta",
-  "versao": "palmela-espacial-3.0-fd550ac11987",
+  "versao": "palmela-espacial-3.0-b5075d2a7df3",
   "equivalentes": {
     "central": 1538,
-    "min": 1153,
+    "min": 1154,
     "max": 2307
   },
   "arquivo": {
