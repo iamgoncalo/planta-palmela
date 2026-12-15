@@ -36,8 +36,6 @@ jobs:
         run: |
           read -ra datas <<< "$DIAS"
           python3 relatorios/atualizar_series.py "${datas[@]}"
-      - name: Testar revisão de evidência independente
-        run: python3 -m unittest discover -s relatorios/validacao -p "test_*.py"
       - name: Testar cobertura e arredondamento no navegador
         run: node relatorios/test_cobertura.mjs
       - name: Validar fontes e indicadores por dia
@@ -46,6 +44,8 @@ jobs:
           python3 relatorios/validacao/conferir.py
           python3 relatorios/validacao/ocultacao.py
           python3 relatorios/validacao/camara.py
+      - name: Testar revisão de evidência independente
+        run: python3 -m unittest discover -s relatorios/validacao -p "test_*.py"
       - name: Gerar relatório municipal a partir da validação
         run: |
           command -v pdfunite >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
