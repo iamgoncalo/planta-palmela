@@ -1005,7 +1005,9 @@ async function viewRelPubEst(){
      try{
        const c=await get('cartao/'+date+'.json'),d=c.destaque;
        if(c.dia===date && d && [d.visitas,d.media,d.pico].every(Number.isFinite)){
-         content='<small>'+esc(d.periodo)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(d.visitas)+'</strong>Visitas</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(d.pico)+'</strong>Pico · '+esc(d.horaPico)+'</span></div>';
+         const [start,end]=d.periodo.split('–');
+         const period=c.parcial && c.ate>=start && c.ate<end ? start+'–'+c.ate : d.periodo;
+         content='<small>'+esc(period)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(d.visitas)+'</strong>Visitas</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(d.pico)+'</strong>Pico · '+esc(d.horaPico)+'</span></div>';
        }
      }catch{}
      return '<a class="report-day" href="'+href+'" target="_blank" rel="noopener"><span class="report-title"><strong>'+title+'</strong><b>PDF ↗</b></span>'+content+'</a>';
