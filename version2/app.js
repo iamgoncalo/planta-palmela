@@ -2,7 +2,7 @@ import {mountTimeline} from './timeline.js?v=c41f9939b5';
 import {mountFamily} from './family.js?v=d4757f4cf0';
 import {mountComposer} from './composer.js?v=07e1048ce8';
 import {createFestivalMap} from './map.js?v=d9ebc0e9d2';
-import {mountPanels} from './panels.js?v=7395b9e996';
+import {mountPanels} from './panels.js?v=6c06ce3e6c';
 
 const api='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const reportRoot=new URL('../relatorios/',document.baseURI).href;

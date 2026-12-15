@@ -1,4 +1,4 @@
-import {openingVisits,eventHeadline} from './visitor-indicators.js';
+import {openingVisits,eventHeadline} from './visitor-indicators.js?v=81f716e4b2';
 const numeric=n=>typeof n==='number'&&Number.isFinite(n);
 const fmt=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:1});
 const patterns=[/mercado superior/,/mercado inferior/,/presepio/,/rulotes|restauracao/,/arvore/,/bosque/,/coreto/];
