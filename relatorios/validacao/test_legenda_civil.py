@@ -19,12 +19,11 @@ class DailyRenderTest(unittest.TestCase):
                     target = Path(directory) / 'print.html'
                     subprocess.run(['node', ROOT / script, date, target, '--html'], check=True)
                     html = target.read_text()
-                    self.assertIn('A ocupação inclui visitantes, comerciantes e equipas.', html)
-                    if day['civil']['visits'] is None:
-                        self.assertNotIn('Equivalentes', html)
-                        self.assertIn('Planta Smart Homes', html)
-                    else:
-                        self.assertIn(f"Entradas verificadas: {day['civil']['visits']}", html)
+                    first = html.split('</section>', 1)[0]
+                    self.assertIn('Afluência do dia', first)
+                    self.assertIn('presenças aproximadas', first)
+                    self.assertIn('equipas e possíveis regressos', first)
+                    self.assertIn('Planta Smart Homes', first)
+                    self.assertNotIn('Equivalentes', first)
                     if date == '2026-12-10':
-                        self.assertIn('12:56, antes da abertura', html)
-                        self.assertIn('166 pessoas · 17:17', html)
+                        self.assertIn('12:56', first)

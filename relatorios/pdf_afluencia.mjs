@@ -34,13 +34,17 @@ const header = '<header class="hd"><img class="brasao" src="'+asset+'brasao_palm
 const footer = n=>'<footer class="ft"><span>Planta Smart Homes · Largo de São João · '+day+' · hora de Lisboa</span><span>'+n+' / 2</span></footer>';
 const kpi=(name,value,note)=>'<div><span class="k">'+name+'</span><span class="v">'+value+'</span><span class="u">'+note+'</span></div>';
 const bands = [];
-for (let hour=0; hour<24; hour++) {
-  const sample=measured.filter(r=>Number(r[0].slice(0,2))===hour);
+const boundaries=[0,4,8,10,12,15,17,19,21,24];
+for (const [i,end] of boundaries.slice(1).entries()) {
+  const sample=measured.filter(r=>{const h=Number(r[0].slice(0,2));return h>=boundaries[i] && h<end;});
   if (!sample.length) continue;
   const exposure=sample.reduce((total,row)=>total+row[1],0);
-  bands.push({sample,media:Math.ceil(exposure/sample.length),pico:Math.max(...sample.map(r=>r[1]))});
+  const last=sample.at(-1)[0].split(':').map(Number);
+  const next=last[0]*60+last[1]+1;
+  const until=String(Math.floor(next/60)).padStart(2,'0')+':'+String(next%60).padStart(2,'0');
+  bands.push({sample,until,media:Math.ceil(exposure/sample.length),pico:Math.max(...sample.map(r=>r[1]))});
 }
-const range = f => f.sample[0][0]+'–'+f.sample.at(-1)[0];
+const range = f => f.sample[0][0]+'–'+f.until;
 const max=Math.max(1,...bands.map(f=>f.pico));
 const bars=bands.map(f=>'<div class="bar"><div class="bwrap"><div class="pk" style="bottom:'+100*f.pico/max+'%"></div><div class="bv" style="height:'+100*f.media/max+'%"></div></div><span class="bn">'+f.media+'</span><span class="bl">'+range(f)+'</span></div>').join('');
 const tableRows=bands.map(f=>'<tr><td>'+range(f)+'</td><td class="num">'+f.media+'</td><td class="num">'+f.pico+'</td></tr>').join('');
@@ -56,12 +60,22 @@ const byZone=bands.map(f=>{
   return '<tr><td>'+range(f)+'</td><td><strong>'+f.media+'</strong></td>'+cells.join('')+'</tr>';
 }).join('');
 const top=c.zonas.reduce((a,b)=>a.media>=b.media?a:b);
+const report = process.env.PALMELA_DAILY_SUMMARY
+  ? JSON.parse(process.env.PALMELA_DAILY_SUMMARY)
+  : (() => {
+      const published = JSON.parse(fs.readFileSync(path.join(root, 'cartao', day+'.json')));
+      return {attendance:published.afluencia.central, peak:published.pico, time:published.hora_pico,
+              summary:published.resumo ?? ('O pico ocorreu às '+published.hora_pico+', com '+published.pico+' pessoas em simultâneo.')};
+    })();
+if (!Number.isInteger(report.attendance) || report.attendance < 0) throw Error('Afluência diária inválida.');
+const volume = report.attendance.toLocaleString('fr-FR');
+const summaryText = String(report.summary).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link rel="stylesheet" href="../web/municipal.css"><title>Viva o Natal · ${day}</title><style>.tz.zonas-principais td{font-size:10pt;padding:2.1mm 1mm}.tz.zonas-principais th{font-size:8pt;line-height:1.2;padding:2mm 1mm;letter-spacing:0;text-transform:none}.tz.zonas-principais td:first-child{white-space:nowrap}</style></head><body>
 <section class="page">${header}<div class="ttl"><h1>${title[0].toUpperCase()+title.slice(1)}</h1><p>Dia civil 00:00–${d.cutoff} · ${card.parcial?"parcial":"completo"} · hora de Lisboa</p></div>
-<div class="big visitas" style="grid-template-columns:repeat(2,1fr)">${kpi('Ocupação média',Math.ceil(d.civil.occupancy.personMinutes/d.civil.minutes),'pessoas em simultâneo, em média')+kpi('Pico simultâneo',fmt(d.civil.occupancy.peak),'pessoas · '+(d.civil.occupancy.peakLabel??d.civil.occupancy.peakTime))}</div>
-<div class="resumo"><div><h2>Abertura · ${open}</h2><ul><li>${c.pico?'O recinto atingiu '+c.pico.v+' pessoas · '+c.pico.hora+'.':'A aguardar dados do dia.'}</li>${c.visitas?'<li>Durante a abertura, '+top.nome+' teve a maior ocupação média por zona ('+top.media+' pessoas).</li>':''}${day==='2026-12-14'?'<li>Entre as 13h e as 19h, a Câmara observou pouca afluência no mercado.</li>':''}</ul></div><figure><img src="${asset}ilustracoes/web/mercado_alegre.jpg"><figcaption>Ilustração · gerada por IA · Mercado</figcaption></figure></div>
-<h2>Durante a abertura</h2><p class="lead">Pessoas em simultâneo por faixa. A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
-<p class="nota">${legendaCivil(d)} ${contextoPico(d)}</p>${footer(1)}</section>
+<div class="big visitas" style="grid-template-columns:1.2fr 1fr 1fr">${kpi('Afluência do dia',volume,'presenças aproximadas')+kpi('Ocupação média',Math.ceil(d.civil.occupancy.personMinutes/d.civil.minutes),'pessoas em simultâneo, em média')+kpi('Pico simultâneo',fmt(d.civil.occupancy.peak),'pessoas · '+(d.civil.occupancy.peakLabel??d.civil.occupancy.peakTime))}</div>
+<div class="resumo"><div><h2>Resumo do dia</h2><p class="lead">${summaryText}</p></div><figure><img src="${asset}ilustracoes/web/mercado_alegre.jpg"><figcaption>Ilustração · gerada por IA · Mercado</figcaption></figure></div>
+<h2>Ocupação entre ${open.replace('–',' e ')}</h2><p class="lead">Pessoas em simultâneo por faixa. A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
+<p class="nota">A afluência inclui equipas e possíveis regressos.</p>${footer(1)}</section>
 <section class="page">${header}<div class="ttl s"><h1>Pessoas por zona</h1><p>${title} · ocupação média em cada faixa horária</p></div>
 <p class="lead">Cada valor indica quantas pessoas estavam, em média, em simultâneo na zona. O total do recinto inclui as sete zonas.</p>
 <table class="tz zonas-principais"><thead><tr><th>Horário</th><th>Recinto inteiro</th>${areas.map(([name])=>'<th>'+name+'</th>').join('')}</tr></thead><tbody>${byZone}</tbody></table>

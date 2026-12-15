@@ -1,5 +1,7 @@
 """Public municipal reports derived only from the audited daily indicator set."""
 from afluencia_publica import daily_volume, pico_publico
+from sintese_publica import resumo_diario
+import os
 from validacao.civil import sum_equivalents
 from municipal_layout import cover, title_date, metrics, opening_mean
 from math import ceil
@@ -76,11 +78,12 @@ def measured_coverage(d):
 def evidence(d):
     sources = d.get('evidence') or []
     return sources if isinstance(sources,str) else ' · '.join(map(str,sources))
-def day_report(d, review, series, cumulative, spatial):
+def day_report(d, summary):
     day = d['date']
     script = 'pdf_inicial.mjs' if day < '2026-12-10' else 'pdf_afluencia.mjs'
     target = root/'pdf'/f'relatorio_{day}.pdf'
-    subprocess.run(['node', root/script, day, target], check=True)
+    subprocess.run(['node', root/script, day, target], check=True,
+                   env={**os.environ, 'PALMELA_DAILY_SUMMARY': json.dumps(summary, ensure_ascii=False)})
     return title_date(day)
 
 def validation_html(audit):
@@ -134,13 +137,14 @@ def render():
         public=root/'dados'/('serie_'+day+'.json')
         if path.resolve()!=public.resolve():shutil.copyfile(path,public)
         visits=d['civil']['visits']; cumulative=cumulative+visits if cumulative is not None and visits is not None else None
-        title=day_report(d,doc['reviewDate'],series,cumulative,spatial);url=base+'pdf/relatorio_'+day+'.pdf';o=d['civil']['occupancy'];v=d['civil']
+        d['publicVolume'] = daily_volume(day, series['minutos'])
+        peak, peak_time, peak_source = pico_publico(d)
+        summary = resumo_diario(d, d['publicVolume']['central'], peak, peak_time, series['minutos'])
+        title=day_report(d, dict(attendance=d['publicVolume']['central'], summary=summary, peak=peak, time=peak_time));url=base+'pdf/relatorio_'+day+'.pdf';o=d['civil']['occupancy'];v=d['civil']
         card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),visitas_desde_inicio=cumulative,periodo='00:00–'+d['cutoff'],min=(v.get('independentVisitsRange') or [None,None])[0],max=(v.get('independentVisitsRange') or [None,None])[1],pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Equivalentes civis de permanência: '+fmt(v['stayEquivalents']['central'])+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])
         card['equivalentes']={k:v['stayEquivalents'][k] for k in ('central','min','max')}
-        d['publicVolume']=daily_volume(day,series['minutos'])
         card['afluencia']=d['publicVolume']
         card['arquivo']=d['legacy']
-        peak, peak_time, peak_source = pico_publico(d)
         card.update(pico=peak, hora_pico=peak_time, origem_pico=peak_source)
         headline = dict(visitas=v['visits'], equivalentes=v['stayEquivalents']['central'],
                         pico=peak, horaPico=peak_time, origemPico=peak_source, media=o['mean'],
@@ -149,17 +153,9 @@ def render():
         card['abertura']=dict(equivalentes=d['openingStayEquivalents']['central'], pico=d['occupancy']['peak'],
                               media=d['occupancy']['mean'], horaPico=d['occupancy'].get('peakLabel',d['occupancy']['peakTime']),
                               periodo='–'.join(d['opening']), corte=d['cutoff'])
-        card['resumo']=(f"Dia civil {headline['periodo']}. "
-                        f"Ocupação média de {(o['personMinutes']+v['minutes']-1)//v['minutes']} pessoas. Pico de {peak} pessoas às {peak_time} ({peak_source.lower()}). "
-                        "A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.")
+        card['resumo'] = summary
         writejson(cards/(day+'.json'),card)
-        op=card['abertura']
-        comparison=f"Abertura oficial {op['periodo']} · edição até às {d['cutoff']}. "
-        if op['pico'] is not None:
-            comparison+=f"Média de {opening_mean(d)} pessoas. Pico de {op['pico']} · {op['horaPico']}."
-        else:
-            comparison+="O período publicado antecede a abertura ou carece de observações."
-        sections=[card['resumo'],comparison,d['stage']+' · '+d['revision']]
+        sections=[f"Afluência aproximada no dia · {fmt(d['publicVolume']['central'])} presenças.", summary]
         for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,sections,url)
         for prefix in ['relatorio_','detalhe_']:
             old=root/'r'/(prefix+day+'.html')

@@ -52,8 +52,12 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
     label(44,245,"permanências aproximadas no Largo",9)
     label(322,245,"pessoas · "+peak['date'][-2:]+"/12 · "+peak_time,9)
     label(44,276,"Dados até "+dates[-1][-2:]+"/12 às "+last['cutoff']+" · hora de Lisboa.",9,"Body",mute)
-    label(43,300,"Quem está incluído",21,"Title")
-    paragraph(308,"O cálculo abrange o público de todas as idades, comerciantes e equipas. Uma pessoa pode regressar em dias diferentes. Os sensores captam sinais de aparelhos: a idade e o número de crianças sem telemóvel não são medidos separadamente.")
+    label(43,300,"Resumo do festival",21,"Title")
+    complete = [d for d in days if d['cutoff'] == '23:59']
+    busiest = max(complete, key=lambda d: d['publicVolume']['central']) if complete else None
+    highlight = (f"Entre os dias completos, {int(busiest['date'][-2:])} de dezembro teve a maior afluência, "
+                 f"com cerca de {number(busiest['publicVolume']['central'])} presenças. " if busiest else "")
+    paragraph(308, highlight + "O total aproxima as presenças de todas as idades, incluindo equipas e regressos ao Largo.")
     label(43,389,"Afluência por dia",22,"Title")
     columns=[44,110,245,360,485]
     for x,t in zip(columns,["Dia","Presenças no dia","Pessoas no pico","Hora do pico","Diário (pág.)" if include_index else ""]):

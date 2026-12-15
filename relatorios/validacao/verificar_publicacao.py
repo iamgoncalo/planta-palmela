@@ -44,6 +44,15 @@ def printed_number(text, n):
     number = whole.replace(',', r'\s?') + (','+fraction if fraction else '')
     return re.search(r'(?<!\d)' + number + r'(?!\d)', text) is not None
 
+def check_daily_lead(page, volume, summary, date):
+    lines = [compact(line) for line in page.splitlines() if line.strip()]
+    index = next((i for i,line in enumerate(lines) if line.casefold().startswith('afluência do dia')), None)
+    require(index is not None and index+1 < len(lines), date+' · destaque de afluência')
+    digits = r'\s?'.join(f'{volume:,}'.split(','))
+    require(re.match(digits+r'(?!\d)', lines[index+1]), date+' · valor em destaque')
+    body = compact(page)
+    require(summary and compact(summary) in body, date+' · resumo do dia')
+
 BAND_EDGES = (0, 4, 8, 10, 12, 15, 17, 19, 21, 24)
 
 def check_grouped_page(page, date, rows, archive):
@@ -130,6 +139,7 @@ def main():
         exp=sum(r[1] for r in civil_rows)+recovered
         volume=(100*exp+5174)//5175
         require(card['afluencia']['central']==volume,date+' · afluência diária')
+        check_daily_lead(doc[0], volume, card['resumo'], date)
         total_exposure+=exp
         check_grouped_page(doc[1], date, civil_rows, archive.get(date,[]))
         cells = [date[-2:]+'/12', format(volume,',').replace(',',' '),
