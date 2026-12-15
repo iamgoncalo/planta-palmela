@@ -8,15 +8,20 @@ export function mountTimeline({host,reportRoot,onFrame}){
  host.append(wrap);
  const el=s=>wrap.querySelector(s), sheet=el('.time-sheet'), toggle=el('.time-toggle'),day=el('.time-day'), compare=el('.time-compare'),zone=el('.time-zone'), range=el('.time-range'),clock=el('.time-clock'),out=el('output');
  zoneNames.forEach((v,i)=>zone.add(new Option(v,String(i+1))));
- let series=null,second=null,token=0,days=[],cache=new Map();
+ let series=null,second=null,token=0,days=[],cache=new Map(),coverage=null;
+ let checking=false;
+ async function loadCoverage(){if(checking||coverage)return;checking=true;try{const response=await fetch(new URL("validacao/fontes/cobertura_recepcao.json",reportRoot));if(response.ok)coverage=(await response.json()).days;if(series&&!sheet.hidden)render()}catch{}finally{checking=false}}
  function emit(frame){onFrame(frame);document.dispatchEvent(new CustomEvent('palmela-frame',{detail:frame}))}
  function close(){token++;sheet.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.textContent='Histórico';emit(null)}
  function render(){
   const h=hour(Number(range.value));clock.value=h;
   const r=series?.get(h);const col=Number(zone.value),s=second?.get(h);
-  if(!r){out.textContent=h+' · minuto indisponível';return}
+  if(!r){emit(null);toggle.textContent='Histórico';out.textContent=h+' · minuto indisponível. Mapa em direto.';return}
   emit({day:day.value,row:r});toggle.textContent=day.value.slice(-2)+'/12 · '+h;
-  out.textContent=h+' · '+zoneNames[col-1]+' · '+r[col]+' pessoas estimadas'+(compare.value?(s?' · '+compare.value.slice(-2)+'/12 às '+h+': '+s[col]+' pessoas':' · comparação indisponível'):'');
+  const mask=coverage?.[day.value]?.measuredStationMaskHex?.slice(2*Number(range.value),2*Number(range.value)+2);
+  const stations=mask?.length===2?parseInt(mask,16).toString(2).replaceAll('0','').length:null;
+  const source=stations===null?' · cobertura física por verificar':stations?' · '+stations+' postos com medição no Largo':' · reconstrução sem medição nesse minuto';
+  out.textContent=h+' · '+zoneNames[col-1]+' · '+r[col]+' pessoas estimadas'+(compare.value?(s?' · '+compare.value.slice(-2)+'/12 às '+h+': '+s[col]+' pessoas':' · comparação indisponível'):'')+source;
  }
  async function load(d){
   if(!d)return null;
@@ -35,7 +40,7 @@ export function mountTimeline({host,reportRoot,onFrame}){
   }catch{if(id===token){out.textContent='Falha ao carregar o período. Seleciona o dia para repetir.';emit(null)}}
  }
  async function show(requested){
-  sheet.hidden=false;toggle.setAttribute('aria-expanded','true');const id=++token;
+  sheet.hidden=false;loadCoverage();toggle.setAttribute('aria-expanded','true');const id=++token;
   try{
    if(!days.length){const res=await fetch(new URL('dados/dias.json',reportRoot),{cache:'no-store'});if(!res.ok)throw Error();const d=await res.json();if(id!==token)return;days=d.dias.filter(v=>/^2026-12-\d\d$/.test(v)).sort();if(!days.length)throw Error();
     compare.add(new Option('Sem comparação',''));for(const x of days){day.add(new Option(x.slice(-2)+' dezembro',x));compare.add(new Option(x.slice(-2)+' dezembro',x))}day.value=days.at(-1)}
