@@ -73,6 +73,25 @@ def summarize(rows):
                 personMinutes=sum(r[1] for r in rows),initial=rows[0][1])
 
 
+def stability(rows):
+    violations = []
+    compared = gaps = missing = 0
+    for previous, current in zip(rows, rows[1:]):
+        step = minute(current[0])-minute(previous[0])
+        if step != 1:
+            gaps += 1
+            missing += step-1
+            continue
+        compared += 1
+        limit = max(1, previous[1]//5)
+        change = current[1]-previous[1]
+        if abs(change)>limit:
+            violations.append(dict(time=current[0], previous=previous[1], current=current[1],
+                                   change=change, allowed=limit))
+    return dict(compared=compared,gaps=gaps,missingBetweenSamples=missing,count=len(violations),
+                violations=violations)
+
+
 def build_day(day,asof,legacy,receptions):
     ds=day.isoformat()
     possibilities=[p for p in (SOURCES/(ds+'.json'), ROOT.parent/'dados'/('serie_'+ds+'.json')) if p.is_file()]
@@ -117,6 +136,9 @@ def build_day(day,asof,legacy,receptions):
             measured=sum(hours[start//60:last_hour])
             result['coverage']['radioWindow']={'from':clock(start),'to':clock(last_hour*60),
                     'expected':last_hour*60-start,'minutesWithPackets':measured}
+    result['stability']={'wholeDay':stability(data),'opening':stability(rows)}
+    if ds<='2026-12-09':
+        result['evidence'].append('A reconstrução histórica pode formar patamares e saltos quando o motor atualiza blocos ou recompõe zonas com sinal intermitente. Uma variação estimada pode refletir o modelo; a causa física de cada salto exige observação independente.')
     field = SOURCES/'campo'/(ds+'.json')
     if field.exists():
         apply_evidence(result, rows, read(field), diff, minute)
@@ -147,7 +169,14 @@ def main():
            '## Auditoria diária','| Dia | Corte | Minutos de abertura disponíveis / previstos até ao corte | Pico canónico na abertura | Pico arquivado | Visitas legadas | Cenário global 45 min |','|---|---|---:|---:|---:|---:|---:|']
     for d in days:
         sc=d['scenarios'];audit.append(f"| {d['date']} | {d['cutoff']} | {d['coverage']['minutes']} / {d['coverage']['expected']} | {d['occupancy']['peak']} | {d['legacy']['peak']} | {d['legacy']['visits']} | {sc[1]['visits'] if sc else 'Sem janela comparável'} |")
-    audit+=['','### Motivo das diferenças por dia','']
+    audit+=['','## Estabilidade da série por minuto',
+            'Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.',
+            '| Dia | Saltos / pares civis | Saltos / pares na abertura | Minutos em lacunas interiores da série |',
+            '|---|---:|---:|---:|']
+    for d in days:
+        full=d['stability']['wholeDay']; op=d['stability']['opening']
+        audit.append(f"| {d['date']} | {full['count']} / {full['compared']} | {op['count']} / {op['compared']} | {full['missingBetweenSamples']} |")
+    audit+=['','Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.','','### Motivo das diferenças por dia','']
     for d in days:
         ds=d['date']; old=d['legacy']; oc=d['occupancy']
         if ds<'2026-12-10':reason='O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença.'

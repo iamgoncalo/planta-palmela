@@ -37,6 +37,24 @@ Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por p
 | 2026-12-14 | 23:59 | 360 / 360 | 152 | 143 | 90 | 1466.0 |
 | 2026-12-15 | 15:49 | 170 / 170 | 230 | 16 | 0 | 1003.6 |
 
+## Estabilidade da série por minuto
+Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.
+| Dia | Saltos / pares civis | Saltos / pares na abertura | Minutos em lacunas interiores da série |
+|---|---:|---:|---:|
+| 2026-12-05 | 4 / 1439 | 3 / 539 | 0 |
+| 2026-12-06 | 4 / 1439 | 3 / 539 | 0 |
+| 2026-12-07 | 3 / 1439 | 2 / 359 | 0 |
+| 2026-12-08 | 4 / 1439 | 3 / 539 | 0 |
+| 2026-12-09 | 58 / 1439 | 2 / 359 | 0 |
+| 2026-12-10 | 232 / 1439 | 21 / 359 | 0 |
+| 2026-12-11 | 226 / 1439 | 14 / 359 | 0 |
+| 2026-12-12 | 179 / 1439 | 4 / 539 | 0 |
+| 2026-12-13 | 195 / 1439 | 9 / 539 | 0 |
+| 2026-12-14 | 111 / 1439 | 5 / 359 | 0 |
+| 2026-12-15 | 0 / 949 | 0 / 169 | 0 |
+
+Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.
+
 ### Motivo das diferenças por dia
 
 - **2026-12-05** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 10:00 às 19:00, houve receção de pelo menos um posto em 387/540 minutos.
