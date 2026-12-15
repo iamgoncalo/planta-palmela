@@ -2,23 +2,23 @@
   "dia": "2026-12-15",
   "titulo": "Terça-feira, 15 de dezembro",
   "parcial": true,
-  "ate": "16:22",
+  "ate": "16:35",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–16:22",
+  "periodo": "00:00–16:35",
   "min": null,
   "max": null,
   "pico": 230,
   "hora_pico": "15:49",
-  "resumo": "Série Supabase · abertura 13:00–19:00. Visitas estimadas pelo modelo: 418. Pico de 230 pessoas às 15:49. Ocupação média: 107 pessoas. Série parcial até às 16:22.",
+  "resumo": "13:00–16:35 · 441 visitas pelo modelo. Ocupação média de 106 pessoas. Pico de 230 às 15:49.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-15.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-15.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-espacial-3.0-38cc2c2003bd",
+  "versao": "palmela-espacial-3.0-9968aa6bcb97",
   "equivalentes": {
-    "central": 489,
-    "min": 367,
-    "max": 733
+    "central": 512,
+    "min": 384,
+    "max": 768
   },
   "arquivo": {
     "visits": 0,
@@ -29,10 +29,10 @@
     "cutoff": "10:51"
   },
   "destaque": {
-    "visitas": 418,
+    "visitas": 441,
     "pico": 230,
     "horaPico": "15:49",
-    "media": 107,
+    "media": 106,
     "origem": "Série Supabase",
     "periodo": "13:00–19:00"
   }

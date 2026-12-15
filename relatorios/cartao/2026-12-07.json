@@ -10,7 +10,7 @@
   "max": null,
   "pico": 142,
   "hora_pico": "18:00",
-  "resumo": "Diário original · abertura 13:00–19:00. Visitas estimadas pelo modelo: 280. Pico de 91 pessoas às 15:45. Ocupação média: 43 pessoas. Reprocessamento Supabase no mesmo horário: pico 142, média 65.",
+  "resumo": "13:00–19:00 · 280 visitas pelo modelo. Ocupação média de 43 pessoas. Pico de 91 às 15:45.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-07.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-07.html",
   "calibracao": "D+8 · revisão aberta",

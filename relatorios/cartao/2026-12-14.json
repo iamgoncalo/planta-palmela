@@ -10,7 +10,7 @@
   "max": null,
   "pico": 152,
   "hora_pico": "16:52",
-  "resumo": "Série Supabase · abertura 13:00–19:00. Visitas estimadas pelo modelo: 561. Pico de 152 pessoas às 16:52. Ocupação média: 81 pessoas.",
+  "resumo": "13:00–19:00 · 562 visitas pelo modelo. Ocupação média de 81 pessoas. Pico de 152 às 16:52.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-14.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-14.html",
   "calibracao": "D+1 · primeira revisão",
@@ -29,7 +29,7 @@
     "cutoff": "14:06"
   },
   "destaque": {
-    "visitas": 561,
+    "visitas": 562,
     "pico": 152,
     "horaPico": "16:52",
     "media": 81,

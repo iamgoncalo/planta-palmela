@@ -7,12 +7,12 @@
   "pico": 380,
   "hora_pico": "17:45",
   "dia_pico": "2026-12-13",
-  "resumo": "De 05/12 a 15/12, até às 16:22 de Lisboa, a série do dia civil corresponde a 15 326 equivalentes de permanência. Durante o horário oficial foram 11 236. O cálculo inclui público e equipas. A soma dos valores nas edições originais foi 8 320.",
+  "resumo": "05/12 a 09/12: 2 800 visitas pelo modelo. 10/12 a 15/12: 6 435 visitas pelo modelo. Pico de 380 pessoas em 13/12 às 17:45.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_acumulado.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/acumulado.html",
   "equivalentes": {
-    "central": 15326,
-    "min": 11494,
-    "max": 22989
+    "central": 15349,
+    "min": 11512,
+    "max": 23024
   }
 }
