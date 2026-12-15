@@ -15,28 +15,33 @@ export function openingAverage(day){
  const exposure=day.occupancy?.personMinutes, minutes=day.coverage?.minutes;
  return Number.isFinite(exposure)&&minutes>0?Math.ceil(exposure/minutes):null;
 }
+export function openingVisits(day){
+ if(Number.isFinite(day.legacy?.mean))return day.legacy.visits;
+ const exposure=day.occupancy?.personMinutes;
+ return Number.isFinite(exposure)&&day.coverage?.minutes>0?Math.ceil(exposure*100/5175):null;
+}
+export function eventHeadline(days){
+ return [true,false].map(original=>{
+  const rows=days.filter(d=>Number.isFinite(d.legacy?.mean)===original&&Number.isFinite(openingVisits(d)));
+  if(!rows.length)return '';
+  return rows[0].date.slice(-2)+'–'+rows.at(-1).date.slice(-2)+'/12: '+number(rows.reduce((n,d)=>n+openingVisits(d),0))+' visitas '+(original?'nos diários originais':'pelo modelo de permanência')+'.';
+ }).filter(Boolean).join(' ');
+}
 export function dailyHeadline(d){
  const original=Number.isFinite(d.legacy?.mean);
  const o=original?d.legacy:d.occupancy;
- const volume=original?o.visits:d.openingStayEquivalents?.central;
+ const volume=openingVisits(d);
  const mean=original?o.mean:openingAverage(d);
  const stop=d.cutoff<d.opening[1]?d.cutoff:d.opening[1];
  if(stop<d.opening[0])return 'Abertura prevista às '+d.opening[0]+'. Última atualização às '+d.cutoff+'.';
- return [(original?'Edição original':'Estimativa revista')+' · '+d.opening[0]+'–'+stop,
-   Number.isFinite(volume)?number(volume)+' visitas estimadas':null,
+ return [(original?'Edição original':'Modelo de permanência')+' · '+d.opening[0]+'–'+stop,
+   Number.isFinite(volume)?number(volume)+' visitas':null,
    Number.isFinite(o.peak)?'pico de '+number(o.peak)+' pessoas às '+o.peakTime:null,
    Number.isFinite(mean)?'média de '+number(mean)+' pessoas':null].filter(Boolean).join(' · ')+'.';
 }
 export function daySummary(d){
  if(!d)return 'Ainda não existe uma revisão publicada para esse dia.';
  const text=[dailyHeadline(d)];
- if(Number.isFinite(d.legacy?.mean)){
-   text.push('A reconstrução posterior para a abertura dá média de '+number(openingAverage(d))+' e pico de '+number(d.occupancy.peak)+' às '+d.occupancy.peakTime+'.');
- }else if(Number.isFinite(d.openingStayEquivalents?.central)){
-   text.push('O modelo converte a ocupação acumulada em visitas com uma permanência de 45 minutos e um fator de 1,15.');
- }
- text.push('A ocupação pode incluir equipas e comerciantes.');
- if(Number.isFinite(d.workers?.value))text.push('Efetivo médio na abertura: '+number(d.workers.value)+'.');
- if(Number.isFinite(d.visitors?.dwellMinutes))text.push('Permanência média observada na abertura: '+number(d.visitors.dwellMinutes)+' min.');
+ if(Number.isFinite(openingVisits(d)))text.push('Inclui equipas e comerciantes.');
  return text.join(' ');
 }

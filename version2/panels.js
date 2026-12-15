@@ -1,6 +1,6 @@
 import {operationalAnswer} from './operational-chat.js?v=77dd6c02f5';
 import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js?v=d9715a8768';
-import {publishedIndicators,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=a9cdd92bc0';
+import {eventHeadline,publishedIndicators,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=a9cdd92bc0';
 const tz = 'Europe/Lisbon';
 const clock = t => new Date(t).toLocaleTimeString('pt-PT',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
 const iso = t => new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(new Date(t));
@@ -144,7 +144,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     m.topic='afluencia';const document=await publishedIndicators(root);
     const global=!diaM&&/festival (todo|inteiro)|todos os dias|total do festival|global/.test(norm);
     if(global){
-     m.a='O PDF global reúne os indicadores diários revistos. A contagem acumulada de visitantes exige informação de presença das equipas e permanência dos visitantes.';
+     m.a=eventHeadline(document.days);
      reportMode='geral';
     }else{
      const day=document.days.find(d=>d.date===askedDate);
@@ -154,8 +154,8 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     m.action='reports';
    } else if(/relatorio|\bpdf\b/.test(norm)&&!/quant|visit|pico|ocupacao/.test(norm)){m.a='Podes consultar o relatório global, escolher um dia do festival ou abrir a ocupação das últimas 24 horas.';m.action='reports'}
    else if(/^(ver programa|agenda|programa)$/.test(norm)){m.a='A agenda reúne as atividades, os locais e os horários publicados. Escolhe uma data para ver o programa completo.';m.action='agenda'}
-   else if(l?.at&&Array.isArray(l.zonas)&&/onde ha mais pessoas/.test(norm)){const z=l.zonas.filter(z=>Number.isFinite(z.pessoas)).sort((a,b)=>b.pessoas-a.pessoas)[0];m.a=z?'Às '+clock(l.at)+', a maior ocupação estimada era em '+z.nome+', com '+z.pessoas+' pessoas.':'A distribuição por zona está indisponível.'}
-   else if(l?.at&&l.people_total_est!=null&&/quantas pessoas.*agora/.test(norm)){m.a='Às '+clock(l.at)+' de '+dateLabel(iso(l.at))+', a ocupação estimada do recinto era de '+l.people_total_est+' pessoas.'}
+   else if(l?.at&&Array.isArray(l.zonas)&&/onde ha mais pessoas/.test(norm)){const z=l.zonas.filter(z=>Number.isFinite(z.pessoas)).sort((a,b)=>b.pessoas-a.pessoas)[0];m.a=z?'Às '+clock(l.at)+', a maior ocupação pelo modelo era em '+z.nome+', com '+z.pessoas+' pessoas.':'A distribuição por zona está indisponível.'}
+   else if(l?.at&&l.people_total_est!=null&&/quantas pessoas.*agora/.test(norm)){m.a='Às '+clock(l.at)+' de '+dateLabel(iso(l.at))+', a ocupação pelo modelo do recinto era de '+l.people_total_est+' pessoas.'}
    else if(session)m.a='Posso consultar o programa, a ocupação atual e os relatórios publicados. Qual queres explorar?';
    else await remote();
    return true;
