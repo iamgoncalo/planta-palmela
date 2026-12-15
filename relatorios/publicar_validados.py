@@ -137,45 +137,40 @@ def render():
         card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),visitas_desde_inicio=cumulative,periodo='00:00–'+d['cutoff'],min=(v.get('independentVisitsRange') or [None,None])[0],max=(v.get('independentVisitsRange') or [None,None])[1],pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Equivalentes civis de permanência: '+fmt(v['stayEquivalents']['central'])+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])
         card['equivalentes']={k:v['stayEquivalents'][k] for k in ('central','min','max')}
         card['arquivo']=d['legacy']
-        original = day <= '2026-12-09'
-        headline = dict(visitas=d['legacy']['visits'] if original else visits_by_dwell(d),
-                        pico=d['legacy']['peak'] if original else d['occupancy']['peak'],
-                        horaPico=d['legacy']['peakTime'] if original else d['occupancy']['peakTime'],
-                        media=d['legacy']['mean'] if original else opening_mean(d),
-                        origem='Diário original' if original else 'Série Supabase',
-                        periodo='–'.join(d['opening']))
+        headline = dict(visitas=v['visits'], equivalentes=v['stayEquivalents']['central'],
+                        pico=o['peak'], horaPico=o['peakTime'], media=o['mean'],
+                        origem='Série Supabase', periodo='00:00–'+d['cutoff'])
         card['destaque']=headline
-        start, stop = d['opening']
-        end = min(stop, d['cutoff'])
-        if headline['pico'] is None:
-            card['resumo'] = f"Abertura prevista: {start}–{stop}. Edição das {d['cutoff']}."
-        else:
-            card['resumo'] = (f"{start}–{end} · {fmt(headline['visitas'])} visitas pelo modelo. "
-                              f"Ocupação média de {fmt(headline['media'])} pessoas. "
-                              f"Pico de {fmt(headline['pico'])} às {headline['horaPico']}.")
+        card['abertura']=dict(equivalentes=d['openingStayEquivalents']['central'], pico=d['occupancy']['peak'],
+                              media=d['occupancy']['mean'], horaPico=d['occupancy']['peakTime'],
+                              periodo='–'.join(d['opening']), corte=d['cutoff'])
+        card['resumo']=(f"Dia civil {headline['periodo']} · {headline['equivalentes']} equivalentes de permanência. "
+                        f"Ocupação média de {str(o['mean']).replace('.', ',')} pessoas. Pico de {o['peak']} às {o['peakTime']}. "
+                        "A ocupação inclui equipas e visitantes. Entradas e pessoas únicas requerem contagem independente.")
         writejson(cards/(day+'.json'),card)
-        for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,[card['resumo']],url)
+        op=card['abertura']
+        comparison=f"Abertura oficial {op['periodo']} · edição até às {d['cutoff']}. "
+        if op['pico'] is not None:
+            comparison+=f"{op['equivalentes']} equivalentes de permanência. Média de {str(op['media']).replace('.', ',')} pessoas. Pico de {op['pico']} às {op['horaPico']}."
+        else:
+            comparison+="O período publicado antecede a abertura ou carece de observações."
+        sections=[card['resumo'],comparison,d['stage']+' · '+d['revision']]
+        for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,sections,url)
         for prefix in ['relatorio_','detalhe_']:
             old=root/'r'/(prefix+day+'.html')
-            if old.exists():html(old,title,[card['resumo']],url)
+            if old.exists():html(old,title,sections,url)
     for key,subset,target,short in [('acumulado',days,'acumulado','Relatório global de afluência'),('global',days[:5],'global','Histórico de 5 a 9 de dezembro')]:
         url=base+'pdf/relatorio_'+target+'.pdf'
         cover_rows=[]
         for d in subset:
-            if d['date'] <= '2026-12-09':
-                peak,mean=d['legacy']['peak'],d['legacy']['mean']
-                visits,when,method=d['legacy']['visits'],d['legacy']['peakTime'],'Diário original'
-            else:
-                visits,mean=visits_by_dwell(d),opening_mean(d)
-                peak,when,method=d['occupancy']['peak'],d['occupancy']['peakTime'],'Série Supabase'
-            cover_rows.append((d['date'][8:]+'/12',visits,mean,peak,when,method))
+            civil=d['civil']
+            occupancy=civil['occupancy']
+            cover_rows.append((d['date'][8:]+'/12',civil['stayEquivalents']['central'],occupancy['mean'],
+                               occupancy['peak'],occupancy['peakTime'],'Série Supabase'))
         from capa_global import original_cover
         original_cover(pdf/f'relatorio_{target}.pdf',root,subset,cover_rows,short,0,key=='acumulado')
-        totals = []
-        for source in ('Diário original','Série Supabase'):
-            rows = [r for r in cover_rows if r[-1] == source and r[1] is not None]
-            if rows:
-                totals.append(f"{rows[0][0]} a {rows[-1][0]}: {fmt(sum(r[1] for r in rows))} visitas pelo modelo.")
+        volume=sum_equivalents(d['civil']['stayEquivalents'] for d in subset)['central']
+        totals=[f"{subset[0]['date'][8:]}/12 a {subset[-1]['date'][8:]}/12 às {subset[-1]['cutoff']} · {fmt(volume)} equivalentes de permanência no período civil. Entradas e pessoas únicas requerem contagem independente."]
         best = max((r for r in cover_rows if r[3] is not None),key=lambda r:r[3],default=None)
         if best:
             totals.append(f"Pico de {fmt(best[3])} pessoas em {best[0]} às {best[4]}.")

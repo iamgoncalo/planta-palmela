@@ -1,4 +1,4 @@
-import {openingVisits,eventHeadline} from './visitor-indicators.js?v=81f716e4b2';
+import {eventHeadline} from './visitor-indicators.js?v=81f716e4b2';
 const numeric=n=>typeof n==='number'&&Number.isFinite(n);
 const fmt=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:1});
 const patterns=[/mercado superior/,/mercado inferior/,/presepio/,/rulotes|restauracao/,/arvore/,/bosque/,/coreto/];
@@ -33,7 +33,7 @@ export async function operationalAnswer(q,{live,readSpatial,readIndicators,conte
   if(!last)return {a:'A série publicada ainda não contém dias.',action:'reports'};
   if(/1964|\b90\b/.test(q)){
    const historic=/1964/.test(q),day=days.find(d=>d.date.endsWith(historic?'-13':'-14'));
-   return {a:day?(historic?'O diário original de 13/12 publicou 1 964 visitas na abertura.':'O diário de 14/12 publicou 90 visitas até às 14h06 e um pico de 143 pessoas às 13h04.')+' Aplicando o arredondamento por excesso ao período completo de abertura, o modelo dá '+fmt(openingVisits(day))+' visitas. Inclui equipas.':'Consulta o diário no índice.',action:'day-2026-12-'+(historic?'13':'14')};
+   return {a:day?(historic?'O diário original de 13/12 publicou 1 964 visitas na abertura.':'O diário de 14/12 publicou 90 visitas até às 14h06 e um pico de 143 pessoas às 13h04.')+' Aplicando o arredondamento por excesso ao período completo de abertura, o modelo dá '+fmt(day.openingStayEquivalents.central)+' equivalentes de permanência. Inclui equipas.':'Consulta o diário no índice.',action:'day-2026-12-'+(historic?'13':'14')};
   }
   if(/calibrad|revisoes/.test(q))return {a:'Última revisão publicada: '+doc.reviewDate+'. Dia '+last.date.slice(-2)+' · '+last.stage+' · até às '+last.cutoff+'.',action:'day-'+last.date};
   if(/melhor /.test(q)){
@@ -43,8 +43,8 @@ export async function operationalAnswer(q,{live,readSpatial,readIndicators,conte
    return best?{a:'Nos horários de abertura, a faixa completa das '+best.time+' teve a menor ocupação média do histórico: '+fmt(Math.ceil(best.mean))+' pessoas em '+best.n+' dias comparáveis. É um padrão observado; a agenda pode alterar a afluência.',action:'agenda'}:{a:'Ainda faltam faixas horárias completas para comparar dias.',action:'reports'};
   }
   if(/mais visitas/.test(q)){
-   const best=days.filter(d=>d.cutoff>=d.opening[1]&&numeric(openingVisits(d))).sort((a,b)=>openingVisits(b)-openingVisits(a))[0];
-   return {a:best?best.date.slice(-2)+'/12 teve o maior valor publicado durante uma abertura completa: '+fmt(openingVisits(best))+' visitas.':'O índice reúne as aberturas já publicadas.',action:best?'day-'+best.date:'reports'};
+   const best=days.filter(d=>d.cutoff==='23:59'&&numeric(d.civil.visits)).sort((a,b)=>b.civil.visits-a.civil.visits)[0];
+   return {a:best?best.date.slice(-2)+'/12 teve o maior número de entradas verificadas: '+fmt(best.civil.visits)+'.':'A classificação por entradas efetivas exige contagens presenciais comparáveis.',action:best?'day-'+best.date:'reports'};
   }
   return {a:eventHeadline(days)+' Corte de '+last.date.slice(-2)+'/12 às '+last.cutoff+'. Inclui equipas e regressos.',action:'reports'};
  }

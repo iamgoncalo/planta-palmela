@@ -931,31 +931,14 @@ async function ocupacaoArquivo(dia,h,m,end,visitas){
   const rep=await repGet(dia), hh=n=>String(n).padStart(2,'0'), tm=hh(h)+':'+hh(m??0);
   const unavailable={t:'O arquivo de '+dmTxt(dia)+' carece de cobertura para o período pedido.',rep};
   if(visitas)return {t:'As leituras deste período medem ocupação total. As entradas de visitantes exigem evidência adicional sobre equipas e permanência.',rep};
-  if(dia<'2026-12-10'){
-    const html=await fetch(new URL('relatorios/r/relatorio_'+dia+'.html',document.baseURI)).then(r=>r.ok?r.text():'').catch(()=>'');
-    const doc=new DOMParser().parseFromString(html,'text/html');
-    for(const table of doc.querySelectorAll('table')){
-      const cols=Array.from(table.querySelectorAll('thead th'),th=>th.textContent.trim());
-      const i=cols.findIndex(v=>/ocupaç[aã]o média/i.test(v)),j=cols.findIndex(v=>/^pico/i.test(v));
-      if(i<0||j<0)continue;
-      for(const row of table.querySelectorAll('tbody tr')){
-        const cells=Array.from(row.querySelectorAll('td'),td=>td.textContent.trim());
-        const times=cells[0]?.match(/\d{1,2}(?=[:h])/g)?.map(Number);
-        if(!times||times.length<2||h<times[0]||h>=(times[1]||24)||end!=null&&(h!==times[0]||end!==(times[1]||24)))continue;
-        if(!/^\d+$/.test(cells[i])||!/^\d+$/.test(cells[j]))continue;
-        return {t:(visitas?'A fonte publica ocupação para esta faixa. ':'')+'No relatório histórico de '+dmTxt(dia)+', a faixa '+cells[0]+' tem ocupação média de '+cells[i]+' pessoas e pico de '+cells[j]+'. A resolução publicada é a faixa completa.',rep};
-      }
-    }
-    return unavailable;
-  }
   const serie=await repBusca(new URL('relatorios/dados/serie_'+dia+'.json',document.baseURI).href);
   const rows=(serie?.minutos||[]).filter(r=>Array.isArray(r)&&r.length===9&&r.slice(1).every(n=>Number.isSafeInteger(n)&&n>=0)&&r[1]===r.slice(2).reduce((a,b)=>a+b,0));
   const until=end??h+1;
   const sample=rows.filter(r=>m!=null?r[0]===tm:(r[0]>=hh(h)+':00'&&r[0]<hh(until)+':00'));
   if(!sample.length||new Set(sample.map(r=>r[0])).size!==sample.length)return unavailable;
-  if(m!=null)return {t:'Às '+tm+' de '+dmTxt(dia)+', a ocupação calibrada do Largo era de '+sample[0][1]+' pessoas.',rep};
+  if(m!=null)return {t:'Às '+tm+' de '+dmTxt(dia)+', a série publicada indica uma ocupação de '+sample[0][1]+' pessoas.',rep};
   const media=sample.reduce((sum,r)=>sum+r[1],0)/sample.length;
-  return {t:'De '+h+'h a '+until+'h em '+dmTxt(dia)+', a série calibrada indica uma média de '+media.toLocaleString('pt-PT',{maximumFractionDigits:2})+' pessoas e pico de '+Math.max(...sample.map(r=>r[1]))+'. Cobertura: '+sample.length+' de '+((until-h)*60)+' minutos.',rep};
+  return {t:'De '+h+'h a '+until+'h em '+dmTxt(dia)+', a série publicada indica uma média de '+media.toLocaleString('pt-PT',{maximumFractionDigits:2})+' pessoas e pico de '+Math.max(...sample.map(r=>r[1]))+'. Cobertura: '+sample.length+' de '+((until-h)*60)+' minutos.',rep};
 }
 async function respPub(q){const s=String(q).toLowerCase();
   const diaPedido=repDia(q);
@@ -1004,10 +987,10 @@ async function viewRelPubEst(){
      let content='';
      try{
        const c=await get('cartao/'+date+'.json'),d=c.destaque;
-       if(c.dia===date && d && [d.visitas,d.media,d.pico].every(Number.isFinite)){
+       if(c.dia===date && d && [d.equivalentes,d.media,d.pico].every(Number.isFinite)){
          const [start,end]=d.periodo.split('–');
          const period=c.parcial && c.ate>=start && c.ate<end ? start+'–'+c.ate : d.periodo;
-         content='<small>'+esc(period)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(d.visitas)+'</strong>Visitas</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(d.pico)+'</strong>Pico · '+esc(d.horaPico)+'</span></div>';
+         content='<small>'+esc(period)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(d.equivalentes)+'</strong>Equiv. de permanência</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(d.pico)+'</strong>Pico · '+esc(d.horaPico)+'</span></div>';
        }
      }catch{}
      return '<a class="report-day" href="'+href+'" target="_blank" rel="noopener"><span class="report-title"><strong>'+title+'</strong><b>PDF ↗</b></span>'+content+'</a>';
@@ -1045,7 +1028,7 @@ function repEl(R){const j=R.c,w=document.createElement('div');w.className='rc';
   const face=j.destaque, peak=face?.pico??j.pico, hp=String(face?.horaPico??j.hora_pico??'').replace(':','h');
   const pdf=repPdf(j,R.id),links=pdf.url?'<a href="'+esc(pdf.url)+'" target="_blank" rel="noopener">'+esc(pdf.label)+'</a>':'';
   w.innerHTML='<div class="rt">'+esc(j.titulo||'Resumo')+(R.adm?'<i class="ra">ADMIN</i>':'')+'</div>'
-   +(Number.isFinite(face?.visitas)?'<div class="rn"><b>'+visFmt(face.visitas)+'</b><span>visitas na abertura<small>'+esc(face.periodo)+' · '+esc(face.origem)+'</small></span></div>':Number.isFinite(j.visitas_central)?'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>visitas pelo modelo no período do relatório</span></div>':'')
+   +(Number.isFinite(face?.equivalentes)?'<div class="rn"><b>'+visFmt(face.equivalentes)+'</b><span>equivalentes de permanência no dia civil<small>'+esc(face.periodo)+' · '+esc(face.origem)+'</small></span></div>':Number.isFinite(j.visitas_central)?'<div class="rn"><b>'+visFmt(j.visitas_central)+'</b><span>entradas verificadas no período do relatório</span></div>':'')
 
    +(Number.isFinite(peak)?'<div class="rp">Pico: <b>'+nfm(peak)+'</b> pessoas'+(hp?' às '+esc(hp):'')+'</div>':'')
    +(R.adm&&j.metodo_escolhido?'<div class="rp">Método '+esc(j.metodo_escolhido)+' · só administração</div>':'')
