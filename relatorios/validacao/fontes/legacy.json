@@ -5,7 +5,9 @@
     "max": 290,
     "pico": 136,
     "hora_pico": "17:15",
-    "ate": null
+    "ate": null,
+    "media_abertura_impressa": 45,
+    "fonte_media": "2e282c1:relatorios/pdf/relatorio_2026-12-05.pdf · página 1 · Ocupação média"
   },
   "2026-12-06": {
     "visitas_central": 760,
@@ -13,7 +15,9 @@
     "max": 970,
     "pico": 150,
     "hora_pico": "16:55",
-    "ate": null
+    "ate": null,
+    "media_abertura_impressa": 72,
+    "fonte_media": "2e282c1:relatorios/pdf/relatorio_2026-12-06.pdf · página 1 · Ocupação média"
   },
   "2026-12-07": {
     "visitas_central": 280,
@@ -21,7 +25,9 @@
     "max": 350,
     "pico": 91,
     "hora_pico": "15:45",
-    "ate": null
+    "ate": null,
+    "media_abertura_impressa": 43,
+    "fonte_media": "2e282c1:relatorios/pdf/relatorio_2026-12-07.pdf · página 1 · Ocupação média"
   },
   "2026-12-08": {
     "visitas_central": 1140,
@@ -29,7 +35,9 @@
     "max": 1420,
     "pico": 274,
     "hora_pico": "16:30",
-    "ate": null
+    "ate": null,
+    "media_abertura_impressa": 106,
+    "fonte_media": "2e282c1:relatorios/pdf/relatorio_2026-12-08.pdf · página 1 · Ocupação média"
   },
   "2026-12-09": {
     "visitas_central": 400,
@@ -37,7 +45,9 @@
     "max": 500,
     "pico": 222,
     "hora_pico": "17:50",
-    "ate": null
+    "ate": null,
+    "media_abertura_impressa": 57,
+    "fonte_media": "2e282c1:relatorios/pdf/relatorio_2026-12-09.pdf · página 1 · Ocupação média"
   },
   "2026-12-10": {
     "visitas_central": 593,

@@ -129,6 +129,8 @@ def build_day(day,asof,legacy,receptions):
                 workers=dict(value=None,range=None),visitors=dict(simultaneous=None,visits=None,unique=None,dwellMinutes=None),
                 zones=zones,periods=periods,scenarios=scenarios,legacy=dict(visits=l.get('visitas_central'),min=l.get('min'),max=l.get('max'),peak=l.get('pico'),peakTime=l.get('hora_pico'),cutoff=l.get('ate')),
                 revision=VERSION,evidence=evidence)
+    if 'media_abertura_impressa' in l:
+        result['legacy'].update(mean=l['media_abertura_impressa'], meanSource=l['fonte_media'])
     if mask_hex is not None:
         masks=bytes.fromhex(mask_hex)
         if len(masks)>1440 or any(v>=128 for v in masks):

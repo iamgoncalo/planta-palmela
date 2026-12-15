@@ -285,9 +285,11 @@
         "max": 290,
         "peak": 136,
         "peakTime": "17:15",
-        "cutoff": null
+        "cutoff": null,
+        "mean": 45,
+        "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-05.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-espacial-3.0-f7c004e8681d",
+      "revision": "palmela-espacial-3.0-3139f82fbaef",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -708,9 +710,11 @@
         "max": 970,
         "peak": 150,
         "peakTime": "16:55",
-        "cutoff": null
+        "cutoff": null,
+        "mean": 72,
+        "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-06.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-espacial-3.0-6b45a7740d49",
+      "revision": "palmela-espacial-3.0-da8522976e7e",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1100,9 +1104,11 @@
         "max": 350,
         "peak": 91,
         "peakTime": "15:45",
-        "cutoff": null
+        "cutoff": null,
+        "mean": 43,
+        "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-07.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-espacial-3.0-21553df4e8ab",
+      "revision": "palmela-espacial-3.0-8619ff5a820a",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1509,9 +1515,11 @@
         "max": 1420,
         "peak": 274,
         "peakTime": "16:30",
-        "cutoff": null
+        "cutoff": null,
+        "mean": 106,
+        "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-08.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-espacial-3.0-a51546ce0d9e",
+      "revision": "palmela-espacial-3.0-bf891c4222a7",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1910,9 +1918,11 @@
         "max": 500,
         "peak": 222,
         "peakTime": "17:50",
-        "cutoff": null
+        "cutoff": null,
+        "mean": 57,
+        "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-09.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-espacial-3.0-757f9ef6bb7a",
+      "revision": "palmela-espacial-3.0-bafa61cf2c09",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
