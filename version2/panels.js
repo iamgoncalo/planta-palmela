@@ -133,7 +133,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     const label=await festivalIntent(session,q);
     if(labels[label])norm+=' '+labels[label];
    }
-   const operational=q.includes('Texto anexado:')?null:await operationalAnswer(norm,{live:l,readSpatial:()=>request(new URL('../dados/spatial-v3.json',root)),readIndicators:()=>publishedIndicators(root)});
+   const operational=q.includes('Texto anexado:')?null:await operationalAnswer(norm,{live:l,contextZone:previous?.action?.startsWith('zone-')?previous.action.slice(5):null,readSpatial:()=>request(new URL('../dados/spatial-v3.json',root)),readIndicators:()=>publishedIndicators(root)});
    if(operational){Object.assign(m,operational)}
    else if(q.includes('\n\nTexto anexado:\n')&&!session)await remote();
    else if(/horario|a que horas|quando abre|quando fecha|atividades|concertos|programacao|programa de/.test(norm)){
