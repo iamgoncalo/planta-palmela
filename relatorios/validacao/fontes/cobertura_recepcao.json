@@ -1,8 +1,8 @@
 {
   "source": "Planta Smart Homes / public.festival_sensor_readings",
   "timezone": "Europe/Lisbon",
-  "exclusiveCutoff": "2026-12-15T15:55:00Z",
-  "query": "SELECT (received_at AT TIME ZONE 'Europe/Lisbon')::date AS dia, count(*) AS registos, count(distinct sensor_id) AS postos, count(distinct date_trunc('minute',received_at)) AS minutos, string_agg(distinct sensor_id, ',' ORDER BY sensor_id) AS sensores FROM public.festival_sensor_readings WHERE received_at >= '2026-12-05 00:00+00' AND received_at < '2026-12-15 15:55+00' GROUP BY 1 ORDER BY 1",
+  "exclusiveCutoff": "2026-12-15T17:20:00Z",
+  "query": "SELECT (received_at AT TIME ZONE 'Europe/Lisbon')::date AS dia, count(*) AS registos, count(distinct sensor_id) AS postos, count(distinct date_trunc('minute',received_at)) AS minutos, string_agg(distinct sensor_id, ',' ORDER BY sensor_id) AS sensores FROM public.festival_sensor_readings WHERE received_at >= '2026-12-05 00:00+00' AND received_at < '2026-12-15 17:20+00' GROUP BY 1 ORDER BY 1",
   "method": "Distinct Lisbon reception minutes with >=1 packet from any station, over civil days. Measurement time is ts. Counts are packets, not visits.",
   "days": {
     "2026-12-05": {
@@ -616,8 +616,8 @@
       }
     },
     "2026-12-15": {
-      "rows": 42756,
-      "minutes": 908,
+      "rows": 48240,
+      "minutes": 992,
       "stations": 6,
       "ids": [
         "PAL26-02",
@@ -643,30 +643,33 @@
         60,
         60,
         60,
-        52
+        57,
+        60,
+        19
       ],
-      "measuredStationMaskHex": "080808080848484848484848484858585858484c0c0c0c0c0c0c080808080808080808485858585858585858585858585c5c5c5c5c5c5c5c5c585c5c5c1c5c5c4c4c4c4c4c4c4c4c4c48484848480848485858585858581818081818181808081c0c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c5c5c5c4c58501010001010101010101010101002021212425252565656565e1e1e1e1e1e1e1e1e1e1e1e1a1e1e1c0e4e5e5e5a4a4a5a1a1a5a5a5a1a5a5a5a5a5a1a0a0a1a1a1a1a1e1e1e1e1e1e1c1c0c0e0e4a5a5a5a5a585a4a5a5a585a5a5a5a5a1a1a1a1a1818181e1e1e1e1e1e1e0c4e4c4e4e4a4a4a4a4a0a4a4a4a585858585858585858585858585c5c1c18181818181818181818185858585858585858585858584c4c5c5c5c5c5858585858585848485858787878787878783828282828282828282828282828282828282828286868683838383838282828282828282828282828282828282828282828282828282828282828282828282828282828383838383838383830303838383838383838383838383838383838786878783838383838383838383818383838383838383828202828282828286868682828082828282828282820282828282828282828383878787878786078787870706060606a6a6a6a6a6a6a6a6a2a2a2a2a2a2a3a3a3a3a32121a1a5a5a5a4a0a0a0a1a1a181a0a0a0a0a0a0a0a0a0a0a0a0a0a4a0a0a0a02020212120a0a0a0a0a0a0a0a0a0a0a020a1a020242020202020202020200000000000000000000000008080808080808080808080808000808080808000000000004040444464646464646444602021212020208080a0a0a0a0a080a0a0a0a2a2a282a2a2a2a2828282a3a3a2a282a2a2a2a28222222222020222222222220222222222222222222323a3a6a6a2a2a2a2a2a282a22222a2a2a282a2a2a2a2a282a6e6e6e6e2c3e3e2e2e2e2c2e2e2c2c2e2e2e6c6e666466666666666476747466667676767664646466646664666664666e6c6e6c6e6c7e7e7e6c6e6e6e2e2e2e2c2e2e3e3c363e343e2c2c2e2e262c2e6e6c6e6e6c6e6e6e6e6c2c24242424243434343424243424242434242626646462686a2a2222282a2a2a2a282a2a282a2a2a28282a6a6e6c6e6e6e64262c0e0614160606060604040406064e6c6e6e6e2e2c2e2c2e2c2c2e242616060404060644464646464446440406445646466e6e6e0e0e0e0e0e0e040606060406040606444656541414141414141416140e080a0a0002020200020200024040404252405242505240525a484242404240404242484a406262606260606262666466766466",
+      "measuredStationMaskHex": "080808080848484848484848484858585858484c0c0c0c0c0c0c080808080808080808485858585858585858585858585c5c5c5c5c5c5c5c5c585c5c5c1c5c5c4c4c4c4c4c4c4c4c4c48484848480848485858585858581818081818181808081c0c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c5c5c5c4c58501010001010101010101010101002021212425252565656565e1e1e1e1e1e1e1e1e1e1e1e1a1e1e1c0e4e5e5e5a4a4a5a1a1a5a5a5a1a5a5a5a5a5a1a0a0a1a1a1a1a1e1e1e1e1e1e1c1c0c0e0e4a5a5a5a5a585a4a5a5a585a5a5a5a5a1a1a1a1a1818181e1e1e1e1e1e1e0c4e4c4e4e4a4a4a4a4a0a4a4a4a585858585858585858585858585c5c1c18181818181818181818185858585858585858585858584c4c5c5c5c5c5858585858585848485858787878787878783828282828282828282828282828282828282828286868683838383838282828282828282828282828282828282828282828282828282828282828282828282828282828383838383838383830303838383838383838383838383838383838786878783838383838383838383818383838383838383828202828282828286868682828082828282828282820282828282828282828383878787878786078787870706060606a6a6a6a6a6a6a6a6a2a2a2a2a2a2a3a3a3a3a32121a1a5a5a5a4a0a0a0a1a1a181a0a0a0a0a0a0a0a0a0a0a0a0a0a4a0a0a0a02020212120a0a0a0a0a0a0a0a0a0a0a020a1a020242020202020202020200000000000000000000000008080808080808080808080808000808080808000000000004040444464646464646444602021212020208080a0a0a0a0a080a0a0a0a2a2a282a2a2a2a2828282a3a3a2a282a2a2a2a28222222222020222222222220222222222222222222323a3a6a6a2a2a2a2a2a282a22222a2a2a282a2a2a2a2a282a6e6e6e6e2c3e3e2e2e2e2c2e2e2c2c2e2e2e6c6e666466666666666476747466667676767664646466646664666664666e6c6e6c6e6c7e7e7e6c6e6e6e2e2e2e2c2e2e3e3c363e343e2c2c2e2e262c2e6e6c6e6e6c6e6e6e6e6c2c24242424243434343424243424242434242626646462686a2a2222282a2a2a2a282a2a282a2a2a28282a6a6e6c6e6e6e64262c0e0614160606060604040406064e6c6e6e6e2e2c2e2c2e2c2c2e242616060404060644464646464446440406445646466e6e6e0e0e0e0e0e0e040606060406040606444656541414141414141416140e080a0a0002020200020200024040404252405242505240525a484242404240404242484a4062626062606062626664667664662624262624262606262626242c2e2e2c2e2c6c6c66666466646664646660626060222220222020222220282a28282a28626060646466666466666464767666646666646666646e6e6c6e6e6e6e6c7e7c6e66662000",
       "openingObservation": {
         "scheduledStart": "13:00",
         "scheduledEnd": "19:00",
-        "lengthThroughCutoff": 175,
-        "minutesWithMeasurement": 172,
+        "lengthThroughCutoff": 260,
+        "minutesWithMeasurement": 256,
         "minutesByNumberOfStations": {
-          "0": 3,
-          "1": 25,
-          "2": 60,
-          "3": 61,
-          "4": 15,
-          "5": 11
+          "0": 4,
+          "1": 30,
+          "2": 78,
+          "3": 88,
+          "4": 38,
+          "5": 21,
+          "6": 1
         },
         "observedMinutesPerStation": {
           "PAL26-01": 0,
-          "PAL26-02": 103,
-          "PAL26-03": 108,
-          "PAL26-04": 56,
-          "PAL26-05": 26,
-          "PAL26-06": 75,
-          "PAL26-07": 75
+          "PAL26-02": 150,
+          "PAL26-03": 169,
+          "PAL26-04": 81,
+          "PAL26-05": 30,
+          "PAL26-06": 158,
+          "PAL26-07": 125
         }
       }
     }
@@ -730,9 +733,9 @@
     },
     "note": "Both PAL26-03 samples arrived after 13:05; all-sensors-palmela shows received at 13:05:50.858 UTC. Secondary and primary packet counts cannot be added."
   },
-  "hourlyMethod": "For each Lisbon civil hour, number of distinct station measurement minutes (ts) with >=1 packet in festival_sensor_readings. Day 15 ends at 15:55 exclusive.",
-  "hourlyQuery": "SELECT date_trunc('hour',ts AT TIME ZONE 'Europe/Lisbon'), count(distinct date_trunc('minute',ts)) FROM public.festival_sensor_readings WHERE ts>='2026-12-05 00:00+00' AND ts<'2026-12-15 15:55+00' AND sensor_id ~ '^PAL26-0[1-7]$' GROUP BY 1 ORDER BY 1",
-  "stationMaskMethod": "Two hexadecimal digits per Lisbon minute from 00:00. Bit (n-1) means PAL26-0n measured one or more packets at ts in this minute in the primary project. 00 means no primary measurement. Day 15 ends at 15:55 exclusive.",
+  "hourlyMethod": "For each Lisbon civil hour, number of distinct station measurement minutes (ts) with >=1 packet in festival_sensor_readings. Day 15 ends at 17:20 exclusive.",
+  "hourlyQuery": "SELECT date_trunc('hour',ts AT TIME ZONE 'Europe/Lisbon'), count(distinct date_trunc('minute',ts)) FROM public.festival_sensor_readings WHERE ts>='2026-12-05 00:00+00' AND ts<'2026-12-15 17:20+00' AND sensor_id ~ '^PAL26-0[1-7]$' GROUP BY 1 ORDER BY 1",
+  "stationMaskMethod": "Two hexadecimal digits per Lisbon minute from 00:00. Bit (n-1) means PAL26-0n measured one or more packets at ts in this minute in the primary project. 00 means no primary measurement. Day 15 ends at 17:20 exclusive.",
   "openingSource": "public.festival_ref_dias, dia / abre / fecha; scheduled Lisbon hours and sensor timestamp ts. The daily factors are explicitly expectations derived on 5 December, not manual counts.",
   "secondProjectRange": {
     "source": "all-sensors-palmela / public.leituras_brutas",
@@ -765,5 +768,12 @@
         "2026-12-15T15:54:52.049Z"
       ]
     }
+  },
+  "day15Revision": {
+    "previousExclusiveCutoff": "2026-12-15T15:55:00Z",
+    "exclusiveCutoff": "2026-12-15T17:20:00Z",
+    "previousRevision": "052f9c0",
+    "source": "Planta Smart Homes / public.festival_sensor_readings",
+    "method": "Máscara de aquisição original conservada até 15:54. Extensão por minuto em ts de 15:55 até 17:20 exclusivo, bit_or(1 << (n-1)); contagem diária de pacotes, postos e minutos de receção integralmente relida por received_at."
   }
 }
