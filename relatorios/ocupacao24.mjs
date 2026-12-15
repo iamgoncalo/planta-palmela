@@ -31,5 +31,5 @@ export function rollup(series, now) {
   const today = new Date(now).toISOString().slice(0,10);
   return {rows,stability,peak:peak(rows),today:peak(rows.filter(r=>r.day===today)),
     bands:[...bins.values()].map(rs=>({first:rs[0],last:rs.at(-1),count:rs.length,
-      mean:Math.round(rs.reduce((a,r)=>a+r.n,0)/rs.length),peak:peak(rs)}))};
+      mean:Math.ceil(rs.reduce((a,r)=>a+r.n,0)/rs.length),peak:peak(rs)}))};
 }

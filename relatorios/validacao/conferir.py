@@ -1,5 +1,4 @@
 """Publicar os operandos usados no PDF, com ligações às duas camadas de dados."""
-from html import escape
 import json
 from pathlib import Path
 
