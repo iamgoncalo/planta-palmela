@@ -92,6 +92,15 @@ def build():
         by=opening['observedMinutesPerStation']
         html+=f"<p><strong>Dia {day[8:]}.</strong> Mercado superior e inferior juntos: {market} pessoas·min, média de {decimal(market/len(times),2)} pessoas. Aquisição direta em {by['PAL26-01']} minutos no mercado superior e {by['PAL26-02']} no inferior. No Largo, {opening['minutesWithMeasurement']} dos {len(times)} minutos tiveram aquisição em pelo menos um posto. Exposição na abertura: {exp} pessoas·min. Dia civil: {full} pessoas·min, dos quais {full-exp} fora da abertura.</p>"
     html+='''<p>A série da abertura atribui mais exposição ao Largo no dia 14. A exposição fora de horas é maior no dia 7 e inverte a ordenação do dia civil. O relatório antigo de dia 7 tinha 280 visitas reconstruídas. As 90 de dia 14 referiam-se apenas ao acumulado até às 14h06. Os equivalentes obtêm-se dividindo pessoas·min por 45 minutos e por 1,15, com arredondamento por excesso. A transformação não identifica entradas individuais.</p><p>No mercado inferior o sentido da diferença na série acompanha o testemunho. No superior ocorre o inverso. A ausência de aquisição em ambos os postos do mercado durante a abertura de dia 7 impede validar a ordenação com medições locais dos dois dias. A indicação presencial fica registada como evidência externa, sem impor um fator de correção aos números.</p><h2>Comparação à mesma hora, zona a zona</h2>'''
+    html += '<h3>Mercado, hora a hora</h3><p>Média simultânea das duas zonas do mercado, calculada sobre os mesmos minutos. A ordem das segundas-feiras muda com a hora.</p>'
+    times = match(seven, fourteen)
+    rows = []
+    for h in range(13,19):
+        hour = [t for t in times if int(t[:2]) == h]
+        if hour:
+            rows.append([f'{h}h–{h+1}h', *[decimal(sum(sum(series[d][t][1:3]) for t in hour)/len(hour),2) for d in (seven,fourteen)]])
+    html += table(['Hora de Lisboa','Mercado dia 7','Mercado dia 14'], rows)
+    html += '<p>Os zeros modelados nas duas primeiras horas de dia 7 coincidem com ausência de aquisição nos dois postos locais. Não demonstram um mercado vazio. A comparação das seis horas inclui esses zeros. A janela das 18h00 às 19h00 dá uma média maior no dia 7 e é compatível com a perceção municipal nesse período.</p>'
     pairs=[(seven,fourteen),(date(5),date(12)),(date(6),date(13))]
     latest=max(days)
     prior=(datetime.fromisoformat(latest)-timedelta(days=7)).date().isoformat()
