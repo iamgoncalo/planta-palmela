@@ -10,7 +10,7 @@
   "max": null,
   "pico": 380,
   "hora_pico": "17:45",
-  "resumo": "Dia civil 00:00–23:59. Ocupação média durante a abertura 10:00–19:00: 189. Pico total: 380 pessoas às 17:45. Equivalentes civis de permanência: 2 301.",
+  "resumo": "Série Supabase · abertura 10:00–19:00. Visitas estimadas pelo modelo: 1 964. Pico de 380 pessoas às 17:45. Ocupação média: 189 pessoas.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-13.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-13.html",
   "calibracao": "D+2 · revisão de cobertura",
@@ -27,5 +27,13 @@
     "peak": 380,
     "peakTime": "17:45",
     "cutoff": "24:00"
+  },
+  "destaque": {
+    "visitas": 1964,
+    "pico": 380,
+    "horaPico": "17:45",
+    "media": 189,
+    "origem": "Série Supabase",
+    "periodo": "10:00–19:00"
   }
 }

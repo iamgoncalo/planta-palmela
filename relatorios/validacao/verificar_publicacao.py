@@ -45,6 +45,15 @@ def main():
                   'equivalentes':{k:civil['stayEquivalents'][k] for k in ('central','min','max')}}
         for k,value in expected.items():
             require(card.get(k)==value,date+' · cartão '+k)
+        legacy=day['legacy']
+        early=date<='2026-12-09'
+        exposure=day['occupancy']['personMinutes']
+        minutes=day['coverage']['minutes']
+        mean=(-(-exposure//minutes) if minutes else None)
+        require(card['destaque']==dict(visitas=legacy['visits'] if early else day['openingStayEquivalents']['central'],
+                pico=legacy['peak'] if early else day['occupancy']['peak'],horaPico=legacy['peakTime'] if early else day['occupancy']['peakTime'],
+                media=legacy['mean'] if early else mean,origem='Diário original' if early else 'Série Supabase',
+                periodo='–'.join(day['opening'])),date+' · destaque do cartão')
         daily=pages(pdf/f'relatorio_{date}.pdf')
         require(bool(daily),date+' · PDF vazio')
         original=pages(ROOT/'arquivo'/'diarios'/f'relatorio_{date}.pdf') if date<='2026-12-09' else []

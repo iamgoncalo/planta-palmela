@@ -185,6 +185,22 @@ def render():
         card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),visitas_desde_inicio=cumulative,periodo='00:00–'+d['cutoff'],min=(v.get('independentVisitsRange') or [None,None])[0],max=(v.get('independentVisitsRange') or [None,None])[1],pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Equivalentes civis de permanência: '+fmt(v['stayEquivalents']['central'])+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])
         card['equivalentes']={k:v['stayEquivalents'][k] for k in ('central','min','max')}
         card['arquivo']=d['legacy']
+        original = day <= '2026-12-09'
+        headline = dict(visitas=d['legacy']['visits'] if original else d['openingStayEquivalents']['central'],
+                        pico=d['legacy']['peak'] if original else d['occupancy']['peak'],
+                        horaPico=d['legacy']['peakTime'] if original else d['occupancy']['peakTime'],
+                        media=d['legacy']['mean'] if original else opening_mean(d),
+                        origem='Diário original' if original else 'Série Supabase',
+                        periodo='–'.join(d['opening']))
+        card['destaque']=headline
+        card['resumo']=(f"{headline['origem']} · abertura {headline['periodo']}. "
+                        f"Visitas estimadas pelo modelo: {fmt(headline['visitas'])}. "
+                        f"Pico de {fmt(headline['pico'])} pessoas às {fmt(headline['horaPico'])}. "
+                        f"Ocupação média: {fmt(headline['media'])} pessoas.")
+        if original:
+            card['resumo']+=f" Reprocessamento Supabase no mesmo horário: pico {fmt(d['occupancy']['peak'])}, média {fmt(opening_mean(d))}."
+        elif card['parcial']:
+            card['resumo']+=f" Série parcial até às {d['cutoff']}."
         writejson(cards/(day+'.json'),card)
         for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,[card['resumo'],coverage(d)+' '+measured_coverage(d),staff_text(d),dwell_text(d)],url)
         for prefix in ['relatorio_','detalhe_']:
