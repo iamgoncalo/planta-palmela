@@ -31,13 +31,13 @@ export function attachSpatial(scene,choose,refresh){
   const n=counts[z.id],pct=utilization(n,z.comfortableCapacity),key=[z.id,n].join(':');
   if(key===revision)return;revision=key;
   const metric=text('p',format(n)+' pessoas · '+format(z.comfortableCapacity)+' lugares de conforto'+(pct===null?'':' · '+format(pct)+'%'));
-  const caption=text('p',state(z)[1]+' · '+format(z.usableM2>0&&Number.isFinite(n)?n/z.usableM2:null)+' pessoas/m²');
+  const caption=text('p',state(z)[1]+' · '+(z.usableM2>0&&Number.isFinite(n)?(n/z.usableM2).toLocaleString('pt-PT',{maximumFractionDigits:3}):'por aferir')+' pessoas/m²');
   const area=text('small',format(z.usableM2)+' m² úteis · '+format(z.obstacleM2)+' m² de obstáculos');
   const more=document.createElement('details');more.append(text('summary','Atividades e equipamento'),text('p',(z.activities||[]).join(' · ')),text('small',(z.equipment||[]).map(e=>e.name).join(' · ')),text('small','Postos de referência: '+(z.sensors||[]).join(', ')));
   const nav=document.createElement('nav');nav.setAttribute('aria-label','Zonas adjacentes');
   for(const id of z.adjacent){const next=zones.find(a=>a.id===id);if(next){const b=text('button',next.name);b.onclick=()=>choose(id);nav.append(b)}}
   const spare=Number.isFinite(n)&&Number.isFinite(z.comfortableCapacity)?Math.max(0,z.comfortableCapacity-n):null;
-  more.append(text('p','Margem de conforto: '+format(spare)+' pessoas · área total: '+format(z.grossM2)+' m².'),text('small','Lotação operacional: '+format(z.operationalCapacity)+' · autorizada: '+format(z.authorizedCapacity)),text('small','Permanência: requer observação por visita.'));
+  more.append(text('p','Margem de conforto: '+format(spare)+' pessoas · área total: '+format(z.grossM2)+' m².'),text('small','Cenário operacional: '+format(z.operationalScenarioCapacity)+' pessoas. '+(Number.isFinite(z.authorizedCapacity)?'Lotação autorizada: '+format(z.authorizedCapacity)+' pessoas.':'A lotação autorizada depende de confirmação municipal.')),text('small','Permanência: requer observação por visita.'));
   const wasOpen=detail.querySelector('details')?.open;detail.replaceChildren(text('small','Viva o Natal › Largo › '+z.areaName),metric,caption,area,more,nav);more.open=!!wasOpen;
  }
  function repaint(){for(const p of svg.children){const z=zones.find(z=>z.id===p.dataset.id);p.setAttribute('fill',state(z)[0]);p.setAttribute('stroke',z.id===selected?'#172e24':'white')}}
