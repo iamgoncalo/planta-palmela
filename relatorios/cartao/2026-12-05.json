@@ -20,6 +20,36 @@
     "min": 1407,
     "max": 2813
   },
+  "afluencia": {
+    "central": 2115,
+    "min": 1587,
+    "max": 3173,
+    "personMinutes": 109440,
+    "minutes": 1440,
+    "recovered": [
+      {
+        "start": 480,
+        "end": 600,
+        "mean": 8,
+        "sourceDate": "2026-12-05",
+        "peak": 8
+      },
+      {
+        "start": 600,
+        "end": 720,
+        "mean": 61,
+        "sourceDate": "2026-12-05",
+        "peak": 61
+      },
+      {
+        "start": 1260,
+        "end": 1440,
+        "mean": 23,
+        "sourceDate": "2026-12-05",
+        "peak": 97
+      }
+    ]
+  },
   "arquivo": {
     "visits": 220,
     "min": 180,

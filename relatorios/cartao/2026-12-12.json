@@ -20,6 +20,14 @@
     "min": 1676,
     "max": 3351
   },
+  "afluencia": {
+    "central": 2234,
+    "min": 1676,
+    "max": 3351,
+    "personMinutes": 115604,
+    "minutes": 1440,
+    "recovered": []
+  },
   "arquivo": {
     "visits": 1836,
     "min": 1377,
