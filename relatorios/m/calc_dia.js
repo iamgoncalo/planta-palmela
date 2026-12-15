@@ -6,12 +6,16 @@
   var FAIXAS = [[0, 4], [4, 8], [8, 10], [10, 12], [12, 15], [15, 17], [17, 19], [19, 21], [21, 24]];
   var NOMES = ['Mercado superior', 'Mercado inferior', 'Presépio', 'Rulotes', 'Árvore de Natal', 'Bosque', 'Coreto'];
   function horaLx(ms) { var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)); var g = function (k) { return p.find(function (x) { return x.type === k; }).value; }; return { dia: g('year') + '-' + g('month') + '-' + g('day'), h: +g('hour'), m: +g('minute') }; }
-  // modo: 'hoje' (00:00 -> ultima hora completa, sem horas futuras) ou 'completo' (dia fechado)
+  // modo: 'hoje' (00:00 até ao último minuto disponível no instante consultado) ou 'completo' (dia fechado)
   function calcular(S, agoraMs, modo) {
     var L = horaLx(agoraMs), hoje = S.dia === L.dia, corte = (modo === 'hoje' && hoje) ? L.h : 24;
     var parcial = modo === 'hoje' && hoje;
     var ab = DIAS_FDS[S.dia] ? ABRE.fds : ABRE.util;
-    var dated = (S.minutos || []).filter(function(r) { return Array.isArray(r) && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r[0]); });
+    var cutoff = String(L.h).padStart(2, '0') + ':' + String(L.m).padStart(2, '0');
+    var dated = (S.minutos || []).filter(function(r) {
+      return Array.isArray(r) && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r[0]) &&
+        (!parcial || r[0] <= cutoff);
+    });
     var ultimo = dated.reduce(function(m,r) { return r[0] > m ? r[0] : m; }, '');
     var endMinute = parcial ? (ultimo ? +ultimo.slice(0,2)*60 + +ultimo.slice(3) + 1 : 0) : 1440;
     corte = Math.ceil(endMinute/60);
