@@ -26,6 +26,23 @@
 <tr><td>2026-12-14</td><td>23:59</td><td>360 / 360</td><td>152</td><td>143</td><td>90</td><td>1466.0</td></tr>
 <tr><td>2026-12-15</td><td>15:49</td><td>170 / 170</td><td>230</td><td>16</td><td>0</td><td>1003.6</td></tr>
 </table></section>
+<h2>Estabilidade da série por minuto</h2>
+<p>Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.</p>
+<section><table>
+<tr><th>Dia</th><th>Saltos / pares civis</th><th>Saltos / pares na abertura</th><th>Minutos em lacunas interiores da série</th></tr>
+<tr><td>2026-12-05</td><td>4 / 1439</td><td>3 / 539</td><td>0</td></tr>
+<tr><td>2026-12-06</td><td>4 / 1439</td><td>3 / 539</td><td>0</td></tr>
+<tr><td>2026-12-07</td><td>3 / 1439</td><td>2 / 359</td><td>0</td></tr>
+<tr><td>2026-12-08</td><td>4 / 1439</td><td>3 / 539</td><td>0</td></tr>
+<tr><td>2026-12-09</td><td>58 / 1439</td><td>2 / 359</td><td>0</td></tr>
+<tr><td>2026-12-10</td><td>232 / 1439</td><td>21 / 359</td><td>0</td></tr>
+<tr><td>2026-12-11</td><td>226 / 1439</td><td>14 / 359</td><td>0</td></tr>
+<tr><td>2026-12-12</td><td>179 / 1439</td><td>4 / 539</td><td>0</td></tr>
+<tr><td>2026-12-13</td><td>195 / 1439</td><td>9 / 539</td><td>0</td></tr>
+<tr><td>2026-12-14</td><td>111 / 1439</td><td>5 / 359</td><td>0</td></tr>
+<tr><td>2026-12-15</td><td>0 / 949</td><td>0 / 169</td><td>0</td></tr>
+</table></section>
+<p>Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.</p>
 <h3>Motivo das diferenças por dia</h3>
 <p><strong>2026-12-05</strong> — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 10:00 às 19:00, houve receção de pelo menos um posto em 387/540 minutos.</p>
 <p><strong>2026-12-06</strong> — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 10:00 às 19:00, houve receção de pelo menos um posto em 423/540 minutos.</p>

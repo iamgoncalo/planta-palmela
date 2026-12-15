@@ -26,7 +26,7 @@ ink = colors.HexColor('#24433a')
 green = colors.HexColor('#1e674e')
 pale = colors.HexColor('#eaf3ec')
 def para(s, size=10, font='Inter', color=ink):
-    return Paragraph(escape(str(s)), ParagraphStyle('p',fontName=font,fontSize=size,leading=size*1.36,textColor=color,spaceAfter=5))
+    return Paragraph(escape(str(s)), ParagraphStyle('p',fontName=font,fontSize=size,leading=size*1.36,textColor=color,spaceAfter=5,keepWithNext=font=='News'))
 def fmt(n):
     if n is None:return 'Indisponível'
     if isinstance(n,(int,float)):return f'{n:,.1f}'.replace(',', ' ').removesuffix('.0').replace('.',',')
@@ -102,6 +102,11 @@ def day_report(d, review):
     if scenarios:
         story += [para('Sensibilidade da afluência',15,'News'),para('Hipótese ilustrativa: todos os presentes tratados em conjunto. O cálculo inclui a ocupação inicial, as variações líquidas e uma substituição probabilística dos lugares ocupados. Estes cenários não medem a duração real nem isolam o público.'),
           tab(['Permanência hipotética','Visitas de todas as pessoas no cenário'],[(str(c['dwell'])+' min',round(c['visits']) if c.get('visits') is not None else None) for c in scenarios],[75,97])]
+    stability = d['stability']
+    civil, opening = stability['wholeDay'], stability['opening']
+    story += [para('Variação da ocupação por minuto',15,'News'),
+              para(f"Dia civil: {civil['count']} saltos em {civil['compared']} pares consecutivos. Durante a abertura: {opening['count']} em {opening['compared']}. Lacunas interiores: {civil['missingBetweenSamples']} minutos."),
+              para('O teste assinala variações acima de 20% da ocupação anterior, com tolerância mínima de uma pessoa. Compara minutos consecutivos e preserva as estimativas originais.')]
     story+=[para('Base de revisão',15,'News'),para(str(d['source'])+' · '+d['revision']),para(evidence(d)),para('Metodologia e testes por dia: relatorios/validacao/validacao.html')]
     if day=='2026-12-14':story.append(para('Na edição parcial até às 14h06, 90 era a estimativa de visitas do modelo anterior e 143 era a ocupação simultânea estimada às 13h04. A contagem agregada também inclui trabalhadores. A validação documenta o cálculo e as suas hipóteses.'))
     writepdf(pdf/f'relatorio_{day}.pdf',title,story)
@@ -160,6 +165,8 @@ def render():
         url=base+'pdf/relatorio_'+target+'.pdf'
         story=[para('Ocupação total do recinto por dia. As equipas de trabalho fazem parte da população estimada pelos postos.'),tab(['Data','Média','Pico','Hora','Calibração'],[(d['date'],d['occupancy']['mean'],d['occupancy']['peak'],d['occupancy']['peakTime'],d['stage']) for d in subset],[35,24,24,28,61]),Spacer(1,10),para('Visitas e pessoas únicas',15,'News'),para('A exposição em pessoas·minuto mede o uso do espaço. A conversão em entradas de visitantes depende de pessoal presente, ocupação inicial e final e duração das visitas. O relatório diário indica a evidência disponível.')];story += [para('Leitura espacial',15,'News'),para('Sete zonas são atribuídas pelo modelo. Os postos 01 e 02 acompanham o mercado. Presépio, rulotes, árvore, bosque e coreto têm funções e padrões de permanência distintos. Os raios nominais de cobertura variam entre 10 e 20 m. Os círculos podem sobrepor-se. A soma das zonas corresponde à ocupação estimada do recinto. Os equipamentos não contam passagens direcionais nas entradas e saídas.'),
           para('Revisão municipal',15,'News'),para('Em 14/12, 4 651 pessoas·minuto ÷ 45 min ÷ 1,15 deram 89,87, arredondado para 90. O pico de 143 ocorreu às 13h04. O primeiro valor era um equivalente de permanências completas num período parcial. O segundo media ocupação simultânea de visitantes e equipas.' if key=='acumulado' else 'Os dias 5 a 9 são reavaliados segundo os mesmos conceitos populacionais dos diários seguintes.')]
+        story += [para('Estabilidade da série',15,'News'),
+                  para(f"Na abertura, foram identificados {sum(d['stability']['opening']['count'] for d in subset)} saltos em {sum(d['stability']['opening']['compared'] for d in subset)} pares consecutivos. Os diários discriminam as transições por data. O teste utiliza 20% da ocupação anterior e admite um passo mínimo de uma pessoa.")]
         writepdf(pdf/f'relatorio_{target}.pdf',short,story)
         peaks=[d for d in subset if d['occupancy']['peak'] is not None];best=max(peaks,key=lambda d:d['occupancy']['peak']) if peaks else None
         card=dict(dia=key,titulo=short,visitas_central=None,min=None,max=None,pico=best['occupancy']['peak'] if best else None,hora_pico=best['occupancy']['peakTime'] if best else None,dia_pico=best['date'] if best else None,resumo=f"{len(subset)} dias analisados. Visitas de visitantes sem separação independente das equipas.",url_pdf=url,url_vista=base+('acumulado.html' if key=='acumulado' else 'resumo.html'))
