@@ -12,26 +12,16 @@ export function concernsAttendance(q){
 }
 
 
-// Auditoria 16/12 (ponto 5): painel, chat e PDF leem o MESMO cartão publicado (relatorios/cartao/<dia>.json, escrito por publicar_validados.py,
-// que também escreve o PDF). Afluência = card.afluencia.central (a mesma da página 1 do PDF); pico = card.pico / card.hora_pico.
-export async function publishedCard(reportRoot,id){
- const res=await fetch(new URL('cartao/'+id+'.json',reportRoot),{cache:'no-store',signal:AbortSignal.timeout(12000)});
- if(!res.ok)return null;
- const c=await res.json();
- return c&&(c.dia===id)&&c.afluencia&&Number.isFinite(c.afluencia.central)?c:null;
+export function eventHeadline(days){
+ const exposure=days.reduce((sum,d)=>sum+d.civil.stayEquivalents.personMinutes,0);
+ return number(Math.ceil(exposure*100/5175))+' equivalentes de permanência no período civil publicado. A contagem de entradas requer validação presencial.';
 }
-const ddmm=d=>String(d||'').slice(8,10)+'/'+String(d||'').slice(5,7);
-export function eventHeadline(days,card){
- if(card)return number(card.afluencia.central)+' presenças aproximadas nos totais de todos os dias'+(card.ate?' (até '+card.ate+')':'')+' · pico de '+number(card.pico)+' pessoas em '+ddmm(card.dia_pico)+' às '+card.hora_pico+'. Inclui equipas e possíveis regressos.';
- return 'Consulta «Totais de todos os dias» nos relatórios para a afluência acumulada.';
+export function dailyHeadline(d){
+ const civil=d.civil, o=civil.occupancy;
+ return 'Dia civil 00:00–'+d.cutoff+' · '+number(civil.stayEquivalents.central)+' equivalentes de permanência · pico de '+number(o.peak)+' pessoas · '+(o.peakLabel??o.peakTime)+' · média de '+number(o.mean)+' pessoas.';
 }
-export function dailyHeadline(d,card){
- const o=d.civil.occupancy;
- if(card)return 'Dia civil 00:00–'+card.ate+(card.parcial?' (parcial)':'')+' · afluência de '+number(card.afluencia.central)+' presenças aproximadas · pico de '+number(card.pico)+' pessoas · '+card.hora_pico+' · média de '+number(o.mean)+' pessoas.';
- return 'Dia civil 00:00–'+d.cutoff+' · pico de '+number(o.peak)+' pessoas · '+(o.peakLabel??o.peakTime)+' · média de '+number(o.mean)+' pessoas.';
-}
-export function daySummary(d,card){
- return d?dailyHeadline(d,card)+' Trabalhadores e visitantes podem contribuir para a ocupação.':'Ainda não existe uma revisão publicada para esse dia.';
+export function daySummary(d){
+ return d?dailyHeadline(d)+' Trabalhadores e visitantes podem contribuir para a ocupação. A contagem de entradas requer validação presencial.':'Ainda não existe uma revisão publicada para esse dia.';
 }
 
 export function isMarketReview(q){

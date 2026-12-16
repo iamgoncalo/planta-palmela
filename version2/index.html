@@ -742,7 +742,7 @@ function pintaProp(){const res=$('#m-res'),d=OPROP;if(!res||!d)return;const ks=O
 // ---------- Definições (Conta · APIs · Metaheurísticas) ----------
 let DEFTAB=null;
 function viewDef(){const pn=$('#pn'),has=!!TOKEN();if(!DEFTAB)DEFTAB=has?'apis':'conta';
-  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório público'],['rela','Relatório de administração'],['cm','Contagem manual'],['planos','Regras do motor'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
+  pn.innerHTML=head('Definições')+`<div class="pb"><div class="chips" id="dt">${(has?[['conta','Conta'],['relx','Relatório público'],['rela','Relatório de administração'],['cm','Contagem manual'],['planos','Planos A/X/Z'],['alertas','Alertas'],['apis','APIs'],['meta','Metaheurísticas'],['calc','Cálculo']]:[['conta','Conta'],['relx','Relatório']]).map(([k,n])=>`<button type="button" class="chip ${k===DEFTAB?'sel':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="sc" id="dbody"></div></div>`;
   $$('#dt .chip').forEach(c=>c.onclick=()=>{DEFTAB=c.dataset.dt;viewDef()});
   if(!has&&DEFTAB!=='conta'&&DEFTAB!=='relx')DEFTAB='conta';if(DEFTAB==='cm'){
     const box=$('#dbody');box.innerHTML='<div id="cmf"></div>';
@@ -774,7 +774,7 @@ function drawCalc(){const c=(LIVE&&LIVE.calc)||null,b=$('#dbody');const f=(x,n=2
 function drawConta(){const has=!!TOKEN(),d=LIVE||{};const llm={gemini:'Google Gemini (gratuito)',openrouter:'OpenRouter (modelo gratuito primeiro)',dados:'Respostas calculadas diretamente dos dados'}[d.llm]||'–';
   $('#dbody').innerHTML=`<div class="kv2"><span>Tipo</span><b>${has?'Administração · pode mudar pesos, regras e calibrar':'Visitante · só ver e perguntar'}</b><span>Assistente</span><b>${esc(llm)}</b><span>Versão</span><b>${esc(BUILD)}</b></div>
    <div style="display:flex;gap:8px"><input id="tok" class="inp" type="password" placeholder="${has?'token guardado neste dispositivo':'cola aqui o token de administração'}"><button type="button" class="btn2" id="ts">${has?'Trocar':'Entrar'}</button>${has?'<button type="button" class="btn2" id="to">Sair</button>':''}</div><div class="nota" style="margin:0">O token fica só neste navegador; nunca é publicado.</div><div class="stt" id="tst"></div>
-   ${has?`<div class="fwb"><button type="button" class="btn" onclick="pdf()">Relatório PDF</button><a class="btn2" href="../dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><button type="button" class="btn2" onclick="fxJson()">JSON</button></div>`:''}`;
+   ${has?`<div class="fwb"><button type="button" class="btn" onclick="pdf()">Relatório PDF</button><a class="btn2" href="dados/palmela_fxyzt_dados.xlsx" download style="color:inherit;text-decoration:none">Excel FXYZT</a><button type="button" class="btn2" onclick="fxJson()">JSON</button></div>`:''}`;
   $('#ts').onclick=async()=>{const v=$('#tok').value.trim();if(!v)return;const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':v},body:JSON.stringify({scope:'validar'})}).catch(()=>null);
     if(r&&r.status===401){$('#tst').className='stt no';$('#tst').textContent='Token inválido: não gravado.';return}localStorage.setItem('palmela_admin',v);localStorage.setItem('palmela_modo','admin');paintModo();LIVE=null;tick();loadCom();DEFTAB='apis';viewDef()};
   const o=$('#to');if(o)o.onclick=()=>{localStorage.removeItem('palmela_admin');localStorage.setItem('palmela_modo','user');paintModo();LIVE=null;tick();DEFTAB='conta';viewDef()}}
@@ -956,7 +956,7 @@ async function respPub(q){const s=String(q).toLowerCase();
   }
   if(diaPedido?.exp && /dados|total|global|geral|acumulado|balanço|relat[óo]rio|resumo|visita|entrada|pessoas|aflu[eê]ncia|ocupa[çc][aã]o|pico|pdf/.test(s) && !/\d+h|\d+:\d+|por zona|por hora/.test(s)){
     const R=await repGet(diaPedido.id);
-    if(R)return {t:textoRel(R,R.id==='global'?'Desde 5 de dezembro':R.id==='acumulado'?'No festival':'Dia '+dmTxt(R.id)),rep:R}
+    if(R)return {t:textoRel(R,R.id==='global'?'De 5 a 9 de dezembro':R.id==='acumulado'?'No festival':'Dia '+dmTxt(R.id)),rep:R}
   }
   if(!LIVE||LIVE.people_total_est==null)return null;
   const n=ni(LIVE.people_total_est),fx=faixaN(),zs=(LIVE.zonas||[]).slice().sort((a,b)=>b.pessoas-a.pessoas);
@@ -966,11 +966,11 @@ async function respPub(q){const s=String(q).toLowerCase();
   if(/(?:h[áa]|atr[áa]s)\s+(?:(?:uma?|\d+)\s+)?hora|(?:uma?|\d+)\s+horas?\s+atr[áa]s/i.test(s))return null;
   const todos=/(\b5\b|cinco)\s*dias|todos os dias|desde o in[ií]cio|evento todo|festival todo/.test(s);
   if(todos||/(resumo|relat[óo]rio|visitas|visitantes|balan[çc]o|como correu|ontem|compara|\bpico\b|vieram|visitaram|global|geral)/.test(s)&&!/(pessoas agora|neste momento|quantas pessoas\??\s*$)/.test(s)){
-    const d=diaPedido.exp?diaPedido:todos?{id:'acumulado',exp:true}:diaPedido,ids=d.exp?[d.id]:[d.id,'acumulado'];   // auditoria 16/12: nunca cair no «Histórico 5 a 9»let R=null;for(const id of ids){R=await repGet(id);if(R)break}
+    const d=diaPedido.exp?diaPedido:todos?{id:'acumulado',exp:true}:diaPedido,ids=d.exp?[d.id]:[d.id,'global'];let R=null;for(const id of ids){R=await repGet(id);if(R)break}
     const cmp=/(compara|agora|quantas|quantos|est[aã]o)/.test(s);
     if(!R)return{t:'Ainda não há relatório publicado para esse dia.'+(cmp?' '+agoraT:''),card:cmp?cardA:null};
-    const quando=R.id==='global'?'Desde 5 de dezembro':R.id==='acumulado'?'Nos totais de todos os dias':R.id===ontem?'Ontem':R.id===hoje?'Hoje':'No dia '+dmTxt(R.id);
-    const pre=(R.id==='acumulado'&&!d.exp)?'Hoje até agora: '+agoraT+' ':'';
+    const quando=R.id==='global'?'No total dos 5 dias':R.id===ontem?'Ontem':R.id===hoje?'Hoje':'No dia '+dmTxt(R.id);
+    const pre=(R.id==='global'&&!d.exp)?'Ainda não há relatório de hoje. ':'';
     return{t:pre+(cmp?agoraT+' ':'')+textoRel(R,quando),rep:R}}
   if(/mais (gente|pessoas|movimento|cheia)|onde (est|h[áa])|mais concorrid|zonas?\b/.test(s)&&zs.length>1&&!/\bzona\s*\d/.test(s))return{t:'Onde há mais gente agora: '+zNm(zs[0])+' ('+zs[0].pessoas+'), seguida de '+zNm(zs[1])+' ('+zs[1].pessoas+'). Total: '+n+'.'};
   if(/menos (gente|pessoas|movimento)|mais calm|sossegad|tranquil/.test(s)&&zs.length>2){const a=zs[zs.length-1],b=zs[zs.length-2];return{t:'As zonas mais calmas agora são '+zNm(a)+' ('+a.pessoas+') e '+zNm(b)+' ('+b.pessoas+').'}}
@@ -985,24 +985,19 @@ async function viewRelPubEst(){
  const num=n=>n.toLocaleString('pt-PT');
  const url=p=>esc(new URL(p,root).href);
  const globalLink='<a class="report-cover" href="'+url('pdf/relatorio_completo.pdf')+'" target="_blank" rel="noopener"><span><small>VIVA O NATAL</small><strong>Relatório completo</strong></span><b>PDF ↗</b></a>';
- const rolling='<a class="report-window" href="'+esc(API+'/relatorio.pdf?t='+Date.now())+'" target="_blank" rel="noopener">Ocupação nas últimas 24 horas <b>PDF ↗</b></a><a class="report-window" href="'+url('pdf/relatorio_acumulado.pdf')+'" target="_blank" rel="noopener">Totais de todos os dias <b>PDF ↗</b></a><a class="report-window" href="'+url('validacao/validacao-municipal.pdf')+'" target="_blank" rel="noopener">Mercado · conferência municipal <b>PDF ↗</b></a>';   // auditoria 16/12: só PDF
+ const rolling='<a class="report-window" href="'+url('validacao/camara.html')+'" target="_blank" rel="noopener">Mercado · conferência municipal <b>↗</b></a><a class="report-window" href="'+url('ocupacao24.html')+'" target="_blank" rel="noopener">Ocupação nas últimas 24 horas <b>↗</b></a>';
  try{
    const get=async path=>{const r=await fetch(new URL(path,root),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
-   const {dias}=await get('dados/dias.json'),hojeL=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
-   if(hojeL<='2026-12-23'&&!dias.includes(hojeL))dias.push(hojeL);   // auditoria 16/12: o dia corrente aparece sempre
+   const {dias}=await get('dados/dias.json');
    const entries=await Promise.all(dias.slice().reverse().map(async date=>{
-     const title=esc(dmTxt(date)),href=date===hojeL?esc(API+'/relatorio.pdf?dia='+date+'&t='+Date.now()):url('pdf/relatorio_'+date+'.pdf');
+     const title=esc(dmTxt(date)),href=url('pdf/relatorio_'+date+'.pdf');
      let content='';
      try{
-       const c=await get('cartao/'+date+'.json').catch(()=>({})),d=c.destaque,af=c.afluencia&&c.afluencia.central;
-       if(date===hojeL&&!(c.dia===date&&c.parcial)){   // hoje sem cartão do workflow: mesmo motor do PDF (/serie)
-         const s=await fetch(API+'/serie?dia='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),mm=(s&&s.minutos||[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[1]));
-         if(mm.length){const pk=mm.reduce((a,b)=>b[1]>a[1]?b:a);content='<small>00:00–'+esc(mm[mm.length-1][0])+' · parcial</small><div class="report-values"><span><strong>'+num(mm[mm.length-1][1])+'</strong>Pessoas agora</span><span><strong>'+num(pk[1])+'</strong>Pico · '+esc(pk[0])+'</span></div>'}
-       }
-       else if(c.dia===date && d && Number.isFinite(af) && [d.media,c.pico].every(Number.isFinite)){   // auditoria 16/12: os mesmos números da página 1 do PDF (cartão = PDF)
+       const c=await get('cartao/'+date+'.json'),d=c.destaque;
+       if(c.dia===date && d && [d.equivalentes,d.media,d.pico].every(Number.isFinite)){
          const [start,end]=d.periodo.split('–');
          const period=c.parcial && c.ate>=start && c.ate<end ? start+'–'+c.ate : d.periodo;
-         content='<small>'+esc(period)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(af)+'</strong>Afluência · presenças aproximadas</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(c.pico)+'</strong>Pico · '+esc(c.hora_pico)+'</span></div>';
+         content='<small>'+esc(period)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(d.equivalentes)+'</strong>Equiv. de permanência</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(d.pico)+'</strong>Pico · '+esc(d.peakLabel??d.horaPico)+'</span></div>';
        }
      }catch{}
      return '<a class="report-day" href="'+href+'" target="_blank" rel="noopener"><span class="report-title"><strong>'+title+'</strong><b>PDF ↗</b></span>'+content+'</a>';
