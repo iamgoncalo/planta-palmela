@@ -26,7 +26,7 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
     c.setAuthor("Planta Smart Homes")
     c.setTitle(title+" · Viva o Natal 2026")
     w,h = A4
-    ink, green, mute = "#20382e", "#466a4b", "#58675d"
+    ink, green, mute = "#1f2a24", "#5f8a55", "#7b847e"   # 10 pontos 16/12 (9): paleta oficial dos relatórios (web/municipal.css)
     def label(x,y,value,size=10,font="Body",color=ink):
         c.setFillColor(colors.HexColor(color))
         c.setFont(font,size)
@@ -79,7 +79,18 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
         for x,value in zip(columns,[r[0],number(day['publicVolume']['central']),number(count_at_peak),time_at_peak,final]):
             label(x,y+step*.84,value,9)
     y=440+len(rows)*step
-    paragraph(y,"De 5 a 9 de dezembro, o pico e a respetiva hora são os publicados nos diários originais. A partir de dia 10, ambos provêm da série de ocupação do Largo. Horas separadas por vírgula indicam que o mesmo pico se repetiu.")
-    label(44,y+57,"Conferir as fontes e a calibração",10,"Bold",green)
-    c.linkURL("https://iamgoncalo.github.io/planta-palmela/relatorios/validacao/conferir.html",(44,h-y-59,230,h-y-43),relative=0)
+    estilo=ParagraphStyle("texto",fontName="Body",fontSize=9.6,leading=14,textColor=colors.HexColor(ink))
+    notas=["De 5 a 9 de dezembro, o pico e a respetiva hora são os da série publicada, reconstruída em blocos de 3 h; os diários originais desses dias tinham picos de 136, 150, 91, 274 e 222 pessoas e ficam só como arquivo. A partir de dia 10, ambos provêm da série de ocupação do Largo. Horas separadas por vírgula indicam que o mesmo pico se repetiu."]
+    soma_dias=sum(d['publicVolume']['central'] for d in days)
+    if soma_dias!=volume:   # 10 pontos 16/12 (8): diferença explicada pelo arredondamento
+        notas.append("Cada dia é arredondado por excesso separadamente: a soma dos dias dá "+number(soma_dias)+". O total de "+number(volume)+" é calculado a partir da soma de todos os minutos de todos os dias e só depois arredondado por excesso, uma única vez.")
+    yy=y
+    for nota in notas:
+        para=Paragraph(nota,estilo)
+        _,altura=para.wrap(w-88,200)
+        para.drawOn(c,44,h-yy-altura)
+        yy+=altura+4
+    yl=yy+12
+    label(44,yl,"Conferir as fontes e a calibração",10,"Bold",green)
+    c.linkURL("https://iamgoncalo.github.io/planta-palmela/relatorios/validacao/conferir.html",(44,h-yl-2,230,h-yl+14),relative=0)
     c.save()
