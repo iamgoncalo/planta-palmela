@@ -109,8 +109,7 @@ def main():
             require((metrics['mean'], metrics['peak'], metrics['peakTime'], stay['central']) ==
                     (mean, high, when, eq), date+' · série '+label)
             expected_peak = metrics.get('peakLabel', when)
-            if label == 'civil' and date <= '2026-12-09':
-                high, expected_peak = day['legacy']['peak'], day['legacy']['peakTime']
+            # auditoria 16/12 (ponto 6): o pico do cartão é sempre o da série (5–9/12: bloco de 3 h), nunca o do diário original
             require(tuple(view[k] for k in ('media','pico','horaPico','equivalentes')) ==
                     (mean, high, expected_peak, eq), date+' · cartão '+label)
         require(card['destaque']['visitas'] == day['civil']['visits'], date+' · entradas verificadas')
@@ -118,14 +117,13 @@ def main():
         require(card['destaque']['periodo'] == period, date+' · período civil')
         doc = clean(pdf / f'relatorio_{date}.pdf', 2)
         first = compact(doc[0])
-        for label in ('ocupação média', 'pico do diário original' if date <= '2026-12-09' else 'pico simultâneo', 'planta smart homes'):
+        for label in ('ocupação média', 'pico de ocupação' if date <= '2026-12-09' else 'pico simultâneo', 'planta smart homes'):
             require(label in first.lower(), date+' · definição '+label)
-        if date <= '2026-12-09':
-            peak, hour = day['legacy']['peak'], day['legacy']['peakTime']
-        else:
-            hour = day['civil']['occupancy'].get('peakLabel', hour)
+        peak = day['civil']['occupancy']['peak']
+        hour = day['civil']['occupancy'].get('peakLabel', hour)
         require((card['pico'],card['hora_pico']) == (peak,hour),date+' · pico publicado')
         require(printed_number(first, peak), date+' · pico no diário')
+        require(printed_number(compact(doc[1]), peak), date+' · pico da página 2 = página 1')   # auditoria 16/12
         if hour:
             require(hour in first or hour.replace(':','h') in first, date+' · hora do pico')
         entry = next((compact(line) for line in expected[0].splitlines()

@@ -1,6 +1,6 @@
-import {operationalAnswer} from './operational-chat.js?v=cdd0c96071';
+import {operationalAnswer} from './operational-chat.js?v=3940024000';
 import {localAvailable,startLocal,festivalIntent} from './local-dialogue.js?v=d9715a8768';
-import {eventHeadline,publishedIndicators,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=85dd053913';
+import {eventHeadline,publishedIndicators,publishedCard,concernsAttendance,daySummary,dailyHeadline} from './visitor-indicators.js?v=43358a2e8f';
 const tz = 'Europe/Lisbon';
 const clock = t => new Date(t).toLocaleTimeString('pt-PT',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
 const iso = t => new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(new Date(t));
@@ -31,7 +31,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
   catch{agendaError=true}finally{agendaBusy=false;if(view==='agenda'&&!host.hidden)draw()}
  }
  async function getDays(){if(loadingDays)return;loadingDays=true;daysError=false;
-  try{const d=await request(report('dados/dias.json'));if(!Array.isArray(d.dias))throw Error();days=[...new Set(['05','06','07','08','09'].map(v=>'2026-12-'+v).concat(d.dias.filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v))))].sort();reportDay=days.includes(reportDay)?reportDay:days.at(-1)}
+  try{const d=await request(report('dados/dias.json'));if(!Array.isArray(d.dias))throw Error();days=[...new Set(['05','06','07','08','09'].map(v=>'2026-12-'+v).concat(d.dias.filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v)),today()<='2026-12-23'?[today()]:[]))].sort();/* auditoria 16/12: o dia corrente aparece sempre */reportDay=days.includes(reportDay)?reportDay:days.at(-1)}
   catch{daysError=true}finally{loadingDays=false;if(view==='reports'&&!host.hidden)draw()}
  }
  function agendaBody(){
@@ -46,7 +46,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
    '<div class="pp-list">'+(acts.length?acts.slice(page*size,(page+1)*size).map(card).join(''):'<p class="pp-empty">Sem atividades especiais publicadas para este dia.</p>'+(upcoming?'<div class="pp-upcoming"><small>Próxima atividade · '+dateLabel(iso(upcoming.inicio))+'</small>'+card(upcoming)+button('upcoming','Ver este dia')+'</div>':''))+'</div>'+(max>1?pageNav(page,max):'');
 
  }
- let validatedDays=[];
+ let validatedDays=[];const cards={};
  async function refreshIndicators(){
   try{
    validatedDays=(await publishedIndicators(root)).days;
@@ -56,12 +56,13 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
  function reportsBody(){
   const tabs='<div class="pp-tabs">'+['geral','diario','24h'].map((m,i)=>'<button type="button" data-action="'+m+'" aria-pressed="'+(m===reportMode)+'">'+['Global','Por dia','Últimas 24 h'][i]+'</button>').join('')+'</div>';
   let card='';
-  if(reportMode==='geral')card='<article class="pp-doc"><small>Festival · todos os dias disponíveis</small><h3>Relatório global</h3>'+link(report('pdf/relatorio_completo.pdf'),'Abrir PDF completo')+'</article><div class="pp-alt">'+link(report('pdf/relatorio_acumulado.pdf'),'Síntese acumulada')+link(report('pdf/relatorio_global.pdf'),'Histórico inicial')+link(report('validacao/camara.html'),'Conferência municipal')+link(report('validacao/index.html'),'Validação e metodologia')+link(report('validacao/espaco.html'),'Estações e cobertura')+'</div>';
-  if(reportMode==='24h')card='<article class="pp-doc"><small>Janela móvel · hora de Lisboa</small><h3>Ocupação nas últimas 24 horas</h3>'+link(report('ocupacao24.html'),'Abrir relatório e PDF')+'</article>';
-  if(reportMode==='diario')card=days.length?'<label class="pp-choice">Dia do festival<select data-pick="report">'+days.map(d=>option(d,reportDay)).join('')+'</select></label><article class="pp-doc"><small>Relatório diário</small><h3>'+dateLabel(reportDay)+'</h3>'+link(report('pdf/relatorio_'+reportDay+'.pdf'),'Abrir PDF diário')+'</article>':'<p class="pp-empty">'+(daysError?'Falha ao carregar os dias. '+button('retry','Tentar novamente'):'A carregar os dias publicados…')+'</p>';
+  if(reportMode==='geral')card='<article class="pp-doc"><small>Festival · todos os dias disponíveis</small><h3>Relatório completo</h3>'+link(report('pdf/relatorio_completo.pdf'),'Abrir PDF completo')+'</article><div class="pp-alt">'+link(report('pdf/relatorio_acumulado.pdf'),'Totais de todos os dias')+link(report('validacao/validacao-municipal.pdf'),'Conferência municipal')+link(report('validacao/index.html'),'Validação e metodologia')+link(report('validacao/espaco.html'),'Estações e cobertura')+'</div>';
+  if(reportMode==='24h')card='<article class="pp-doc"><small>Janela móvel · hora de Lisboa</small><h3>Ocupação nas últimas 24 horas</h3>'+link(api+'/relatorio.pdf?t='+Date.now(),'Abrir PDF')+'</article>';   // auditoria 16/12: PDF do servidor, nunca HTML
+  if(reportMode==='diario')card=days.length?'<label class="pp-choice">Dia do festival<select data-pick="report">'+days.map(d=>option(d,reportDay)).join('')+'</select></label><article class="pp-doc"><small>Relatório diário</small><h3>'+dateLabel(reportDay)+'</h3>'+link(reportDay===today()?api+'/relatorio.pdf?dia='+reportDay+'&t='+Date.now():report('pdf/relatorio_'+reportDay+'.pdf'),'Abrir PDF diário')+'</article>':'<p class="pp-empty">'+(daysError?'Falha ao carregar os dias. '+button('retry','Tentar novamente'):'A carregar os dias publicados…')+'</p>';
   const day=validatedDays.find(d=>d.date===reportDay);
   if(reportMode==='diario'&&day){
-   const parts=[dailyHeadline(day)];
+   const pc=cards[reportDay];if(pc===undefined){cards[reportDay]=null;publishedCard(root,reportDay).then(c=>{cards[reportDay]=c;if(view==='reports'&&!host.hidden)draw()}).catch(()=>{})}
+   const parts=[dailyHeadline(day,pc)];
    if(typeof day.stage==='string')parts.push(day.stage);
    if(parts.length)card+='<p class="pp-metrics">'+parts.map(escape).join(' · ')+'</p>';
   }
@@ -131,7 +132,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     const label=await festivalIntent(session,q);
     if(labels[label])norm+=' '+labels[label];
    }
-   const operational=q.includes('Texto anexado:')?null:await operationalAnswer(norm,{live:l,contextZone:previous?.action?.startsWith('zone-')?previous.action.slice(5):null,readSpatial:()=>request(new URL('../dados/spatial-v3.json',root)),readIndicators:()=>publishedIndicators(root)});
+   const operational=q.includes('Texto anexado:')?null:await operationalAnswer(norm,{live:l,contextZone:previous?.action?.startsWith('zone-')?previous.action.slice(5):null,readSpatial:()=>request(new URL('../dados/spatial-v3.json',root)),readIndicators:()=>publishedIndicators(root),readCard:id=>publishedCard(root,id)});
    if(operational){Object.assign(m,operational)}
    else if(q.includes('\n\nTexto anexado:\n')&&!session)await remote();
    else if(/horario|a que horas|quando abre|quando fecha|atividades|concertos|programacao|programa de/.test(norm)){
@@ -144,11 +145,15 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     m.topic='afluencia';const document=await publishedIndicators(root);
     const global=!diaM&&/festival (todo|inteiro)|todos os dias|total do festival|global/.test(norm);
     if(global){
-     m.a=eventHeadline(document.days);
+     m.a=eventHeadline(document.days,await publishedCard(root,'acumulado').catch(()=>null));
      reportMode='geral';
     }else{
-     const day=document.days.find(d=>d.date===askedDate);
-     m.a=dateLabel(askedDate)+'. '+daySummary(day);
+     const day=document.days.find(d=>d.date===askedDate),card=await publishedCard(root,askedDate).catch(()=>null);
+     if(askedDate===today()&&(!card||!day)){   // auditoria 16/12: hoje responde sempre à hora atual, a partir da /serie do servidor (mesmo motor do PDF)
+      const s=await request(api+'/serie?dia='+askedDate).catch(()=>null),mm=(s?.minutos||[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[1]));
+      if(mm.length){const pk=mm.reduce((a,b)=>b[1]>a[1]?b:a);m.a='Hoje, até às '+mm.at(-1)[0]+': agora '+mm.at(-1)[1]+' pessoas; pico de '+pk[1]+' pessoas às '+pk[0]+'.'}
+      else m.a=dateLabel(askedDate)+'. '+daySummary(day,card);
+     }else m.a=dateLabel(askedDate)+'. '+daySummary(day,card);
      reportMode='diario';reportDay=askedDate;
     }
     m.action='reports';

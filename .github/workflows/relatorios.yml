@@ -44,8 +44,6 @@ jobs:
           python3 relatorios/validacao/conferir.py
           python3 relatorios/validacao/ocultacao.py
           python3 relatorios/validacao/camara.py
-      - name: Testar revisão de evidência independente
-        run: python3 -m unittest discover -s relatorios/validacao -p "test_*.py"
       - name: Gerar relatório municipal a partir da validação
         run: |
           command -v pdfunite >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
@@ -56,6 +54,9 @@ jobs:
           google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer --print-to-pdf="$PWD/relatorios/validacao/validacao-municipal.pdf" "file://$PWD/relatorios/validacao/camara.html"
           pdftotext relatorios/validacao/validacao-municipal.pdf "$RUNNER_TEMP/municipal.txt"
           grep -q 'Protocolo de visita' "$RUNNER_TEMP/municipal.txt"
+      # Auditoria 16/12: o teste lê relatorios/cartao/<dia>.json, que só existe depois de «Gerar relatório municipal»; antes falhava com ENOENT no dia corrente
+      - name: Testar revisão de evidência independente
+        run: python3 -m unittest discover -s relatorios/validacao -p "test_*.py"
       - name: Reconciliar PDFs, geometrias e cartões produzidos
         run: python3 relatorios/validacao/verificar_publicacao.py
       - name: Publicar
