@@ -160,13 +160,13 @@ def render():
         for prefix in ['relatorio_','detalhe_']:
             old=root/'r'/(prefix+day+'.html')
             if old.exists():html(old,title,sections,url)
-    for key,subset,target,short in [('acumulado',days,'acumulado','Relatório global de afluência'),('global',days,'global','Relatório global')]:   # auditoria 16/12 (ponto 8): cobre 05/12 até ao corte atual
+    for key,subset,target,short in [('acumulado',days,'acumulado','Relatório global de afluência'),('global',days[:5],'global','Histórico de 5 a 9 de dezembro')]:
         url=base+'pdf/relatorio_'+target+'.pdf'
         cover_rows=[]
         for d in subset:
             civil=d['civil']
             occupancy=civil['occupancy']
-            cover_rows.append((d['date'][8:]+'/12',d['publicVolume']['central'],occupancy['mean'],   # auditoria 16/12: afluência (a mesma da página 1 de cada diário)
+            cover_rows.append((d['date'][8:]+'/12',civil['stayEquivalents']['central'],occupancy['mean'],
                                *pico_publico(d)))
         from capa_global import original_cover
         original_cover(pdf/f'relatorio_{target}.pdf',root,subset,cover_rows,short,0,key=='acumulado')

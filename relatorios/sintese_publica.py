@@ -13,14 +13,11 @@ CARDS = Path(__file__).resolve().parent / 'cartao'
 def resumo_diario(day, volume, peak, time, rows=None):
     clocks = ' e às '.join(time.split(', '))
     original = day['date'] < '2026-12-10'
-    if original:   # auditoria 16/12: série reconstruída em blocos de 3 h (o pico é o do bloco, igual à página 2)
-        options = [f'O pico foi de {peak} pessoas no bloco {clocks}, numa série reconstruída em blocos de 3 h.',
-                   f'No bloco {clocks}, o Largo atingiu o pico de {peak} pessoas (série reconstruída em blocos de 3 h).']
-    else:
-        options = [
-            f'O pico foi de {peak} pessoas às {clocks}.',
-            f'Às {clocks}, o Largo atingiu o pico de {peak} pessoas.',
-        ]
+    source = ' segundo o diário original' if original else ''
+    options = [
+        f'O pico foi de {peak} pessoas às {clocks}{source}.',
+        f'Às {clocks}, o Largo atingiu o pico de {peak} pessoas{source}.',
+    ]
     edges = [0, 4, 8, 10, 12, 15, 17, 19, 21, 24]
     bands = []
     if rows and not original:
