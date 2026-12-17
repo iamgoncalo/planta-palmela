@@ -10,16 +10,30 @@ BOT = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/bot'
 CARDS = Path(__file__).resolve().parent / 'cartao'
 
 
+def hora_resumo(time):
+    parts = [p.strip() for p in str(time or '').split(', ') if p.strip()]
+    if len(parts) < 3:
+        return 'às ' + ' e às '.join(parts), False
+    inicio = parts[0].split('–')[0]
+    fim = parts[-1].split('–')[-1]
+    return f'em {len(parts)} intervalos entre {inicio} e {fim}', True
+
 def resumo_diario(day, volume, peak, time, rows=None):
-    clocks = ' e às '.join(time.split(', '))
+    clocks, varios = hora_resumo(time)
     original = day['date'] < '2026-12-10'
     if original:   # auditoria 16/12: série reconstruída em blocos de 3 h (o pico é o do bloco, igual à página 2)
-        options = [f'O pico foi de {peak} pessoas no bloco {clocks}, numa série reconstruída em blocos de 3 h.',
-                   f'No bloco {clocks}, o Largo atingiu o pico de {peak} pessoas (série reconstruída em blocos de 3 h).']
+        bloco = ' e às '.join(p.strip() for p in str(time).split(', '))
+        options = [f'O pico foi de {peak} pessoas no bloco {bloco}, numa série reconstruída em blocos de 3 h.',
+                   f'No bloco {bloco}, o Largo atingiu o pico de {peak} pessoas (série reconstruída em blocos de 3 h).']
+    elif varios:
+        options = [
+            f'O pico foi de {peak} pessoas {clocks}.',
+            f'{clocks[0].upper()+clocks[1:]}, o Largo atingiu o pico de {peak} pessoas.',
+        ]
     else:
         options = [
-            f'O pico foi de {peak} pessoas às {clocks}.',
-            f'Às {clocks}, o Largo atingiu o pico de {peak} pessoas.',
+            f'O pico foi de {peak} pessoas {clocks}.',
+            f'{clocks[0].upper()+clocks[1:]}, o Largo atingiu o pico de {peak} pessoas.',
         ]
     edges = [0, 4, 8, 10, 12, 15, 17, 19, 21, 24]
     bands = []
