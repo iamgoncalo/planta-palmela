@@ -3566,7 +3566,7 @@ function pubSemEtiquetas(o: any): any {
   }
   return o;
 }
-Deno.serve(async req => {
+const __palmelaHandler = async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const ip = (req.headers.get('x-forwarded-for') || 'x').split(',')[0].trim(), agora = Date.now(), usaTok = !!req.headers.get('x-admin-token');
   const f = (falhasTok.get(ip) || []).filter(x => agora - x < 300000);
@@ -3616,4 +3616,35 @@ Deno.serve(async req => {
   if (usaTok && r.status === 401) f.push(agora);
   falhasTok.set(ip, f); if (falhasTok.size > 500) falhasTok.clear();
   return r;
-});
+};
+// 17/12/2026 21:05 (t965u): a fonte ingest/brutos pode falhar (503). /live e /serie públicos nunca devolvem 5xx nem esperam mais de 5 s:
+// último valor bom (memória → base de dados) e, para a série, o ficheiro publicado no site. O administrador vê sempre o estado real.
+const ULT_MEM = new Map(), ULT_GRAV = new Map();
+async function ultLer(k) { const m = ULT_MEM.get(k); if (m) return m;
+  try { const r = await sb('festival_sensor_config?scope=eq.ult-bom&key=eq.' + encodeURIComponent(k) + '&select=nota'); if (!r.ok) { await r.arrayBuffer().catch(() => 0); return null; } const a = await r.json(); const t = a && a[0] && a[0].nota; if (!t) return null; const o = JSON.parse(t); if (o && o.body) ULT_MEM.set(k, o); return o; } catch { return null; } }
+function ultGravar(k, body) { const o = { t: Date.now(), body }; ULT_MEM.set(k, o); if (Date.now() - (ULT_GRAV.get(k) || 0) < 60e3) return; ULT_GRAV.set(k, Date.now());
+  bg(upsert({ scope: 'ult-bom', key: k, nota: JSON.stringify(o) }).then(r => r && r.arrayBuffer ? r.arrayBuffer() : null).catch(() => null)); }
+async function seriePublicada(dia) { try { const x = await fetch('https://iamgoncalo.github.io/planta-palmela/relatorios/dados/serie_' + dia + '.json?t=' + Math.floor(Date.now() / 60e3), { signal: AbortSignal.timeout(4000) }); if (!x.ok) { await x.arrayBuffer().catch(() => 0); return null; } const o = await x.json(); return o && Array.isArray(o.minutos) && o.minutos.length ? o : null; } catch { return null; } }
+const NOMES_Z = ['Mercado superior', 'Mercado inferior', 'Presépio / Pai Natal', 'Rulotes', 'Árvore de Natal', 'Bosque', 'Coreto / Palco / Tenda'];
+const jsonUlt = (txt, fonte, t) => new Response(txt, { status: 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Palmela-Fonte': fonte, ...(t ? { 'X-Palmela-De': new Date(t).toISOString() } : {}) } });
+async function __palmelaWrap(req) {
+  let u = null; try { u = new URL(req.url); } catch { return await __palmelaHandler(req); }
+  const isLive = /\/live\/?$/.test(u.pathname), isSerie = /\/serie\/?$/.test(u.pathname);
+  if (req.method !== 'GET' || (!isLive && !isSerie) || req.headers.get('x-admin-token')) return await __palmelaHandler(req);
+  const dia = u.searchParams.get('dia') || DET.lx(Date.now()).dia, k = isLive ? 'live-pub' : 'serie-' + dia;
+  const p = __palmelaHandler(req).catch(() => null);
+  const r = await Promise.race([p, new Promise(res => setTimeout(() => res('prazo'), 2500))]);
+  if (r && r !== 'prazo' && r.status === 200) { try { ultGravar(k, await r.clone().text()); } catch { /* nada */ } return r; }
+  if (r === 'prazo') bg(p.then(async x => { if (x && x.status === 200) ultGravar(k, await x.clone().text()); }));
+  const ult = await ultLer(k);
+  if (ult && ult.body && Date.now() - ult.t < 6 * 3600e3) return jsonUlt(ult.body, 'ultimo-valor', ult.t);
+  const S = await seriePublicada(dia);
+  if (S && isSerie) return jsonUlt(JSON.stringify(S), 'site-publicado', Date.parse(S.ate) || 0);
+  if (S && isLive) { const m = S.minutos[S.minutos.length - 1], T = Math.round(+m[1] || 0);
+    const o = { at: S.ate, aberto: true, people_total_est: T, people_total_min: T, people_total_max: T, people_faixa: String(T), zonas: NOMES_Z.map((n, i) => ({ id: 'Z0' + (i + 1), nome: n, pessoas: Math.round(+m[i + 2] || 0) })), sensors: [], meta: {}, fonte_ultimo_minuto: S.ate };
+    return jsonUlt(JSON.stringify(o), 'site-publicado', Date.parse(S.ate) || 0); }
+  if (ult && ult.body) return jsonUlt(ult.body, 'ultimo-valor', ult.t);
+  if (r === 'prazo') { const x = await p; if (x) return x; }
+  return r && r !== 'prazo' ? r : json(503, { ok: false, texto: 'a atualizar' });
+}
+Deno.serve(__palmelaWrap);
