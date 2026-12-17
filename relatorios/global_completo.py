@@ -67,7 +67,7 @@ def draw_cover(path):
     c = Canvas(str(path), pagesize=A4)
     c.setTitle("Relatório global de afluência · Viva o Natal 2026")
     w,h = A4
-    ink, green, mute = "#20382e", "#466a4b", "#58675d"
+    ink, green, mute = "#1f2a24", "#5f8a55", "#7b847e"   # 10 pontos 16/12 (9): paleta oficial dos relatórios
     def label(x,y,value,size=10,font="Body",color=ink):
         c.setFillColor(colors.HexColor(color))
         c.setFont(font,size)

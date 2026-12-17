@@ -5,6 +5,7 @@ name: Relatórios Palmela
 on:
   schedule:
     - cron: '7,22,37,52 * 5-23 12 *'  # Durante o festival, incluindo a madrugada (Lisboa)
+    - cron: '30 8 * * *'      # 08:30 Lisboa: fecha o dia anterior («Dia completo») e abre o de hoje
     - cron: '7 1 24-28 12 *'           # Até à revisão D+5 do último dia
   workflow_dispatch:
     inputs:
