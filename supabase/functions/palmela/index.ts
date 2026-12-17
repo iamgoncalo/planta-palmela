@@ -2749,8 +2749,10 @@ function aplicarZonas550(o, adm, zonas, total, plano, atIso, continuado) {
   if (Array.isArray(out.areas)) out.areas = out.areas.map(a => { const def = PL_AREAS.find(x => x.id === a.id); return def ? { ...a, pessoas: def.z.reduce((s, z) => s + (zonas[z] || 0), 0) } : a; });
   return out;
 }
+// v5: o snapshot fixo de 09/12 é só ESQUELETO de campos; nunca dá números nem textos de cobertura
+function esqueleto550(adm) { const o = JSON.parse(adm ? SNAP_ADM_550 : SNAP_PUB_550); for (const k of ['cobertura_linhas', 'territorio', 'pesos_efetivos', 'pesos_efetivos_pct', 'cobertura_m2']) delete o[k]; return o; }
 function respostaAtual550(cached, adm) {
-  const snap = cached && cached.p ? cached.p : JSON.parse(adm ? SNAP_ADM_550 : SNAP_PUB_550);
+  const snap = cached && cached.p ? cached.p : esqueleto550(adm);
   const base = baseDe550(snap, adm), now = Date.now();
   const c = continuarZ550(base, now);
   const f = preencherZonas550(c.zonas, c.total, now);
@@ -2997,7 +2999,7 @@ function detAplicar(o, DT) {
     const pe = {};
     o.sensors = o.sensors.map(s => { const d = DT.sens.find(x => x.id === s.sensor_id); if (!d) return s; const zv = zonas['Z' + s.sensor_id.slice(-2)] ?? 0; pe[s.sensor_id] = Math.round(d.peso * 1000) / 10;
       const v2p = { ...(s.v2_passos || {}), dispositivos: d.dispositivos, ruido: d.ruido, zona_real: zv, conta: d.ativo ? d.direto : 0 };
-      if (d.ativo) return { ...s, online: true, estado: 'ligado', peso: d.peso, pessoas: zv, contributo: d.direto, conta_det: d.direto, v2_passos: v2p, v2: { ...(s.v2 || {}), estado: 'ativo', subtitulo: null } };
+      if (d.ativo) return { ...s, online: d.estado === 'ativo', estado: d.estado === 'ativo' ? 'ligado' : d.estado, estimativa: !!d.estimativa, peso: d.peso, pessoas: zv, contributo: d.direto, conta_det: d.direto, v2_passos: v2p, v2: { ...(s.v2 || {}), estado: d.estimativa ? 'estimativa' : 'ativo', subtitulo: d.estado === 'sem_leitura_recente' ? 'sem leitura recente' + (d.idade_s != null ? ' há ' + Math.round(d.idade_s / 60) + ' min' : '') + ' · conta pelo perfil horário do posto (estimativa)' : d.estado === 'espelho' ? 'sem leituras · espelho do ' + String(d.espelho_de).slice(-2) + ' (estimativa)' : null } };   // v5
       const min = d.idade_s == null ? null : Math.round(d.idade_s / 60), cob = (d.coberto_por || []).join(' e ');
       const sub = '0 % · ' + (d.manual && d.manual.inativo ? 'excluído manualmente' : min == null ? 'sem leituras' : 'sem leituras há ' + min + ' min') + ' · zona ' + zv + (cob ? ' coberta por ' + cob + ' (estimativa)' : '');
       return { ...s, online: false, estado: s.estado === 'por_instalar' ? s.estado : 'caiu', peso: 0, pessoas: zv, contributo: 0, conta_det: 0, v2_passos: v2p, v2: { ...(s.v2 || {}), estado: 'inativo', subtitulo: sub } }; });
@@ -3006,6 +3008,12 @@ function detAplicar(o, DT) {
   o.camada_regras = 'admin-v68';
   return o;
 }
+// v5: perfil horário = brutos dos 7 dias ANTERIORES (cache por dia; só contagens agregadas)
+const PERFIL_C = new Map();
+async function perfilBrutos(ms) { const d0 = Math.floor(ms / 86400e3) * 86400e3, k = String(d0); if (PERFIL_C.has(k)) return PERFIL_C.get(k);
+  const p = (async () => { const out = {}; for (let d = d0 - 7 * 86400e3; d < d0; d += 86400e3) { try { const r = await fetch(NOVO_URL + '/functions/v1/ingest/brutos?desde=' + new Date(d).toISOString() + '&ate=' + new Date(d + 86400e3).toISOString()); if (!r.ok) continue; const j = await r.json(), b = Date.parse(j.desde);
+      for (const [id, a] of Object.entries(j.sensores || {})) (out[id] = out[id] || []).push(...a.map(x => [b + x[0] * 1000, x[1]])); } catch { /* dia sem perfil */ } } return out; })();
+  PERFIL_C.set(k, p); if (PERFIL_C.size > 3) PERFIL_C.delete(PERFIL_C.keys().next().value); return p; }
 async function detBrutos(desde, ate, ms, receb) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms || 4000);
   try {
@@ -3013,7 +3021,7 @@ async function detBrutos(desde, ate, ms, receb) {
     if (!r.ok) throw new Error('brutos ' + r.status);
     const j = await r.json(), d0 = Date.parse(j.desde), H = {};
     if(!Number.isFinite(d0) || !j.sensores || typeof j.sensores!=='object' || Array.isArray(j.sensores)) throw Error('Resposta incompleta da fonte bruta');
-    for (const [id, a] of Object.entries(j.sensores || {})) H[id] = a.map(([s, v, rc, rm, fw]) => [d0 + s * 1000, v, rc == null ? d0 + s * 1000 : d0 + rc * 1000, rm == null ? null : rm, fw == null ? null : fw]); H.__meta = j.meta || {}; H.__manual = j.manual || {}; if (Array.isArray(j.manual_hist)) H.__manual_hist = j.manual_hist;
+    for (const [id, a] of Object.entries(j.sensores || {})) H[id] = a.map(([s, v, rc, rm, fw]) => [d0 + s * 1000, v, rc == null ? d0 + s * 1000 : d0 + rc * 1000, rm == null ? null : rm, fw == null ? null : fw]); H.__meta = j.meta || {}; H.__manual = j.manual || {}; try { H.__perfil_brutos = await perfilBrutos(Date.parse(j.ate) || Date.now()); } catch { /* sem perfil */ } if (Array.isArray(j.manual_hist)) H.__manual_hist = j.manual_hist;
     return H;
   } finally { clearTimeout(tm); }
 }
@@ -3064,7 +3072,7 @@ function cpZones(row) {
 }
 
 async function cpRaw(from, until) {
-  const origin = DET.inicioBloco(from) - 5 * MINUTE;
+  const origin = Math.min(DET.inicioBloco(from), from - DET.TOL_INATIVO_S * 1000) - 5 * MINUTE;   // v5: histórico de 24 h
   // The upstream interval is half-open and sensor timestamps are rounded to 100 ms.
   const h = await detBrutos(origin,until+100,12000,until+DET.ATRASO_S*1000+1000);
   // Upstream bisects full pages until intervals of at most 30 s. A full
@@ -3080,7 +3088,7 @@ async function cpCompute(from, until, prior) {
   if (!seed) {
     // Bootstrap exactly as the previous /live request for the final pre-cutover minute.
     const m = FIRST_MINUTE - MINUTE;
-    const h = await detBrutos(DET.inicioBloco(m)-5*MINUTE,m,12000,m+DET.ATRASO_S*1000);
+    const h = await detBrutos(Math.min(DET.inicioBloco(m), m - DET.TOL_INATIVO_S * 1000)-5*MINUTE,m,12000,m+DET.ATRASO_S*1000);
     const x = DET.serie(h,m,m,{capture:true}).at(-1);
     seed = x._state;
   }
@@ -3142,7 +3150,7 @@ async function detAgora() {
       }
       const ini = DET.inicioBloco(M);
       let H = null;
-      const RB = M + DET.ATRASO_S * 1000; try { H = await detBrutos(ini - 5 * 60e3, M, 6000, RB); } catch { H = await detBrutos(ini - 5 * 60e3, M, 12000, RB); }   // 2.a tentativa: mesmo pedido, mais tempo
+      const RB = M + DET.ATRASO_S * 1000; const iniH = Math.min(ini, M - DET.TOL_INATIVO_S * 1000); try { H = await detBrutos(iniH - 5 * 60e3, M, 6000, RB); } catch { H = await detBrutos(iniH - 5 * 60e3, M, 12000, RB); }   // v5: 24 h   // 2.a tentativa: mesmo pedido, mais tempo
       const s = DET.serie(H, M, M), x = s[s.length - 1]; if (!x) throw new Error('vazio');
       const zi = DET.zonasInt(x); x.zonas = Object.fromEntries(DET.ZONAS.map((z, i) => [z, zi[i]])); x.plano = DET.plano(x.n1h != null ? x.n1h : x.n);
       DET_C.r = x; DET_ULT = x; return x;
@@ -3158,7 +3166,7 @@ async function detSerieDia(dia) {
   if (fim < ini) return { dia, minutos: [] };
   const k = dia + '|' + fim, c = DET_DIA.get(k); if (c) return c;
   const historicalEnd = Math.min(fim,FIRST_MINUTE-MINUTE);
-  const H = ini<=historicalEnd ? await detBrutos(ini-(DET.PARAMS.janela_min+5)*60e3,historicalEnd,25000,historicalEnd+DET.ATRASO_S*1000) : {};
+  const H = ini<=historicalEnd ? await detBrutos(Math.min(ini-(DET.PARAMS.janela_min+5)*60e3, ini-DET.TOL_INATIVO_S*1000-5*60e3),historicalEnd,25000,historicalEnd+DET.ATRASO_S*1000) : {};
   const s = ini<=historicalEnd ? DET.serie(H,ini,historicalEnd) : [];
   { let pl = null; for (const id of DET.IDS) { const a = H[id]; if (!a) continue; for (let i = 0; i < a.length; i++) { if (a[i][0] >= ini && a[i][0] < ini + 1440 * 60e3) { if (pl == null || a[i][0] < pl) pl = a[i][0]; break; } } } if (pl != null) REL_P.set(dia, pl); }   // t690u
   const minutos = s.map(x => { const zi = DET.zonasInt(x); return [new Date(x.M).toISOString().slice(11, 16), x.total, ...zi]; });
@@ -3284,7 +3292,7 @@ async function liveLeve590(adm, snapCached) {
   if (!snapCached) { const pc = await Promise.race([cacheLer550(adm ? 'a' : 'p'), new Promise(r => setTimeout(() => r(null), 150))]); if (pc && pc.p) snapCached = pc; }
   const mem = adm ? LIVE_ULT_ADM : LIVE_ULT_PUB;
   if (mem && (!snapCached || !snapCached.p || (Date.parse(mem.at) || 0) >= (Date.parse(snapCached.p.at) || 0))) snapCached = { p: mem };
-  const snap = snapCached && snapCached.p ? snapCached.p : JSON.parse(adm ? SNAP_ADM_550 : SNAP_PUB_550);
+  const snap = snapCached && snapCached.p ? snapCached.p : esqueleto550(adm);
   const base = baseDe550(snap, adm);
   const cont = continuarZ550(base, now);
   const pub = cont.total;
@@ -3323,6 +3331,9 @@ async function liveLeve590(adm, snapCached) {
   else zonas = plIntSoma(alvoZ, total);
   if (DT) zonas = { ...DT.zonas }; else zonas = preencherZonas550(zonas, total, now).zonas;
   const out = aplicarZonas550(snap, adm, zonas, total, plano, new Date(DT ? DT.M : now).toISOString(), false);
+  out.cobertura_linhas = DET.coberturaLinhas(DT.sens || [], DT.M);   // v5: textos do MESMO minuto do motor
+  out.estimativas = (DT.sens || []).filter(x => x.estimativa).map(x => ({ id: x.id, estado: x.estado }));
+  delete out.territorio;
   out.api = VERSAO;
   if (adm) {
     out.meta = savedMeta ? validarMeta(savedMeta, META_DEF) : null;
@@ -3439,7 +3450,7 @@ async function tratar(req) {
     }
     if (route === 'live') { const adm = await tokOk(req.headers.get('x-admin-token'), 'admin');
       let __r = await (async () => {   // auditoria 16/12: todas as saídas da /live passam por um único filtro (público) ou pelo estado real (admin)
-      { const lvD = await liveLeve590(adm, null).catch(() => null); if (lvD && lvD.det) { if (adm) { lvD.out.det = lvD.det_info; lvD.out.calc = lvD.det_info; } return json(200, lvD.out); }
+      { const lvD = await liveLeve590(adm, null).catch(() => null); if (lvD && lvD.det) { const sz = (lvD.out.zonas || []).reduce((a, z) => a + (z.pessoas || 0), 0); if (sz !== lvD.out.people_total_est) return json(503, { erro: 'Soma das zonas diferente do total', total: lvD.out.people_total_est, soma_zonas: sz }); if (adm) { lvD.out.det = lvD.det_info; lvD.out.calc = lvD.det_info; } return json(200, lvD.out); }   // v5: total = soma das zonas
         if (Date.now() - DET.ATRASO_S * 1000 - 15000 >= FIRST_MINUTE)
           return json(503,{erro:'Minuto consolidado temporariamente indisponível'});
       }   // t646u: mesmo numero em todas as instancias

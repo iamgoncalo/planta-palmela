@@ -27,7 +27,10 @@ const REG = {
   almoco_jantar: { div_onda: 1.8, k: 9.938, B: [9, 9, 17, 22, 12, 11, 20] },
   growth_tarde: { div_onda: 1.8, k: 21.821, B: [9, 9, 19, 13, 13, 12, 25] } };
 // t661u: raio de detecao pelo limiar REAL de cada sensor (raw.thr_dbm em leituras_brutas, 10/12 10:50): 02 e 06 = -75 dBm -> R5 10 m; 03/04/05 = -82 -> R6 15 m; 07 = -86 -> R7 20 m; 01 sem dados -> R6
-const THR_REAL = { 'PAL26-01': -82, 'PAL26-02': -75, 'PAL26-03': -82, 'PAL26-04': -82, 'PAL26-05': -82, 'PAL26-06': -75, 'PAL26-07': -86 };
+const THR_REAL = { 'PAL26-01': -75, 'PAL26-02': -75, 'PAL26-03': -75, 'PAL26-04': -75, 'PAL26-05': -63, 'PAL26-06': -75, 'PAL26-07': -88 };   // v5 (17/12): limiares reais (festival_sensor_readings.thr_dbm, 12–17/12); 01 = limiar do 02 (espelho)
+// v5 (Gonçalo 17/12 15:23): raio nominal ~30 m a −88 dBm; a inclinação vem do ajuste log-distância à Tabela 5 do paper Rock in Rio (35,72 dB por década, n = 3,572)
+export const RAIO_NOMINAL_M = 30, THR_NOMINAL = -88, PERDA_DB_DECADA = 35.72;
+export const raioDeLimiar = thr => Math.round(RAIO_NOMINAL_M * Math.pow(10, (THR_NOMINAL - thr) / PERDA_DB_DECADA) * 100) / 100;
 const RAIO_SENSOR = id => (THR_REAL[id] >= -75 ? 'R5' : THR_REAL[id] >= -82 ? 'R6' : 'R7');
 const RAMPA_REG_MIN = 15;   // V2_RAMPA_REG_MIN (t529u): regime em media movel de 15 min, sem degraus
 const RAMPA_PESO_MIN = 5;   // V2_DEF.rampa_min: entradas/saidas de sensores mudam os pesos em 5 min
@@ -72,7 +75,7 @@ function kRampa(M) { let s = 0; for (let i = 0; i < RAMPA_REG_MIN; i++) s += kEf
 const RUIDO_MED = { 'PAL26-03': 2, 'PAL26-04': 5 };
 export const REGIME_NOME = { light: 'Calmo', almoco_jantar: 'Almoço e jantar', growth_tarde: 'Crescimento' };
 export const regimeDe = ms => regime(ms);
-const ruido = id => { if (RUIDO_MED[id] != null) return RUIDO_MED[id]; const F = RUIDO[id]; if (!F) return 0; return Math.round(F.dev * Math.pow(RAIO[RAIO_SENSOR(id)].m / F.ref_m, RUIDO_EXP) * 100) / 100; };
+const ruido = id => { if (RUIDO_MED[id] != null) return RUIDO_MED[id]; const F = RUIDO[id]; if (!F) return 0; return Math.round(F.dev * Math.pow(raioDeLimiar(THR_REAL[id]) / F.ref_m, RUIDO_EXP) * 100) / 100; };   // v5: ruído reescalado ao raio pelo limiar real
 const median = a => { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 function winsor(a, pct) { const b = a.slice().sort((x, y) => x - y), n = b.length, k = Math.floor(n * pct / 100); if (n < 5 || k < 1) return b.reduce((x, y) => x + y, 0) / n; const lo = b[k], hi = b[n - 1 - k]; return b.map(v => Math.min(hi, Math.max(lo, v))).reduce((x, y) => x + y, 0) / n; }
 
@@ -155,48 +158,85 @@ function limitar(w, ativo, fixo) {   // ativos em [W_MIN, W_MAX], inativos 0, fi
     if (!soltos.length || ss <= 0) break; soltos.forEach(i => { v[i] = v[i] / ss * (1 - sF - sp); }); if (!soltos.some(i => v[i] < W_MIN - 1e-9 || v[i] > W_MAX + 1e-9)) break; }
   const s = v.reduce((p, q) => p + q, 0); return s > 0 ? v.map(x => x / s) : v; }
 function bRampa(M) { const acc = [0, 0, 0, 0, 0, 0, 0]; for (let k = 0; k < RAMPA_REG_MIN; k++) REG[regime(M - k * 60e3)].B.forEach((v, i) => { acc[i] += v / RAMPA_REG_MIN; }); return acc; }   // estado por sensor vindo das leituras (ingest /brutos meta): raio de detecao e firmware antigo
-const raioM = id => (SMETA[id] && SMETA[id].raio_m) || RAIO[RAIO_SENSOR(id)].m;
+const raioM = id => raioDeLimiar(THR_REAL[id]);   // v5: raio pelo limiar real (antes: meta.raio_m / THR_REAL antigo)
 const fwAntigo = id => !!(SMETA[id] && SMETA[id].fw_antigo);
 // Divisor combinado dispositivos -> pessoas (÷raio × ÷onda) por regime = CENTRO da banda do paper Rock in Rio, Tab. 9
 // (o produto 2,0×3,2 = 6,4 do caminho antigo ficava FORA da banda Light 3–5; 2,0×1,8 = 3,6 fora de 1,7–2,9 e 2,3–2,9).
 // t670u: limite INFERIOR da banda: o nosso «dispositivos» e max(Wi-Fi, BLE) por leitura (medido 10/12 11:00-11:40: Wi-Fi+BLE = 1,48-1,56 x max), menor que o total de dispositivos a que o paper aplica o divisor
 const D_REG = { light: 3.0, almoco_jantar: 1.7, growth_tarde: 2.3 };
 const TAB9 = { light: [3, 5], almoco_jantar: [1.7, 2.9], growth_tarde: [2.3, 2.9] };
-const invD = ms => 1 / D_REG[regime(ms)];
+const invD = ms => { const f = FASE_H.get(Math.floor(ms / 3600e3)); return 1 / (f ? D_FASE[f] : D_REG[regime(ms)]); };   // v5: D pela fase OBSERVADA (horas de pico nos dados)
 function invDRampa(M) { let s = 0; for (let i = 0; i < RAMPA_REG_MIN; i++) s += invD(M - i * 60e3); return s / RAMPA_REG_MIN; }   // mudança de regime em 15 min, sem degraus
 export const ESCALA = 2.0;   // t671u: fator de escala definido pelo Gonçalo (10/12 11:51) — não é medido
-export const TOL_S = 3600;   // Gonçalo 10/12 12:13: o sensor mantém o peso TODO até 60 min depois da última leitura (qualquer leitura, Wi-Fi ou BLE) e fica a 0 % a partir daí
+export const TOL_S = 3600;   // v5: leitura «recente» até 60 min
+export const TOL_INATIVO_S = 24 * 3600;   // v5 (Gonçalo 17/12 15:19): INATIVO só depois de ~24 h sem dados; entre 60 min e 24 h = «sem leitura recente», continua na conta
+export const MODO24 = 'perfil';   // 'perfil' = mediana do próprio posto àquela hora nos 7 dias anteriores (recomendado); 'manter' = último valor
+export const LARGO_M2 = 7139.17;   // v5: soma dos polígonos desenhados na planta (dados/spatial-v3.json, grossM2)
+// v5: área de cada círculo (raio pelo limiar) DENTRO do Largo, m² (grelha de 0,5 m sobre spatial-v3; posições: dados/fxyzt_pontos.csv). Peso base = área coberta / Σ.
+export const W_COBERTURA = {"PAL26-01": 323.2, "PAL26-02": 266.0, "PAL26-03": 210.8, "PAL26-04": 384.8, "PAL26-05": 111.2, "PAL26-06": 313.8, "PAL26-07": 1812.0};
+// v5 (Gonçalo 17/12 15:25–15:26): 7 pesos que somam 100 %, proporcionais ao raio efetivo dentro do Largo (√ da área coberta), limitados a [10 %, 20 %]: Coreto 20 %, restantes ~10–16 %
+export const W_BASE = {"PAL26-01": 0.1461, "PAL26-02": 0.1325, "PAL26-03": 0.118, "PAL26-04": 0.1594, "PAL26-05": 0.1, "PAL26-06": 0.144, "PAL26-07": 0.2};
+// 01 = 02 × fator: zona do 01 = zona do 02 × rácio das áreas cobertas (323,2/266,0 = 1,215), limitado a ±15 % -> 1,15; descontado o rácio de pesos
+export const ESPELHO_FATOR = 1.043;
+export const D_FASE = { pico: 1.7, cresc: 2.3, calmo: 3.0 }, FASE_PICO = 0.75, FASE_CRESC = 0.40;   // Tabela 9 do Rock in Rio (p35): pico 1,7–0,9 (usa-se o limite superior), crescimento 2,3–2,9, calmo 3–5
+export const ESPELHO = { 'PAL26-01': 'PAL26-02' };   // Gonçalo 17/12: «o 01 tem que ser igual ao 02»
+let FASE_H = new Map(), PERFIL = null, ESPELHADO = {}, MODO24_ATUAL = MODO24, TOL_INATIVO_ATUAL = TOL_INATIVO_S;
+// fases por hora a partir das contagens BRUTAS: Largo(h) = Σ max(0, média horária − ruído); pico >= 75 % do máximo do dia ATÉ essa hora (causal), crescimento >= 40 %, senão calmo
+function calcFases(br) { const L = new Map();
+  for (const id of IDS) { if (ESPELHADO[id]) continue; const acc = new Map();
+    for (const r of br[id] || []) { const h = Math.floor(r[0] / 3600e3), x = acc.get(h) || [0, 0]; x[0] += r[1]; x[1]++; acc.set(h, x); }
+    for (const [h, [s, n]] of acc) L.set(h, (L.get(h) || 0) + Math.max(0, s / n - ruido(id))); }
+  const out = new Map(), mx = new Map();
+  for (const [h, v] of [...L].sort((a, b) => a[0] - b[0])) { const d = Math.floor(h / 24); mx.set(d, Math.max(mx.get(d) || 0, v)); const m = mx.get(d);
+    out.set(h, m > 0 && v >= FASE_PICO * m ? 'pico' : m > 0 && v >= FASE_CRESC * m ? 'cresc' : 'calmo'); }
+  return out; }
+// perfil horário do próprio posto: média horária da contagem bruta (>= 20 leituras) por dia e hora
+function calcPerfil(br) { const P = {}; for (const id of IDS) { const acc = new Map();
+    for (const r of br[id] || []) { const k = Math.floor(r[0] / 3600e3), x = acc.get(k) || [0, 0]; x[0] += r[1]; x[1]++; acc.set(k, x); }
+    const m = new Map(); for (const [k, [s, n]] of acc) if (n >= 20) m.set(k, s / n); P[id] = m; } return P; }
+function perfilEm(id, M) { const m = PERFIL && PERFIL[ESPELHADO[id] || id]; if (!m) return null; const h = Math.floor(M / 3600e3), d = Math.floor(h / 24), hh = h % 24, v = [];
+  for (let k = 1; k <= 7; k++) { const x = m.get((d - k) * 24 + hh); if (x != null) v.push(x); }
+  if (!v.length) return null; v.sort((a, b) => a - b); const q = v.length >> 1; return v.length % 2 ? v[q] : (v[q - 1] + v[q]) / 2; }
+// v5: textos de cobertura gerados no MESMO minuto do motor (nunca de snapshot)
+const hhmm = ms => new Date(ms).toISOString().slice(11, 16);
+export function coberturaLinhas(sens, M) { return (sens || []).filter(s => s.estado !== 'ativo').map(s => {
+  const id = s.id.slice(-2), desde = s.idade_s != null && M ? ' desde ' + hhmm(M - s.idade_s * 1000) : '';
+  const texto = s.estado === 'espelho' ? id + ' sem leituras · espelho do ' + s.espelho_de.slice(-2) + ' (estimativa)'
+    : s.estado === 'sem_leitura_recente' ? id + ' sem leitura recente' + desde + ' · continua na conta (' + (MODO24_ATUAL === 'perfil' ? 'perfil horário do posto' : 'último valor') + ', estimativa)'
+    : s.estado === 'inativo' ? id + ' inativo (sem dados há mais de 24 h) · zona coberta por ' + ((s.coberto_por || []).join(' e ') || 'nenhum posto ativo') + ' (estimativa)'
+    : id + ' sem leituras · zona coberta por ' + ((s.coberto_por || []).join(' e ') || 'nenhum posto ativo') + ' (estimativa)';
+  return { id: s.id, estado: s.estado, texto, vizinhos: (s.coberto_por || []).map(v => ({ id: 'PAL26-' + v })) }; }); }   // Gonçalo 10/12 12:13: o sensor mantém o peso TODO até 60 min depois da última leitura (qualquer leitura, Wi-Fi ou BLE) e fica a 0 % a partir daí
 const areaAlcance = id => Math.PI * raioM(id) ** 2;
 let PASSOS_S = {};
 function alvoMinuto(M, series, incluirPassos) {
   PASSOS_S = {};
-  const rg = regime(M), sig = SIG[rg], a = [], s = [], idade = [], rI = [], fI = [];
+  const rg = regime(M), sig = SIG[rg], a = [], s = [], idade = [], rI = [], fI = [], est = [];
   IDS.forEach((id, i) => { const ser = series[id] || []; let lo = 0, hi = ser.length - 1, k = -1;
     while (lo <= hi) { const m = (lo + hi) >> 1; if (ser[m][0] <= M) { k = m; lo = m + 1; } else hi = m - 1; }
     const vis = q => ser[q][2] <= M + ATRASO_S * 1000 + 1000;   // t659u: conta o que chegou ate M + ATRASO_S; depois de mostrado o minuto nunca muda
     while (k >= 0 && !vis(k)) k--;
-    if (k < 0) { a.push(0); s.push(null); idade.push(null); rI.push(null); fI.push(null); return; }
+    if (k < 0) { a.push(0); s.push(null); est.push(false); idade.push(null); rI.push(null); fI.push(null); return; }
     rI.push(ser[k][6] != null ? ser[k][6] : null); fI.push(ser[k][7] != null ? ser[k][7] : null);   // t689u: raio/firmware da leitura usada neste minuto (nao o da ultima leitura da janela)
     const age = (M - ser[k][0]) / 1000; idade.push(age);
     const ult = []; for (let q = k; q >= 0 && ser[q][0] > ser[k][0] - 60e3; q--) if (vis(q)) ult.push(ser[q][1]);   // valor = media do ultimo minuto com leituras (mantido ate 60 min)
     if (incluirPassos) PASSOS_S[id] = { bruta: ser[k][3], apos_zeros: ser[k][4], mediana: ser[k][5], aparada: Math.round(ser[k][1] * 100) / 100, leituras_no_minuto: ult.length };
-    s.push(ult.reduce((x, y) => x + y, 0) / ult.length);
-    a.push(age <= TOL_S ? 1 : 0); });   // t674u: peso inteiro até 3600 s (60 min) depois da última leitura, 0 % depois; sem regra de rajadas
+    let val = ult.reduce((x, y) => x + y, 0) / ult.length;
+    if (age > TOL_S && MODO24_ATUAL === 'perfil') { const p = perfilEm(id, M); if (p != null) val = p; }   // v5: sem leitura recente -> perfil horário do próprio posto
+    s.push(val); est.push(age > TOL_S);
+    a.push(age <= TOL_INATIVO_ATUAL ? 1 : 0); });   // v5: peso inteiro até 24 h; 0 % (INATIVO) depois   // t674u: peso inteiro até 3600 s (60 min) depois da última leitura, 0 % depois; sem regra de rajadas
   const nFresh = idade.filter(x => x != null && x <= TOL_S).length, n1h = idade.filter(x => x != null && x <= 3600).length;
   if (!a.some(x => x > 0)) return { R: null, nEff: 0, nFresh, n1h, contrib: null };
   const iD = invDRampa(M);
   const liq = IDS.map((id, i) => s[i] == null ? 0 : Math.max(0, s[i] - ruido(id)));
   const pAlc = liq.map(x => x * iD * ESCALA);                      // pessoas dentro do alcance = (dispositivos − ruído) ÷ D × escala
-  const rr = IDS.map((id, i) => rI[i] || raioM(id)), AV = rr.map(r => Math.PI * r * r);
+  const rr = IDS.map(id => raioM(id)), AV = rr.map(r => Math.PI * r * r);
   const dens = IDS.map((id, i) => pAlc[i] / AV[i]);      // pessoas / m² medidas
   // t668u (Gonçalo 11:25): PESOS por sensor, base 100/7, a mudar com a hora/regime e o calendario, limitados a [7 %, 30 %].
   // pessoas do sensor i = peso_i × densidade_i × área do recinto (5 979 m²). Total = Σ. Sem cadeias de multiplicacoes.
   const man = manualEm(M), ant = IDS.map((id, i) => fI[i] != null ? fI[i] === 1 : fwAntigo(id));
   IDS.forEach((id, i) => { const m = man[id]; if (m && m.inativo) a[i] = 0; });
   const B = bRampa(M), sB = B.reduce((p, q) => p + q, 0), pr0 = prior(M);
-  let base = B.map(v => v / sB);                                                        // importancia do regime (admin), media de 15 min
-  if (pr0 && pr0.T > 0) base = base.map((v, i) => (v + pr0.zonas[ZONAS[i]] / pr0.T) / 2);   // no horario: metade calendario (picos, Z07 x1,25...)
-  base = base.map((v, i) => ant[i] ? v * AREA_ANT : v);                                  // firmware antigo: x (área vista 10 m ÷ 15 m) = 0,444
+  let base = IDS.map(id => W_BASE[id]); void B; void sB; void pr0; void ant;   // v5: peso = área coberta pelo círculo do posto dentro do Largo (limites 7–30 % mantidos)
   base = limitar(base.map(v => v / base.reduce((p, q) => p + q, 0)), IDS.map(() => true), {});
   // falhas: o peso de um sensor parado (>= 60 min sem nenhuma leitura) passa aos vizinhos do mapa (2:1); se tambem pararam, a todos os ativos
   const T = IDS.map(() => IDS.map(() => 0));                                             // T[j][i]: peso do sensor i guardado pelo sensor j (j mede a zona i)
@@ -206,20 +246,20 @@ function alvoMinuto(M, series, incluirPassos) {
   const fixo = {}; IDS.forEach((id, i) => { const m = man[id]; if (m && !m.inativo && Number.isFinite(m.peso_pct) && a[i] > 0) fixo[i] = m.peso_pct / 100; });
   let w = IDS.map((_, j) => T[j].reduce((p, q) => p + q, 0)); const sw = w.reduce((p, q) => p + q, 0); if (!(sw > 0)) return { R: null, nEff: 0, nFresh, n1h, contrib: null };
   const wF = limitar(w.map(v => v / sw), a.map(x => x > 0), fixo);                       // limites [7 %, 30 %] nos ativos; 0 nos inativos; manual fixo
-  const MZ = IDS.map((_, j) => ZONAS.map((_, i) => w[j] > 0 ? wF[j] * T[j][i] / w[j] * dens[j] * GEO.recinto_m2 : 0));
+  const MZ = IDS.map((_, j) => ZONAS.map((_, i) => w[j] > 0 ? wF[j] * T[j][i] / w[j] * dens[j] * LARGO_M2 : 0));
   const zona = ZONAS.map((_, z) => IDS.reduce((p, _, k) => p + MZ[k][z], 0));
   const R = zona.reduce((x, y) => x + y, 0);
   const somaLeit = s.reduce((x, y, i) => x + (a[i] > 0 && y != null ? y : 0), 0);
   const r3 = v => Math.round(v * 1000) / 1000;
-  const sens = incluirPassos ? IDS.map((id, i) => { const direto = wF[i] * dens[i] * GEO.recinto_m2;
-    return { id, zona_nome: ZONA_NOME[i], passos: PASSOS_S[id] || null, idade_s: idade[i] == null ? null : Math.round(idade[i]), ativo: a[i] > 0, fator_atividade: r3(a[i]), fw_antigo: ant[i], manual: man[id] || null,
+  const sens = incluirPassos ? IDS.map((id, i) => { const direto = wF[i] * dens[i] * LARGO_M2;
+    return { id, zona_nome: ZONA_NOME[i], estado: a[i] > 0 ? (est[i] ? 'sem_leitura_recente' : ESPELHADO[id] ? 'espelho' : 'ativo') : (idade[i] == null ? 'sem_leituras' : 'inativo'), estimativa: !(a[i] > 0) || est[i] || !!ESPELHADO[id], espelho_de: ESPELHADO[id] || null, w_cobertura_m2: W_COBERTURA[id], passos: PASSOS_S[id] || null, idade_s: idade[i] == null ? null : Math.round(idade[i]), ativo: a[i] > 0, fator_atividade: r3(a[i]), fw_antigo: ant[i], manual: man[id] || null,
       escala: ESCALA, coberto_por: a[i] > 0 ? null : IDS.filter((k, j) => j !== i && MZ[j][i] > 0).map(k => k.slice(-2)),
       dispositivos: s[i] == null ? null : r3(s[i]), ruido: ruido(id), liquido: r3(liq[i]), D: r3(1 / iD), div_raio: r3(1 / iD),
-      pess: r3(pAlc[i]), raio: rr[i] + ' m', raio_det_m: rr[i], area_alcance_m2: r3(AV[i]), densidade: dens[i], area_recinto_m2: GEO.recinto_m2,
+      pess: r3(pAlc[i]), raio: rr[i] + ' m', raio_det_m: rr[i], area_alcance_m2: r3(AV[i]), densidade: dens[i], area_recinto_m2: LARGO_M2,
       peso_base: r3(base[i]), peso: Math.round(wF[i] * 10000) / 10000, direto: r3(direto),
       cedido: Object.fromEntries(ZONAS.map((z, j) => [z, r3(MZ[i][j])]).filter(([z, v], j) => j !== i && v > 0)),
       recebido: Object.fromEntries(IDS.map((k, j) => [k, r3(MZ[j][i])]).filter(([k, v], j) => j !== i && v > 0)),
-      area_territorio_m2: r3(wF[i] * GEO.recinto_m2), fator_area: r3(wF[i] * GEO.recinto_m2 / AV[i]), zona_real: r3(zona[i]), conta: r3(zona[i]) }; }) : null;
+      area_territorio_m2: r3(wF[i] * LARGO_M2), fator_area: r3(wF[i] * LARGO_M2 / AV[i]), zona_real: r3(zona[i]), conta: r3(zona[i]) }; }) : null;
   const pos = IDS.map((_, i) => i).filter(i => a[i] > 0 && liq[i] > 0);   // t671u: sensor a comunicar acima do ruído nunca fica com a zona a 0
   return { R, nEff: a.reduce((x, y) => x + y, 0), nFresh, n1h, contrib: zona, somaLeit, sens, K: null, regime: rg, D: 1 / iD, pos };
 }
@@ -230,6 +270,11 @@ export const inicioBloco = (M, P) => Math.floor(M / (BLOCO_MIN * 60e3)) * BLOCO_
 export function serie(brutos, desde, ate, P0) {
   const P = { ...PARAMS, ...(P0 || {}) }; SMETA = (brutos && brutos.__meta) || {}; MANUAL = (brutos && brutos.__manual) || {}; MANUAL_HIST = (brutos && Array.isArray(brutos.__manual_hist)) ? brutos.__manual_hist : null;
   const series = {}; for (const id of IDS) series[id] = limpar((brutos[id] || []).slice().sort((x, y) => x[0] - y[0]), P, P0?.mediana_n);
+  MODO24_ATUAL = P0?.modo24 || MODO24; TOL_INATIVO_ATUAL = P0?.tol_inativo_s ?? TOL_INATIVO_S; ESPELHADO = {};
+  for (const [id, fonte] of Object.entries(ESPELHO)) { const u = (series[id] || []).at(-1);   // v5: espelho só se o posto não tiver dados nas últimas 24 h
+    if ((!u || desde - u[0] > TOL_INATIVO_ATUAL * 1000) && (series[fonte] || []).length) { series[id] = series[fonte].map(r => [r[0], r[1] * ESPELHO_FATOR, ...r.slice(2, 7), 0]); ESPELHADO[id] = fonte; } }
+  FASE_H = P0?.fases === false ? new Map() : calcFases(brutos);
+  PERFIL = calcPerfil(brutos.__perfil_brutos || brutos);
   if (P.seed) return serieBloco(series, desde, desde, ate, P);
   const out = [];
   for (let B = Math.floor(desde / (BLOCO_MIN * 60e3)) * BLOCO_MIN * 60e3; B <= ate; B += BLOCO_MIN * 60e3) {
@@ -280,7 +325,12 @@ export const ORIGENS = [
   ['Pesos: base = importância do regime (admin), no horário metade calendário; limites 7 %–30 %; soma 100 % nos ativos', 'Gonçalo 10/12 11:25 (base 100/7, polo até ~30 %)'],
   ['Pessoas do sensor = (dispositivos − ruído) ÷ D × E × (A recinto 5 979 m² × peso ÷ A vista π·r²); total = Σ sensores', 'geometria real (perímetro da planta CM Palmela) + paper RiR (D, raio)'],
   ['Fator de escala E = 2,0', 'definido pelo Gonçalo (10/12 11:51) — não é medido'],
-  ['Tolerância: peso inteiro até 3600 s (60 min) depois da última leitura, 0 % depois (sem rampa)', 'Gonçalo 10/12 12:13'],
+  ['Leitura recente até 60 min; «sem leitura recente» até 24 h (continua na conta pelo perfil horário do posto, marcado estimativa); INATIVO depois de 24 h', 'Gonçalo 17/12 15:19'],
+  ['Raio = 30 m × 10^((−88 − limiar)/35,72): 07 (−88) 30 m; 01–04, 06 (−75) 12,98 m; 05 (−63) 5,99 m', 'Gonçalo 17/12 15:23; inclinação da Tabela 5 do paper Rock in Rio'],
+  ['Peso base = √(área do círculo do posto dentro do Largo), normalizado, limites 10–20 % (Coreto 20 %)', 'Gonçalo 17/12 15:23; planta: dados/spatial-v3.json, posições: dados/fxyzt_pontos.csv'],
+  ['Área do Largo = 7 139 m² (polígonos desenhados na planta)', 'Gonçalo 17/12 15:12'],
+  ['Divisor D por fase observada nos dados: pico 1,7, crescimento 2,3, calmo 3,0 (Tabela 9 do Rock in Rio)', 'Gonçalo 17/12 15:12 e 15:23'],
+  ['01 sem dados há mais de 24 h: espelho do 02 (estimativa)', 'Gonçalo 17/12'],
   ['1 falha: o peso passa aos vizinhos do mapa (2/3 ao 1.º, 1/3 ao 2.º); 2+ falhas: cada uma para os seus vizinhos ativos, e sem vizinhos ativos para todos os ativos pelo peso base; ativos somam 100 %, limites 7–30 %', 'mapa do Largo de São João (VIZ) + Gonçalo 11:25'],
   ['Sensor a comunicar acima do ruído: a sua zona publica pelo menos 1 pessoa (sem mudar o total)', 'Gonçalo 10/12 11:51'],
   ['Firmware antigo (sem configuração aplicada ou limiar −75 dBm): peso × 0,444', 'Gonçalo 10/12 11:06; 0,444 = área vista a 10 m ÷ a 15 m; deteção automática pelas leituras'],
