@@ -59,25 +59,7 @@ jobs:
       - name: Testar revisão de evidência independente
         run: python3 -m unittest discover -s relatorios/validacao -p "test_*.py"
       - name: Reconciliar PDFs, geometrias e cartões produzidos
-        id: reconciliar
-        continue-on-error: true
         run: python3 relatorios/validacao/verificar_publicacao.py
-      - name: Guardar texto dos PDFs para diagnóstico
-        if: always()
-        run: |
-          mkdir -p /tmp/diag-pdf
-          for f in relatorios/pdf/relatorio_2026-12-16.pdf relatorios/pdf/relatorio_2026-12-17.pdf relatorios/pdf/relatorio_acumulado.pdf; do
-            pdftotext -layout "$f" "/tmp/diag-pdf/$(basename "$f" .pdf).layout.txt" || true
-            cp "$f" /tmp/diag-pdf/ || true
-          done
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: diag-pdf-pico
-          path: /tmp/diag-pdf
-      - name: Falhar se a reconciliação falhou
-        if: steps.reconciliar.outcome == 'failure'
-        run: exit 1
       - name: Publicar
         run: |
           git config user.name "Planta Smart Homes · relatórios"
