@@ -1269,32 +1269,33 @@ function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).fil
 {const _dm=drawMap;drawMap=function(){const r=_dm.apply(this,arguments);try{fitLargo();requestAnimationFrame(fixPills)}catch(e){}return r}}
 if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
 </script>
-<!-- 17/12/2026: painel do modelo v7 (só administração; as rotas devolvem 404 ao público) -->
-<div id="v7btn" style="display:none;position:fixed;right:12px;bottom:12px;z-index:60"><button type="button" class="btn" onclick="v7Abrir()">Modelo v7</button></div>
-<div id="v7pan" style="display:none;position:fixed;inset:5% 4%;z-index:61;overflow:auto;background:#0f1a16;color:#e8f3ee;border:1px solid rgba(61,220,151,.35);border-radius:12px;padding:14px;font-size:13px"></div>
+<!-- 17/12/2026: painel do modelo v8 (só administração; as rotas devolvem 404 ao público) -->
+<div id="v8btn" style="display:none;position:fixed;right:12px;bottom:12px;z-index:60"><button type="button" class="btn" onclick="v8Abrir()">Modelo v8</button></div>
+<div id="v8pan" style="display:none;position:fixed;inset:5% 3%;z-index:61;overflow:auto;background:#0f1a16;color:#e8f3ee;border:1px solid rgba(61,220,151,.35);border-radius:12px;padding:14px;font-size:13px"></div>
 <script>
-(function(){const P=()=>document.getElementById('v7pan');const ok=()=>typeof TOKEN==='function'&&TOKEN();setInterval(()=>{const b=document.getElementById('v7btn');if(b)b.style.display=ok()?'block':'none'},2000);
-const IDS=['PAL26-01','PAL26-02','PAL26-03','PAL26-04','PAL26-05','PAL26-06','PAL26-07'],NOM=['Mercado sup.','Mercado inf.','Presépio','Rulotes','Árvore','Bosque','Coreto'];
-const pct=x=>x==null?'':(x*100).toFixed(2);const ev=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+(function(){const P=()=>document.getElementById('v8pan');const ok=()=>typeof TOKEN==='function'&&TOKEN();setInterval(()=>{const b=document.getElementById('v8btn');if(b)b.style.display=ok()?'block':'none'},2000);
+const IDS=['PAL26-01','PAL26-02','PAL26-03','PAL26-04','PAL26-05','PAL26-06','PAL26-07'],NOM=['01 Mercado sup.','02 Mercado inf.','03 Presépio','04 Rulotes','05 Árvore','06 Bosque','07 Coreto'],EST=['calmo','cresc','pico','pos'];
+const ev=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const n2=x=>x==null?'':(+x).toFixed(2);
 async function req(p,b){const r=await fetch(API+p,{method:b?'POST':'GET',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:b?JSON.stringify(b):undefined});return r.json()}
-window.v7Abrir=async function(){if(!ok())return;const p=P();p.style.display='block';p.innerHTML='A carregar…';const c=await req('/v7-config');const e=c.efetiva||{},m=c.manual||{},ms=m.sensores||{};
- let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>Modelo v7 · manual &gt; auto &gt; defeito</b><button class="btn" onclick="document.getElementById(\'v7pan\').style.display=\'none\'">Fechar</button></div>';
- h+='<p>pessoas da zona = (Wi-Fi + BLE − ρ·min − ruído) ÷ cobertura do posto no Largo × (peso × 7 139 m²) ÷ D(fase) × escala. TOTAL = soma das 7 zonas. Campo vazio = usa auto, senão defeito.</p>';
- const f=(k,v,ph)=>'<input data-k="'+k+'" value="'+ev(v)+'" placeholder="'+ev(ph)+'" style="width:70px">';
- h+='<p>ρ '+f('rho',m.rho,e.rho)+' escala '+f('escala',m.escala,e.escala)+' D calmo '+f('D.calmo',(m.D||{}).calmo,(e.D||{}).calmo)+' D crescimento '+f('D.cresc',(m.D||{}).cresc,(e.D||{}).cresc)+' D pico '+f('D.pico',(m.D||{}).pico,(e.D||{}).pico)+'</p>';
- h+='<table style="width:100%;border-collapse:collapse"><tr><th>Posto</th><th>Zona</th><th>dBm</th><th>raio m</th><th>peso %</th><th>ruído</th><th>área zona m²</th><th>efetivo (raio · peso)</th></tr>';
- IDS.forEach((id,i)=>{const s=ms[id]||{},x=(e.sensores||{})[id]||{};h+='<tr><td>'+id.slice(-2)+'</td><td>'+NOM[i]+'</td><td>'+f(id+'.dbm',s.dbm,x.dbm)+'</td><td>'+f(id+'.raio_m',s.raio_m,x.raio_m&&x.raio_m.toFixed(1))+'</td><td>'+f(id+'.peso',s.peso!=null?pct(s.peso):'',pct(x.peso))+'</td><td>'+f(id+'.ruido',s.ruido,x.ruido==null?'noite':x.ruido)+'</td><td>'+f(id+'.area_m2',s.area_m2,'peso×total')+'</td><td>'+(x.raio_m||0).toFixed(1)+' m · '+pct(x.peso)+' %</td></tr>'});
- h+='</table><p>Limites: pesos 10–20 % (Coreto 18–22 %), soma 100 %; raio 15–35 m; D calmo 3–5, crescimento 2,3–2,9, pico 1,0–1,7; ρ 0–1. [CONFIRMAR] ρ, 30 m e escala 2,0: sem contagens manuais não há validação.</p>';
- h+='<p><button class="btn" onclick="v7Guardar()">Guardar manual</button> <button class="btn" onclick="v7Limpar()">Limpar manual</button> <button class="btn" onclick="v7Calibrar()">Calibrar auto</button> <button class="btn" onclick="v7Regenerar()">Regenerar PDFs desde 05/12</button></p><pre id="v7out" style="white-space:pre-wrap"></pre>';
- h+='<p>Auto atual: '+ev(JSON.stringify(c.auto))+'</p><p>Versões guardadas: '+(c.versoes||[]).length+'</p>';p.innerHTML=h};
-window.v7Guardar=async function(){const man={sensores:{}};P().querySelectorAll('input[data-k]').forEach(i=>{const v=i.value.trim();if(v==='')return;const n=Number(v.replace(',','.'));if(!isFinite(n))return;const k=i.dataset.k;
- if(k==='rho'||k==='escala')man[k]=n;else if(k.startsWith('D.'))(man.D||(man.D={}))[k.slice(2)]=n;else{const [id,c]=k.split('.');(man.sensores[id]||(man.sensores[id]={}))[c]=c==='peso'?n/100:n}});
- const r=await req('/v7-config',{manual:man});document.getElementById('v7out').textContent=r.ok?'Guardado. Entra no minuto seguinte.':'Erro: '+(r.error||'');setTimeout(v7Abrir,800)};
-window.v7Limpar=async function(){await req('/v7-config',{limpar_manual:true});v7Abrir()};
-window.v7Calibrar=async function(){const o=document.getElementById('v7out');o.textContent='A calibrar (recozimento simulado sobre 13–17/12)…';const r=await req('/v7-calibrar',{desde:'2026-12-13',ate:'2026-12-17',iter:60});o.textContent=r.ok?'Objetivo '+(+r.J_defeito).toFixed(3)+' → '+(+r.J).toFixed(3)+'\n'+JSON.stringify(r.auto,null,1):'Erro';};
-window.v7Regenerar=async function(){const o=document.getElementById('v7out');o.textContent='A regenerar…';const r=await req('/v7-regenerar',{});o.textContent=JSON.stringify(r.dias||r,null,1)};
+async function liveDet(){try{const r=await fetch(API+'/live',{cache:'no-store',headers:{'x-admin-token':TOKEN()}});const j=await r.json();return j.v7&&j.v7.zonas||[]}catch(e){return[]}}
+window.v8Abrir=async function(){if(!ok())return;const p=P();p.style.display='block';p.innerHTML='A carregar…';const [c,det]=await Promise.all([req('/v8-config'),liveDet()]);const e=c.efetiva||{},m=c.manual||{},ms=m.sensores||{};
+ const f=(k,v,ph)=>'<input data-k="'+k+'" value="'+ev(v)+'" placeholder="'+ev(ph)+'" style="width:62px">';
+ let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>Modelo v8 · pessoas = bruto × peso×7 × M · TOTAL = soma dos 7</b><button class="btn" onclick="document.getElementById(\'v8pan\').style.display=\'none\'">Fechar</button></div><p>Campo vazio = auto; sem auto = defeito. Manual &gt; auto &gt; defeito.</p>';
+ h+='<table style="width:100%;border-collapse:collapse"><tr><th>Sensor</th><th>Wi-Fi bruto</th><th>BLE bruto</th><th>Total bruto (Wi-Fi + BLE)</th><th>dBm</th><th>Raio</th><th>Área da zona (para o peso)</th><th>Peso %</th><th>M calmo</th><th>M crescimento</th><th>M pico</th><th>M pós</th><th>Pessoas agora</th></tr>';
+ let tot=0;IDS.forEach((id,i)=>{const s=ms[id]||{},x=(e.sensores||{})[id]||{},sm=s.M||{},xm=x.M||{},d=det[i]||{};tot+=d.pessoas||0;
+  h+='<tr><td>'+NOM[i]+'</td><td>–</td><td>–</td><td>'+(d.bruto!=null?n2(d.bruto):'–')+'</td><td>'+f(id+'.dbm',s.dbm,x.dbm!=null?(+x.dbm).toFixed(0):'')+'</td><td>'+(x.raio_m?(+x.raio_m).toFixed(0)+' m':'')+'</td><td>'+(x.area_zona_m2?Math.round(x.area_zona_m2)+' m²':'')+'</td><td>'+f(id+'.peso',s.peso!=null?(s.peso*100).toFixed(1):'',x.peso!=null?(x.peso*100).toFixed(1):'')+'</td>'+EST.map(k=>'<td>'+f(id+'.M.'+k,sm[k],n2(xm[k]))+'</td>').join('')+'<td>'+(d.pessoas!=null?Math.round(d.pessoas):'–')+'</td></tr>'});
+ h+='<tr><td><b>TOTAL</b></td><td colspan="11"></td><td><b>'+Math.round(tot)+'</b></td></tr></table>';
+ h+='<p>Permanência (min, pessoas-minuto → presenças) '+f('permanencia_min',m.permanencia_min,e.permanencia_min)+' · Limites: peso 10–20 % (Coreto 18–22 %), soma 100 %; M = 1/D da Tab. 9 do Rock in Rio (calmo 0,20–0,33 · crescimento 0,34–0,43 · pico 0,59–1,11 · pós 0,38–0,53); variação máxima 20 % na calibração. [CONFIRMAR] sem contagens manuais.</p>';
+ h+='<p><button class="btn" onclick="v8Guardar()">Guardar manual</button> <button class="btn" onclick="v8Limpar()">Limpar manual</button> <button class="btn" onclick="v8Calibrar()">Calibrar auto</button> <button class="btn" onclick="v8Regenerar()">Regenerar PDFs desde 05/12</button></p><pre id="v8out" style="white-space:pre-wrap"></pre>';p.innerHTML=h};
+window.v8Guardar=async function(){const man={sensores:{}};P().querySelectorAll('input[data-k]').forEach(i=>{const v=i.value.trim();if(v==='')return;const n=Number(v.replace(',','.'));if(!isFinite(n))return;const k=i.dataset.k.split('.');
+ if(k[0]==='permanencia_min')man.permanencia_min=n;else{const s=man.sensores[k[0]]||(man.sensores[k[0]]={});if(k[1]==='M')(s.M||(s.M={}))[k[2]]=n;else s[k[1]]=k[1]==='peso'?n/100:n}});
+ const r=await req('/v8-config',{manual:man});document.getElementById('v8out').textContent=r.ok?'Guardado. Entra no minuto seguinte.':'Erro';setTimeout(v8Abrir,800)};
+window.v8Limpar=async function(){await req('/v8-config',{limpar_manual:true});v8Abrir()};
+window.v8Calibrar=async function(){const o=document.getElementById('v8out');o.textContent='A calibrar (recozimento simulado, 13–17/12)…';const r=await req('/v8-calibrar',{desde:'2026-12-13',ate:'2026-12-17',iter:400});o.textContent=r.ok?'Objetivo '+(+r.J_defeito).toFixed(3)+' → '+(+r.J).toFixed(3):'Erro';setTimeout(v8Abrir,800)};
+window.v8Regenerar=async function(){const o=document.getElementById('v8out');o.textContent='A regenerar…';const r=await req('/v8-regenerar',{});o.textContent=JSON.stringify(r.dias||r,null,1)};
 })();
 </script>
+
 
 </body>
 </html>
