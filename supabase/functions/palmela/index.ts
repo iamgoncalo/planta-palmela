@@ -1,6 +1,8 @@
 import * as DET from './det.js';
 import * as V7 from './det_v11.js';
-import * as V15 from './det_v15.js';   // proposta v15 (17/12/2026): não aplicada   // 17/12/2026: motor v11 (divisores 2,5/1,5/0,9/1,5, ÷ 0,84; leitura = bruto × M; TOTAL = soma das leituras ativas ÷ soma dos pesos ativos)
+import * as V15 from './det_v15.js';
+import * as REL15 from './v15_completo/relatorio_v15.js';   // proposta v15: relatórios no estilo editorial completo
+import DADOS15 from './v15_completo/dados_v15.js';   // proposta v15 (17/12/2026): não aplicada   // 17/12/2026: motor v11 (divisores 2,5/1,5/0,9/1,5, ÷ 0,84; leitura = bruto × M; TOTAL = soma das leituras ativas ÷ soma dos pesos ativos)
 import * as PDFLIB from 'npm:pdf-lib@1.17.1';   // t679u: relatório PDF público gerado no pedido
 import FONTKIT from 'npm:@pdf-lib/fontkit@1.1.1';
 import { gerarPDF } from './relpdf.js';
@@ -3269,7 +3271,32 @@ async function v7Rota(req: Request, route: string) { if (!(await tokOk(req.heade
       const b = await relGerar(dia); const g = b ? await relGravar(REL_V + '-' + dia + '.pdf', b) : null; res.push({ dia, presencas: V7.presencas(pm, V7.resolver(await v7Cfg()).permanencia_min), pico, pdf: !!b, gravado: g }); } catch (e) { res.push({ dia, erro: String(e && e.message || e) }); } }
     return json(200, { ok: true, versao: V7.VERSAO_V7, dias: res }); }
   return new Response('Not Found', { status: 404, headers: CORS }); }
-async function relatorioPdf(req) {
+// ---- proposta v15 (17/12/2026): relatórios no estilo editorial completo. Só leitura; não grava nada. ----
+async function relatorioPdf(req: Request) {
+  const q = new URL(req.url).searchParams;
+  if (q.get('estilo') === 'completo' || q.get('modo')) return await relatorioV15Completo(req);
+  return await relatorioPdfAtual(req);
+}
+async function relatorioV15Completo(req: Request) {
+  const q = new URL(req.url).searchParams, modo = q.get('modo') || 'externo', dia = q.get('dia');
+  if (modo !== 'externo' && modo !== 'interno') return json(400, { error: 'modo', texto: 'modo=externo|interno' });
+  if (modo === 'interno' && !(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' });
+  let html;
+  if (dia && !q.get('consolidado')) {
+    const m = /^2026-12-(\d\d)$/.exec(dia); const d = m ? Number(m[1]) : 0;
+    if (d < 5 || d > 17) return json(404, { error: 'dia', texto: 'sem relatório v15 para este dia' });
+    html = REL15.diario(DADOS15, d);
+  } else html = REL15.consolidado(DADOS15, modo === 'interno');
+  return new Response(html, { status: 200, headers: { ...CORS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Relatorio-Estilo': 'completo-v15', 'X-Relatorio-Formato': 'html-para-pdf' } });
+}
+async function v15Consolidado(req: Request, modo: string) {
+  if (modo === 'interno' && !(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' });
+  return new Response(REL15.consolidado(DADOS15, modo === 'interno'), { status: 200, headers: { ...CORS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Relatorio-Estilo': 'completo-v15', 'X-Relatorio-Formato': 'html-para-pdf' } });
+}
+function v15Catalogo(_req: Request) {
+  return json(200, REL15.catalogo(DADOS15, new URL(_req.url).pathname.replace(/\/v15-relatorios$/, '')));
+}
+async function relatorioPdfAtual(req) {
   const u = new URL(req.url), dia = u.searchParams.get('dia'), refresh = u.searchParams.get('refresh') === '1';
   if (dia && !/^2026-12-\d\d$|^2027-01-0\d$/.test(dia)) return json(400, { error: 'dia' });
   const hoje = DET.lx(Date.now()).dia, nome = REL_V + '-' + (dia || 'ultimas-24h') + '.pdf', fechado = !!dia && dia < hoje;
@@ -3534,6 +3561,8 @@ async function tratar(req) {
       return json(400, { error: 'fmt' });
     }
     if (route === 'relatorio.pdf') return await relatorioPdf(req);
+    if (route === 'v15-relatorios') return v15Catalogo(req);
+    if (route === 'v15-externo' || route === 'v15-interno') return await v15Consolidado(req, route === 'v15-interno' ? 'interno' : 'externo');   // proposta v15: catálogo de relatórios para o Planta Bot
     if (route === 'serie') { const dia = new URL(req.url).searchParams.get('dia') || DET.lx(Date.now()).dia; if (!/^2026-12-\d\d$|^2027-01-0\d$/.test(dia)) return json(400, { error: 'dia' }); const o = await detSerieDia(dia); return new Response(JSON.stringify(o), { headers: { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60, s-maxage=60' } }); }   // t646u
     if (route === 'plano') return await planoRota(req);
     if (route === 'alertas') { if (!(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' }); return await alertasRota(req); }
