@@ -869,7 +869,7 @@ function viewChat(){chatMode();const pn=$('#pn');const u=MSG.filter(m=>m.w==='u'
 async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w:'u',t:q});openView('chat');
   if(/^\s*(?:o\s+)?resumo\s+(?:do\s+dia|de\s+hoje|di[áa]rio)\s*[?!.]*\s*$/i.test(q)||/^\s*resumo\s*[?!.]*\s*$/i.test(q)){   // 10 pontos 16/12 (2): resumo do dia = cartão publicado do dia (mesma afluência do painel), nunca o /bot
     const id=dLx(Date.now()),R=await repGet(id),j=R&&R.c,af=j&&j.afluencia&&j.afluencia.central;
-    const t=R&&Number.isFinite(af)?'Hoje, '+dmTxt(id)+(j.parcial&&j.ate?' (até às '+j.ate+')':'')+': afluência de '+nfm(af)+' presenças aproximadas'+(Number.isFinite(j.pico)?' · pico de '+nfm(j.pico)+' pessoas'+(j.hora_pico?' · '+j.hora_pico:''):'')+'.'+(j.resumo?' '+j.resumo:''):'Ainda não há relatório publicado para hoje. Consulta os relatórios dos dias anteriores.';
+    const t=R&&Number.isFinite(af)?'Hoje, '+dmTxt(id)+(j.parcial&&j.ate?' (até às '+j.ate+')':'')+': afluência de '+nfm(af)+' presenças aproximadas'+(Number.isFinite(j.pico)?' · pico de '+nfm(j.pico)+' pessoas'+(j.hora_pico&&String(j.hora_pico).split(', ').length<3?' · '+j.hora_pico:''):'')+'.'+(j.resumo?' '+j.resumo:''):'Ainda não há relatório publicado para hoje. Consulta os relatórios dos dias anteriores.';
     const m={w:'b',t};if(R&&Number.isFinite(af))m.rep=R;MSG.push(m);saveMsg();viewChat();return}
   const indicators=await import(new URL('version2/visitor-indicators.js',document.baseURI).href).catch(()=>null);
   if(indicators?.isMarketReview(q)){
