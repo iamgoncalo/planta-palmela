@@ -149,14 +149,14 @@ def main():
         check_daily_lead(doc[0], volume, card['resumo'], date)
         total_exposure+=exp
         check_grouped_page(doc[1], date, civil_rows, archive.get(date,[]))
-        pages = f'{len(expected)+1}–{len(expected)+2}'
+        page_span = f'{len(expected)+1}–{len(expected)+2}'
         cells = [date[-2:]+'/12', format(volume,',').replace(',',' '),
-                 str(peak), hour, pages]
+                 str(peak), hour, page_span]
         normal = entry.replace('h', ':')
-        if pages in normal.split():
+        if page_span in normal.split():
             tokens = normal.split()
-            tokens.remove(pages)
-            normal = ' '.join(tokens + [pages])
+            tokens.remove(page_span)
+            normal = ' '.join(tokens + [page_span])
         require(normal == ' '.join(str(c) for c in cells), date+' · valores e hora no índice: '+entry)
         expected.extend(doc)
     require(printed_number(index,(100*total_exposure+5174)//5175) and 'todas as idades' in index,'Capa acumulada')
