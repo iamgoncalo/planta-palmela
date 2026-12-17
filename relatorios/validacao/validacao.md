@@ -45,7 +45,7 @@ Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por p
 | 2026-12-14 | 23:59 | 360 / 360 | 152 | 143 | 90 | 1466.0 |
 | 2026-12-15 | 23:59 | 360 / 360 | 230 | 16 | 0 | 2011.0 |
 | 2026-12-16 | 23:59 | 360 / 360 | 74 | None | None | 622.5 |
-| 2026-12-17 | 11:42 | 0 / 0 | None | None | None | Sem janela comparável |
+| 2026-12-17 | 14:06 | 67 / 67 | 34 | None | None | 82.2 |
 
 ## Estabilidade da série por minuto
 Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.
@@ -63,7 +63,7 @@ Uma transição viola o limite quando a diferença absoluta supera o maior valor
 | 2026-12-14 | 111 / 1439 | 5 / 359 | 0 |
 | 2026-12-15 | 0 / 1439 | 0 / 359 | 0 |
 | 2026-12-16 | 0 / 1439 | 0 / 359 | 0 |
-| 2026-12-17 | 0 / 702 | 0 / 0 | 0 |
+| 2026-12-17 | 0 / 846 | 0 / 66 | 0 |
 
 Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.
 
@@ -81,7 +81,7 @@ Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receçã
 - **2026-12-14** — Cartão arquivado até 14:06; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 347/360 minutos.
 - **2026-12-15** — Cartão arquivado até 10:51; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 17:20, houve receção de pelo menos um posto em 256/260 minutos.
 - **2026-12-16** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
-- **2026-12-17** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.
+- **2026-12-17** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
 
 Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).
 D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.
@@ -104,5 +104,5 @@ Os equivalentes convertem exposição modelada de todas as pessoas em permanênc
 | 2026-12-14 | 90 (67–135) | 14:06 | 722 (541–1082) | 562 (422–843) |
 | 2026-12-15 | 0 (0–0) | 10:51 | 957 (718–1435) | 777 (583–1166) |
 | 2026-12-16 | Sem valor | Hora sem registo | 310 (233–465) | 233 (175–349) |
-| 2026-12-17 | Sem valor | Hora sem registo | 42 (32–63) | Sem valor |
-| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 16145 (12109–24217) | 11828 (8871–17742) |
+| 2026-12-17 | Sem valor | Hora sem registo | 74 (55–110) | 26 (20–39) |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 16177 (12133–24265) | 11854 (8890–17780) |
