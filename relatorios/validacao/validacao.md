@@ -45,7 +45,7 @@ Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por p
 | 2026-12-14 | 23:59 | 360 / 360 | 152 | 143 | 90 | 1466.0 |
 | 2026-12-15 | 23:59 | 360 / 360 | 230 | 16 | 0 | 2011.0 |
 | 2026-12-16 | 23:59 | 360 / 360 | 74 | None | None | 622.5 |
-| 2026-12-17 | 18:44 | 345 / 345 | 159 | None | None | 1254.0 |
+| 2026-12-17 | 19:17 | 360 / 360 | 159 | None | None | 1304.8 |
 
 ## Estabilidade da série por minuto
 Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.
@@ -63,7 +63,7 @@ Uma transição viola o limite quando a diferença absoluta supera o maior valor
 | 2026-12-14 | 111 / 1439 | 5 / 359 | 0 |
 | 2026-12-15 | 0 / 1439 | 0 / 359 | 0 |
 | 2026-12-16 | 0 / 1439 | 0 / 359 | 0 |
-| 2026-12-17 | 0 / 1124 | 0 / 344 | 0 |
+| 2026-12-17 | 0 / 1157 | 0 / 359 | 0 |
 
 Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.
 
@@ -104,5 +104,5 @@ Os equivalentes convertem exposição modelada de todas as pessoas em permanênc
 | 2026-12-14 | 90 (67–135) | 14:06 | 722 (541–1082) | 562 (422–843) |
 | 2026-12-15 | 0 (0–0) | 10:51 | 957 (718–1435) | 777 (583–1166) |
 | 2026-12-16 | Sem valor | Hora sem registo | 310 (233–465) | 233 (175–349) |
-| 2026-12-17 | Sem valor | Hora sem registo | 461 (346–691) | 413 (310–620) |
-| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 16564 (12423–24845) | 12241 (9181–18361) |
+| 2026-12-17 | Sem valor | Hora sem registo | 492 (369–737) | 428 (321–642) |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 16595 (12446–24892) | 12255 (9192–18383) |
