@@ -39,7 +39,8 @@ export function mountTimeline({host,reportRoot,onFrame}){
    if(col===1)return stations?stations+' postos com receção no Largo':'reconstrução sem receção no Largo';
    return (bits & (1<<(col-2)))?'posto local com receção · ocupação modelada':stations?'posto local sem receção · ocupação reconstruída com cobertura parcial':'posto local sem receção · reconstrução sem receção no Largo';
   };
-  out.textContent=h+' · '+zoneNames[col-1]+' · '+r[col]+' pessoas · '+reception(day.value)+(compare.value?(s?' · '+compare.value.slice(-2)+'/12 às '+h+': '+s[col]+' pessoas · '+reception(compare.value):' · comparação sem série neste minuto'):'');
+  const gente=n=>n+' '+(Number(n)===1?'pessoa':'pessoas');
+  out.textContent=h+' · '+zoneNames[col-1]+' · '+gente(r[col])+' · '+reception(day.value)+(compare.value?(s?' · '+compare.value.slice(-2)+'/12 às '+h+': '+gente(s[col])+' · '+reception(compare.value):' · comparação sem série neste minuto'):'');
 
  }
  async function load(d){

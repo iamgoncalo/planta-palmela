@@ -151,7 +151,7 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
      const day=document.days.find(d=>d.date===askedDate),card=await publishedCard(root,askedDate).catch(()=>null);
      if(askedDate===today()&&(!card||!day)){   // auditoria 16/12: hoje responde sempre à hora atual, a partir da /serie do servidor (mesmo motor do PDF)
       const s=await request(api+'/serie?dia='+askedDate).catch(()=>null),mm=(s?.minutos||[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[1]));
-      if(mm.length){const pk=mm.reduce((a,b)=>b[1]>a[1]?b:a);m.a='Hoje, até às '+mm.at(-1)[0]+': agora '+mm.at(-1)[1]+' pessoas; pico de '+pk[1]+' pessoas às '+pk[0]+'.'}
+      if(mm.length){const pk=mm.reduce((a,b)=>b[1]>a[1]?b:a);const pp=n=>n+' '+(Number(n)===1?'pessoa':'pessoas');m.a='Hoje, até às '+mm.at(-1)[0]+': agora '+pp(mm.at(-1)[1])+'; pico de '+pp(pk[1])+' às '+pk[0]+'.'}
       else m.a=dateLabel(askedDate)+'. '+daySummary(day,card);
      }else m.a=dateLabel(askedDate)+'. '+daySummary(day,card);
      reportMode='diario';reportDay=askedDate;
@@ -159,8 +159,8 @@ export function mountPanels({host, api, getLive, openZone, onClose, onNavigate, 
     m.action='reports';
    } else if(/relatorio|\bpdf\b/.test(norm)&&!/quant|visit|pico|ocupacao/.test(norm)){m.a='Podes consultar o relatório global, escolher um dia do festival ou abrir a ocupação das últimas 24 horas.';m.action='reports'}
    else if(/^(ver programa|agenda|programa)$/.test(norm)){m.a='A agenda reúne as atividades, os locais e os horários publicados. Escolhe uma data para ver o programa completo.';m.action='agenda'}
-   else if(l?.at&&Array.isArray(l.zonas)&&/onde ha mais pessoas/.test(norm)){const z=l.zonas.filter(z=>Number.isFinite(z.pessoas)).sort((a,b)=>b.pessoas-a.pessoas)[0];m.a=z?'Às '+clock(l.at)+', a maior ocupação pelo modelo era em '+z.nome+', com '+z.pessoas+' pessoas.':'A distribuição por zona está indisponível.'}
-   else if(l?.at&&l.people_total_est!=null&&/quantas pessoas.*agora/.test(norm)){m.a='Às '+clock(l.at)+' de '+dateLabel(iso(l.at))+', a ocupação pelo modelo do recinto era de '+l.people_total_est+' pessoas.'}
+   else if(l?.at&&Array.isArray(l.zonas)&&/onde ha mais pessoas/.test(norm)){const z=l.zonas.filter(z=>Number.isFinite(z.pessoas)).sort((a,b)=>b.pessoas-a.pessoas)[0];m.a=z?'Às '+clock(l.at)+', a maior ocupação pelo modelo era em '+z.nome+', com '+z.pessoas+' '+(z.pessoas===1?'pessoa':'pessoas')+'.':'A distribuição por zona está indisponível.'}
+   else if(l?.at&&l.people_total_est!=null&&/quantas pessoas.*agora/.test(norm)){m.a='Às '+clock(l.at)+' de '+dateLabel(iso(l.at))+', a ocupação pelo modelo do recinto era de '+l.people_total_est+' '+(Number(l.people_total_est)===1?'pessoa':'pessoas')+'.'}
    else if(session)m.a='Posso consultar o programa, a ocupação atual e os relatórios publicados. Qual queres explorar?';
    else await remote();
    return true;

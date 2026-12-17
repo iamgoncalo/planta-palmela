@@ -191,7 +191,7 @@ function drawTrend(){
  const xy=(v,i)=>[i*w/(vs.length-1),max===min?h/2:5+(max-v)*(h-10)/(max-min)];
  c.beginPath();vs.forEach((v,i)=>{const p=xy(v,i);if(!i)c.moveTo(...p);else c.lineTo(...p)});c.strokeStyle='#528463';c.lineWidth=2;c.stroke();
  c.lineTo(w,h);c.lineTo(0,h);c.closePath();const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#88b88d65');g.addColorStop(1,'#88b88d06');c.fillStyle=g;c.fill();
- canvas.setAttribute('aria-label','Ocupação entre '+series[0][0]+' e '+series.at(-1)[0]+', mínimo '+min+', máximo '+max+' pessoas.');
+ canvas.setAttribute('aria-label','Ocupação entre '+series[0][0]+' e '+series.at(-1)[0]+', mínimo '+min+' '+(min===1?'pessoa':'pessoas')+', máximo '+max+' '+(max===1?'pessoa':'pessoas')+'.');
  $('#trend-start').textContent=series[0][0];$('#trend-end').textContent=series.at(-1)[0];
 }
 async function loadTrend(){
