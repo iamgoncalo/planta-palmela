@@ -1,20 +1,20 @@
-// det_v9.js · Planta Smart Homes · Palmela · motor v9 (Gonçalo 17/12/2026 17:09): o peso NÃO multiplica
+// det_v10.js · Planta Smart Homes · Palmela · motor v10 (Gonçalo 17/12/2026 17:28): divisores do Gonçalo: o peso NÃO multiplica
 // leitura_i = bruto_i (Wi-Fi + BLE) × M_i(estado da hora). TOTAL = Σ_ativos leitura_i ÷ Σ_ativos peso_i (7 ativos → soma simples). Zona i = peso_i × TOTAL (a soma das zonas = TOTAL). Sem ruído, sem área, sem escala, sem calendário.
 // A área da zona só calibra o peso por defeito (nunca multiplica). M = 1/D (Tab. 9 Rock in Rio). Prioridade: manual > auto > defeito.
-export const VERSAO_V7 = 'palmela-v9 (17/12/2026)';
+export const VERSAO_V7 = 'palmela-v10 (17/12/2026)';
 export const IDS = ['PAL26-01','PAL26-02','PAL26-03','PAL26-04','PAL26-05','PAL26-06','PAL26-07'];
 export const ZONAS = ['Z01','Z02','Z03','Z04','Z05','Z06','Z07'];
 export const ZONA_NOME = ['Mercado superior','Mercado inferior','Presépio','Rulotes','Árvore de Natal','Bosque','Coreto'];
 export const ESTADOS = ['calmo','cresc','pico','pos'];
 export const AREA_ZONA = [720.87,778.93,653.53,782.01,2074.24,456.2,925.86];   // dados/spatial-v3.json usableM2 (só para o peso)
-export const LIMITES = { peso: [0.10, 0.20], peso_coreto: [0.18, 0.22], M: { calmo: [0.2, 0.3333], cresc: [0.3448, 0.4348], pico: [0.5882, 1.1111], pos: [0.3846, 0.5263] }, dbm_delta: 6, variacao_max: 0.20 };
+export const LIMITES = { peso: [0.10, 0.20], peso_coreto: [0.18, 0.22], M: { calmo: [1 / 2.8 / 1.1, 1 / 2.8 * 1.1], cresc: [1 / 1.9 / 1.1, 1 / 1.9 * 1.1], pico: [1 / 1.2 / 1.1, 1 / 1.2 * 1.1], pos: [1 / 1.9 / 1.1, 1 / 1.9 * 1.1] }, dbm_delta: 6, variacao_max: 0.20 };   // M = 1/divisor do Gonçalo ±10 %
 export const raioDeDbm = d => Math.min(35, Math.max(15, 30 * Math.pow(10, (-75 - d) / 35.72)));   // 30 m nominais a −75 dBm [CONFIRMAR]
 export function pesoDeArea(dbm, coreto = 0.20) { const b = AREA_ZONA.map((a, i) => Math.sqrt(a) * Math.sqrt(raioDeDbm(dbm[i]) / 30)); const w = new Array(7).fill(0); w[6] = coreto;
   let o = b.slice(0, 6); const s0 = o.reduce((a, x) => a + x, 0); o = o.map(x => x / s0 * (1 - coreto)); for (let k = 0; k < 50; k++) { o = o.map(x => Math.min(0.15, Math.max(0.10, x))); const s = o.reduce((a, x) => a + x, 0); o = o.map(x => x / s * (1 - coreto)); } o.forEach((x, i) => { w[i] = x; }); return w; }
-const DBM0 = [-75,-75,-75,-75,-63,-75,-88], M0 = { calmo: 0.2667, cresc: 0.3846, pico: 0.7692, pos: 0.4444 };
-export const DEFEITO = { versao: 'defeito-v9', permanencia_min: 51.75, horario: { util: [13, 19], fds: [10, 19] }, fase: { pico: 0.75, ativo: 0.40 },
+const DBM0 = [-75,-75,-75,-75,-63,-75,-88], M0 = { calmo: 1 / 2.8, cresc: 1 / 1.9, pico: 1 / 1.2, pos: 1 / 1.9 }   // divisores do Gonçalo: ÷2,8 · ÷1,9 · ÷1,2 · ÷1,9;
+export const DEFEITO = { versao: 'defeito-v10', permanencia_min: 51.75, horario: { util: [13, 19], fds: [10, 19] }, fase: { pico: 0.75, ativo: 0.40 },
   sensores: Object.fromEntries(IDS.map((id, i) => [id, { dbm: DBM0[i], peso: pesoDeArea(DBM0)[i], M: { ...M0 } }])), espelho: { amplitude: 0.04 }, tol_recente_s: 3600, tol_inativo_s: 86400 };
-export const AUTO_17DEZ = {"versao":"auto-v9-sa-13a17dez","sensores":{"PAL26-01":{"dbm":-80.1816,"peso":0.1399,"M":{"calmo":0.3333,"cresc":0.4348,"pico":0.5882,"pos":0.5229}},"PAL26-02":{"dbm":-80.1816,"peso":0.1457,"M":{"calmo":0.3333,"cresc":0.4348,"pico":0.5882,"pos":0.5229}},"PAL26-03":{"dbm":-74.9607,"peso":0.1228,"M":{"calmo":0.3333,"cresc":0.4348,"pico":1.1109,"pos":0.5263}},"PAL26-04":{"dbm":-75.1722,"peso":0.1358,"M":{"calmo":0.3333,"cresc":0.434,"pico":0.5882,"pos":0.4848}},"PAL26-05":{"dbm":-60.3186,"peso":0.1503,"M":{"calmo":0.3023,"cresc":0.3787,"pico":0.8826,"pos":0.4291}},"PAL26-06":{"dbm":-76.0191,"peso":0.1061,"M":{"calmo":0.3324,"cresc":0.4348,"pico":0.6027,"pos":0.5263}},"PAL26-07":{"dbm":-84.9593,"peso":0.1994,"M":{"calmo":0.3333,"cresc":0.4192,"pico":0.5882,"pos":0.3846}}}};
+export const AUTO_17DEZ = {"versao": "auto-v10-sa-13a17dez", "sensores": {"PAL26-01": {"dbm": -75.0, "peso": 0.1008, "M": {"calmo": 0.3968, "cresc": 0.5833, "pico": 0.7576, "pos": 0.5022}}, "PAL26-02": {"dbm": -75.0, "peso": 0.1937, "M": {"calmo": 0.3968, "cresc": 0.5833, "pico": 0.7576, "pos": 0.5022}}, "PAL26-03": {"dbm": -75.0, "peso": 0.1051, "M": {"calmo": 0.3968, "cresc": 0.5543, "pico": 0.9259, "pos": 0.5848}}, "PAL26-04": {"dbm": -75.0, "peso": 0.1312, "M": {"calmo": 0.3968, "cresc": 0.5777, "pico": 0.7576, "pos": 0.5258}}, "PAL26-05": {"dbm": -63.0, "peso": 0.1299, "M": {"calmo": 0.36, "cresc": 0.5019, "pico": 0.7926, "pos": 0.5203}}, "PAL26-06": {"dbm": -75.0, "peso": 0.1463, "M": {"calmo": 0.3968, "cresc": 0.5654, "pico": 0.7576, "pos": 0.5756}}, "PAL26-07": {"dbm": -88.0, "peso": 0.193, "M": {"calmo": 0.3968, "cresc": 0.5099, "pico": 0.7576, "pos": 0.4849}}}};
 export function resolver(cfg) { const m = (cfg && cfg.manual) || {}, a = (cfg && cfg.auto) || {}, d = DEFEITO;
   const sens = Object.fromEntries(IDS.map(id => { const sm = (m.sensores || {})[id] || {}, sa = (a.sensores || {})[id] || {}, sd = d.sensores[id];
     const g = k => sm[k] != null ? sm[k] : sa[k] != null ? sa[k] : sd[k];
@@ -23,7 +23,7 @@ export function resolver(cfg) { const m = (cfg && cfg.manual) || {}, a = (cfg &&
   const w = IDS.map(id => sens[id].peso); w[6] = Math.min(0.22, Math.max(0.18, w[6]));
   for (let it = 0; it < 50; it++) { let s = 0; for (let i = 0; i < 6; i++) { w[i] = Math.min(0.20, Math.max(0.10, w[i])); s += w[i]; } for (let i = 0; i < 6; i++) w[i] = w[i] / s * (1 - w[6]); }
   IDS.forEach((id, i) => { sens[id].peso = w[i]; });
-  return { sensores: sens, permanencia_min: Number(m.permanencia_min ?? a.permanencia_min ?? d.permanencia_min), horario: d.horario, fase: d.fase, espelho: d.espelho, tol_recente_s: d.tol_recente_s, tol_inativo_s: d.tol_inativo_s }; }
+  return { sensores: sens, cobertura: Number(m.cobertura ?? a.cobertura ?? 1), permanencia_min: Number(m.permanencia_min ?? a.permanencia_min ?? d.permanencia_min), horario: d.horario, fase: d.fase, espelho: d.espelho, tol_recente_s: d.tol_recente_s, tol_inativo_s: d.tol_inativo_s }; }
 export const fatorEspelho = (M, amp = 0.04) => 1 + amp * Math.sin(2 * Math.PI * ((Math.floor(M / 60000) * 0.6180339887498949) % 1));
 // soma Wi-Fi + BLE: o nó envia max(Wi-Fi, BLE); reconstrução com as médias horárias: × (W + B)/max(W, B)
 export const WB_MEDIA = {"PAL26-02":[1.5,2.167],"PAL26-03":[1.651,0.607],"PAL26-04":[6.661,6.717],"PAL26-05":[0.303,0.291],"PAL26-06":[2.533,3.558],"PAL26-07":[7.234,8.08],"PAL26-01":[1.5,2.167]};
@@ -49,7 +49,7 @@ export function serieV7(H, wb, desde, ate, cfg) { const C = resolver(cfg), out =
       if (aberto(M, C) && u && u.recente && u.v < 0.5 && medOutros > 1) zeroRun[id]++; else zeroRun[id] = 0; return zeroRun[id] < 30; });
     const leit = IDS.map((id, i) => br[i] == null ? 0 : br[i] * C.sensores[id].M[e]);
     const num = leit.reduce((a, x, i) => a + (ativo[i] ? x : 0), 0), den = IDS.reduce((a, id, i) => a + (ativo[i] ? C.sensores[id].peso : 0), 0);
-    const Tf = den > 0 ? num / den : 0, T = Math.round(Tf);
+    const Tf = (den > 0 ? num / den : 0) / C.cobertura, T = Math.round(Tf);
     const zonas = intSoma(IDS.map(id => C.sensores[id].peso * Tf), T);
     const det = IDS.map((id, i) => ({ id, z: ZONAS[i], bruto: br[i], leitura: leit[i], ativo: ativo[i], peso: C.sensores[id].peso, M: C.sensores[id].M[e], estado: e, pessoas: zonas[i], estimativa: br[i] == null || !ativo[i] }));
     out.push({ M, total: T, zonas, fase: e, D: null, ativos: ativo.filter(Boolean).length, det }); }
