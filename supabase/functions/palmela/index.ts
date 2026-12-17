@@ -4,6 +4,7 @@ import * as V15 from './det_v15.js';
 import * as REL15 from './v15_completo/relatorio_v15.js';   // proposta v15: relatórios no estilo editorial completo
 import DADOS15 from './v15_completo/dados_v15.js';
 import FIXOS15 from './v15_completo/fixos_v15_1942.json' with { type: 'json' };   // v15 19:42: estados publicados e referência dos dias fechados   // proposta v15 (17/12/2026): não aplicada   // 17/12/2026: motor v11 (divisores 2,5/1,5/0,9/1,5, ÷ 0,84; leitura = bruto × M; TOTAL = soma das leituras ativas ÷ soma dos pesos ativos)
+import { PDF_INTERNO_V15 } from './v15_completo/pdf_interno_v15.js';   // gerado no deploy (não versionado: relatório interno)
 import * as PDFLIB from 'npm:pdf-lib@1.17.1';   // t679u: relatório PDF público gerado no pedido
 import FONTKIT from 'npm:@pdf-lib/fontkit@1.1.1';
 import { gerarPDF } from './relpdf.js';
@@ -3272,27 +3273,43 @@ async function v7Rota(req: Request, route: string) { if (!(await tokOk(req.heade
       const b = await relGerar(dia); const g = b ? await relGravar(REL_V + '-' + dia + '.pdf', b) : null; res.push({ dia, presencas: V7.presencas(pm, V7.resolver(await v7Cfg()).permanencia_min), pico, pdf: !!b, gravado: g }); } catch (e) { res.push({ dia, erro: String(e && e.message || e) }); } }
     return json(200, { ok: true, versao: V7.VERSAO_V7, dias: res }); }
   return new Response('Not Found', { status: 404, headers: CORS }); }
-// ---- proposta v15 (17/12/2026): relatórios no estilo editorial completo. Só leitura; não grava nada. ----
+// ---- v15 (17/12/2026, em produção): relatórios no estilo editorial completo em PDF. Só leitura; não grava nada. ----
 async function relatorioPdf(req: Request) {
   const q = new URL(req.url).searchParams;
   if (q.get('estilo') === 'completo' || q.get('modo')) return await relatorioV15Completo(req);
   return await relatorioPdfAtual(req);
 }
+// v15 em produção (17/12/2026, t946u): PDF direto. Dias 05–17/12 = PDF v15 pré-gerado (externo e diários publicados em
+// relatorios/v15_completo/pdf/ no site; interno só dentro da função, atrás do token de administrador);
+// dias seguintes do festival = PDF ao vivo pelo mesmo gerador do botão PDF.
+const REL15_PDF = '', REL15_SITE = 'https://iamgoncalo.github.io/planta-palmela/relatorios/v15_completo/pdf/', REL15_C = new Map();
+async function rel15Bytes(nome: string) {
+  if (REL15_C.has(nome)) return REL15_C.get(nome);
+  let b: Uint8Array | null = null;
+  if (nome === 'interno.pdf') b = Uint8Array.from(atob(PDF_INTERNO_V15), (ch: string) => ch.charCodeAt(0));
+  else { try { const r = await fetch(REL15_SITE + nome); if (r.ok) b = new Uint8Array(await r.arrayBuffer()); else await r.arrayBuffer().catch(() => 0); } catch { b = null; } }
+  if (!b || b.length < 5000 || b[0] !== 0x25) return null;   // %PDF
+  REL15_C.set(nome, b); return b;
+}
 async function relatorioV15Completo(req: Request) {
   const q = new URL(req.url).searchParams, modo = q.get('modo') || 'externo', dia = q.get('dia');
   if (modo !== 'externo' && modo !== 'interno') return json(400, { error: 'modo', texto: 'modo=externo|interno' });
   if (modo === 'interno' && !(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' });
-  let html;
+  let nome, ficheiro;
   if (dia && !q.get('consolidado')) {
     const m = /^2026-12-(\d\d)$/.exec(dia); const d = m ? Number(m[1]) : 0;
-    if (d < 5 || d > 17) return json(404, { error: 'dia', texto: 'sem relatório v15 para este dia' });
-    html = REL15.diario(DADOS15, d);
-  } else html = REL15.consolidado(DADOS15, modo === 'interno');
-  return new Response(html, { status: 200, headers: { ...CORS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Relatorio-Estilo': 'completo-v15', 'X-Relatorio-Formato': 'html-para-pdf' } });
+    if (d > 17 && d <= 31) return await relatorioPdfAtual(req);   // dias futuros: ao vivo
+    if (d < 5 || d > 31) return json(404, { error: 'dia', texto: 'sem relatório para este dia' });
+    nome = REL15_PDF + dia + '.pdf'; ficheiro = 'viva-o-natal-' + dia + '.pdf';
+  } else { nome = REL15_PDF + modo + '.pdf'; ficheiro = 'viva-o-natal-05-17-dezembro' + (modo === 'interno' ? '-interno' : '') + '.pdf'; }
+  const c = await rel15Bytes(nome);
+  if (c) return new Response(c, { status: 200, headers: { ...CORS, 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="' + ficheiro + '"', 'Cache-Control': modo === 'interno' ? 'no-store' : 'public, max-age=300', 'X-Relatorio-Estilo': 'completo-v15', 'X-Relatorio-Formato': 'pdf' } });
+  if (modo === 'externo') return await relatorioPdfAtual(req);
+  return json(503, { error: 'pdf', texto: 'relatório interno indisponível' });
 }
 async function v15Consolidado(req: Request, modo: string) {
-  if (modo === 'interno' && !(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' });
-  return new Response(REL15.consolidado(DADOS15, modo === 'interno'), { status: 200, headers: { ...CORS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Relatorio-Estilo': 'completo-v15', 'X-Relatorio-Formato': 'html-para-pdf' } });
+  const u = new URL(req.url); u.searchParams.set('estilo', 'completo'); u.searchParams.set('modo', modo); u.searchParams.delete('dia');
+  return await relatorioV15Completo(new Request(u.toString(), { headers: req.headers }));
 }
 function v15Catalogo(_req: Request) {
   return json(200, REL15.catalogo(DADOS15, new URL(_req.url).pathname.replace(/\/v15-relatorios$/, '')));

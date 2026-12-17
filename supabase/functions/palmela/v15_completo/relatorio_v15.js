@@ -1,8 +1,9 @@
 // relatorio_v15.js · Planta Smart Homes · Viva o Natal · Largo de São João, Palmela 2026
-// Relatórios v15 no estilo editorial completo (HTML pronto a imprimir/converter em PDF). Proposta 17/12/2026 — não aplicada.
+// Relatórios v15 no estilo editorial completo. Em produção desde 17/12/2026 (t946u): a rota relatorio.pdf?estilo=completo entrega PDF direto.
 // Entrada: dados no formato de calibracao_17dez/v15/final/relatorios_completos/dados_pdf.json (D, HR, CURVA, Z, ZT, SENS, VZ, USO, META, AUTO, NOME).
 import { LOGO, BRASAO } from './imagens.js';
 const DIAS = [5,6,7,8,9,10,11,12,13,14,15,16,17];
+const DIAS_VIVO = [18,19,20,21,22,23];   // dias seguintes do festival: PDF ao vivo (mesmo gerador do botão PDF)
 const FDS = new Set([5,6,8,12,13]);
 const SEM = {5:'sábado',6:'domingo',7:'segunda-feira',8:'terça-feira (feriado)',9:'quarta-feira',10:'quinta-feira',11:'sexta-feira',12:'sábado',13:'domingo',14:'segunda-feira',15:'terça-feira',16:'quarta-feira',17:'quinta-feira'};
 const ZN = {1:'Mercado superior',2:'Mercado inferior',3:'Presépio / Pai Natal',4:'Rulotes',5:'Árvore de Natal',6:'Bosque',7:'Coreto / Palco / Tenda'};
@@ -155,12 +156,13 @@ function doc(body, interno, titulo) { return `<html><head><meta charset="utf-8">
 // Metadados limpos para o Planta Bot (espaço «Largo de São João · Palmela»)
 export function catalogo(J, base = '') {
   const TOT = DIAS.reduce((a, d) => a + J.D[d].tot, 0);
-  return { espaco: 'Largo de São João · Palmela', evento: 'Viva o Natal 2026', versao: 'palmela-v15', periodo: '2026-12-05 a 2026-12-17', total_presencas: TOT,
+  return { espaco: 'Largo de São João · Palmela', evento: 'Viva o Natal 2026', versao: 'palmela-v15', periodo: '2026-12-05 a 2026-12-17', atualizado_ate: '2026-12-17 19:41 (hora de Lisboa)', total_presencas: TOT,
     pico: { pessoas: 495, dia: '2026-12-05', hora: '17:40' }, estilo: 'completo',
     relatorios: [
-      { id: 'externo-consolidado', titulo: 'Relatório externo · 05–17/12', url: `${base}/relatorio.pdf?estilo=completo&modo=externo`, atalho: `${base}/v15-externo`, formato: 'text/html (estilo completo, pronto a imprimir em PDF)' },
-      { id: 'interno-consolidado', titulo: 'Relatório interno · 05–17/12', url: `${base}/relatorio.pdf?estilo=completo&modo=interno`, atalho: `${base}/v15-interno`, formato: 'text/html', acesso: 'administrador' },
-      ...DIAS.map(d => ({ id: `diario-2026-12-${dd2(d)}`, titulo: `Relatório diário · ${dd2(d)}/12/2026`, dia: `2026-12-${dd2(d)}`, presencas: J.D[d].tot, pico: Math.round(J.D[d].pico), hora_pico: J.D[d].hp, url: `${base}/relatorio.pdf?estilo=completo&dia=2026-12-${dd2(d)}` })),
+      { id: 'externo-consolidado', titulo: 'Relatório externo · 05–17/12', url: `${base}/relatorio.pdf?estilo=completo&modo=externo`, formato: 'application/pdf' },
+      { id: 'interno-consolidado', titulo: 'Relatório interno · 05–17/12', url: `${base}/relatorio.pdf?estilo=completo&modo=interno`, formato: 'application/pdf', acesso: 'administrador' },
+      ...DIAS.map(d => ({ id: `diario-2026-12-${dd2(d)}`, titulo: `Relatório diário · ${dd2(d)}/12/2026`, dia: `2026-12-${dd2(d)}`, presencas: J.D[d].tot, pico: Math.round(J.D[d].pico), hora_pico: J.D[d].hp, url: `${base}/relatorio.pdf?estilo=completo&dia=2026-12-${dd2(d)}`, formato: 'application/pdf' })),
+      ...DIAS_VIVO.map(d => ({ id: `diario-2026-12-${dd2(d)}`, titulo: `Relatório diário · ${dd2(d)}/12/2026`, dia: `2026-12-${dd2(d)}`, ao_vivo: true, url: `${base}/relatorio.pdf?estilo=completo&dia=2026-12-${dd2(d)}`, formato: 'application/pdf' })),
     ],
     dias: DIAS.map(d => ({ dia: `2026-12-${dd2(d)}`, presencas: J.D[d].tot, pico: Math.round(J.D[d].pico), hora_pico: J.D[d].hp, zonas: J.Z[d] })) };
 }
