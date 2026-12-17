@@ -126,8 +126,17 @@ def main():
         require(printed_number(compact(doc[1]), peak), date+' · pico da página 2 = página 1')   # auditoria 16/12
         if hour:
             require(hour in first or hour.replace(':','h') in first, date+' · hora do pico')
-        entry = next((compact(line) for line in expected[0].splitlines()
-                      if line.strip().startswith(date[-2:]+'/12 ')), '')
+        lines = expected[0].splitlines()
+        start = next((i for i,line in enumerate(lines) if line.strip().startswith(date[-2:]+'/12 ')), None)
+        entry = ''
+        if start is not None:
+            block=[lines[start]]
+            for line in lines[start+1:]:
+                stripped=line.strip()
+                if not stripped or re.match(r'\d{2}/12\b', stripped) or not re.match(r'[\d:,–\s]+$', stripped):
+                    break
+                block.append(line)
+            entry = compact(' '.join(block))
         recovered=0
         by_minute={int(r[0][:2])*60+int(r[0][3:]):r[1] for r in civil_rows}
         for band in archive.get(date,[]):
@@ -140,9 +149,15 @@ def main():
         check_daily_lead(doc[0], volume, card['resumo'], date)
         total_exposure+=exp
         check_grouped_page(doc[1], date, civil_rows, archive.get(date,[]))
+        page_span = f'{len(expected)+1}–{len(expected)+2}'
         cells = [date[-2:]+'/12', format(volume,',').replace(',',' '),
-                 str(peak), hour, f'{len(expected)+1}–{len(expected)+2}']
-        require(entry.replace('h', ':') == ' '.join(cells), date+' · valores e hora no índice: '+entry)
+                 str(peak), hour, page_span]
+        normal = entry.replace('h', ':')
+        if page_span in normal.split():
+            tokens = normal.split()
+            tokens.remove(page_span)
+            normal = ' '.join(tokens + [page_span])
+        require(normal == ' '.join(str(c) for c in cells), date+' · valores e hora no índice: '+entry)
         expected.extend(doc)
     require(printed_number(index,(100*total_exposure+5174)//5175) and 'todas as idades' in index,'Capa acumulada')
     full = pdf / 'relatorio_completo.pdf'

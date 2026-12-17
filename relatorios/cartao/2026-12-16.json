@@ -1,11 +1,11 @@
 {
   "dia": "2026-12-16",
   "titulo": "Quarta-feira, 16 de dezembro",
-  "parcial": true,
-  "ate": "22:54",
+  "parcial": false,
+  "ate": "23:59",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–22:54",
+  "periodo": "00:00–23:59",
   "min": null,
   "max": null,
   "pico": 74,
@@ -13,19 +13,19 @@
   "resumo": "O pico foi de 74 pessoas às 15:48. Das 15h às 17h registou-se a maior ocupação média das faixas completas.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-16.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-16.html",
-  "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-a8d1433612a0",
+  "calibracao": "D+1 · primeira revisão",
+  "versao": "palmela-civil-3.1-e3562bf286ee",
   "equivalentes": {
-    "central": 308,
-    "min": 231,
-    "max": 462
+    "central": 310,
+    "min": 233,
+    "max": 465
   },
   "afluencia": {
-    "central": 308,
-    "min": 231,
-    "max": 462,
-    "personMinutes": 15906,
-    "minutes": 1375,
+    "central": 310,
+    "min": 233,
+    "max": 465,
+    "personMinutes": 16037,
+    "minutes": 1440,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 308,
+    "equivalentes": 310,
     "pico": 74,
     "horaPico": "15:48",
     "origemPico": "Série do Largo",
-    "media": 11.57,
+    "media": 11.14,
     "origem": "Série Supabase",
-    "periodo": "00:00–22:54"
+    "periodo": "00:00–23:59"
   },
   "abertura": {
     "equivalentes": 233,
@@ -53,6 +53,6 @@
     "media": 33.44,
     "horaPico": "15:48",
     "periodo": "13:00–19:00",
-    "corte": "22:54"
+    "corte": "23:59"
   }
 }
