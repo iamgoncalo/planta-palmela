@@ -149,11 +149,23 @@ export function pisoDia(T, S, mins) {
   }
   return { F, info };
 }
-export function correr({ bruto, observado, mins, site, div = null, manual = null, causal = false }) {
+export function correr({ bruto, observado, mins, site, div = null, manual = null, causal = false, fixos = null }) {
   const SS = estados(bruto, mins, causal);
+  // 17/12 19:42: estados já publicados até 17/12 18:46 ficam fixos (horas passadas não mudam quando chegam horas novas)
+  if (fixos) for (let i = 0; i < 7; i++) for (let k = 0; k < Math.min(fixos.n, mins.length); k++) SS[i][k] = fixos.SS[i][k];
   const { ADJ, DBM, log } = autoCalibrar(bruto, observado, mins, manual);
   const DS = divisoresSuaves(SS, ADJ, div);
   const { LE, SUB, T0, algum } = vizinhoFalha(bruto, observado, DS, mins);
+  if (fixos) for (let k = 0; k < Math.min(fixos.n, mins.length); k++) if (fixos.T0_fechados[k] >= 0) T0[k] = fixos.T0_fechados[k];
+  // 16/12 16–18 h: sensores 07 (desde 16:17), 02 e 03 sem leituras fiáveis; total estimado pelos sensores 04 e 06,
+  // calibrados pela relação total/(04+06) das 13–15 h do mesmo dia. Só sobe onde a estimativa é maior.
+  {
+    const ref = [], tgt = [];
+    for (let k = 0; k < mins.length; k++) if (diaDe(mins[k]) === 16) { const h = horaDe(mins[k]); if (h >= 13 && h <= 15) ref.push(k); else if (h >= 16 && h <= 18) tgt.push(k); }
+    const A = k => LE[3][k] + LE[5][k];
+    const den = ref.reduce((a, k) => a + A(k), 0);
+    if (den > 0) { const r = ref.reduce((a, k) => a + T0[k], 0) / den; for (const k of tgt) { const e = A(k) * r; if (e > T0[k]) T0[k] = e; } }
+  }
   const T = suavizar(T0, mins);
   const { F, info } = pisoDia(T, site, mins);
   return { SS, ADJ, DBM, log, DS, LE, SUB, T0, algum, T, F, info };

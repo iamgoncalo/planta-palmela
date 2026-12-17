@@ -8,7 +8,7 @@ NOME = {int(k): v for k, v in J['NOME'].items()}
 DIAS = list(range(5, 18))
 HR['9'][7] = 8   # mesma correção do PDF anterior: horas de 09/12 somam o total do dia (890)
 for d in DIAS: assert sum(x for x in HR[str(d)] if x is not None) == D[str(d)]['tot'], d
-TOT = sum(D[str(d)]['tot'] for d in DIAS); assert TOT == 17343 and sum(ZT) == 17343
+TOT = sum(D[str(d)]['tot'] for d in DIAS); assert TOT == 17471 and sum(ZT) == 17471
 FDS = {5, 6, 8, 12, 13}
 SEM = {5:'sábado',6:'domingo',7:'segunda-feira',8:'terça-feira (feriado)',9:'quarta-feira',10:'quinta-feira',11:'sexta-feira',12:'sábado',13:'domingo',14:'segunda-feira',15:'terça-feira',16:'quarta-feira',17:'quinta-feira'}
 ZN = {1:'Mercado superior',2:'Mercado inferior',3:'Presépio / Pai Natal',4:'Rulotes',5:'Árvore de Natal',6:'Bosque',7:'Coreto / Palco / Tenda'}
@@ -163,7 +163,7 @@ def capa_consolidado(interno):
     h.append(f'<p class="lead">Entre 5 e 17 de dezembro, o Largo de São João recebeu <b>{f(TOT)} presenças</b>. O dia com mais afluência foi {SEM[melhor]}, {melhor} de dezembro, com {f(D[str(melhor)]["tot"])} presenças. Os fins de semana e o feriado somaram {f(fds)} presenças.</p>')
     h.append('<h3>Presenças por dia</h3>' + barras_dias())
     h.append('<div class="legenda"><span><i style="background:#5f8a55"></i>Fins de semana e feriado (08/12)</span><span><i style="background:#a9c3a1"></i>Dias úteis</span><span><i style="background:#b08d3c"></i>Média diária</span></div>')
-    h.append('<p class="nota" style="margin-top:3mm">Presenças: soma das visitas ao longo do dia. Pico: maior número de pessoas em simultâneo no Largo. 17/12: dados até às 18:46.</p>')
+    h.append('<p class="nota" style="margin-top:3mm">Presenças: soma das visitas ao longo do dia. Pico: maior número de pessoas em simultâneo no Largo. 17/12: dados até às 19:41.</p>')
     h.append('</div>')
     return ''.join(h)
 def resumo():
@@ -256,7 +256,7 @@ def interno():
               'Sensor 03: poucas leituras a 17/12; coberto pelo vizinho quando falha.',
               '09/12: nenhum sensor com dados entre as 10 h e as 21 h; a curva desse dia usa a forma dos outros dias úteis à mesma hora, escalada ao total e ao pico do dia.',
               '05–08/12: bruto dos sensores 05, 06 e 07 normalizado para −75 dBm; 02, 03 e 04 sem dados próprios nesses dias, cobertos pelos vizinhos.',
-              '17/12: dados até às 18:46 (hora de Lisboa). dBm adaptativo só proposto para 03, 04 e 05; nada foi enviado aos sensores.',
+              '17/12: dados até às 19:41 (hora de Lisboa). dBm adaptativo só proposto para 03, 04 e 05; nada foi enviado aos sensores.',
               '09/12 07 h: 8 na tabela hora a hora, para as horas somarem o total do dia (890); 00 h de 09/12 aparece como 1 (valor real 0,24).']:
         h.append(f'<li>{n}</li>')
     h.append('</ul></div></div>')
@@ -276,7 +276,7 @@ def diario(d, interno_flag=False):
     h.append(f'<div class="kpi"><div class="v">{f(x["tot"])}</div><div class="l">Presenças no dia</div></div>')
     h.append(f'<div class="kpi ouro"><div class="v">{f(x["pico"])}</div><div class="l">Pico de pessoas em simultâneo<br>às {x["hp"]}</div></div>')
     h.append(f'<div class="kpi"><div class="v">{f(x["media_ab"])}</div><div class="l">Média de pessoas<br>na abertura ({x["abertura"]})</div></div>')
-    h.append(f'<div class="kpi"><div class="v">{cob} h</div><div class="l">Cobertura horária<br>{"até às 18:46" if d == 17 else "das 00 h às 23 h"}</div></div>')
+    h.append(f'<div class="kpi"><div class="v">{cob} h</div><div class="l">Cobertura horária<br>{"até às 19:41" if d == 17 else "das 00 h às 23 h"}</div></div>')
     h.append('</div>')
     h.append('<h3>Curva de 24 horas</h3>' + curva(d, 680, 210))
     h.append('<p class="nota">Pessoas presentes em média em cada hora. O ponto dourado marca a hora de maior afluência.</p>')

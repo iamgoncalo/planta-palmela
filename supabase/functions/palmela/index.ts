@@ -2,7 +2,8 @@ import * as DET from './det.js';
 import * as V7 from './det_v11.js';
 import * as V15 from './det_v15.js';
 import * as REL15 from './v15_completo/relatorio_v15.js';   // proposta v15: relatórios no estilo editorial completo
-import DADOS15 from './v15_completo/dados_v15.js';   // proposta v15 (17/12/2026): não aplicada   // 17/12/2026: motor v11 (divisores 2,5/1,5/0,9/1,5, ÷ 0,84; leitura = bruto × M; TOTAL = soma das leituras ativas ÷ soma dos pesos ativos)
+import DADOS15 from './v15_completo/dados_v15.js';
+import FIXOS15 from './v15_completo/fixos_v15_1942.json' with { type: 'json' };   // v15 19:42: estados publicados e referência dos dias fechados   // proposta v15 (17/12/2026): não aplicada   // 17/12/2026: motor v11 (divisores 2,5/1,5/0,9/1,5, ÷ 0,84; leitura = bruto × M; TOTAL = soma das leituras ativas ÷ soma dos pesos ativos)
 import * as PDFLIB from 'npm:pdf-lib@1.17.1';   // t679u: relatório PDF público gerado no pedido
 import FONTKIT from 'npm:@pdf-lib/fontkit@1.1.1';
 import { gerarPDF } from './relpdf.js';
@@ -3617,7 +3618,7 @@ async function v15Rota(req: Request, route: string) {
   if (!b || !Array.isArray(b.bruto) || !(Array.isArray(b.observado) || Array.isArray(b.ativo)) || !Array.isArray(b.mins) || !Array.isArray(b.site)) return json(400, { error: 'entrada' });
   const causal = route !== 'v15-recalcular' && !!b.causal;
   const observado = Array.isArray(b.observado) ? b.observado : b.ativo;   // 1 = dados próprios no minuto (01 espelho = 0)
-  const r = V15.correr({ bruto: b.bruto, observado, mins: b.mins, site: b.site, div: b.div || null, manual: b.manual || null, causal });
+  const r = V15.correr({ bruto: b.bruto, observado, mins: b.mins, site: b.site, div: b.div || null, manual: b.manual || null, causal, fixos: FIXOS15 as any });
   const diaDe = (m: number) => new Date(m * 60000).toISOString().slice(0, 10), horaDe = (m: number) => new Date(m * 60000).toISOString().slice(11, 16);
   const dias = [...new Set<string>(b.mins.map(diaDe))];
   const versao = String(b.versao_modelo || V15.VERSAO_V15);
