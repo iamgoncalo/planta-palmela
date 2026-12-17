@@ -91,7 +91,7 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
                         lines.append(cur); cur=piece
                 lines.append(cur)
                 for k,line in enumerate(lines):
-                    label(x,y+step*.62+k*9.2,line,8)
+                    label(x,y+step*.84+k*9.2,line,8)
             else:
                 label(x,y+step*.84,value,9)
     y=440+len(rows)*step
