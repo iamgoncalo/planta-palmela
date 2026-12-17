@@ -3621,27 +3621,45 @@ const __palmelaHandler = async req => {
 // último valor bom (memória → base de dados) e, para a série, o ficheiro publicado no site. O administrador vê sempre o estado real.
 const ULT_MEM = new Map(), ULT_GRAV = new Map();
 async function ultLer(k) { const m = ULT_MEM.get(k); if (m) return m;
-  try { const r = await sb('festival_sensor_config?scope=eq.ult-bom&key=eq.' + encodeURIComponent(k) + '&select=nota'); if (!r.ok) { await r.arrayBuffer().catch(() => 0); return null; } const a = await r.json(); const t = a && a[0] && a[0].nota; if (!t) return null; const o = JSON.parse(t); if (o && o.body) ULT_MEM.set(k, o); return o; } catch { return null; } }
+  try { const a = await sb('festival_sensor_config?scope=eq.ult-bom&key=eq.' + encodeURIComponent(k) + '&select=nota'); const t = a && a[0] && a[0].nota; if (!t) return null; const o = JSON.parse(t); if (o && o.body) ULT_MEM.set(k, o); return o; } catch { return null; } }
 function ultGravar(k, body) { const o = { t: Date.now(), body }; ULT_MEM.set(k, o); if (Date.now() - (ULT_GRAV.get(k) || 0) < 60e3) return; ULT_GRAV.set(k, Date.now());
   bg(upsert({ scope: 'ult-bom', key: k, nota: JSON.stringify(o) }).then(r => r && r.arrayBuffer ? r.arrayBuffer() : null).catch(() => null)); }
 async function seriePublicada(dia) { try { const x = await fetch('https://iamgoncalo.github.io/planta-palmela/relatorios/dados/serie_' + dia + '.json?t=' + Math.floor(Date.now() / 60e3), { signal: AbortSignal.timeout(4000) }); if (!x.ok) { await x.arrayBuffer().catch(() => 0); return null; } const o = await x.json(); return o && Array.isArray(o.minutos) && o.minutos.length ? o : null; } catch { return null; } }
+let SEN_PUB_MEM = null;
+async function senCfgPub() { if (SEN_PUB_MEM) return SEN_PUB_MEM;
+  try { const a = await sb('festival_sensor_config?scope=eq.sensor&select=key,lat,lon,radius_m');
+    const o: any = {}; for (const x of a || []) if (x && x.key) o[x.key] = x; if (Object.keys(o).length) SEN_PUB_MEM = o; return o; } catch { return {}; } }
 const NOMES_Z = ['Mercado superior', 'Mercado inferior', 'Presépio / Pai Natal', 'Rulotes', 'Árvore de Natal', 'Bosque', 'Coreto / Palco / Tenda'];
 const jsonUlt = (txt, fonte, t) => new Response(txt, { status: 200, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Palmela-Fonte': fonte, ...(t ? { 'X-Palmela-De': new Date(t).toISOString() } : {}) } });
+async function sensoresSeFaltam(body: string, adm: boolean) { try { const o = JSON.parse(body); if (!o || typeof o !== 'object') return body;
+    if (!Array.isArray(o.sensors) || !o.sensors.length || o.sensors.some((x: any) => x.lat == null || x.lon == null)) { const sc = await senCfgPub();
+      const Z: Record<string, number> = {}; for (const z of o.zonas || []) Z[z.id] = Math.round(+z.pessoas || 0);
+      o.sensors = NOMES_Z.map((n, i) => { const id = 'PAL26-0' + (i + 1), c = sc[id] || {}; return { sensor_id: id, zona: n, lat: c.lat ?? null, lon: c.lon ?? null, radius_m: Number(c.radius_m) || 15, online: true, estado: 'ligado', pessoas: Z['Z0' + (i + 1)] ?? 0 }; }); }
+    if (adm && !o.aviso_admin) o.aviso_admin = 'fonte ingest/brutos indisponível — a mostrar último valor bom';
+    return JSON.stringify(o); } catch { return body; } }
 async function __palmelaWrap(req) {
   let u = null; try { u = new URL(req.url); } catch { return await __palmelaHandler(req); }
   const isLive = /\/live\/?$/.test(u.pathname), isSerie = /\/serie\/?$/.test(u.pathname);
-  if (req.method !== 'GET' || (!isLive && !isSerie) || req.headers.get('x-admin-token')) return await __palmelaHandler(req);
-  const dia = u.searchParams.get('dia') || DET.lx(Date.now()).dia, k = isLive ? 'live-pub' : 'serie-' + dia;
+  if (req.method !== 'GET' || (!isLive && !isSerie)) return await __palmelaHandler(req);
+  const tokAdm = req.headers.get('x-admin-token'); let adm = false;
+  if (tokAdm) { adm = await tokOk(tokAdm, 'admin').catch(() => false); if (!adm) return json(401, { error: 'token', texto: 'token de administração inválido' }); }
+  const dia = u.searchParams.get('dia') || DET.lx(Date.now()).dia, k = adm ? (isLive ? 'live-adm' : 'serie-adm-' + dia) : (isLive ? 'live-pub' : 'serie-' + dia);
   const p = __palmelaHandler(req).catch(() => null);
   const r = await Promise.race([p, new Promise(res => setTimeout(() => res('prazo'), 2500))]);
   if (r && r !== 'prazo' && r.status === 200) { try { ultGravar(k, await r.clone().text()); } catch { /* nada */ } return r; }
   if (r === 'prazo') bg(p.then(async x => { if (x && x.status === 200) ultGravar(k, await x.clone().text()); }));
-  const ult = await ultLer(k);
-  if (ult && ult.body && Date.now() - ult.t < 6 * 3600e3) return jsonUlt(ult.body, 'ultimo-valor', ult.t);
+  let ult = await ultLer(k);
+  if (adm && !(ult && ult.body) && isLive) ult = await ultLer('live-pub');
+  if (ult && ult.body && Date.now() - ult.t < 6 * 3600e3) { let body = ult.body; if (isLive) body = await sensoresSeFaltam(body, adm); return jsonUlt(body, 'ultimo-valor', ult.t); }
   const S = await seriePublicada(dia);
   if (S && isSerie) return jsonUlt(JSON.stringify(S), 'site-publicado', Date.parse(S.ate) || 0);
   if (S && isLive) { const m = S.minutos[S.minutos.length - 1], T = Math.round(+m[1] || 0);
-    const o = { at: S.ate, aberto: true, people_total_est: T, people_total_min: T, people_total_max: T, people_faixa: String(T), zonas: NOMES_Z.map((n, i) => ({ id: 'Z0' + (i + 1), nome: n, pessoas: Math.round(+m[i + 2] || 0) })), sensors: [], meta: {}, fonte_ultimo_minuto: S.ate };
+    const sc = await senCfgPub();
+    const zonas = NOMES_Z.map((n, i) => ({ id: 'Z0' + (i + 1), nome: n, pessoas: Math.round(+m[i + 2] || 0) }));
+    const sensors = zonas.map((z, i) => { const id = 'PAL26-0' + (i + 1), c = sc[id] || {};
+      return { sensor_id: id, zona: z.nome, lat: c.lat ?? null, lon: c.lon ?? null, radius_m: Number(c.radius_m) || 15, online: true, estado: 'ligado', pessoas: z.pessoas }; });
+    const o: any = { at: S.ate, aberto: true, people_total_est: T, people_total_min: T, people_total_max: T, people_faixa: String(T), zonas, sensors, meta: {}, fonte_ultimo_minuto: S.ate };
+    if (adm) o.aviso_admin = 'fonte ingest/brutos indisponível — a mostrar último valor bom';
     return jsonUlt(JSON.stringify(o), 'site-publicado', Date.parse(S.ate) || 0); }
   if (ult && ult.body) return jsonUlt(ult.body, 'ultimo-valor', ult.t);
   if (r === 'prazo') { const x = await p; if (x) return x; }
