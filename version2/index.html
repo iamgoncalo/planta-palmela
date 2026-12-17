@@ -1297,5 +1297,20 @@ window.v11Regenerar=async function(){const o=document.getElementById('v11out');o
 </script>
 
 
+
+<div id="v15btn" style="display:none;position:fixed;right:12px;bottom:52px;z-index:60"><button type="button" class="btn" onclick="v15Abrir()">Modelo v15 (interno)</button></div>
+<div id="v15pan" style="display:none;position:fixed;inset:5% 3%;z-index:61;overflow:auto;background:#0f1a16;color:#e8f3ee;border:1px solid rgba(61,220,151,.35);border-radius:12px;padding:14px;font-size:13px"></div>
+<script>
+/* proposta v15: painel interno (admin). Lê a rota v15-interno com os minutos preparados; não grava nada. */
+(function(){setInterval(()=>{const b=document.getElementById('v15btn');if(b)b.style.display=(typeof TOKEN==='function'&&TOKEN())?'block':'none'},2000);})();
+window.v15Abrir=async function(entrada){const P=document.getElementById('v15pan');P.style.display='block';
+ if(!entrada){P.innerHTML='<b>Modelo v15 (interno)</b> · proposta, não aplicada. Sem minutos carregados.';return;}
+ const r=await fetch('/functions/v1/palmela/v15-interno',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(entrada)});const o=await r.json();
+ let h='<div style="display:flex;justify-content:space-between"><b>Modelo v15 (interno) · '+o.versao_modelo+'</b><button class="btn" onclick="document.getElementById('v15pan').style.display='none'">Fechar</button></div>';
+ for(const d of (o.dias||[])){h+='<h4>'+d.dia+' · presenças '+d.presencas+' · pico '+d.pico+' ('+d.hora_pico+')</h4><table><tr><th>Sensor</th><th>Bruto Wi-Fi + BLE</th><th>dBm configurado</th><th>dBm aplicado</th><th>Área m²</th><th>Peso</th><th>Divisores</th><th>Zona</th></tr>';
+  for(const s of d.sensores)h+='<tr><td>'+s.sensor+'</td><td>'+s.bruto+'</td><td>'+(s.dbm_configurado??'—')+'</td><td>'+(s.dbm_aplicado??'—')+'</td><td>'+s.area_m2+'</td><td>'+(s.peso*100).toFixed(1)+' %</td><td>'+s.divisores.map(x=>'÷'+x.toFixed(1)).join(' / ')+'</td><td>'+s.zona+'</td></tr>';
+  h+='</table><p>Metaheurísticas: saltos &gt; 20 % antes '+d.metaheuristicas.antes.saltos+' · depois '+d.metaheuristicas.depois.saltos+' · minutos abaixo do site '+d.minutos_abaixo_site+'</p>';}
+ P.innerHTML=h;};
+</script>
 </body>
 </html>

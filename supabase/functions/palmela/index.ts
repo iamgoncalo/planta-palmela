@@ -1,5 +1,6 @@
 import * as DET from './det.js';
-import * as V7 from './det_v11.js';   // 17/12/2026: motor v11 (divisores 2,5/1,5/0,9/1,5, ÷ 0,84; leitura = bruto × M; TOTAL = soma das leituras ativas ÷ soma dos pesos ativos)
+import * as V7 from './det_v11.js';
+import * as V15 from './det_v15.js';   // proposta v15 (17/12/2026): não aplicada   // 17/12/2026: motor v11 (divisores 2,5/1,5/0,9/1,5, ÷ 0,84; leitura = bruto × M; TOTAL = soma das leituras ativas ÷ soma dos pesos ativos)
 import * as PDFLIB from 'npm:pdf-lib@1.17.1';   // t679u: relatório PDF público gerado no pedido
 import FONTKIT from 'npm:@pdf-lib/fontkit@1.1.1';
 import { gerarPDF } from './relpdf.js';
@@ -3472,7 +3473,8 @@ async function liveCalc550(adm) {
 async function tratar(req) {
   const route = new URL(req.url).pathname.split('/').filter(Boolean).pop();
   try {
-    if (route === 'v11-config' || route === 'v11-calibrar' || route === 'v11-regenerar') return await v7Rota(req, route);   // 17/12: painel v7 (404 público)
+    if (route === 'v11-config' || route === 'v11-calibrar' || route === 'v11-regenerar') return await v7Rota(req, route);
+    if (route === 'v15-externo' || route === 'v15-interno' || route === 'v15-recalcular') return await v15Rota(req, route);   // proposta v15: só leitura/cálculo, não grava   // 17/12: painel v7 (404 público)
     if (route === 'ingest') return await ingest(req);
     if (route === 'config') return await config(req);
     if (route === 'v2') { if (!(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' }); return await v2Rota(req); }
@@ -3577,6 +3579,48 @@ function pubSemEtiquetas(o: any): any {
   }
   return o;
 }
+// ---- proposta v15 (17/12/2026): motor v15 a cada minuto, passado (recálculo = nova versão) e futuro. Não grava nada. ----
+async function v15Rota(req: Request, route: string) {
+  const adm = await tokOk(req.headers.get('x-admin-token'), 'admin');
+  if (route !== 'v15-externo' && !adm) return json(401, { error: 'token', texto: 'só administrador' });
+  if (req.method !== 'POST') return json(405, { error: 'POST', texto: 'enviar minutos: bruto[7][], ativo[7][], mins[], site[]' });
+  const b = await req.json().catch(() => null);
+  if (!b || !Array.isArray(b.bruto) || !(Array.isArray(b.observado) || Array.isArray(b.ativo)) || !Array.isArray(b.mins) || !Array.isArray(b.site)) return json(400, { error: 'entrada' });
+  const causal = route !== 'v15-recalcular' && !!b.causal;
+  const observado = Array.isArray(b.observado) ? b.observado : b.ativo;   // 1 = dados próprios no minuto (01 espelho = 0)
+  const r = V15.correr({ bruto: b.bruto, observado, mins: b.mins, site: b.site, div: b.div || null, manual: b.manual || null, causal });
+  const diaDe = (m: number) => new Date(m * 60000).toISOString().slice(0, 10), horaDe = (m: number) => new Date(m * 60000).toISOString().slice(11, 16);
+  const dias = [...new Set<string>(b.mins.map(diaDe))];
+  const versao = String(b.versao_modelo || V15.VERSAO_V15);
+  const porDia = dias.map(d => {
+    const idx = b.mins.map((m: number, k: number) => diaDe(m) === d ? k : -1).filter((k: number) => k >= 0);
+    const E = idx.map((k: number) => r.F[k]); let ip = 0; E.forEach((v: number, j: number) => { if (v > E[ip]) ip = j; });
+    const total = Math.max(Math.ceil(V15.presencas(E) - 1e-9), Math.ceil(V15.presencas(idx.map((k: number) => b.site[k] || 0)) - 1e-6));
+    const horas: any[] = [];
+    for (let hh = 0; hh < 24; hh++) { const hk = idx.filter((k: number) => Number(horaDe(b.mins[k]).slice(0, 2)) === hh); if (!hk.length) continue;
+      const med = hk.reduce((a: number, k: number) => a + r.F[k], 0) / hk.length, pk = Math.max(...hk.map((k: number) => r.F[k]));
+      horas.push({ hora: String(hh).padStart(2, '0') + 'h', pessoas_media: V15.externo(med), pico: V15.externo(pk), presencas: V15.externo(V15.presencas(hk.map((k: number) => r.F[k]))) }); }
+    return { dia: d, presencas: total, pico: V15.externo(E[ip]), hora_pico: horaDe(b.mins[idx[ip]]), zonas: V15.zonas(total).map((z: number) => Math.round(z)), horas, idx };
+  });
+  if (route === 'v15-externo') return json(200, { dias: porDia.map(({ idx, ...x }: any) => x) });
+  // interno (admin): bruto, dBm configurado vs aplicado, área, peso, divisores, estados, metaheurísticas
+  const saltos = (x: number[], idx: number[]) => { let n = 0, mx = 0; for (let j = 1; j < idx.length; j++) { const p = x[idx[j - 1]], c = x[idx[j]]; if (p >= 1) { const q = Math.abs(c / p - 1); mx = Math.max(mx, q); if (q > 0.20001) n++; } } return { saltos: n, maior: Math.round(mx * 100) }; };
+  const interno = porDia.map((x: any) => { const idx: number[] = x.idx;
+    const sensores = V15.IDS.map((id: string, i: number) => ({ sensor: id, bruto: Math.round(idx.reduce((a: number, k: number) => a + (observado[i][k] ? b.bruto[i][k] || 0 : 0), 0)),
+      dbm_configurado: b.dbm_configurado ? b.dbm_configurado[i] : null, dbm_aplicado: b.dbm_aplicado ? b.dbm_aplicado[i] : null,
+      area_m2: V15.AREA_ZONA[i], peso: V15.PESOS[i], divisores: (b.div || V15.IDS.map(() => V15.DIVISORES))[i], zona: x.zonas[i],
+      minutos_ativos: idx.filter((k: number) => observado[i][k]).length,
+      ajuste_auto_pct: Math.round((idx.reduce((a: number, k: number) => a + r.ADJ[i][k], 0) / idx.length - 1) * 1000) / 10,
+      dbm_proposto: V15.CFG_APLICA[i] ? Math.round(r.DBM[i][idx[idx.length - 1]] * 10) / 10 : null,
+      vizinho_usado: (() => { const c: Record<number, number> = {}; idx.forEach((k: number) => { const j = r.SUB[i][k]; if (j >= 0) c[j] = (c[j] || 0) + 1; }); const ks = Object.keys(c); return ks.length ? V15.IDS[Number(ks.sort((a, b2) => c[Number(b2)] - c[Number(a)])[0])] : null; })(),
+      minutos_cobertos_por_vizinho: idx.filter((k: number) => r.SUB[i][k] >= 0).length }));
+    return { ...x, idx: undefined, sensores, metaheuristicas: { antes: saltos(idx.map(() => 0).map((_, j) => Math.max(r.T[idx[j]], b.site[idx[j]] || 0)), idx.map((_: number, j: number) => j)), depois: V15.saltos(r.F, idx) },
+      dia_acima_site: V15.presencas(idx.map((k: number) => r.F[k])) >= V15.presencas(idx.map((k: number) => b.site[k] || 0)) - 0.02 && Math.max(...idx.map((k: number) => r.F[k])) >= Math.max(...idx.map((k: number) => b.site[k] || 0)) - 0.5, fator_dia: (r.info as any)[new Date(b.mins[idx[0]] * 60000).getUTCDate()]?.k,
+      minutos: route === 'v15-recalcular' ? idx.map((k: number) => ({ minuto: b.mins[k], final: r.F[k], modelo: r.T[k], site: b.site[k], estado: r.SS.map((s: any) => s[k]), divisor: r.DS.map((s: number[]) => s[k]), vizinho: r.SUB.map((s: number[]) => s[k] >= 0 ? V15.IDS[s[k]] : null) })) : undefined };
+  });
+  return json(200, { versao_modelo: versao, recalculo: route === 'v15-recalcular', gravado: false, dias: interno });
+}
+
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const ip = (req.headers.get('x-forwarded-for') || 'x').split(',')[0].trim(), agora = Date.now(), usaTok = !!req.headers.get('x-admin-token');
