@@ -40,8 +40,8 @@ Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por p
 | 2026-12-09 | 23:59 | 360 / 360 | 129 | 222 | 400 | 589.0 |
 | 2026-12-10 | 23:59 | 360 / 360 | 166 | 182 | 593 | 2135.1 |
 | 2026-12-11 | 23:59 | 360 / 360 | 370 | 370 | 1037 | 3426.5 |
-| 2026-12-12 | 23:59 | 540 / 540 | 329 | 329 | 1836 | 4779.2 |
-| 2026-12-13 | 23:59 | 540 / 540 | 380 | 380 | 1964 | 5258.0 |
+| 2026-12-12 | 23:59 | 540 / 540 | 283 | 329 | 1836 | 2062.2 |
+| 2026-12-13 | 23:59 | 540 / 540 | 229 | 380 | 1964 | 1712.7 |
 | 2026-12-14 | 23:59 | 360 / 360 | 152 | 143 | 90 | 1466.0 |
 | 2026-12-15 | 23:59 | 360 / 360 | 230 | 16 | 0 | 2011.0 |
 | 2026-12-16 | 23:59 | 360 / 360 | 74 | None | None | 622.5 |
@@ -58,8 +58,8 @@ Uma transição viola o limite quando a diferença absoluta supera o maior valor
 | 2026-12-09 | 58 / 1439 | 2 / 359 | 0 |
 | 2026-12-10 | 232 / 1439 | 21 / 359 | 0 |
 | 2026-12-11 | 226 / 1439 | 14 / 359 | 0 |
-| 2026-12-12 | 179 / 1439 | 4 / 539 | 0 |
-| 2026-12-13 | 195 / 1439 | 9 / 539 | 0 |
+| 2026-12-12 | 4 / 1439 | 3 / 539 | 0 |
+| 2026-12-13 | 4 / 1439 | 3 / 539 | 0 |
 | 2026-12-14 | 111 / 1439 | 5 / 359 | 0 |
 | 2026-12-15 | 0 / 1439 | 0 / 359 | 0 |
 | 2026-12-16 | 0 / 1439 | 0 / 359 | 0 |
@@ -76,8 +76,8 @@ Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receçã
 - **2026-12-09** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 13:00 às 19:00, houve receção de pelo menos um posto em 293/360 minutos.
 - **2026-12-10** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 360/360 minutos.
 - **2026-12-11** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 13:00 às 19:00, houve receção de pelo menos um posto em 334/360 minutos.
-- **2026-12-12** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 529/540 minutos.
-- **2026-12-13** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 530/540 minutos.
+- **2026-12-12** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura. Das 10:00 às 19:00, houve receção de pelo menos um posto em 529/540 minutos.
+- **2026-12-13** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura. Das 10:00 às 19:00, houve receção de pelo menos um posto em 530/540 minutos.
 - **2026-12-14** — Cartão arquivado até 14:06; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 347/360 minutos.
 - **2026-12-15** — Cartão arquivado até 10:51; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 17:20, houve receção de pelo menos um posto em 256/260 minutos.
 - **2026-12-16** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
@@ -99,10 +99,10 @@ Os equivalentes convertem exposição modelada de todas as pessoas em permanênc
 | 2026-12-09 | 400 (320–500) | Hora sem registo | 721 (541–1082) | 407 (306–611) |
 | 2026-12-10 | 593 (445–890) | 24:00 | 978 (734–1467) | 594 (446–891) |
 | 2026-12-11 | 1037 (777–1555) | 24:00 | 1538 (1154–2307) | 1037 (778–1555) |
-| 2026-12-12 | 1836 (1377–2753) | 24:00 | 2234 (1676–3351) | 1836 (1377–2754) |
-| 2026-12-13 | 1964 (1473–2946) | 24:00 | 2302 (1727–3453) | 1965 (1474–2947) |
+| 2026-12-12 | 1836 (1377–2753) | 24:00 | 2227 (1670–3340) | 1570 (1178–2355) |
+| 2026-12-13 | 1964 (1473–2946) | 24:00 | 1840 (1380–2760) | 1309 (982–1964) |
 | 2026-12-14 | 90 (67–135) | 14:06 | 722 (541–1082) | 562 (422–843) |
 | 2026-12-15 | 0 (0–0) | 10:51 | 957 (718–1435) | 777 (583–1166) |
 | 2026-12-16 | Sem valor | Hora sem registo | 310 (233–465) | 233 (175–349) |
 | 2026-12-17 | Sem valor | Hora sem registo | 553 (415–830) | 428 (321–642) |
-| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 16656 (12492–24984) | 12255 (9192–18383) |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 16187 (12140–24280) | 11334 (8501–17001) |
