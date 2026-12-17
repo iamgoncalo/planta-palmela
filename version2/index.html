@@ -400,9 +400,8 @@ function atualizarVisor(){
   const agora=performance.timeOrigin+performance.now();
   const pub=!TOKEN();
   if(!pub && Object.keys(visorZonas.postos).length){visorZonas.postos={};visorZonas.valores={}}
-  // v5 «só uma forma de medida»: o cabeçalho mostra o MESMO total da API (sem suavização no browser)
-  const mudou=false; void pub;
-  const n=Number.isSafeInteger(LIVE.people_total_est)?LIVE.people_total_est:null;
+  const mudou=pub && visorZonas.atualizar(LIVE.zonas,LIVE.people_total_est,visorOcupacao,agora);
+  const n=pub && Object.keys(visorZonas.postos).length ? visorOcupacao.valor : visorOcupacao.atualizar(LIVE.people_total_est,agora);
   if(mudou){drawMap();drawZonasPub()}
   const tot=$('#tot'),texto=n==null?'–':String(n);
   if(tot.textContent!==texto)tot.textContent=texto;
@@ -562,7 +561,7 @@ function drawAlertasRel(b){const A=REL&&REL.alertas,ac=acoesLer(),hs=((CHK&&CHK.
 const selIds=()=>!LIVE||!SEL?[]:SEL.scope==='all'?LIVE.sensors.map(s=>s.sensor_id):SEL.scope==='group'?LIVE.sensors.filter(s=>s.grupo===SEL.keys[0]).map(s=>s.sensor_id):SEL.keys;
 function pickSensor(id){SEL={scope:'sensor',keys:[id]};DRAFT={};PROF=null;openView('sensores')}
 function viewSensores(){if(!LIVE){$('#pn').innerHTML=head('Sensores')+'<div class="pb" id="sensor-loading" role="status">A obter dados dos sensores…</div>';return}if(!TOKEN())return viewZonasPub();if(!TOKEN()&&SUB!=='estado')SUB='estado';const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
-  pn.innerHTML=head('Sensores','Total = soma das 7 zonas (o mesmo número no cabeçalho, mapa e PDF) · pesos pela área coberta somam 100 % · ≈ = estimativa'+(LIVE.v2&&LIVE.v2.on&&LIVE.v2.regime_nome?' · '+LIVE.v2.regime_nome:''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button>${TOKEN()?`<button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button>`:''}</div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
+  pn.innerHTML=head('Sensores','Total da praça = K × soma (peso ativo × pessoas da zona) · pesos ativos somam 100 %'+(LIVE.v2&&LIVE.v2.on&&LIVE.v2.regime_nome?' · '+LIVE.v2.regime_nome:''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button>${TOKEN()?`<button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button>`:''}</div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
   $$('.seg button').forEach(b=>b.onclick=()=>{SUB=b.dataset.s;viewSensores()});
   if(SUB==='estado')drawPesos();else if(SUB==='status')drawStatus();else if(SUB==='smart')drawSmartV2();else{drawCalib();v2NotaCalib()}}
 
@@ -1108,7 +1107,7 @@ function paintV2(){const b=$('#sb'),C=V2.config,E=V2.estado||{},adm=!!TOKEN(),id
   const ac=$('#v2-sa-ac');if(ac)ac.onclick=()=>post({aceitar_sa:true},'Aceitar a proposta do recozimento',Object.keys(pr.ganhos).filter(i=>Math.abs(pr.ganhos[i]-(pr.atuais[i]||1))>=0.005).map(i=>i.slice(-2)+': ×'+v2n(pr.atuais[i]||1)+' → ×'+v2n(pr.ganhos[i])).join('\n'));
   $('#v2-sa-go').onclick=async()=>{const bt=$('#v2-sa-go');bt.disabled=true;bt.textContent='A correr…';try{await fetch(API+'/sa?f=1',{headers:{'x-admin-token':TOKEN()}})}catch(e){}V2=null;if(VIEW==='sensores'&&SUB==='smart')drawSmartV2()}}
 function v2NotaCalib(){const b=$('#sb');if(b)b.insertAdjacentHTML('afterbegin','<div class="nota">Raio e limiar (dBm) vêm do regime Smart (R1 a R9) e chegam aos sensores sozinhos. Para os mudar, usa o separador Smart.</div>')}
-const subTxt=s=>!TOKEN()?'zona do recinto':s.v2_passos&&s.v2&&!s.v2.subtitulo&&s.estado==='ligado'?`${s.estimativa?'≈ estimativa · ':''}${nf(s.v2_passos.dispositivos,1)} disp. (média do minuto) · ruído −${nf(s.v2_passos.ruido??0,1)} · zona publicada ${nf(s.v2_passos.zona_real,0)} · medido no alcance ${nf(s.contributo,1)}`:s.v2&&s.v2.subtitulo?s.v2.subtitulo:s.estado==='ligado'?'a comunicar · '+idade(s.age_s):estTxt(s);
+const subTxt=s=>!TOKEN()?'zona do recinto':s.v2_passos&&s.v2&&!s.v2.subtitulo&&s.estado==='ligado'?`${s.v2_passos.dispositivos??'–'} disp. · ruído −${nf(s.v2_passos.ruido??0,1)} · zona real ${nf(s.v2_passos.zona_real,1)} · conta ${s.contributo}`:s.v2&&s.v2.subtitulo?s.v2.subtitulo:s.estado==='ligado'?'a comunicar · '+idade(s.age_s):estTxt(s);
 // ---------- Estado › linha Wi-Fi por sensor (sem passwords) ----------
 const WIFI_M={OK:'ligado',MUNPALMELA_NOT_VISIBLE_2GHZ:'MUNPALMELA não visível em 2,4 GHz',WRONG_PASSWORD:'password errada',NO_INTERNET:'rede sem internet',HTTP_ERR:'erro HTTP',NO_KNOWN_NETWORK_VISIBLE:'nenhuma rede conhecida visível',ALL_IN_BACKOFF:'redes em pausa',CONNECT_FAILED:'ligação recusada',START:'a arrancar'};
 function wifiLn(id){const s=(LIVE&&LIVE.sensors||[]).find(x=>x.sensor_id===id),w=s&&s.wifi;if(!w)return '';
@@ -1268,49 +1267,6 @@ function fixPills(){const W=innerWidth;for(const k in markers){const b=markers[k
 function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).filter(s=>s.lat!=null&&/^PAL26-0[1-7]$/.test(s.sensor_id));if(S.length<2)return;const lo=S.map(s=>s.lon),la=S.map(s=>s.lat),m=innerWidth<600;map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:m?{top:130,bottom:190,left:60,right:60}:{top:130,bottom:130,left:160,right:160},maxZoom:19.2,duration:0});FIT_OK=true}
 {const _dm=drawMap;drawMap=function(){const r=_dm.apply(this,arguments);try{fitLargo();requestAnimationFrame(fixPills)}catch(e){}return r}}
 if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
-</script>
-<!-- 17/12/2026: painel do modelo v11 (só administração; as rotas devolvem 404 ao público) -->
-<div id="v11btn" style="display:none;position:fixed;right:12px;bottom:12px;z-index:60"><button type="button" class="btn" onclick="v11Abrir()">Modelo v11</button></div>
-<div id="v11pan" style="display:none;position:fixed;inset:5% 3%;z-index:61;overflow:auto;background:#0f1a16;color:#e8f3ee;border:1px solid rgba(61,220,151,.35);border-radius:12px;padding:14px;font-size:13px"></div>
-<script>
-(function(){const P=()=>document.getElementById('v11pan');const ok=()=>typeof TOKEN==='function'&&TOKEN();setInterval(()=>{const b=document.getElementById('v11btn');if(b)b.style.display=ok()?'block':'none'},2000);
-const IDS=['PAL26-01','PAL26-02','PAL26-03','PAL26-04','PAL26-05','PAL26-06','PAL26-07'],NOM=['01 Mercado sup.','02 Mercado inf.','03 Presépio','04 Rulotes','05 Árvore','06 Bosque','07 Coreto'],EST=['calmo','cresc','pico','pos'];
-const ev=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const n2=x=>x==null?'':(+x).toFixed(2);
-async function req(p,b){const r=await fetch(API+p,{method:b?'POST':'GET',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:b?JSON.stringify(b):undefined});return r.json()}
-async function liveDet(){try{const r=await fetch(API+'/live',{cache:'no-store',headers:{'x-admin-token':TOKEN()}});const j=await r.json();return j.v7&&j.v7.zonas||[]}catch(e){return[]}}
-window.v11Abrir=async function(){if(!ok())return;const p=P();p.style.display='block';p.innerHTML='A carregar…';const [c,det]=await Promise.all([req('/v11-config'),liveDet()]);const e=c.efetiva||{},m=c.manual||{},ms=m.sensores||{};
- const f=(k,v,ph)=>'<input data-k="'+k+'" value="'+ev(v)+'" placeholder="'+ev(ph)+'" style="width:62px">';
- let h='<div style="display:flex;justify-content:space-between;align-items:center"><b>Modelo v11 · leitura = bruto × M · TOTAL = soma das leituras ÷ soma dos pesos ativos · zona = peso × TOTAL</b><button class="btn" onclick="document.getElementById(\'v11pan\').style.display=\'none\'">Fechar</button></div><p>Campo vazio = auto; sem auto = defeito. Manual &gt; auto &gt; defeito.</p>';
- h+='<table style="width:100%;border-collapse:collapse"><tr><th>Sensor</th><th>Wi-Fi bruto</th><th>BLE bruto</th><th>Total bruto (Wi-Fi + BLE)</th><th>dBm</th><th>Raio</th><th>Área da zona (para o peso)</th><th>Peso %</th><th>÷ calmo</th><th>÷ crescimento</th><th>÷ pico</th><th>÷ pós</th><th>Leitura agora (bruto × M)</th><th>Ativo</th><th>Zona = peso × TOTAL</th></tr>';
- let tot=0;IDS.forEach((id,i)=>{const s=ms[id]||{},x=(e.sensores||{})[id]||{},sm=s.M||{},xm=x.M||{},d=det[i]||{};tot+=d.pessoas||0;
-  h+='<tr><td>'+NOM[i]+'</td><td>–</td><td>–</td><td>'+(d.bruto!=null?n2(d.bruto):'–')+'</td><td>'+f(id+'.dbm',s.dbm,x.dbm!=null?(+x.dbm).toFixed(0):'')+'</td><td>'+(x.raio_m?(+x.raio_m).toFixed(0)+' m':'')+'</td><td>'+(x.area_zona_m2?Math.round(x.area_zona_m2)+' m²':'')+'</td><td>'+f(id+'.peso',s.peso!=null?(s.peso*100).toFixed(1):'',x.peso!=null?(x.peso*100).toFixed(1):'')+'</td>'+EST.map(k=>'<td>'+f(id+'.M.'+k,sm[k]!=null?(1/sm[k]).toFixed(2):'',xm[k]!=null?(1/xm[k]).toFixed(2):'')+'</td>').join('')+'<td>'+(d.leitura!=null?Math.round(d.leitura):'–')+'</td><td>'+(d.ativo===false?'falha':'sim')+'</td><td>'+(d.pessoas!=null?Math.round(d.pessoas):'–')+'</td></tr>'});
- h+='<tr><td><b>TOTAL</b></td><td colspan="13"></td><td><b>'+Math.round(tot)+'</b></td></tr></table>';
- h+='<p>Cobertura (fração do Largo coberta; total = soma ÷ cobertura) '+f('cobertura',m.cobertura,e.cobertura)+' · Permanência (min, pessoas-minuto → presenças) '+f('permanencia_min',m.permanencia_min,e.permanencia_min)+' · Limites: peso 10–20 % (Coreto 18–22 %), soma 100 %; M = 1/D da Tab. 9 do Rock in Rio (calmo 0,20–0,33 · crescimento 0,34–0,43 · pico 0,59–1,11 · pós 0,38–0,53); variação máxima 20 % na calibração. [CONFIRMAR] sem contagens manuais.</p>';
- h+='<p><button class="btn" onclick="v11Guardar()">Guardar manual</button> <button class="btn" onclick="v11Limpar()">Limpar manual</button> <button class="btn" onclick="v11Calibrar()">Calibrar auto</button> <button class="btn" onclick="v11Regenerar()">Regenerar PDFs desde 05/12</button></p><pre id="v11out" style="white-space:pre-wrap"></pre>';p.innerHTML=h};
-window.v11Guardar=async function(){const man={sensores:{}};P().querySelectorAll('input[data-k]').forEach(i=>{const v=i.value.trim();if(v==='')return;const n=Number(v.replace(',','.'));if(!isFinite(n))return;const k=i.dataset.k.split('.');
- if(k[0]==='permanencia_min'||k[0]==='cobertura')man[k[0]]=n;else{const s=man.sensores[k[0]]||(man.sensores[k[0]]={});if(k[1]==='M')(s.M||(s.M={}))[k[2]]=1/n;else s[k[1]]=k[1]==='peso'?n/100:n}});
- const r=await req('/v11-config',{manual:man});document.getElementById('v11out').textContent=r.ok?'Guardado. Entra no minuto seguinte.':'Erro';setTimeout(v11Abrir,800)};
-window.v11Limpar=async function(){await req('/v11-config',{limpar_manual:true});v11Abrir()};
-window.v11Calibrar=async function(){const o=document.getElementById('v11out');o.textContent='A calibrar (recozimento simulado, 13–17/12)…';const r=await req('/v11-calibrar',{desde:'2026-12-13',ate:'2026-12-17',iter:400});o.textContent=r.ok?'Objetivo '+(+r.J_defeito).toFixed(3)+' → '+(+r.J).toFixed(3):'Erro';setTimeout(v11Abrir,800)};
-window.v11Regenerar=async function(){const o=document.getElementById('v11out');o.textContent='A regenerar…';const r=await req('/v11-regenerar',{});o.textContent=JSON.stringify(r.dias||r,null,1)};
-})();
-</script>
-
-
-
-<div id="v15btn" style="display:none;position:fixed;right:12px;bottom:52px;z-index:60"><button type="button" class="btn" onclick="v15Abrir()">Modelo v15 (interno)</button></div>
-<div id="v15pan" style="display:none;position:fixed;inset:5% 3%;z-index:61;overflow:auto;background:#0f1a16;color:#e8f3ee;border:1px solid rgba(61,220,151,.35);border-radius:12px;padding:14px;font-size:13px"></div>
-<script>
-/* proposta v15: painel interno (admin). Lê a rota v15-interno com os minutos preparados; não grava nada. */
-(function(){setInterval(()=>{const b=document.getElementById('v15btn');if(b)b.style.display=(typeof TOKEN==='function'&&TOKEN())?'block':'none'},2000);})();
-window.v15Abrir=async function(entrada){const P=document.getElementById('v15pan');P.style.display='block';
- if(!entrada){P.innerHTML='<b>Modelo v15 (interno)</b> · proposta, não aplicada. Sem minutos carregados.';return;}
- const r=await fetch('/functions/v1/palmela/v15-interno',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(entrada)});const o=await r.json();
- let h='<div style="display:flex;justify-content:space-between"><b>Modelo v15 (interno) · '+o.versao_modelo+'</b><button class="btn" onclick="document.getElementById('v15pan').style.display='none'">Fechar</button></div>';
- for(const d of (o.dias||[])){h+='<h4>'+d.dia+' · presenças '+d.presencas+' · pico '+d.pico+' ('+d.hora_pico+')</h4><table><tr><th>Sensor</th><th>Bruto Wi-Fi + BLE</th><th>dBm configurado</th><th>dBm aplicado</th><th>Área m²</th><th>Peso</th><th>Divisores</th><th>Zona</th></tr>';
-  for(const s of d.sensores)h+='<tr><td>'+s.sensor+'</td><td>'+s.bruto+'</td><td>'+(s.dbm_configurado??'—')+'</td><td>'+(s.dbm_aplicado??'—')+'</td><td>'+s.area_m2+'</td><td>'+(s.peso*100).toFixed(1)+' %</td><td>'+s.divisores.map(x=>'÷'+x.toFixed(1)).join(' / ')+'</td><td>'+s.zona+'</td></tr>';
-  h+='</table><p>Metaheurísticas: saltos &gt; 20 % antes '+d.metaheuristicas.antes.saltos+' · depois '+d.metaheuristicas.depois.saltos+' · minutos abaixo do site '+d.minutos_abaixo_site+'</p>';}
- P.innerHTML=h;};
 </script>
 </body>
 </html>
