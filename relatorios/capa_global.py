@@ -77,7 +77,23 @@ def original_cover(path, root, days, rows, title, appendix_pages, include_index)
         c.setStrokeColor(colors.HexColor("#dadfd6"))
         c.line(44,h-y-4,w-44,h-y-4)
         for x,value in zip(columns,[r[0],number(day['publicVolume']['central']),number(count_at_peak),time_at_peak,final]):
-            label(x,y+step*.84,value,9)
+            if x==360 and value and pdfmetrics.stringWidth(str(value),"Body",9) > 485-360-8:
+                # hora longa (vários intervalos): quebrar só depois da vírgula, dentro da coluna, sem tapar a página do diário
+                parts=str(value).split(', ')
+                lines=[]; cur=''
+                avail=485-360-8
+                for j,part in enumerate(parts):
+                    piece=part+(',' if j < len(parts)-1 else '')
+                    trial=(cur+' '+piece).strip()
+                    if pdfmetrics.stringWidth(trial,"Body",8) <= avail or not cur:
+                        cur=trial
+                    else:
+                        lines.append(cur); cur=piece
+                lines.append(cur)
+                for k,line in enumerate(lines):
+                    label(x,y+step*.62+k*9.2,line,8)
+            else:
+                label(x,y+step*.84,value,9)
     y=440+len(rows)*step
     estilo=ParagraphStyle("texto",fontName="Body",fontSize=9.6,leading=14,textColor=colors.HexColor(ink))
     notas=["De 5 a 9 de dezembro, o pico e a respetiva hora são os da série publicada, reconstruída em blocos de 3 h; os diários originais desses dias tinham picos de 136, 150, 91, 274 e 222 pessoas e ficam só como arquivo. A partir de dia 10, ambos provêm da série de ocupação do Largo. Horas separadas por vírgula indicam que o mesmo pico se repetiu."]
