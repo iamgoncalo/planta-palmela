@@ -1,15 +1,12 @@
 import * as DET from './det.js';
-import * as V7 from './det_v11.js';
-import * as V15 from './det_v15.js';
-import * as REL15 from './v15_completo/relatorio_v15.js';   // proposta v15: relatórios no estilo editorial completo
-import DADOS15 from './v15_completo/dados_v15.js';
-import FIXOS15 from './v15_completo/fixos_v15_1942.json' with { type: 'json' };   // v15 19:42: estados publicados e referência dos dias fechados   // proposta v15 (17/12/2026): não aplicada   // 17/12/2026: motor v11 (divisores 2,5/1,5/0,9/1,5, ÷ 0,84; leitura = bruto × M; TOTAL = soma das leituras ativas ÷ soma dos pesos ativos)
-import { PDF_INTERNO_V15 } from './v15_completo/pdf_interno_v15.js';   // gerado no deploy (não versionado: relatório interno)
 import * as PDFLIB from 'npm:pdf-lib@1.17.1';   // t679u: relatório PDF público gerado no pedido
 import FONTKIT from 'npm:@pdf-lib/fontkit@1.1.1';
 import { gerarPDF } from './relpdf.js';
 import { FONTES } from './fontes.js';   // t690u: fontes ja reduzidas (menos memoria)
 import { documento } from './relmodelo.js';   // t646u: camada final deterministica (regras do admin), igual em todas as instancias
+import * as REL15 from './v15_completo/relatorio_v15.js';   // 17/12/2026 (t946u): relatórios v15 no estilo editorial completo (PDF direto)
+import DADOS15 from './v15_completo/dados_v15.js';
+import { PDF_INTERNO_V15 } from './v15_completo/pdf_interno_v15.js';   // relatório interno (só com token de administrador)
 // @ts-nocheck
 // Palmela · Viva o Natal 2026 — API dos 6 LilyGO LoRa32 (contagens anónimas; nunca MACs). v4
 // Rotas (todas em /functions/v1/palmela/…):
@@ -2755,10 +2752,8 @@ function aplicarZonas550(o, adm, zonas, total, plano, atIso, continuado) {
   if (Array.isArray(out.areas)) out.areas = out.areas.map(a => { const def = PL_AREAS.find(x => x.id === a.id); return def ? { ...a, pessoas: def.z.reduce((s, z) => s + (zonas[z] || 0), 0) } : a; });
   return out;
 }
-// v5: o snapshot fixo de 09/12 é só ESQUELETO de campos; nunca dá números nem textos de cobertura
-function esqueleto550(adm) { const o = JSON.parse(adm ? SNAP_ADM_550 : SNAP_PUB_550); for (const k of ['cobertura_linhas', 'territorio', 'pesos_efetivos', 'pesos_efetivos_pct', 'cobertura_m2']) delete o[k]; return o; }
 function respostaAtual550(cached, adm) {
-  const snap = cached && cached.p ? cached.p : esqueleto550(adm);
+  const snap = cached && cached.p ? cached.p : JSON.parse(adm ? SNAP_ADM_550 : SNAP_PUB_550);
   const base = baseDe550(snap, adm), now = Date.now();
   const c = continuarZ550(base, now);
   const f = preencherZonas550(c.zonas, c.total, now);
@@ -3005,7 +3000,7 @@ function detAplicar(o, DT) {
     const pe = {};
     o.sensors = o.sensors.map(s => { const d = DT.sens.find(x => x.id === s.sensor_id); if (!d) return s; const zv = zonas['Z' + s.sensor_id.slice(-2)] ?? 0; pe[s.sensor_id] = Math.round(d.peso * 1000) / 10;
       const v2p = { ...(s.v2_passos || {}), dispositivos: d.dispositivos, ruido: d.ruido, zona_real: zv, conta: d.ativo ? d.direto : 0 };
-      if (d.ativo) return { ...s, online: d.estado === 'ativo', estado: d.estado === 'ativo' ? 'ligado' : d.estado, estimativa: !!d.estimativa, peso: d.peso, pessoas: zv, contributo: d.direto, conta_det: d.direto, v2_passos: v2p, v2: { ...(s.v2 || {}), estado: d.estimativa ? 'estimativa' : 'ativo', subtitulo: d.estado === 'sem_leitura_recente' ? 'sem leitura recente' + (d.idade_s != null ? ' há ' + Math.round(d.idade_s / 60) + ' min' : '') + ' · conta pelo perfil horário do posto (estimativa)' : d.estado === 'espelho' ? 'sem leituras · espelho do ' + String(d.espelho_de).slice(-2) + ' (estimativa)' : null } };   // v5
+      if (d.ativo) return { ...s, online: true, estado: 'ligado', peso: d.peso, pessoas: zv, contributo: d.direto, conta_det: d.direto, v2_passos: v2p, v2: { ...(s.v2 || {}), estado: 'ativo', subtitulo: null } };
       const min = d.idade_s == null ? null : Math.round(d.idade_s / 60), cob = (d.coberto_por || []).join(' e ');
       const sub = '0 % · ' + (d.manual && d.manual.inativo ? 'excluído manualmente' : min == null ? 'sem leituras' : 'sem leituras há ' + min + ' min') + ' · zona ' + zv + (cob ? ' coberta por ' + cob + ' (estimativa)' : '');
       return { ...s, online: false, estado: s.estado === 'por_instalar' ? s.estado : 'caiu', peso: 0, pessoas: zv, contributo: 0, conta_det: 0, v2_passos: v2p, v2: { ...(s.v2 || {}), estado: 'inativo', subtitulo: sub } }; });
@@ -3014,12 +3009,6 @@ function detAplicar(o, DT) {
   o.camada_regras = 'admin-v68';
   return o;
 }
-// v5: perfil horário = brutos dos 7 dias ANTERIORES (cache por dia; só contagens agregadas)
-const PERFIL_C = new Map();
-async function perfilBrutos(ms) { const d0 = Math.floor(ms / 86400e3) * 86400e3, k = String(d0); if (PERFIL_C.has(k)) return PERFIL_C.get(k);
-  const p = (async () => { const out = {}; for (let d = d0 - 7 * 86400e3; d < d0; d += 86400e3) { try { const r = await fetch(NOVO_URL + '/functions/v1/ingest/brutos?desde=' + new Date(d).toISOString() + '&ate=' + new Date(d + 86400e3).toISOString()); if (!r.ok) continue; const j = await r.json(), b = Date.parse(j.desde);
-      for (const [id, a] of Object.entries(j.sensores || {})) (out[id] = out[id] || []).push(...a.map(x => [b + x[0] * 1000, x[1]])); } catch { /* dia sem perfil */ } } return out; })();
-  PERFIL_C.set(k, p); if (PERFIL_C.size > 3) PERFIL_C.delete(PERFIL_C.keys().next().value); return p; }
 async function detBrutos(desde, ate, ms, receb) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms || 4000);
   try {
@@ -3027,7 +3016,7 @@ async function detBrutos(desde, ate, ms, receb) {
     if (!r.ok) throw new Error('brutos ' + r.status);
     const j = await r.json(), d0 = Date.parse(j.desde), H = {};
     if(!Number.isFinite(d0) || !j.sensores || typeof j.sensores!=='object' || Array.isArray(j.sensores)) throw Error('Resposta incompleta da fonte bruta');
-    for (const [id, a] of Object.entries(j.sensores || {})) H[id] = a.map(([s, v, rc, rm, fw]) => [d0 + s * 1000, v, rc == null ? d0 + s * 1000 : d0 + rc * 1000, rm == null ? null : rm, fw == null ? null : fw]); H.__meta = j.meta || {}; H.__manual = j.manual || {}; try { H.__perfil_brutos = await perfilBrutos(Date.parse(j.ate) || Date.now()); } catch { /* sem perfil */ } if (Array.isArray(j.manual_hist)) H.__manual_hist = j.manual_hist;
+    for (const [id, a] of Object.entries(j.sensores || {})) H[id] = a.map(([s, v, rc, rm, fw]) => [d0 + s * 1000, v, rc == null ? d0 + s * 1000 : d0 + rc * 1000, rm == null ? null : rm, fw == null ? null : fw]); H.__meta = j.meta || {}; H.__manual = j.manual || {}; if (Array.isArray(j.manual_hist)) H.__manual_hist = j.manual_hist;
     return H;
   } finally { clearTimeout(tm); }
 }
@@ -3078,7 +3067,7 @@ function cpZones(row) {
 }
 
 async function cpRaw(from, until) {
-  const origin = Math.min(DET.inicioBloco(from), from - DET.TOL_INATIVO_S * 1000) - 5 * MINUTE;   // v5: histórico de 24 h
+  const origin = DET.inicioBloco(from) - 5 * MINUTE;
   // The upstream interval is half-open and sensor timestamps are rounded to 100 ms.
   const h = await detBrutos(origin,until+100,12000,until+DET.ATRASO_S*1000+1000);
   // Upstream bisects full pages until intervals of at most 30 s. A full
@@ -3094,7 +3083,7 @@ async function cpCompute(from, until, prior) {
   if (!seed) {
     // Bootstrap exactly as the previous /live request for the final pre-cutover minute.
     const m = FIRST_MINUTE - MINUTE;
-    const h = await detBrutos(Math.min(DET.inicioBloco(m), m - DET.TOL_INATIVO_S * 1000)-5*MINUTE,m,12000,m+DET.ATRASO_S*1000);
+    const h = await detBrutos(DET.inicioBloco(m)-5*MINUTE,m,12000,m+DET.ATRASO_S*1000);
     const x = DET.serie(h,m,m,{capture:true}).at(-1);
     seed = x._state;
   }
@@ -3156,7 +3145,7 @@ async function detAgora() {
       }
       const ini = DET.inicioBloco(M);
       let H = null;
-      const RB = M + DET.ATRASO_S * 1000; const iniH = Math.min(ini, M - DET.TOL_INATIVO_S * 1000); try { H = await detBrutos(iniH - 5 * 60e3, M, 6000, RB); } catch { H = await detBrutos(iniH - 5 * 60e3, M, 12000, RB); }   // v5: 24 h   // 2.a tentativa: mesmo pedido, mais tempo
+      const RB = M + DET.ATRASO_S * 1000; try { H = await detBrutos(ini - 5 * 60e3, M, 6000, RB); } catch { H = await detBrutos(ini - 5 * 60e3, M, 12000, RB); }   // 2.a tentativa: mesmo pedido, mais tempo
       const s = DET.serie(H, M, M), x = s[s.length - 1]; if (!x) throw new Error('vazio');
       const zi = DET.zonasInt(x); x.zonas = Object.fromEntries(DET.ZONAS.map((z, i) => [z, zi[i]])); x.plano = DET.plano(x.n1h != null ? x.n1h : x.n);
       DET_C.r = x; DET_ULT = x; return x;
@@ -3172,7 +3161,7 @@ async function detSerieDia(dia) {
   if (fim < ini) return { dia, minutos: [] };
   const k = dia + '|' + fim, c = DET_DIA.get(k); if (c) return c;
   const historicalEnd = Math.min(fim,FIRST_MINUTE-MINUTE);
-  const H = ini<=historicalEnd ? await detBrutos(Math.min(ini-(DET.PARAMS.janela_min+5)*60e3, ini-DET.TOL_INATIVO_S*1000-5*60e3),historicalEnd,25000,historicalEnd+DET.ATRASO_S*1000) : {};
+  const H = ini<=historicalEnd ? await detBrutos(ini-(DET.PARAMS.janela_min+5)*60e3,historicalEnd,25000,historicalEnd+DET.ATRASO_S*1000) : {};
   const s = ini<=historicalEnd ? DET.serie(H,ini,historicalEnd) : [];
   { let pl = null; for (const id of DET.IDS) { const a = H[id]; if (!a) continue; for (let i = 0; i < a.length; i++) { if (a[i][0] >= ini && a[i][0] < ini + 1440 * 60e3) { if (pl == null || a[i][0] < pl) pl = a[i][0]; break; } } } if (pl != null) REL_P.set(dia, pl); }   // t690u
   const minutos = s.map(x => { const zi = DET.zonasInt(x); return [new Date(x.M).toISOString().slice(11, 16), x.total, ...zi]; });
@@ -3199,7 +3188,7 @@ async function relAssets(ilust) {
   return { fonts: REL_A.fonts, imgs: { brasao: REL_A.all.brasao, logo: REL_A.all.logo, mapa: REL_A.all.mapa, ilust: ilust === 'coreto' ? REL_A.all.c : REL_A.all.m } };
 }
 // t690u: PDF pre-calculado no Storage (bucket privado palmela-rel). O botao so le o ficheiro (rapido); pg_cron + pg_net (e, se estiver velho, um pedido) renovam-no. Nome tem a versao do motor.
-const REL_B = 'palmela-rel', REL_V = 'v73-motor-v11', REL_TTL = 240e3; let REL_BUSY = 0;
+const REL_B = 'palmela-rel', REL_V = 'v68', REL_TTL = 240e3; let REL_BUSY = 0;
 async function relLer(nome) {
   try { const r = await sbs('object/authenticated/' + REL_B + '/' + nome); if (!r.ok) { await r.arrayBuffer().catch(() => 0); return null; }
     const t = Date.parse(r.headers.get('last-modified') || ''); return { bytes: new Uint8Array(await r.arrayBuffer()), t: Number.isFinite(t) ? t : 0 }; } catch { return null; }
@@ -3211,9 +3200,9 @@ async function relGravar(nome, bytes) {
 async function relGerar(dia) {
   const fim = Math.floor((Date.now() - DET.ATRASO_S * 1000 - 15e3) / 60e3) * 60e3, hoje = DET.lx(Date.now()).dia;
   let lin, tipo;
-  if (dia) { const o = await serieDiaPDF(dia); lin = o.minutos.map(m => ({ M: Date.parse(dia + 'T' + m[0] + ':00Z'), total: m[1], z: m.slice(2, 9) })); tipo = dia === hoje ? 'hoje' : 'dia'; }
+  if (dia) { const o = await detSerieDia(dia); lin = o.minutos.map(m => ({ M: Date.parse(dia + 'T' + m[0] + ':00Z'), total: m[1], z: m.slice(2, 9) })); tipo = dia === hoje ? 'hoje' : 'dia'; }
   else { const ini = fim - 1439 * 60e3, d0 = DET.lx(ini).dia, dias = d0 === hoje ? [hoje] : [d0, hoje]; lin = [];   // exatamente as linhas da /serie (dia anterior + hoje)
-    for (const dd of dias) { const o = await serieDiaPDF(dd); for (const m of o.minutos) { const M = Date.parse(dd + 'T' + m[0] + ':00Z'); if (M >= ini && M <= fim) lin.push({ M, total: m[1], z: m.slice(2, 9) }); } } tipo = '24h'; }
+    for (const dd of dias) { const o = await detSerieDia(dd); for (const m of o.minutos) { const M = Date.parse(dd + 'T' + m[0] + ':00Z'); if (M >= ini && M <= fim) lin.push({ M, total: m[1], z: m.slice(2, 9) }); } } tipo = '24h'; }
   // sem leituras (antes da primeira leitura de cada dia) a série é só o calendário: fica fora do PDF
   const porDia = new Map();
   for (const linha of lin) {
@@ -3237,83 +3226,40 @@ async function relGerar(dia) {
   const A = await relAssets(dm.ilust);
   return await gerarPDF(PDFLIB, FONTKIT, A, dm);
 }
-
-// ===== motor v7 (17/12/2026) — configuração versionada em festival_sensor_config (scope 'v7', key 'calib', JSON em nota) =====
-let V7_CFG: any = null, V7_CFG_T = 0; const V7_CACHE = new Map();
-async function v7Cfg(forcar: boolean = false): Promise<any> { if (!forcar && V7_CFG && Date.now() - V7_CFG_T < 60e3) return V7_CFG;
-  let c = { ativo: true, manual: {}, auto: V7.AUTO_17DEZ, versoes: [] };
-  try { const r = await sb('festival_sensor_config?select=*&scope=eq.v11&key=eq.calib'); const row = Array.isArray(r) ? r[0] : null; if (row && row.nota) c = { ...c, ...JSON.parse(row.nota) }; } catch { /* defeito */ }
-  V7_CFG = c; V7_CFG_T = Date.now(); return c; }
-async function v7Gravar(c: any, quem: string) { const v = (c.versoes || []).slice(-19); v.push({ t: new Date().toISOString(), quem, manual: c.manual, auto: c.auto }); c.versoes = v; await upsert({ scope: 'v11', key: 'calib', nota: JSON.stringify(c) }); V7_CFG = c; V7_CFG_T = Date.now(); V7_CACHE.clear(); return c; }
-async function v7WB(desde: number, ate: number) { const wb: any = {}; try { const r = await sb('festival_sensor_readings?select=sensor_id,ts,wifi,ble&raw->>test=is.null&ts=gte.' + new Date(desde).toISOString() + '&ts=lte.' + new Date(ate).toISOString() + '&limit=200000');
-  for (const x of r || []) { const h = Math.floor(Date.parse(x.ts) / 3600e3), o = (wb[x.sensor_id] ||= {}), a = (o[h] ||= [0, 0, 0]); a[0] += Number(x.wifi) || 0; a[1] += Number(x.ble) || 0; a[2]++; }
-  for (const o of Object.values(wb)) for (const [h, a] of Object.entries(o)) o[h] = [a[0] / a[2], a[1] / a[2]]; } catch { /* usa médias medidas WB_MEDIA */ } for (const [id, m] of Object.entries(V7.WB_MEDIA)) (wb[id] ||= {}).media = m; return wb; }
-async function v7Serie(desde: number, ate: number): Promise<any> { const c = await v7Cfg(), k = desde + ':' + ate + ':' + JSON.stringify([c.manual, c.auto]); const hit = V7_CACHE.get(k); if (hit && Date.now() - hit.t < 55e3) return hit.v;
-  const H = await detBrutos(desde - 8 * 86400e3, ate, 20000, 0), wb = await v7WB(desde - 86400e3, ate), v = V7.serieV7(H, wb, desde, ate, c); V7_CACHE.set(k, { t: Date.now(), v }); if (V7_CACHE.size > 40) V7_CACHE.delete(V7_CACHE.keys().next().value); return v; }
-// série diária no formato de detSerieDia (minutos: [HH:MM, total, Z01..Z07]) para os PDF
-async function serieDiaPDF(dia: string): Promise<any> { const c = await v7Cfg(); if (!c.ativo) return detSerieDia(dia);
-  const d0 = Date.parse(dia + 'T00:00:00Z'), fim = Math.min(d0 + 1439 * 60e3, Math.floor((Date.now() - DET.ATRASO_S * 1000 - 15e3) / 60e3) * 60e3); if (fim < d0) return { minutos: [] };
-  const { serie } = await v7Serie(d0, fim); return { versao: V7.VERSAO_V7, minutos: serie.map(x => [new Date(x.M).toISOString().slice(11, 16), x.total, ...x.zonas]) }; }
-// /live: o TOTAL é a soma das 7 zonas do v7, igual para o público e para o admin
-async function aplicarV7(out: any, adm: boolean) { const c = await v7Cfg(); if (!c.ativo || !out) return; const M = Math.floor((Date.now() - DET.ATRASO_S * 1000 - 15e3) / 60e3) * 60e3;
-  const { serie } = await v7Serie(M - 5 * 60e3, M), x = serie[serie.length - 1]; if (!x) return;
-  out.people_total_est = x.total; out.people_total_min = x.total; out.people_total_max = x.total; out.people_faixa = String(x.total); out.motor = V7.VERSAO_V7;
-  out.zonas = V7.ZONAS.map((z, i) => ({ ...((out.zonas || []).find((o: any) => o.id === z) || { id: z, nome: V7.ZONA_NOME[i] }), pessoas: x.zonas[i] }));
-  if (adm) out.v7 = { minuto: new Date(x.M).toISOString(), fase: x.fase, D: x.D, zonas: x.det, config: (await v7Cfg()).manual }; }
-async function v7Rota(req: Request, route: string) { if (!(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return new Response('Not Found', { status: 404, headers: CORS });   // admin = 404 público
-  if (route === 'v11-config') { if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || typeof b !== 'object') return json(400, { error: 'json' }); const c = await v7Cfg(true); if (b.manual) c.manual = b.manual; if (b.limpar_manual) c.manual = {}; if (b.ativo != null) c.ativo = !!b.ativo; await v7Gravar(c, 'admin'); return json(200, { ok: true, efetiva: V7.resolver(c), versoes: c.versoes.length }); }
-    const c = await v7Cfg(true); return json(200, { ok: true, versao: V7.VERSAO_V7, ativo: c.ativo, manual: c.manual, auto: c.auto, defeito: V7.DEFEITO, limites: V7.LIMITES, efetiva: V7.resolver(c), versoes: (c.versoes || []).map(v => ({ t: v.t, quem: v.quem })) }); }
-  if (route === 'v11-calibrar') { if (req.method !== 'POST') return json(405, { error: 'POST' }); const b = await req.json().catch(() => ({})); const desde = Date.parse((b.desde || '2026-12-13') + 'T00:00:00Z'), ate = Math.min(Date.parse((b.ate || '2026-12-17') + 'T23:59:00Z'), Date.now() - 120e3);
-    const c = await v7Cfg(true), H = await detBrutos(desde - 8 * 86400e3, ate, 25000, 0), wb = await v7WB(desde, ate);
-    const r = V7.calibrarAuto(H, wb, desde, ate, c.auto, Math.min(2000, Number(b.iter) || 400)); r.auto.versao = 'auto-' + new Date().toISOString(); r.auto.J_defeito = r.J_defeito; r.auto.J_auto = r.J;
-    if (b.guardar !== false) { c.auto = r.auto; await v7Gravar(c, 'calibrar-auto'); } return json(200, { ok: true, ...r, efetiva: V7.resolver(c) }); }
-  if (route === 'v11-regenerar') { if (req.method !== 'POST') return json(405, { error: 'POST' }); const hoje = DET.lx(Date.now()).dia, res: any[] = [];
-    for (let t = Date.parse('2026-12-05T00:00:00Z'); DET.lx(t).dia <= hoje; t += 86400e3) { const dia = new Date(t).toISOString().slice(0, 10); try { const o = await serieDiaPDF(dia), pm = o.minutos.reduce((a, m) => a + m[1], 0), pico = o.minutos.reduce((a, m) => Math.max(a, m[1]), 0);
-      await upsert({ scope: 'v11', key: 'dia:' + dia, nota: JSON.stringify({ versao: V7.VERSAO_V7, presencas: V7.presencas(pm, V7.resolver(await v7Cfg()).permanencia_min), pico, pessoa_min: Math.round(pm) }) });
-      const b = await relGerar(dia); const g = b ? await relGravar(REL_V + '-' + dia + '.pdf', b) : null; res.push({ dia, presencas: V7.presencas(pm, V7.resolver(await v7Cfg()).permanencia_min), pico, pdf: !!b, gravado: g }); } catch (e) { res.push({ dia, erro: String(e && e.message || e) }); } }
-    return json(200, { ok: true, versao: V7.VERSAO_V7, dias: res }); }
-  return new Response('Not Found', { status: 404, headers: CORS }); }
-// ---- v15 (17/12/2026, em produção): relatórios no estilo editorial completo em PDF. Só leitura; não grava nada. ----
-async function relatorioPdf(req: Request) {
+// ---- v15 (17/12/2026, t946u): relatórios v15 em PDF direto + catálogo v15-relatorios. O motor ao vivo continua o da v142. ----
+// 05–17/12: PDF v15 pré-gerado (externo e diários em relatorios/v15_completo/pdf/ no site; interno embutido, só com token).
+// 18–23/12 (dias seguintes): PDF ao vivo pelo mesmo gerador do botão PDF.
+const REL15_SITE = 'https://iamgoncalo.github.io/planta-palmela/relatorios/v15_completo/pdf/', REL15_C = new Map();
+async function rel15Bytes(nome) {
+  if (REL15_C.has(nome)) return REL15_C.get(nome);
+  let b = null;
+  if (nome === 'interno.pdf') b = Uint8Array.from(atob(PDF_INTERNO_V15), ch => ch.charCodeAt(0));
+  else { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000); try { const r = await fetch(REL15_SITE + nome, { signal: ac.signal }); if (r.ok) b = new Uint8Array(await r.arrayBuffer()); else await r.arrayBuffer().catch(() => 0); } catch { b = null; } finally { clearTimeout(tm); } }
+  if (!b || b.length < 5000 || b[0] !== 0x25) return null;   // %PDF
+  REL15_C.set(nome, b); return b;
+}
+async function relatorioPdf(req) {
   const q = new URL(req.url).searchParams;
   if (q.get('estilo') === 'completo' || q.get('modo')) return await relatorioV15Completo(req);
   return await relatorioPdfAtual(req);
 }
-// v15 em produção (17/12/2026, t946u): PDF direto. Dias 05–17/12 = PDF v15 pré-gerado (externo e diários publicados em
-// relatorios/v15_completo/pdf/ no site; interno só dentro da função, atrás do token de administrador);
-// dias seguintes do festival = PDF ao vivo pelo mesmo gerador do botão PDF.
-const REL15_PDF = '', REL15_SITE = 'https://iamgoncalo.github.io/planta-palmela/relatorios/v15_completo/pdf/', REL15_C = new Map();
-async function rel15Bytes(nome: string) {
-  if (REL15_C.has(nome)) return REL15_C.get(nome);
-  let b: Uint8Array | null = null;
-  if (nome === 'interno.pdf') b = Uint8Array.from(atob(PDF_INTERNO_V15), (ch: string) => ch.charCodeAt(0));
-  else { try { const r = await fetch(REL15_SITE + nome); if (r.ok) b = new Uint8Array(await r.arrayBuffer()); else await r.arrayBuffer().catch(() => 0); } catch { b = null; } }
-  if (!b || b.length < 5000 || b[0] !== 0x25) return null;   // %PDF
-  REL15_C.set(nome, b); return b;
-}
-async function relatorioV15Completo(req: Request) {
+async function relatorioV15Completo(req) {
   const q = new URL(req.url).searchParams, modo = q.get('modo') || 'externo', dia = q.get('dia');
   if (modo !== 'externo' && modo !== 'interno') return json(400, { error: 'modo', texto: 'modo=externo|interno' });
   if (modo === 'interno' && !(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' });
   let nome, ficheiro;
   if (dia && !q.get('consolidado')) {
     const m = /^2026-12-(\d\d)$/.exec(dia); const d = m ? Number(m[1]) : 0;
-    if (d > 17 && d <= 31) return await relatorioPdfAtual(req);   // dias futuros: ao vivo
+    if (d > 17 && d <= 31) return await relatorioPdfAtual(req);   // dias seguintes: ao vivo
     if (d < 5 || d > 31) return json(404, { error: 'dia', texto: 'sem relatório para este dia' });
-    nome = REL15_PDF + dia + '.pdf'; ficheiro = 'viva-o-natal-' + dia + '.pdf';
-  } else { nome = REL15_PDF + modo + '.pdf'; ficheiro = 'viva-o-natal-05-17-dezembro' + (modo === 'interno' ? '-interno' : '') + '.pdf'; }
+    nome = dia + '.pdf'; ficheiro = 'viva-o-natal-' + dia + '.pdf';
+  } else { nome = modo + '.pdf'; ficheiro = 'viva-o-natal-05-17-dezembro' + (modo === 'interno' ? '-interno' : '') + '.pdf'; }
   const c = await rel15Bytes(nome);
   if (c) return new Response(c, { status: 200, headers: { ...CORS, 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="' + ficheiro + '"', 'Cache-Control': modo === 'interno' ? 'no-store' : 'public, max-age=300', 'X-Relatorio-Estilo': 'completo-v15', 'X-Relatorio-Formato': 'pdf' } });
   if (modo === 'externo') return await relatorioPdfAtual(req);
   return json(503, { error: 'pdf', texto: 'relatório interno indisponível' });
 }
-async function v15Consolidado(req: Request, modo: string) {
-  const u = new URL(req.url); u.searchParams.set('estilo', 'completo'); u.searchParams.set('modo', modo); u.searchParams.delete('dia');
-  return await relatorioV15Completo(new Request(u.toString(), { headers: req.headers }));
-}
-function v15Catalogo(_req: Request) {
-  return json(200, REL15.catalogo(DADOS15, new URL(_req.url).pathname.replace(/\/v15-relatorios$/, '')));
-}
+function v15Catalogo(req) { return json(200, REL15.catalogo(DADOS15, new URL(req.url).pathname.replace(/\/v15-relatorios$/, ''))); }
 async function relatorioPdfAtual(req) {
   const u = new URL(req.url), dia = u.searchParams.get('dia'), refresh = u.searchParams.get('refresh') === '1';
   if (dia && !/^2026-12-\d\d$|^2027-01-0\d$/.test(dia)) return json(400, { error: 'dia' });
@@ -3375,7 +3321,7 @@ async function liveLeve590(adm, snapCached) {
   if (!snapCached) { const pc = await Promise.race([cacheLer550(adm ? 'a' : 'p'), new Promise(r => setTimeout(() => r(null), 150))]); if (pc && pc.p) snapCached = pc; }
   const mem = adm ? LIVE_ULT_ADM : LIVE_ULT_PUB;
   if (mem && (!snapCached || !snapCached.p || (Date.parse(mem.at) || 0) >= (Date.parse(snapCached.p.at) || 0))) snapCached = { p: mem };
-  const snap = snapCached && snapCached.p ? snapCached.p : esqueleto550(adm);
+  const snap = snapCached && snapCached.p ? snapCached.p : JSON.parse(adm ? SNAP_ADM_550 : SNAP_PUB_550);
   const base = baseDe550(snap, adm);
   const cont = continuarZ550(base, now);
   const pub = cont.total;
@@ -3414,9 +3360,6 @@ async function liveLeve590(adm, snapCached) {
   else zonas = plIntSoma(alvoZ, total);
   if (DT) zonas = { ...DT.zonas }; else zonas = preencherZonas550(zonas, total, now).zonas;
   const out = aplicarZonas550(snap, adm, zonas, total, plano, new Date(DT ? DT.M : now).toISOString(), false);
-  out.cobertura_linhas = DET.coberturaLinhas(DT.sens || [], DT.M);   // v5: textos do MESMO minuto do motor
-  out.estimativas = (DT.sens || []).filter(x => x.estimativa).map(x => ({ id: x.id, estado: x.estado }));
-  delete out.territorio;
   out.api = VERSAO;
   if (adm) {
     out.meta = savedMeta ? validarMeta(savedMeta, META_DEF) : null;
@@ -3518,8 +3461,6 @@ async function liveCalc550(adm) {
 async function tratar(req) {
   const route = new URL(req.url).pathname.split('/').filter(Boolean).pop();
   try {
-    if (route === 'v11-config' || route === 'v11-calibrar' || route === 'v11-regenerar') return await v7Rota(req, route);
-    if (route === 'v15-externo' || route === 'v15-interno' || route === 'v15-recalcular') return await v15Rota(req, route);   // proposta v15: só leitura/cálculo, não grava   // 17/12: painel v7 (404 público)
     if (route === 'ingest') return await ingest(req);
     if (route === 'config') return await config(req);
     if (route === 'v2') { if (!(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' }); return await v2Rota(req); }
@@ -3535,13 +3476,13 @@ async function tratar(req) {
     }
     if (route === 'live') { const adm = await tokOk(req.headers.get('x-admin-token'), 'admin');
       let __r = await (async () => {   // auditoria 16/12: todas as saídas da /live passam por um único filtro (público) ou pelo estado real (admin)
-      { const lvD = await liveLeve590(adm, null).catch(() => null); if (lvD && lvD.det) { await aplicarV7(lvD.out, adm).catch(() => null); const sz = (lvD.out.zonas || []).reduce((a, z) => a + (z.pessoas || 0), 0); if (sz !== lvD.out.people_total_est) return json(503, { erro: 'Soma das zonas diferente do total', total: lvD.out.people_total_est, soma_zonas: sz }); if (adm) { lvD.out.det = lvD.det_info; lvD.out.calc = lvD.det_info; } return json(200, lvD.out); }   // v5: total = soma das zonas
+      { const lvD = await liveLeve590(adm, null).catch(() => null); if (lvD && lvD.det) { if (adm) { lvD.out.det = lvD.det_info; lvD.out.calc = lvD.det_info; } return json(200, lvD.out); }
         if (Date.now() - DET.ATRASO_S * 1000 - 15000 >= FIRST_MINUTE)
           return json(503,{erro:'Minuto consolidado temporariamente indisponível'});
       }   // t646u: mesmo numero em todas as instancias
       const calc = liveCalc550(adm); bg(calc); const leveP590 = liveLeve590(adm, null).catch(() => null); if (!(adm ? LIVE_ULT_ADM : LIVE_ULT_PUB)) { const pc = await Promise.race([cacheLer550(adm ? 'a' : 'p'), new Promise(r => setTimeout(() => r(null), 150))]); if (pc && pc.p) { if (adm) { LIVE_ULT_ADM = pc.p; LIVE_ULT_T.a = pc.t; } else { LIVE_ULT_PUB = pc.p; LIVE_ULT_T.p = pc.t; } } } const pronto = await Promise.race([calc.then(r => r.status === 200, () => false), new Promise(r => setTimeout(() => r(false), LIVE_PRAZO_MS))]); const c590 = adm ? LIVE_ULT_ADM : LIVE_ULT_PUB;
-    if (pronto) { const rr = await calc; try { const jj = await rr.clone().json(); const lv = (await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 3200))])) || { n: 0 }; if (lv.n >= 2 && lv.plano !== 'Z') { await aplicarV7(lv.out, adm).catch(() => null); return json(200, lv.out); } } catch { /* nada */ } return rr; }
-    { const lv = (await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 3200))])) || { n: 0 }; if (lv.n >= 2 && lv.plano !== 'Z') { await aplicarV7(lv.out, adm).catch(() => null); return json(200, lv.out); } }
+    if (pronto) { const rr = await calc; try { const jj = await rr.clone().json(); const lv = (await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 3200))])) || { n: 0 }; if (lv.n >= 2 && lv.plano !== 'Z') return json(200, lv.out); } catch { /* nada */ } return rr; }
+    { const lv = (await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 3200))])) || { n: 0 }; if (lv.n >= 2 && lv.plano !== 'Z') return json(200, lv.out); }
     { const fb = respostaAtual550(c590 ? { p: c590, t: LIVE_ULT_T[adm ? 'a' : 'p'] } : null, adm); if (adm) { const lv2 = await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 50))]); fb.leve_dbg = lv2 ? { n: lv2.n, plano: lv2.plano, total: lv2.total } : 'nao-pronto'; fb.cache_api = typeof caches !== 'undefined'; } return json(200, fb); }
       })();
       if (adm) return await liveAdmEstado(__r);
@@ -3578,9 +3519,8 @@ async function tratar(req) {
       if (fmt === 'pdf') { const bin = Uint8Array.from(atob(c.pdf), ch => ch.charCodeAt(0)); return new Response(bin, { headers: { ...pv, 'content-type': 'application/pdf', 'content-disposition': 'inline; filename="relatorio_admin_' + dia + '.pdf"' } }); }
       return json(400, { error: 'fmt' });
     }
-    if (route === 'relatorio.pdf') return await relatorioPdf(req);
     if (route === 'v15-relatorios') return v15Catalogo(req);
-    if (route === 'v15-externo' || route === 'v15-interno') return await v15Consolidado(req, route === 'v15-interno' ? 'interno' : 'externo');   // proposta v15: catálogo de relatórios para o Planta Bot
+    if (route === 'relatorio.pdf') return await relatorioPdf(req);
     if (route === 'serie') { const dia = new URL(req.url).searchParams.get('dia') || DET.lx(Date.now()).dia; if (!/^2026-12-\d\d$|^2027-01-0\d$/.test(dia)) return json(400, { error: 'dia' }); const o = await detSerieDia(dia); return new Response(JSON.stringify(o), { headers: { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60, s-maxage=60' } }); }   // t646u
     if (route === 'plano') return await planoRota(req);
     if (route === 'alertas') { if (!(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' }); return await alertasRota(req); }
@@ -3626,48 +3566,6 @@ function pubSemEtiquetas(o: any): any {
   }
   return o;
 }
-// ---- proposta v15 (17/12/2026): motor v15 a cada minuto, passado (recálculo = nova versão) e futuro. Não grava nada. ----
-async function v15Rota(req: Request, route: string) {
-  const adm = await tokOk(req.headers.get('x-admin-token'), 'admin');
-  if (route !== 'v15-externo' && !adm) return json(401, { error: 'token', texto: 'só administrador' });
-  if (req.method !== 'POST') return json(405, { error: 'POST', texto: 'enviar minutos: bruto[7][], ativo[7][], mins[], site[]' });
-  const b = await req.json().catch(() => null);
-  if (!b || !Array.isArray(b.bruto) || !(Array.isArray(b.observado) || Array.isArray(b.ativo)) || !Array.isArray(b.mins) || !Array.isArray(b.site)) return json(400, { error: 'entrada' });
-  const causal = route !== 'v15-recalcular' && !!b.causal;
-  const observado = Array.isArray(b.observado) ? b.observado : b.ativo;   // 1 = dados próprios no minuto (01 espelho = 0)
-  const r = V15.correr({ bruto: b.bruto, observado, mins: b.mins, site: b.site, div: b.div || null, manual: b.manual || null, causal, fixos: FIXOS15 as any });
-  const diaDe = (m: number) => new Date(m * 60000).toISOString().slice(0, 10), horaDe = (m: number) => new Date(m * 60000).toISOString().slice(11, 16);
-  const dias = [...new Set<string>(b.mins.map(diaDe))];
-  const versao = String(b.versao_modelo || V15.VERSAO_V15);
-  const porDia = dias.map(d => {
-    const idx = b.mins.map((m: number, k: number) => diaDe(m) === d ? k : -1).filter((k: number) => k >= 0);
-    const E = idx.map((k: number) => r.F[k]); let ip = 0; E.forEach((v: number, j: number) => { if (v > E[ip]) ip = j; });
-    const total = Math.max(Math.ceil(V15.presencas(E) - 1e-9), Math.ceil(V15.presencas(idx.map((k: number) => b.site[k] || 0)) - 1e-6));
-    const horas: any[] = [];
-    for (let hh = 0; hh < 24; hh++) { const hk = idx.filter((k: number) => Number(horaDe(b.mins[k]).slice(0, 2)) === hh); if (!hk.length) continue;
-      const med = hk.reduce((a: number, k: number) => a + r.F[k], 0) / hk.length, pk = Math.max(...hk.map((k: number) => r.F[k]));
-      horas.push({ hora: String(hh).padStart(2, '0') + 'h', pessoas_media: V15.externo(med), pico: V15.externo(pk), presencas: V15.externo(V15.presencas(hk.map((k: number) => r.F[k]))) }); }
-    return { dia: d, presencas: total, pico: V15.externo(E[ip]), hora_pico: horaDe(b.mins[idx[ip]]), zonas: V15.zonas(total).map((z: number) => Math.round(z)), horas, idx };
-  });
-  if (route === 'v15-externo') return json(200, { dias: porDia.map(({ idx, ...x }: any) => x) });
-  // interno (admin): bruto, dBm configurado vs aplicado, área, peso, divisores, estados, metaheurísticas
-  const saltos = (x: number[], idx: number[]) => { let n = 0, mx = 0; for (let j = 1; j < idx.length; j++) { const p = x[idx[j - 1]], c = x[idx[j]]; if (p >= 1) { const q = Math.abs(c / p - 1); mx = Math.max(mx, q); if (q > 0.20001) n++; } } return { saltos: n, maior: Math.round(mx * 100) }; };
-  const interno = porDia.map((x: any) => { const idx: number[] = x.idx;
-    const sensores = V15.IDS.map((id: string, i: number) => ({ sensor: id, bruto: Math.round(idx.reduce((a: number, k: number) => a + (observado[i][k] ? b.bruto[i][k] || 0 : 0), 0)),
-      dbm_configurado: b.dbm_configurado ? b.dbm_configurado[i] : null, dbm_aplicado: b.dbm_aplicado ? b.dbm_aplicado[i] : null,
-      area_m2: V15.AREA_ZONA[i], peso: V15.PESOS[i], divisores: (b.div || V15.IDS.map(() => V15.DIVISORES))[i], zona: x.zonas[i],
-      minutos_ativos: idx.filter((k: number) => observado[i][k]).length,
-      ajuste_auto_pct: Math.round((idx.reduce((a: number, k: number) => a + r.ADJ[i][k], 0) / idx.length - 1) * 1000) / 10,
-      dbm_proposto: V15.CFG_APLICA[i] ? Math.round(r.DBM[i][idx[idx.length - 1]] * 10) / 10 : null,
-      vizinho_usado: (() => { const c: Record<number, number> = {}; idx.forEach((k: number) => { const j = r.SUB[i][k]; if (j >= 0) c[j] = (c[j] || 0) + 1; }); const ks = Object.keys(c); return ks.length ? V15.IDS[Number(ks.sort((a, b2) => c[Number(b2)] - c[Number(a)])[0])] : null; })(),
-      minutos_cobertos_por_vizinho: idx.filter((k: number) => r.SUB[i][k] >= 0).length }));
-    return { ...x, idx: undefined, sensores, metaheuristicas: { antes: saltos(idx.map(() => 0).map((_, j) => Math.max(r.T[idx[j]], b.site[idx[j]] || 0)), idx.map((_: number, j: number) => j)), depois: V15.saltos(r.F, idx) },
-      dia_acima_site: V15.presencas(idx.map((k: number) => r.F[k])) >= V15.presencas(idx.map((k: number) => b.site[k] || 0)) - 0.02 && Math.max(...idx.map((k: number) => r.F[k])) >= Math.max(...idx.map((k: number) => b.site[k] || 0)) - 0.5, fator_dia: (r.info as any)[new Date(b.mins[idx[0]] * 60000).getUTCDate()]?.k,
-      minutos: route === 'v15-recalcular' ? idx.map((k: number) => ({ minuto: b.mins[k], final: r.F[k], modelo: r.T[k], site: b.site[k], estado: r.SS.map((s: any) => s[k]), divisor: r.DS.map((s: number[]) => s[k]), vizinho: r.SUB.map((s: number[]) => s[k] >= 0 ? V15.IDS[s[k]] : null) })) : undefined };
-  });
-  return json(200, { versao_modelo: versao, recalculo: route === 'v15-recalcular', gravado: false, dias: interno });
-}
-
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const ip = (req.headers.get('x-forwarded-for') || 'x').split(',')[0].trim(), agora = Date.now(), usaTok = !!req.headers.get('x-admin-token');
