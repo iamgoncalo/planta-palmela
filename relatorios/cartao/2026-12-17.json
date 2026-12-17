@@ -2,30 +2,30 @@
   "dia": "2026-12-17",
   "titulo": "Quinta-feira, 17 de dezembro",
   "parcial": true,
-  "ate": "16:56",
+  "ate": "17:19",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–16:56",
+  "periodo": "00:00–17:19",
   "min": null,
   "max": null,
-  "pico": 136,
-  "hora_pico": "16:51",
-  "resumo": "O pico foi de 136 pessoas às 16:51. Das 12h às 15h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 5 pessoas em simultâneo.",
+  "pico": 159,
+  "hora_pico": "17:17",
+  "resumo": "O pico foi de 159 pessoas às 17:17. Das 15h às 17h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 21 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-17.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-17.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-9567480965c9",
+  "versao": "palmela-civil-3.1-fef7b3de9d91",
   "equivalentes": {
-    "central": 282,
-    "min": 212,
-    "max": 423
+    "central": 340,
+    "min": 255,
+    "max": 509
   },
   "afluencia": {
-    "central": 282,
-    "min": 212,
-    "max": 423,
-    "personMinutes": 14573,
-    "minutes": 1017,
+    "central": 340,
+    "min": 255,
+    "max": 509,
+    "personMinutes": 17552,
+    "minutes": 1040,
     "recovered": []
   },
   "arquivo": {
@@ -39,20 +39,20 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 282,
-    "pico": 136,
-    "horaPico": "16:51",
+    "equivalentes": 340,
+    "pico": 159,
+    "horaPico": "17:17",
     "origemPico": "Série do Largo",
-    "media": 14.33,
+    "media": 16.88,
     "origem": "Série Supabase",
-    "periodo": "00:00–16:56"
+    "periodo": "00:00–17:19"
   },
   "abertura": {
-    "equivalentes": 235,
-    "pico": 136,
-    "media": 51.16,
-    "horaPico": "16:51",
+    "equivalentes": 292,
+    "pico": 159,
+    "media": 58.09,
+    "horaPico": "17:17",
     "periodo": "13:00–19:00",
-    "corte": "16:56"
+    "corte": "17:19"
   }
 }
