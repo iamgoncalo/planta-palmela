@@ -224,9 +224,26 @@ input[type=range]{width:100%;accent-color:var(--ac);height:16px}
 .report-list a,.report-list a:visited{display:block;color:var(--tx);text-decoration:none;border:1px solid var(--ln);border-radius:14px;padding:13px 15px}
 .report-list a:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
 .report-list .report-cover,.report-title,.report-list .report-window{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.report-list .report-cover{background:#d6eedc;color:#163323;padding-block:16px}
+.report-list .report-cover{background:#d6eedc;color:#0b1a12;padding-block:16px}
+.report-list a.report-cover,.report-list a.report-cover:link,.report-list a.report-cover:visited,.report-list a.report-cover:hover,.report-list a.report-cover:active,
+.report-list a.report-cover small,.report-list a.report-cover strong,.report-list a.report-cover b,.report-list a.report-cover span,
+.report-list a.report-cover p,.report-list a.report-cover label,
+.report-list a.report-cover h1,.report-list a.report-cover h2,.report-list a.report-cover h3,.report-list a.report-cover h4,.report-list a.report-cover h5,.report-list a.report-cover h6{color:#0b1a12}
 .report-cover small,.report-day small{display:block}.report-cover small{font-size:10px;letter-spacing:.1em;margin-bottom:3px}
 .report-cover strong{font-size:21px}.report-title strong{font-size:16px}.report-cover b,.report-title b{font-size:12px;white-space:nowrap}
+.pmap-min{position:absolute;top:7px;right:8px;z-index:3;width:22px;height:22px;border-radius:8px;background:rgba(255,255,255,.12);color:#f1f5f2;font:700 16px/1 var(--f);display:grid;place-items:center;padding:0}
+#com h4,#fxp h5{padding-right:28px}
+#com.is-min,#cob.is-min,#fxp.is-min{width:max-content!important;max-width:42px!important;min-width:0!important;right:auto!important;padding:4px!important;overflow:hidden!important;max-height:none!important;z-index:8!important}
+#fxp.is-min{left:16px!important;top:96px!important}
+#cob.is-min{left:62px!important;top:96px!important}
+#com.is-min>:not(.pmap-min),#cob.is-min>:not(.pmap-min),#fxp.is-min>:not(.pmap-min){display:none!important}
+#com.is-min .pmap-min,#cob.is-min .pmap-min,#fxp.is-min .pmap-min{position:static}
+@media (max-width:760px){
+  #fxp:not(.is-min),#com:not(.is-min){padding-top:32px!important}
+  #fxp.is-min{left:10px!important;top:90px!important}
+  #cob.is-min{left:56px!important;top:90px!important}
+  #com.is-min{left:10px!important;top:74px!important;bottom:auto!important}
+}
 .report-title b{color:var(--ac2)}.report-day{background:var(--g2)}.report-day small{color:#b6c4bb;margin-top:3px}
 .report-values{display:flex;gap:12px;justify-content:space-between;margin-top:12px}
 .report-values span{font-size:11px;color:#c5d0c8}.report-values strong{display:block;font:650 21px/1.2 var(--f);color:var(--tx);font-variant-numeric:tabular-nums}
@@ -326,11 +343,16 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
     if(!TOKEN()){
       const zone=d.zonas?.find(z=>z.id==='Z'+s.sensor_id.slice(-2));
       const count=zone?(visorZonas.valores[zone.id]??zone.pessoas):null;
-      const name=zone?zNm(zone):s.zona;
+      const bruto=zone?zNm(zone):s.zona;
+      const name=/por instalar|sem sinal/i.test(String(bruto||''))?('Zona '+s.sensor_id.slice(-2)):(bruto||('Zona '+s.sensor_id.slice(-2)));
+      const op=Number.isFinite(count)?count+(count===1?' pessoa':' pessoas'):'A aguardar zona';
       const bb=el.querySelector('.bb');
-      bb.innerHTML='<small>'+esc(name||s.sensor_id)+'</small><span class="c tn">'+(Number.isFinite(count)?count+(count===1?' pessoa':' pessoas'):'A aguardar zona')+'</span>';
-      el.title=(name||s.sensor_id)+' · '+(s.sensor_id==='PAL26-01'?'zona coberta pelos sensores vizinhos':'zona do recinto')+' · '+hms(d.at);   // 10 pontos 16/12 (7)
-    }else{el.querySelector('.bb').innerHTML=(!TOKEN()||s.estado==='ligado')?`<span class="dot on"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(s.zona||'')}</small>`:`<span class="dot ${s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${estTxt(s)}</small>`;}
+      bb.innerHTML='<small>'+esc(name)+'</small><span class="c tn">'+esc(op)+'</span>';
+      el.title=name+' · '+op;   // público: zona e estado operacional, sem falhas de sensor
+    }else{
+      const partes=[];if(s.zona)partes.push(s.zona);if(s.estado!=='ligado')partes.push(s.estado==='desativado'?'desativado':'sem sinal');
+      el.querySelector('.bb').innerHTML=`<span class="dot ${s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(partes.join(' · '))}</small>`;
+    }
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
   map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
   map.getSource('cov')?.setData(fc(d.sensors.filter(s=>s.lat!=null).map(s=>({type:'Feature',properties:{on:s.online,sel:sel.includes(s.sensor_id)},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,rad(s))]}}))))}
@@ -431,14 +453,15 @@ function terrPaint(){const T=TERR,mp=map;if(!T||!mp.getSource('terr'))return;con
   for(let j=0;j<T.rows;j++){let i=0;while(i<T.cols){const ch=T.grelha[j*T.cols+i];let e=i;while(e<T.cols&&T.grelha[j*T.cols+e]===ch)e++;
     const k=+ch;if(!Number.isNaN(k)&&ch!=='.'&&ch!==' '&&ch!=='-'){const x0=T.x0+i*T.step,x1=T.x0+e*T.step,y0=T.y0+j*T.step,y1=y0+T.step;feats.push({type:'Feature',properties:{c:TCOL[k%TCOL.length]},geometry:{type:'Polygon',coordinates:[[P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1),P(x0,y0)]]}})}i=e}}
   mp.getSource('terr').setData(fc(feats))}
-function drawCoverageSummary(){const el=$('#cob');if(!el)return;const l=TOKEN()&&LIVE?.cobertura_linhas||[];if(!l.length){el.style.display='none';return}el.innerHTML='<b>Cobertura inteligente</b>'+l.slice(0,3).map(x=>'<div>'+esc(x.texto)+'</div>').join('')+(l.length>3?'<div>… e mais '+(l.length-3)+'</div>':'');el.style.display=matchMedia('(max-width:760px)').matches?'none':'block'}
+function ensurePainelMin(id){const el=document.getElementById(id);if(!el||el.querySelector(':scope>.pmap-min'))return;const nomes={com:'comunicação',cob:'cobertura',fxp:'fluxos'};const b=document.createElement('button');b.type='button';b.className='pmap-min';const sync=()=>{const min=el.classList.contains('is-min');b.textContent=min?'+':'−';b.setAttribute('aria-expanded',min?'false':'true');b.setAttribute('aria-label',(min?'Maximizar ':'Minimizar ')+(nomes[id]||'painel'))};b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();el.classList.toggle('is-min');sync()});el.appendChild(b);sync()}
+function drawCoverageSummary(){const el=$('#cob');if(!el)return;const l=TOKEN()&&LIVE?.cobertura_linhas||[];if(!l.length){el.style.display='none';return}el.innerHTML='<b>Cobertura inteligente</b>'+l.slice(0,3).map(x=>'<div>'+esc(x.texto)+'</div>').join('')+(l.length>3?'<div>… e mais '+(l.length-3)+'</div>':'');ensurePainelMin('cob');el.style.display=matchMedia('(max-width:760px)').matches?'none':'block'}
 // ---------- comunicação 24 h ----------
 async function loadCom(){if(!TOKEN()){COM=null;return}try{const r=await fetch(API+'/comms',{cache:'no-store',headers:{'x-admin-token':TOKEN()}});COM=r.ok?await r.json():null;drawCom()}catch(e){}}
 setInterval(loadCom,30000);loadCom();
 function drawCom(){paintModo();if(!LIVE||!TOKEN()){const b=$('#crs');if(b)b.innerHTML='';const x=$('#tlx');if(x)x.innerHTML='';return}const box=$('#crs');const cm=Object.fromEntries((COM?.sensores||[]).map(s=>[s.sensor_id,s]));
   box.innerHTML=LIVE.sensors.map(s=>{const c=cm[s.sensor_id]||{};const b=c.barras||[];const bars=b.length?b.filter((_,i)=>i%2===0).map((x,i)=>{const y=Math.max(x,b[i*2+1]||0);return `<i class="${y>.6?'f':y>0?'p':''}"></i>`}).join(''):'<i></i>'.repeat(48);
     let st;if(s.estado==='ligado'){const desde=c.a_enviar_desde?` · há ${dur(Date.now()-Date.parse(c.a_enviar_desde))}`:'';st=`<b>a comunicar</b> · ${idade(s.last_ts?Math.max(0,Math.round((Date.now()-Date.parse(s.last_ts))/1000)):s.age_s)}${s.last?.rede?' · '+esc(s.last.rede):''}${s.last?.ap_rssi!=null?' · '+s.last.ap_rssi+' dBm':''}${desde}`}
-    else if(s.estado==='caiu')st=`<b style="color:var(--bad)">sem sinal</b> · último ${(Date.now()-Date.parse(s.last_ts))>864e5?dm(s.last_ts)+' ':''}${hm(s.last_ts)}`;else if(s.estado==='desativado')st='desativado (peso 0 %)';else st=s.last_ts?`<b style="color:var(--mu)">sem contacto</b> · último ${dm(s.last_ts)} ${hm(s.last_ts)}`:'por instalar';
+    else if(s.estado==='caiu')st=`<b style="color:var(--bad)">sem sinal</b> · último ${(Date.now()-Date.parse(s.last_ts))>864e5?dm(s.last_ts)+' ':''}${hm(s.last_ts)}`;else if(s.estado==='desativado')st='desativado (peso 0 %)';else if(instalado(s))st=`<b style="color:var(--mu)">sem sinal</b>${s.zona?' · '+esc(s.zona):''}`;else st=s.last_ts?`<b style="color:var(--mu)">sem contacto</b> · último ${dm(s.last_ts)} ${hm(s.last_ts)}`:'por instalar';
     return `<div class="cr" data-id="${s.sensor_id}" title="${esc(s.zona||'')}"><span class="dot ${s.estado==='ligado'&&s.v2&&s.v2.subtitulo?'fr':s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><span class="id">${s.sensor_id.slice(-2)}</span><span class="st">${st}</span><span class="ag">${s.estado==='ligado'?idade(s.last_ts?Math.max(0,Math.round((Date.now()-Date.parse(s.last_ts))/1000)):s.age_s).replace('há ',''):s.estado==='caiu'?'caiu':'—'}</span><div class="tl">${bars}</div></div>`}).join('');
   {const a=COM?Date.parse(COM.desde):NaN,z=COM?Date.parse(COM.ate):NaN;$('#tlx').innerHTML=isFinite(a)&&isFinite(z)?[0,2,4].map(i=>`<span>${hm(a+(z-a)*i/4)}</span>`).join(''):''}
   $$('.cr').forEach(r=>r.onclick=()=>pickSensor(r.dataset.id))}
@@ -499,8 +522,10 @@ function sortable(box,itemSel,onMove){const ids=()=>[...box.querySelectorAll(ite
 let RTAB='resumo',RDAY=null,MINS=null,MPAGE=0;
 const RTABS=[['resumo','Resumo'],['dias','Dias'],['horas','Horas'],['minutos','Minutos'],['shows','Espetáculos'],['zonas','Zonas'],['alertas','Alertas e ações'],['verif','Verificações'],['merge','Merge']];
 const hh2=h=>String(h).padStart(2,'0')+':00';
-const estLbl=e=>e==='ligado'?'ligado':e==='sem_leitura'?'sem leitura':e==='caiu'?'sem sinal':e==='desativado'?'desativado':'por instalar';
-const estTxt=s=>s.estado==='sem_leitura'?(s.last_ts?'sem leitura':'por instalar'):s.estado==='caiu'?'sem sinal'+(s.age_s!=null?' · '+idade(s.age_s):''):s.estado==='desativado'?'desativado':'por instalar';
+const instaladoId=id=>/^(?:PAL26-|Z)?0[1-7]$/.test(String(id||''));
+const instalado=s=>instaladoId(s&&(s.sensor_id||s.id));
+const estLbl=(e,id)=>{const inst=instaladoId(id);if(e==='ligado')return 'ligado';if(e==='desativado')return 'desativado';if(!TOKEN()&&inst)return 'ativo';if(e==='sem_leitura'&&!inst)return 'sem leitura';if(e==='caiu'||e==='fonte_indisponivel'||e==='por_instalar'||inst)return 'sem sinal';return 'por instalar'};
+const estTxt=s=>{const inst=instalado(s);if(!TOKEN())return s.zona||'zona do recinto';if(s.estado==='desativado')return 'desativado';if(s.estado==='caiu')return 'sem sinal'+(s.age_s!=null?' · '+idade(s.age_s):'');if(s.estado==='sem_leitura'&&s.last_ts&&!inst)return 'sem leitura';if(inst||s.estado==='fonte_indisponivel'||s.estado==='por_instalar'||s.estado==='sem_leitura')return 'sem sinal';return 'por instalar'};
 function viewRelatorio(){return viewRelPubEst()}
 function relDias(){return(REL.dias||[]).map(d=>d.dia)}
 function diaChips(){return `<div class="chips">${relDias().map(d=>`<button type="button" class="chip ${d===RDAY?'sel':''}" data-rd="${d}">${esc((REL.dias.find(x=>x.dia===d)||{}).rotulo||d)}</button>`).join('')}</div>`}
@@ -523,7 +548,7 @@ function drawRel(){const b=$('#rb');if(!b||!REL)return;if(RTAB==='merge'){drawMe
   else if(RTAB==='minutos'){drawMin()}
   else if(RTAB==='shows'){const sh=REL.espetaculos||[];
     b.innerHTML=sh.length?sh.map(s=>`<div class="tr blk"><b>${esc(tx(s.titulo_curto||s.titulo))}</b><span>${dm(s.inicio)} · ${hm(s.inicio)}–${hm(s.fim)} · ${esc(s.local||'')}</span><span>${s.pessoas_media!=null?`<b class="tn">${ni(s.pessoas_media)}</b> pessoas em média · pico <b class="tn">${ni(s.pessoas_pico)}</b>`:'sem registos de sensores neste horário'}</span><small>Fonte: ${esc(s.fonte||'programa oficial')}</small></div>`).join('')+'<div class="nota">Só espetáculos do programa oficial guardado. Horários sem espetáculo ficam «sem espetáculo registado».</div>':'<div class="stt">Sem espetáculo registado.</div>'}
-  else if(RTAB==='zonas'){b.innerHTML=`<div class="tr th" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.7fr)"><span>Zona</span><span>Estado</span><span>Média</span><span>Pico</span></div>`+(REL.zonas||[]).map(z=>`<div class="tr" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.7fr)"><span><b>${esc(z.id.slice(-2))}</b> ${esc(z.zona)}</span><span class="${z.estado==='ligado'?'ok':''}">${estLbl(z.estado)}</span><span class="tn">${z.media!=null?ni(z.media):'–'}</span><span class="tn">${z.pico?ni(z.pico.pessoas):'–'}</span></div>`).join('')+`<div class="nota">Onde não há sensor ativo não se estima nada: aparece «–».</div>`+terrHtml()}
+  else if(RTAB==='zonas'){b.innerHTML=`<div class="tr th" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.7fr)"><span>Zona</span><span>Estado</span><span>Média</span><span>Pico</span></div>`+(REL.zonas||[]).map(z=>`<div class="tr" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.7fr)"><span><b>${esc(z.id.slice(-2))}</b> ${esc(z.zona)}</span><span class="${z.estado==='ligado'?'ok':''}">${estLbl(z.estado,z.id)}</span><span class="tn">${z.media!=null?ni(z.media):'–'}</span><span class="tn">${z.pico?ni(z.pico.pessoas):'–'}</span></div>`).join('')+`<div class="nota">Onde não há sensor ativo não se estima nada: aparece «–».</div>`+terrHtml()}
   else if(RTAB==='alertas')drawAlertasRel(b);
   else drawVerif(b)}
 function chartHoras(c,rows){if(!c)return;const W=c.width=c.clientWidth*2,H=c.height=c.clientHeight*2,x=c.getContext('2d');const by={};for(const r of rows)by[r.h]=r;const mx=Math.max(1,...rows.map(r=>r.pessoas))*1.15,bw=W/24,top=34,bot=H-34;x.font='600 20px -apple-system,Inter,sans-serif';x.textAlign='center';
@@ -550,7 +575,7 @@ function drawVerif(b){const c=CHK;if(!c){b.innerHTML='<div class="stt">A carrega
   b.innerHTML=`<div class="vd2"><i class="dt ${cl}"></i><span>${notasTxt(c)}</span></div>`+(c.verificacoes||[]).map(v=>`<div class="tr blk ck"><span class="${v.estado==='ok'?'ok':v.estado==='atencao'?'wa':'no'}"><b>${v.estado==='ok'?'✓':v.estado==='atencao'?'!':'✗'} ${esc(tx(v.nome))}</b></span><span>${esc(tx(v.texto))}</span></div>`).join('')+((c.recomendacoes||[]).length?`<h4 class="h4">Recomendações</h4>`+c.recomendacoes.map(r=>`<div class="tr blk"><span>${esc(tx(r.texto||r))}</span></div>`).join(''):'')}
 
 function terrHtml(){const T=REL&&REL.territorio;if(!T||!T.modo)return '';
-  return `<h4 class="h4">Território e cobertura</h4><div class="nota" style="margin:0">${esc(tx(T.modo))}.</div>`+(T.raios||[]).map(r=>`<div class="tr" style="grid-template-columns:minmax(0,.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)"><b>${esc(r.id.slice(-2))}</b><span>${estLbl(r.estado)}</span><span class="tn">${r.raio_efetivo_m!=null?'raio '+nf(r.raio_efetivo_m,0)+' m':'sem área'}</span><span class="tn">peso ${(T.pesos_ativos||{})[r.id]??0} %</span></div>`).join('')+((T.linhas||[]).length?'<div class="nota" style="margin:0">'+T.linhas.map(esc).join('<br>')+'</div>':'')+(T.foco?`<div class="nota" style="margin:0">Foco de evento no sensor ${esc(T.foco.sensor_id.slice(-2))}: ×${pc(nf(T.foco.fator,1))} até ${hm(T.foco.ate)}.</div>`:'')}
+  return `<h4 class="h4">Território e cobertura</h4><div class="nota" style="margin:0">${esc(tx(T.modo))}.</div>`+(T.raios||[]).map(r=>`<div class="tr" style="grid-template-columns:minmax(0,.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)"><b>${esc(r.id.slice(-2))}</b><span>${estLbl(r.estado,r.id)}</span><span class="tn">${r.raio_efetivo_m!=null?'raio '+nf(r.raio_efetivo_m,0)+' m':'sem área'}</span><span class="tn">peso ${(T.pesos_ativos||{})[r.id]??0} %</span></div>`).join('')+((T.linhas||[]).length?'<div class="nota" style="margin:0">'+T.linhas.map(esc).join('<br>')+'</div>':'')+(T.foco?`<div class="nota" style="margin:0">Foco de evento no sensor ${esc(T.foco.sensor_id.slice(-2))}: ×${pc(nf(T.foco.fator,1))} até ${hm(T.foco.ate)}.</div>`:'')}
 function drawAlertasRel(b){const A=REL&&REL.alertas,ac=acoesLer(),hs=((CHK&&CHK.historico)||[]).slice().sort((x,y)=>Date.parse(y.t)-Date.parse(x.t)).slice(0,10);
   b.innerHTML=`<h4 class="h4" style="margin-top:0">Alertas ativos</h4>`+((A&&A.ativos&&A.ativos.length)?A.ativos.map(a=>`<div class="alr"><b class="no">${esc(tx(a.texto))}</b><span>${esc(a.recomendacao||'')}</span><small>desde ${hrel(a.desde)}</small></div>`).join(''):'<div class="tr blk"><span class="ok">Sem alertas ativos.</span></div>')
    +`<h4 class="h4">Registo de alertas</h4>`+((A&&A.log&&A.log.length)?A.log.slice(0,12).map(l=>`<div class="ln"><b class="tn">${hrel(l.t)}</b> · ${l.evento==='abriu'?'<span class="no">abriu</span>':'<span class="ok">resolvido</span>'} · ${esc(tx(l.texto))}</div>`).join(''):'<div class="ln">Ainda sem alertas registados.</div>')
@@ -584,7 +609,7 @@ function paintStatus(){const b=$('#sb'),c=CHK;if(!b||!c)return;const adm=!!TOKEN
   b.innerHTML=`<div class="vd2"><i class="dt ${cl}"></i><span>${notasTxt(c)}</span></div>`+
    dup.map(s=>{const d=s.duplicado;return `<div class="alr"><b class="no">Dois emissores com o mesmo ID (${esc(s.id.slice(-2))})</b><span>Chegam leituras de ${d.grupos.length} arranques diferentes a alternar. Escolhe quais contam; o histórico guarda as duas, marcadas, e os totais ao vivo usam só a escolhida.</span>${d.grupos.map(g=>`<label class="rd"><input type="radio" name="du-${esc(s.id)}" value="${g.boots}" ${g.boots===d.escolhido?'checked':''}><span>arranque ${g.boots} · fw ${esc(g.fw||'–')} · ${g.n} leituras · último ${hm(g.ultimo)}${g.boots===d.escolhido?' · a contar':''}</span></label>`).join('')}${adm?`<button type="button" class="btn2" data-fonte="${esc(s.id)}">Contar só o escolhido</button>`:'<small>Só a administração pode escolher.</small>'}</div>`}).join('')+
    (c.sensores||[]).map(s=>{const k=cal[s.id]||{},n=s.id.slice(-2),on=s.estado==='ligado',des=s.estado==='desativado',pef=(LIVE&&LIVE.pesos_efetivos_pct||{})[s.id];
-     const lnRede=on?`Rede <b>${esc(s.rede||'–')}</b>${s.rssi_dbm!=null?' · '+s.rssi_dbm+' dBm':''} · fw ${esc(s.fw||'–')} · último contacto ${idade(s.idade_s)} · falhas nas últimas 24 h: ${s.falhas_24h??0}`:des?'Desativado pela administração: peso ativo 0 %, não conta nos totais; os vizinhos cobrem a área. Reativa quando o sensor estiver pronto.':s.estado==='caiu'?`Sem comunicação desde ${hrel(s.ultimo)}. Verifica alimentação e Wi-Fi no local; se repetir, troca a placa.`:`${s.ultimo?'Sem comunicação desde '+hrel(s.ultimo)+'. Verifica alimentação e se apanha a rede MUNPALMELA no local.':'Ainda sem comunicação: por instalar.'}`;
+     const lnRede=on?`Rede <b>${esc(s.rede||'–')}</b>${s.rssi_dbm!=null?' · '+s.rssi_dbm+' dBm':''} · fw ${esc(s.fw||'–')} · último contacto ${idade(s.idade_s)} · falhas nas últimas 24 h: ${s.falhas_24h??0}`:des?'Desativado pela administração: peso ativo 0 %, não conta nos totais; os vizinhos cobrem a área. Reativa quando o sensor estiver pronto.':s.estado==='caiu'?`Sem comunicação desde ${hrel(s.ultimo)}. Verifica alimentação e Wi-Fi no local; se repetir, troca a placa.`:(instalado(s)?('Sem sinal'+(s.zona?' · '+esc(s.zona):'')+'.'+(s.ultimo?' Último contacto '+hrel(s.ultimo)+'.':'')):(s.ultimo?'Sem comunicação desde '+hrel(s.ultimo)+'. Verifica alimentação e se apanha a rede MUNPALMELA no local.':'Ainda sem comunicação: por instalar.'));
      const lnCal=`Calibração em vigor: raio ${nf(k.raio_m,1)} m · limiar ${k.limiar_dbm} dBm · fator ×${pc(nf(k.fator,2))} · offset ${nf(k.offset,1)} · peso ativo ${pef!=null?pef:0} %${TOKEN()?` · peso base (quando todos ligados) ${k.peso_pct??0} %`:''} · v${k.versao}`;
      const lnApl=on?`Configuração desejada <b class="tn">v${k.versao}</b><br>${k.aplicada?`<span class="ok">aplicada no sensor ${k.aplicada_exato?'às '+hm(k.aplicada_em):'(confirmada desde antes das '+hm(k.aplicada_em)+')'}</span>`:`<span class="wa">por confirmar</span>`}${k.versao_aplicada&&!k.aplicada?` (o sensor tem v${k.versao_aplicada})`:''}`:'';
      return `<div class="sc2" data-id="${esc(s.id)}"><div class="sh2"><span class="dot ${on?'on':s.estado==='caiu'?'cai':'pi'}"></span><b>${n}</b><span class="zn">${esc(s.zona||'')}</span><span class="pill ${on?'ok':s.estado==='caiu'?'no':''}">${on?'ativo':estTxt(s)}</span></div><div class="ln">${lnRede}</div>${wifiLn(s.id)}<div class="ln">${lnCal}</div>${lnApl?`<div class="ln">${lnApl}</div>`:''}${rawBloco(s.id)}${cob[s.id]?`<div class="ln cob">${esc(cob[s.id])}</div>`:''}${TOKEN()?aquisTxt(s.id):''}${adm?`<div class="fwb"><button type="button" class="btn2" data-fw="${n}">Descarregar código</button><button type="button" class="btn2" data-fc="${n}">Copiar comando</button><button type="button" class="btn2" data-des="${s.id}" data-v="${des?1:0}">${des?'Reativar':'Desativar'} sensor</button></div>`:''}</div>`}).join('')+
@@ -689,7 +714,7 @@ async function saveCalib(){if(!TOKEN())return setStt('Não gravado: falta o toke
       return null}});
   if(ok){DRAFT={};PROF=null;PEND={ids,t0:Date.now()};drawCalib();pendCheck()}else drawCalib()}
 function pendCheck(){if(!PEND||!LIVE)return;const S=LIVE.sensors.filter(s=>PEND.ids.includes(s.sensor_id));const on=S.filter(s=>s.online),ok=on.filter(s=>s.cfg_sincronizada===true);const pi=S.length-on.length;
-  const sec=Math.round((Date.now()-PEND.t0)/1000);const extra=pi?` · ${pi} por instalar (aplica quando ligar)`:'';let t,c;
+  const sec=Math.round((Date.now()-PEND.t0)/1000);const extra=pi?` · ${pi} ${S.every(instalado)?'sem sinal (aplica quando voltar a comunicar)':'por instalar (aplica quando ligar)'}`:'';let t,c;
   if(!on.length){t=`Gravado ✓ (${S.length} sensor${S.length>1?'es':''}) · nenhum está ligado agora; aplica-se quando ligar`;c='ok';PEND=null}
   else if(ok.length===on.length){t=`Aplicado na placa ✓ (${ok.length}/${on.length}) em ${sec} s${extra}`;c='ok';PEND=null}
   else if(sec>180){t=`A placa ainda não confirmou (${ok.length}/${on.length}) ao fim de 3 min. Verifica se está ligada à rede.${extra}`;c='no';PEND=null}
@@ -989,36 +1014,28 @@ async function respPub(q){const s=String(q).toLowerCase();
 function chatMode(){if(MSGK!==chatKey())MSG=loadMsg()}
 function reportIds(){const hoje=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'}),o=['acumulado','global'];for(let d=23;d>=5;d--){const id='2026-12-'+String(d).padStart(2,'0');if(id<=hoje)o.push(id)}return o}
 async function viewRelPubEst(){
- const pn=$('#pn'),root=new URL('relatorios/',document.baseURI);
+ const pn=$('#pn');
  pn.innerHTML=head('Relatórios','Viva o Natal · Largo de São João')+'<div class="pb"><div class="sc report-list" id="rb">A abrir os relatórios…</div></div>';
  const box=$('#rb');
- const num=n=>n.toLocaleString('pt-PT');
- const url=p=>esc(new URL(p,root).href);
- const globalLink='<a class="report-cover" href="'+url('pdf/relatorio_completo.pdf')+'" target="_blank" rel="noopener"><span><small>VIVA O NATAL</small><strong>Relatório completo</strong></span><b>PDF ↗</b></a>';
- const rolling='<a class="report-window" href="'+esc(API+'/relatorio.pdf?t='+Date.now())+'" target="_blank" rel="noopener">Ocupação nas últimas 24 horas <b>PDF ↗</b></a><a class="report-window" href="'+url('pdf/relatorio_acumulado.pdf')+'" target="_blank" rel="noopener">Totais de todos os dias <b>PDF ↗</b></a><a class="report-window" href="'+url('validacao/validacao-municipal.pdf')+'" target="_blank" rel="noopener">Mercado · conferência municipal <b>PDF ↗</b></a>';   // auditoria 16/12: só PDF
+ const fallback=API+'/relatorio.pdf?estilo=completo&modo=externo';
+ const abs=u=>{try{if(!u)return fallback;if(/^https?:\/\//i.test(u))return u;const origin=new URL(API).origin;if(String(u).startsWith('/palmela/'))return API.replace(/\/palmela$/,'')+u;if(String(u).startsWith('/'))return origin+u;return new URL(u,API+'/').href}catch(e){return fallback}};
+ const pdfBtn='<b>PDF</b>';
+ const cover=href=>'<a class="report-cover" href="'+esc(href)+'" target="_blank" rel="noopener"><span><small>VIVA O NATAL</small><strong>Relatório completo</strong></span>'+pdfBtn+'</a>';
+ const num=n=>Number(n).toLocaleString('pt-PT');
  try{
-   const get=async path=>{const r=await fetch(new URL(path,root),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
-   const {dias}=await get('dados/dias.json'),hojeL=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
-   if(hojeL<='2026-12-23'&&!dias.includes(hojeL))dias.push(hojeL);   // auditoria 16/12: o dia corrente aparece sempre
-   const entries=await Promise.all(dias.slice().reverse().map(async date=>{
-     const title=esc(dmTxt(date)),href=url('pdf/relatorio_'+date+'.pdf');   // 10 pontos 16/12 (3): o PDF publicado do dia corrente inclui a afluência do cartão
-     let content='';
-     try{
-       const c=await get('cartao/'+date+'.json').catch(()=>({})),d=c.destaque,af=c.afluencia&&c.afluencia.central;
-       if(date===hojeL&&!(c.dia===date&&c.parcial)){   // hoje sem cartão do workflow: mesmo motor do PDF (/serie)
-         const s=await fetch(API+'/serie?dia='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),mm=(s&&s.minutos||[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[1]));
-         if(mm.length){const pk=mm.reduce((a,b)=>b[1]>a[1]?b:a);content='<small>00:00–'+esc(mm[mm.length-1][0])+' · parcial</small><div class="report-values"><span><strong>'+num(mm[mm.length-1][1])+'</strong>Pessoas agora</span><span><strong>'+num(pk[1])+'</strong>Pico · '+esc(pk[0])+'</span></div>'}
-       }
-       else if(c.dia===date && d && Number.isFinite(af) && [d.media,c.pico].every(Number.isFinite)){   // auditoria 16/12: os mesmos números da página 1 do PDF (cartão = PDF)
-         const [start,end]=d.periodo.split('–');
-         const period=c.parcial && c.ate>=start && c.ate<end ? start+'–'+c.ate : d.periodo;
-         content='<small>'+esc(period)+(c.parcial?' · parcial':'')+'</small><div class="report-values"><span><strong>'+num(af)+'</strong>Afluência · presenças aproximadas</span><span><strong>'+num(d.media)+'</strong>Pessoas em média</span><span><strong>'+num(c.pico)+'</strong>Pico · '+esc(c.hora_pico)+'</span></div>';
-       }
-     }catch{}
-     return '<a class="report-day" href="'+href+'" target="_blank" rel="noopener"><span class="report-title"><strong>'+title+'</strong><b>PDF ↗</b></span>'+content+'</a>';
-   }));
-   if(box.isConnected)box.innerHTML=globalLink+rolling+entries.join('');
- }catch{if(box.isConnected)box.innerHTML=globalLink+rolling+'<a class="report-window" href="'+url('index.html')+'">Abrir o índice de relatórios ↗</a>'}
+   const r=await fetch(API+'/v15-relatorios',{cache:'no-store'});
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const cat=await r.json();
+   const pdfs=(Array.isArray(cat.relatorios)?cat.relatorios:[]).filter(x=>x&&x.url&&String(x.formato||'application/pdf').toLowerCase().includes('pdf')&&x.acesso!=='administrador'&&!/\.html?(?:$|\?)/i.test(String(x.url)));
+   const ext=pdfs.find(x=>x.id==='externo-consolidado')||pdfs.find(x=>/modo=externo/.test(String(x.url))&&!x.dia)||null;
+   const dias=pdfs.filter(x=>x!==ext).sort((a,b)=>String(b.dia||b.id||'').localeCompare(String(a.dia||a.id||'')));
+   const rows=dias.map(x=>{
+     const href=abs(x.url),title=esc(x.titulo||(x.dia?dmTxt(x.dia):'Relatório'));
+     const extra=(Number.isFinite(x.presencas)||Number.isFinite(x.pico))?'<div class="report-values"><span><strong>'+(Number.isFinite(x.presencas)?num(x.presencas):'–')+'</strong>Presenças</span><span><strong>'+(Number.isFinite(x.pico)?num(x.pico):'–')+'</strong>Pico'+(x.hora_pico?' · '+esc(x.hora_pico):'')+'</span></div>':'';
+     return '<a class="report-day" href="'+esc(href)+'" target="_blank" rel="noopener"><span class="report-title"><strong>'+title+'</strong>'+pdfBtn+'</span>'+extra+'</a>';
+   }).join('');
+   if(box.isConnected)box.innerHTML=cover(ext?abs(ext.url):fallback)+rows;
+ }catch(e){if(box.isConnected)box.innerHTML=cover(fallback)}
 }
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Ocupação por zona · hora de Lisboa')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
 function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).map(z=>({...z,pessoas:visorZonas.valores[z.id]??z.pessoas})),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(visorOcupacao.valor??LIVE.people_total_est),fx=n===LIVE.people_total_est?faixaN():'ocupação suavizada';
@@ -1108,7 +1125,7 @@ function paintV2(){const b=$('#sb'),C=V2.config,E=V2.estado||{},adm=!!TOKEN(),id
   const ac=$('#v2-sa-ac');if(ac)ac.onclick=()=>post({aceitar_sa:true},'Aceitar a proposta do recozimento',Object.keys(pr.ganhos).filter(i=>Math.abs(pr.ganhos[i]-(pr.atuais[i]||1))>=0.005).map(i=>i.slice(-2)+': ×'+v2n(pr.atuais[i]||1)+' → ×'+v2n(pr.ganhos[i])).join('\n'));
   $('#v2-sa-go').onclick=async()=>{const bt=$('#v2-sa-go');bt.disabled=true;bt.textContent='A correr…';try{await fetch(API+'/sa?f=1',{headers:{'x-admin-token':TOKEN()}})}catch(e){}V2=null;if(VIEW==='sensores'&&SUB==='smart')drawSmartV2()}}
 function v2NotaCalib(){const b=$('#sb');if(b)b.insertAdjacentHTML('afterbegin','<div class="nota">Raio e limiar (dBm) vêm do regime Smart (R1 a R9) e chegam aos sensores sozinhos. Para os mudar, usa o separador Smart.</div>')}
-const subTxt=s=>!TOKEN()?'zona do recinto':s.v2_passos&&s.v2&&!s.v2.subtitulo&&s.estado==='ligado'?`${s.v2_passos.dispositivos??'–'} disp. · ruído −${nf(s.v2_passos.ruido??0,1)} · zona real ${nf(s.v2_passos.zona_real,1)} · conta ${s.contributo}`:s.v2&&s.v2.subtitulo?s.v2.subtitulo:s.estado==='ligado'?'a comunicar · '+idade(s.age_s):estTxt(s);
+const subTxt=s=>!TOKEN()?(s.zona||'zona do recinto'):s.v2_passos&&s.v2&&!s.v2.subtitulo&&s.estado==='ligado'?`${s.v2_passos.dispositivos??'–'} disp. · ruído −${nf(s.v2_passos.ruido??0,1)} · zona real ${nf(s.v2_passos.zona_real,1)} · conta ${s.contributo}`:s.v2&&s.v2.subtitulo&&!(instalado(s)&&/por instalar/i.test(s.v2.subtitulo))?s.v2.subtitulo:s.estado==='ligado'?'a comunicar · '+idade(s.age_s):estTxt(s);
 // ---------- Estado › linha Wi-Fi por sensor (sem passwords) ----------
 const WIFI_M={OK:'ligado',MUNPALMELA_NOT_VISIBLE_2GHZ:'MUNPALMELA não visível em 2,4 GHz',WRONG_PASSWORD:'password errada',NO_INTERNET:'rede sem internet',HTTP_ERR:'erro HTTP',NO_KNOWN_NETWORK_VISIBLE:'nenhuma rede conhecida visível',ALL_IN_BACKOFF:'redes em pausa',CONNECT_FAILED:'ligação recusada',START:'a arrancar'};
 function wifiLn(id){const s=(LIVE&&LIVE.sensors||[]).find(x=>x.sensor_id===id),w=s&&s.wifi;if(!w)return '';
@@ -1157,7 +1174,7 @@ async function drawPlanosDef(){const b=$('#dbody');b.innerHTML='<div class="stt 
    ${TOKEN()?`<div class="card" style="padding:8px 10px"><b>Ver como público</b><div class="nota" style="margin:4px 0 6px">Muda todo o painel para a vista que um visitante vê (mesmos dados, etiquetas e estilo, sem estados de falha). Um toque em «Voltar ao admin» regressa.</div><button type="button" class="btn" onclick="verPublico(true)">Ver como público</button></div>`:''}<div class="card" style="padding:8px 10px"><b>O que o público vê agora (ao vivo)</b><div class="nota" style="margin:4px 0 6px">A mesma página e os mesmos dados que o público recebe (sem token), atualizada sozinha.</div><iframe src="./index.html?publico=1" title="Pré-visualização pública" loading="lazy" style="width:100%;height:640px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:transparent"></iframe></div>
    <div class="card" style="padding:8px 10px" id="cobp"></div>
    <div class="card" style="padding:8px 10px" id="cmf"></div>
-   <div style="display:flex;flex-direction:column;gap:6px">${v.map(s=>{const w=s.wifi_vs_lorawan,u=s.ultimo_real;if(s.por_instalar)return `<div class="card" style="padding:8px 10px;opacity:.75"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s.sensor_id.slice(-2))} · ${esc(s.zona||'')}</b><span class="nota" style="margin:0">por instalar · zona estimada (${esc(s.plano_aplicado)})</span></div></div>`;return `<div class="card" style="padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s.sensor_id.slice(-2))} · ${esc(s.zona||'')}</b><span class="tn">${esc(s.estado)} · ${esc(s.plano_aplicado)}</span></div>
+   <div style="display:flex;flex-direction:column;gap:6px">${v.map(s=>{const w=s.wifi_vs_lorawan,u=s.ultimo_real;if(s.por_instalar)return `<div class="card" style="padding:8px 10px;opacity:.75"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s.sensor_id.slice(-2))} · ${esc(s.zona||'')}</b><span class="nota" style="margin:0">${instalado(s)?'sem sinal':'por instalar'} · zona estimada (${esc(s.plano_aplicado)})</span></div></div>`;return `<div class="card" style="padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s.sensor_id.slice(-2))} · ${esc(s.zona||'')}</b><span class="tn">${esc(instalado(s)&&(s.estado==='fonte_indisponivel'||s.estado==='por_instalar')?'sem sinal':s.estado)} · ${esc(s.plano_aplicado)}</span></div>
      <div class="nota" style="margin:2px 0 0">${s.min_sem_leitura!=null?s.min_sem_leitura+' min sem leitura real':'nunca leu'} · rede ${esc(s.rede||'–')} ${s.rssi!=null?s.rssi+' dBm':''} · fw ${esc(s.fw||'–')}</div>
      ${u?`<div class="nota" style="margin:2px 0 0">último real: (limpa ${u.contagem_limpa} − ruído ${u.ruido??0}) ÷ raio ${u.div_raio} (${esc(u.raio||'')}) ÷ onda ${u.div_onda} × ganho ${u.ganho} = ${u.pess_zona} · zona ${u.zona_real} <small class="etq">estimativa</small></div>`:''}
      <div class="nota" style="margin:2px 0 0">Wi-Fi 6 h: ${w.leituras_6h} leituras · falha ${w.falha_pct??'–'} % · lacunas ${w.lacunas_2min} (maior ${w.maior_lacuna_s} s) · RSSI p10/p50/p90 ${w.rssi_p10??'–'}/${w.rssi_p50??'–'}/${w.rssi_p90??'–'} · ${esc(w.recomendacao)}</div>
@@ -1167,7 +1184,7 @@ async function drawPlanosDef(){const b=$('#dbody');b.innerHTML='<div class="stt 
   drawCob();drawCm()}
 // t494u: painel de cobertura e raios + contagem manual (só administração)
 function drawCob(){const el=$('#cobp');if(!el)return;const L=LIVE||{},S=(L.sensors||[]).filter(s=>/^PAL26-0[1-7]$/.test(s.sensor_id)),t=L.territorio||{},soma=S.reduce((a,s)=>a+(s.peso_efetivo_pct||0),0);
-  el.innerHTML=`<b>Cobertura e raios (agora)</b><div class="nota" style="margin:2px 0 6px">${t.cobertura_pct!=null?'cobertura '+nf(t.cobertura_pct,1)+' % do recinto · sobreposição '+nf(t.sobreposto_pct??0,1)+' % · ':''}pesos dos ativos somam ${soma} % · inativos a 0 %</div><table style="width:100%;font-size:12px;border-collapse:collapse"><tr style="text-align:left"><th>Sensor</th><th>Estado</th><th>Raio</th><th>Limiar</th><th>Aplicado</th><th>Ruído</th><th>Peso</th></tr>${S.map(s=>`<tr><td>${esc(s.sensor_id.slice(-2))}</td><td>${esc(({ativo:'ativo',fraco:'sinal fraco',por_instalar:'sem contacto',sem_sinal:'sem sinal',desativado:'desativado'})[(s.v2&&s.v2.estado)||'']||s.estado||'–')}</td><td>${s.radius_m??'–'} m</td><td>${s.thr_dbm??'–'} dBm</td><td>${s.last&&s.last.thr_dbm!=null?s.last.thr_dbm+' dBm':'–'}</td><td>${s.v2_passos&&s.v2_passos.ruido?'−'+nf(s.v2_passos.ruido,1):'0'}</td><td>${s.peso_efetivo_pct||0} %</td></tr>`).join('')}</table>`}
+  el.innerHTML=`<b>Cobertura e raios (agora)</b><div class="nota" style="margin:2px 0 6px">${t.cobertura_pct!=null?'cobertura '+nf(t.cobertura_pct,1)+' % do recinto · sobreposição '+nf(t.sobreposto_pct??0,1)+' % · ':''}pesos dos ativos somam ${soma} % · inativos a 0 %</div><table style="width:100%;font-size:12px;border-collapse:collapse"><tr style="text-align:left"><th>Sensor</th><th>Estado</th><th>Raio</th><th>Limiar</th><th>Aplicado</th><th>Ruído</th><th>Peso</th></tr>${S.map(s=>`<tr><td>${esc(s.sensor_id.slice(-2))}</td><td>${esc(({ativo:'ativo',fraco:'sinal fraco',por_instalar:'sem sinal',fonte_indisponivel:'sem sinal',sem_sinal:'sem sinal',desativado:'desativado',caiu:'sem sinal',ligado:'ligado'})[(s.v2&&s.v2.estado)||s.estado]||(instalado(s)&&s.estado!=='ligado'?'sem sinal':(s.estado||'–')))}</td><td>${s.radius_m??'–'} m</td><td>${s.thr_dbm??'–'} dBm</td><td>${s.last&&s.last.thr_dbm!=null?s.last.thr_dbm+' dBm':'–'}</td><td>${s.v2_passos&&s.v2_passos.ruido?'−'+nf(s.v2_passos.ruido,1):'0'}</td><td>${s.peso_efetivo_pct||0} %</td></tr>`).join('')}</table>`}
 async function drawCm(){const el=$('#cmf');if(!el)return;const S=((LIVE||{}).sensors||[]).filter(s=>/^PAL26-0[1-7]$/.test(s.sensor_id));
   el.innerHTML=`<b>Contagem manual (só administração)</b><div class="nota" style="margin:2px 0 6px">Conta as pessoas dentro do raio do sensor durante 2 a 5 min. A hora fica gravada automaticamente. Cada contagem forma um par com os dispositivos desse intervalo; com 3 ou mais pares no mesmo regime aparece um divisor proposto, que nunca é aplicado sozinho.</div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><label class="nota" style="margin:0">Sensor<select id="cms" class="inp">${S.map(s=>`<option value="${s.sensor_id}">${s.sensor_id.slice(-2)} · ${esc(s.zona||'')}</option>`).join('')}</select></label>
@@ -1233,12 +1250,12 @@ function apagaConversa(){MSG=[];try{localStorage.removeItem(chatKey());localStor
 const pessV=s=>isAdm()&&s.v2_passos&&s.v2_passos.zona_real!=null?String(ni(s.v2_passos.zona_real)):String(ni(s.pessoas));
 const travF=p=>{const b=p.contagem_limpa/p.div_raio/p.div_onda*p.ganho*p.f_prox;return b>0?p.pess_zona/b:1};
 
-paintModo();
+paintModo();ensurePainelMin('com');ensurePainelMin('cob');
 
 // ---------- c20: RelatórioX limpo, Agenda, chat ADMIN visível, caminhantes por contexto ----------
 function zonaPub(){const L=LIVE||{};if(L.modo==='admin'&&L.planos)return{tot:L.planos.total,tag:L.planos.tag,z:L.planos.zonas||{},areas:L.planos.areas||[]};
   const z={};(L.zonas||[]).forEach(x=>z[x.id]=x.pessoas);return{tot:L.people_total_est,tag:L.etiqueta,z,areas:L.areas||[]}}
-function contactoDe(s){if(s.contacto)return[s.contacto,s.rede,s.comunicacao];if(s.estado==='por_instalar')return['por instalar',null,null];const e=s.v2&&s.v2.estado;return[e==='ativo'||e==='fraco'?'ativo':'em verificação','Wi-Fi',e==='ativo'?'estável':'intermitente']}
+function contactoDe(s){if(!TOKEN()&&instalado(s))return[s.zona||'zona do recinto',null,null];if(s.contacto)return[s.contacto,s.rede,s.comunicacao];if(instalado(s)&&(s.estado==='por_instalar'||s.estado==='fonte_indisponivel'||(s.estado!=='ligado'&&s.estado!=='desativado'&&s.estado!=='caiu')))return['sem sinal',null,null];if(s.estado==='por_instalar')return['por instalar',null,null];const e=s.v2&&s.v2.estado;return[e==='ativo'||e==='fraco'?'ativo':'em verificação','Wi-Fi',e==='ativo'?'estável':'intermitente']}
 function drawRelPub(){const b=$('#rb');if(!b||!RPUB)return;const d=(RPUB.dias||[]).find(x=>x.dia===RPDAY),Z=zonaPub(),et=t=>t?` <small class="etq">${esc(t)}</small>`:'';
   const hs=d&&d.horas||[],mx=Math.max(1,...hs.map(h=>h.media||0)),pico=hs.length?hs.reduce((a,h)=>h.pico>a.pico?h:a,hs[0]):null,med=hs.length?Math.round(hs.reduce((a,h)=>a+(h.media||0),0)/hs.length):null;
   const hoje=RPDAY===dLx(Date.now());
@@ -1270,5 +1287,8 @@ function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).fil
 if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
 </script>
 <script src="version2/fluxos.js?v=20261217-f3"></script>
+<script>
+(function(){function arm(){const el=document.getElementById('fxp');if(!el)return false;ensurePainelMin('fxp');return true}if(arm())return;const mo=new MutationObserver(()=>{if(arm())mo.disconnect()});mo.observe(document.body,{childList:true})})();
+</script>
 </body>
 </html>
