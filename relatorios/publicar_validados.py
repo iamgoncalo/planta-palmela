@@ -155,7 +155,7 @@ def render():
                               periodo='–'.join(d['opening']), corte=d['cutoff'])
         card['resumo'] = summary
         writejson(cards/(day+'.json'),card)
-        sections=[f"Afluência aproximada no dia · {fmt(d['publicVolume']['central'])} presenças.", summary]
+        sections=[f"Afluência aproximada em todo o Largo · {fmt(d['publicVolume']['central'])} presenças.", summary]
         for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,sections,url)
         for prefix in ['relatorio_','detalhe_']:
             old=root/'r'/(prefix+day+'.html')

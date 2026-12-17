@@ -48,7 +48,11 @@ def resumo_diario(day, volume, peak, time, rows=None):
         winners = [b for b in bands if b[0] == best]
         if len(winners) == 1 and best > 0:
             _, start, end = winners[0]
-            sustained = f'Das {start:02}h às {end:02}h registou-se a maior ocupação média das faixas completas.'
+            market = [r[2] + r[3] for r in rows if start <= int(r[0][:2]) < end]
+            average = (sum(market) + len(market) - 1) // len(market)
+            sustained = (f'Das {start:02}h às {end:02}h, a faixa de maior ocupação média do Largo, '
+                         f'as bancas do mercado tiveram em média {average} '
+                         + ('pessoa' if average == 1 else 'pessoas') + ' em simultâneo.')
             options = [options[0]+' '+sustained, sustained+' '+options[1]]
     card = CARDS / (day['date'] + '.json')
     if card.exists():
