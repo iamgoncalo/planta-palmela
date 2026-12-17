@@ -252,7 +252,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261210-c48';
-const SITE_RELEASE='20261214-zonas-20';
+const SITE_RELEASE='20261217-fluxos-1';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -358,13 +358,13 @@ async function tick(){
   busy=true;
   const requestedToken=TOKEN();
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),10000);
+  const timeout=setTimeout(()=>controller.abort(),LIVE?10000:25000);
   try{
     const response=await fetch(API+'/live',{cache:'no-store',signal:controller.signal,headers:requestedToken?{'x-admin-token':requestedToken}:{}});
     if(!response.ok)throw Error('HTTP '+response.status);
     const d=await response.json();
     if(requestedToken!==TOKEN())return;
-    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();
+    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache',JSON.stringify(d))}catch(_){}}
   }catch(e){
     failN++;
     if(failN>=2){
@@ -419,6 +419,7 @@ function render(){const d=LIVE;atualizarVisor();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
   if(PEND)pendCheck()}
+setTimeout(()=>{try{if(LIVE)return;const c0=JSON.parse(localStorage.getItem('palmela_live_cache')||'null');if(!TOKEN()&&c0&&Date.now()-Date.parse(c0.at)<900000&&applyLive(c0,TOKEN())){ultimaRespostaLive=performance.now();render()}}catch(_){}},0);
 setInterval(tick,1000);tick();
 let TERR=null,TERRT=0;
 const TCOL=['#5ab0ff','#ffb454','#c792ea','#3ddc97','#ff6b81','#f6e05e','#6ee7f2'];
@@ -1268,5 +1269,6 @@ function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).fil
 {const _dm=drawMap;drawMap=function(){const r=_dm.apply(this,arguments);try{fitLargo();requestAnimationFrame(fixPills)}catch(e){}return r}}
 if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
 </script>
+<script src="version2/fluxos.js?v=20261217-f3"></script>
 </body>
 </html>
