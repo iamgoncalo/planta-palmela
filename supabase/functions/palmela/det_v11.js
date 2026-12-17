@@ -72,8 +72,8 @@ export function calibrarAuto(H, wb, desde, ate, base, iter = 400, ref = V5) { co
   const R = mulberry(20261217), g = () => { let s = 0; for (let i = 0; i < 6; i++) s += R(); return s - 3; };
   let cur = JSON.parse(JSON.stringify(C0.sensores)), cj = avaliar(cur), best = JSON.parse(JSON.stringify(cur)), bj = cj, T = 0.5; const J0 = cj;
   for (let it = 0; it < iter; it++) { const c = JSON.parse(JSON.stringify(cur)), id = IDS[Math.floor(R() * 7)], s = 1 - 0.9 * it / iter;
-    if (R() < 0.5) { c[id].peso += 0.01 * s * g(); const r = resolver({ auto: { sensores: c } }); IDS.forEach(k => { c[k].peso = r.sensores[k].peso; }); }
-    else { const e = ESTADOS[Math.floor(R() * 4)], [lo, hi] = LIMITES.M[e]; c[id].M[e] = Math.min(hi, Math.max(lo, c[id].M[e] + 0.05 * s * g())); }
+    {   // v11: pesos fixos nos valores por defeito; a calibração automática mexe só nos divisores (±10 %)
+    const e = ESTADOS[Math.floor(R() * 4)], [lo, hi] = LIMITES.M[e]; c[id].M[e] = Math.min(hi, Math.max(lo, c[id].M[e] + 0.05 * s * g())); }
     if (id === 'PAL26-02' || id === 'PAL26-01') { c['PAL26-01'].M = { ...c[id].M }; }
     const jj = avaliar(c); if (jj < cj || R() < Math.exp((cj - jj) / T)) { cur = c; cj = jj; } if (cj < bj) { best = JSON.parse(JSON.stringify(cur)); bj = cj; } T *= 0.995; }
   return { auto: { sensores: Object.fromEntries(IDS.map(id => [id, { dbm: best[id].dbm, peso: best[id].peso, M: best[id].M }])) }, J: bj, J_defeito: J0, metodo: 'recozimento simulado (semente 20261217)' }; }
