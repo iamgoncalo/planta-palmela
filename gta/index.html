@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../relatorios/web/assets/logo_planta_smart_homes.png">
+<title>Largo de São João · Planta Smart Homes</title>
+<style>
+@font-face{font-family:Inter;src:url("../relatorios/web/fonts/Inter-400.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url("../relatorios/web/fonts/Inter-500.ttf") format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url("../relatorios/web/fonts/Inter-600.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:Newsreader;src:url("../relatorios/web/fonts/Newsreader-400.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Newsreader;src:url("../relatorios/web/fonts/Newsreader-500.ttf") format("truetype");font-weight:500;font-display:swap}
+:root{--paper:#fbfaf6;--ink:#1f2a24;--leaf:#5f8a55;--gold:#b08d3c;--muted:#6d756f;--line:#e4e0d4;--grey:#9aa19b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{height:100dvh;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:46px}
+.logo-card{background:#fff;border-radius:10px;padding:4px 8px;box-shadow:0 1px 2px rgba(31,42,36,.08);display:flex;align-items:center}
+.logo-card img{height:38px;width:auto;display:block}
+.titulos h1{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:20px;line-height:1.05;margin:0}
+.titulos p{margin:1px 0 0;font-size:12px;color:var(--muted);font-weight:500}
+.hora{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:70% 30%;grid-template-rows:1fr auto;gap:10px;padding-top:8px}
+#mapaWrap{grid-column:1;grid-row:1/3;position:relative;min-height:0;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+#mapa{position:absolute;inset:0;width:100%;height:100%;display:block}
+.legenda{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);background:rgba(251,250,246,.85);padding:2px 6px;border-radius:6px;pointer-events:none}
+aside{grid-column:2;grid-row:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.cartao{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px}
+.rotulo{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.numero{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:64px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.faixa{font-size:14px;color:var(--leaf);font-weight:500;margin-top:2px}
+.quando{font-size:12px;color:var(--muted);margin-top:2px}
+.zonas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.zonas li{display:flex;align-items:center;gap:7px;font-size:12.5px}
+.zonas .pt{width:9px;height:9px;border-radius:50%;background:var(--leaf);flex:0 0 auto}
+.zonas li.coberta .pt{background:var(--grey)}
+.zonas li.coberta{color:var(--muted)}
+.zonas .nome{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zonas .val{font-weight:600;font-variant-numeric:tabular-nums}
+.estado{font-size:10.5px;color:var(--muted)}
+.pdfs{display:grid;grid-template-columns:1fr;gap:5px}
+.pdfs a{display:block;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;font-weight:500;background:var(--paper)}
+.pdfs a:hover{border-color:var(--leaf)}
+#linha{grid-column:2;grid-row:2;border:1px solid var(--line);border-radius:14px;background:#fff;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.controlos{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.controlos button,.vel button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:4px 8px;cursor:pointer}
+.vel button[aria-pressed="true"],#play{border-color:var(--leaf);color:var(--leaf);font-weight:600}
+.controlos select{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--paper);color:var(--ink);margin-left:auto}
+.controlos input[type=date]{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--paper);color:var(--ink);margin-left:auto}
+#graf{width:100%;height:62px;display:block}
+#slider{width:100%;accent-color:var(--leaf);margin:0}
+.relogio{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+@media (max-width:860px){
+ body{padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+ header{min-height:40px}
+ .logo-card img{height:28px}
+ .titulos h1{font-size:17px}
+ main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto;gap:6px;padding-top:6px}
+ #mapaWrap{grid-column:1;grid-row:1}
+ aside{grid-column:1;grid-row:2;flex-direction:column;gap:6px}
+ aside .cartao{padding:6px 10px}
+ .totais{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+ .totais .numero{grid-row:1/3}
+ .numero{font-size:46px}
+ .zonas{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}
+ .zonas li{font-size:11px}
+ .zonas .estado{display:none}
+ .pdfs{grid-template-columns:repeat(3,1fr)}
+ .pdfs a{font-size:11px;padding:5px 3px}
+ #linha{grid-column:1;grid-row:3;padding:6px 8px;gap:4px}
+ #graf{height:44px}
+}
+@media (max-height:640px) and (max-width:860px){ .zonas{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-card"><img src="../relatorios/web/assets/logo_planta_smart_homes.png" alt="Planta Smart Homes"></div>
+  <div class="titulos"><h1>Largo de São João</h1><p>Planta Bot · Palmela</p></div>
+  <div class="hora" id="horaAtual"></div>
+</header>
+<main>
+  <div id="mapaWrap">
+    <canvas id="mapa" aria-label="Mapa do Largo de São João com as 7 zonas"></canvas>
+    <div class="legenda">Pontos ilustrativos da contagem de cada zona — não representam pessoas individuais.</div>
+  </div>
+  <aside>
+    <div class="cartao totais">
+      <div class="rotulo" id="rotuloTotal">Pessoas no Largo agora</div>
+      <div class="numero" id="numero">—</div>
+      <div class="faixa" id="faixa"></div>
+      <div class="quando" id="quando"></div>
+    </div>
+    <div class="cartao"><ul class="zonas" id="zonas"></ul></div>
+    <div class="pdfs">
+      <a id="pdf24" href="https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf" target="_blank" rel="noopener">Últimas 24 horas</a>
+      <a id="pdfDia" href="#" target="_blank" rel="noopener">Dia a dia</a>
+      <a href="../relatorios/pdf/relatorio_completo.pdf" target="_blank" rel="noopener">Evento todo</a>
+    </div>
+  </aside>
+  <section id="linha" aria-label="Linha do tempo do dia">
+    <div class="controlos">
+      <button id="play" type="button" aria-label="Reproduzir">▶</button>
+      <span class="vel" role="group" aria-label="Velocidade">
+        <button type="button" data-v="1" aria-pressed="true">1×</button>
+        <button type="button" data-v="10" aria-pressed="false">10×</button>
+        <button type="button" data-v="60" aria-pressed="false">60×</button>
+      </span>
+      <select id="dia" aria-label="Escolher o dia"></select>
+    </div>
+    <canvas id="graf"></canvas>
+    <input type="range" id="slider" min="0" max="0" value="0" step="1" aria-label="Minuto do dia">
+    <div class="relogio"><span>00:00</span><span id="horaSel">—</span><span>23:59</span></div>
+  </section>
+</main>
+<script>
+(function(){
+"use strict";
+var API="https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela";
+var ZONAS=[{"id": "Z01", "name": "Mercado superior", "polygon": [[-58.3389566672, -26.4096930898], [-29.678936804710155, -1.694005071605069], [-23.441548718572868, -7.401544218081662], [-18.56161525554809, -16.322719464451996], [-42.38558471111668, -44.5784839758911], [-58.3389566672, -26.4096930898]], "center": [-43.926916382, -27.474706964]}, {"id": "Z02", "name": "Mercado inferior", "polygon": [[-5.27700966005049, -25.690537113463744], [-6.618215802099996, -27.6343298153], [-6.018132817199998, -32.463353467199994], [-3.706119696300007, -36.325243573899996], [-29.841899833400007, -58.864090060399995], [-42.38558471111668, -44.5784839758911], [-18.561615255548023, -16.322719464451914], [-5.27700966005049, -25.690537113463744]], "center": [-25.2672995465, -43.207643206499995]}, {"id": "Z03", "name": "Presépio", "polygon": [[-29.678936804710155, -1.694005071605069], [-19.208291434, 7.335618968200002], [-12.22525641530001, 14.885191843100003], [-8.157072559500008, 18.1388961727], [-6.41970008700001, 17.600393331], [2.632916496800007, 25.407144628], [4.425225038399986, 27.461979326799998], [13.519048847459763, 33.90310663105553], [20.205482619113575, 25.236731953300776], [21.631772157035464, 20.54623138637745], [-23.441548718572697, -7.401544218081817], [-29.678936804710155, -1.694005071605069]], "center": [-5.261019658999999, 14.780667440000002]}, {"id": "Z04", "name": "Rulotes e restauração", "polygon": [[56.71988188969402, 48.26927734359392], [72.06280534900861, 41.745802329405386], [31.726428017984528, 6.960714158459081], [21.631772157035464, 20.54623138637746], [20.20548261911359, 25.236731953300737], [56.71988188969402, 48.26927734359392]], "center": [47.181830517499975, 30.727513086500004]}, {"id": "Z05", "name": "Árvore de Natal", "polygon": [[24.554665212991225, 72.31749772468987], [71.56986747007228, 112.86223833103467], [88.94618487269852, 92.71286593523627], [83.3187249024061, 79.45820971052956], [81.4580297638172, 65.37837855798044], [80.1760266684698, 53.57977040330847], [74.53787122547898, 43.88023755781123], [72.06280534894492, 41.74580232980729], [56.71988188989625, 48.26927734385909], [46.74418187007007, 61.1562364830834], [51.36539510600814, 65.14145751843995], [32.23420482655048, 70.79306307418777], [24.554665212991225, 72.31749772468987]], "center": [62.7353740655, 67.30875661989998]}, {"id": "Z06", "name": "Bosque", "polygon": [[13.519048847459764, 33.90310663105553], [22.601437480399994, 40.336134435400005], [46.744181869614984, 61.15623648312501], [56.71988188969403, 48.26927734359393], [20.205482619113603, 25.236731953300744], [13.519048847459764, 33.90310663105553]], "center": [36.78044534099999, 47.217237729]}, {"id": "Z07", "name": "Coreto e atividades centrais", "polygon": [[31.726428017984528, 6.960714158459081], [-4.01547913040001, -23.862217245400004], [-5.27700966005049, -25.690537113463744], [-18.561615255548208, -16.322719464451787], [-23.44154871857276, -7.401544218081856], [21.631772157035467, 20.546231386377453], [31.726428017984528, 6.960714158459081]], "center": [4.5107888, -0.9790074779999998]}];
+var NOMES={Z01:"Mercado superior",Z02:"Mercado inferior",Z03:"Presépio / Pai Natal",Z04:"Rulotes",Z05:"Árvore de Natal",Z06:"Bosque",Z07:"Coreto / Palco / Tenda"};
+var SENSOR_ZONA={ "PAL26-01":"Z01","PAL26-02":"Z02","PAL26-03":"Z03","PAL26-04":"Z04","PAL26-05":"Z05","PAL26-06":"Z06","PAL26-07":"Z07"};
+var MARCOS=[["PAL26-03","Presépio",-7,4],["PAL26-04","Rulotes",6,-5],["PAL26-05","Árvore de Natal",0,7],["PAL26-07","Palco",5,4]];
+var COR={paper:"#fbfaf6",ink:"#1f2a24",leaf:"#5f8a55",gold:"#b08d3c",grey:"#9aa19b",line:"#e4e0d4"};
+var $=function(id){return document.getElementById(id)};
+var S={live:null,dia:null,serie:null,cols:[],idx:-1,aoVivo:true,play:false,vel:1,ultimoTick:0,sensores:[],postos:[],t0:performance.now()};
+
+function hojeLisboa(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Lisbon",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function ptData(d){var p=d.split("-");return p[2]+"/"+p[1]}
+function num(v){return (typeof v==="number"&&isFinite(v))?v:null}
+
+/* ---------- dados públicos existentes ---------- */
+function carregarLive(){
+  return fetch(API+"/live",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    S.live=d; S.sensores=Array.isArray(d.sensors)?d.sensors:[];
+    prepararPostos();
+    if(S.aoVivo&&S.dia===hojeLisboa()) mostrar();
+    desenhar();
+  }).catch(function(){});
+}
+function carregarSerie(dia){
+  return fetch(API+"/serie?dia="+encodeURIComponent(dia),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    if(S.dia!==dia) return;
+    S.serie=Array.isArray(d.minutos)?d.minutos:[]; S.cols=d.colunas||["hora","total","Z01","Z02","Z03","Z04","Z05","Z06","Z07"];
+    var sl=$("slider"); sl.max=Math.max(0,S.serie.length-1);
+    if(S.aoVivo){S.idx=S.serie.length-1}else if(S.idx<0||S.idx>=S.serie.length){S.idx=0}
+    sl.value=S.idx;
+    mostrar(); desenharGraf();
+  }).catch(function(){S.serie=[];mostrar();desenharGraf()});
+}
+function linha(i){return (S.serie&&i>=0&&i<S.serie.length)?S.serie[i]:null}
+function valorCol(l,c){var k=S.cols.indexOf(c);return (l&&k>=0)?num(l[k]):null}
+
+/* estado visual: posto verde quando lê; cinzento quando a zona é coberta pelos vizinhos */
+function zonaCoberta(zid){
+  return S.sensores.some(function(s){return SENSOR_ZONA[s.sensor_id]===zid && /coberta/i.test(String(s.estado||""))});
+}
+function prepararPostos(){
+  var pts=S.sensores.filter(function(s){return num(s.x_m)!==null&&num(s.y_m)!==null}).map(function(s){
+    return {id:s.sensor_id,x:s.x_m,y:s.y_m,lat:s.lat,lon:s.lon,zid:SENSOR_ZONA[s.sensor_id]};
+  });
+  // Confirma o referencial em metros de /live com as coordenadas geográficas (conversão local)
+  if(pts.length){
+    var lat0=pts[0].lat, lon0=pts[0].lon, k=Math.cos(lat0*Math.PI/180);
+    pts.forEach(function(p){
+      p.gx=(p.lon-lon0)*111320*k+(pts[0].x); p.gy=(p.lat-lat0)*110540+(pts[0].y);
+    });
+  }
+  S.postos=pts;
+}
+
+/* ---------- valores mostrados ---------- */
+function snapshot(){
+  var hoje=hojeLisboa(), l=linha(S.idx);
+  var liveAgora=S.aoVivo&&S.dia===hoje&&S.live;
+  var out={total:null,zonas:{},hora:null,min:null,max:null,agora:!!liveAgora};
+  if(liveAgora){
+    out.total=num(S.live.people_total_est); out.min=num(S.live.people_total_min); out.max=num(S.live.people_total_max);
+    (S.live.zonas||[]).forEach(function(z){out.zonas[z.id]=num(z.pessoas)});
+    out.hora=String(S.live.at||"").slice(11,16); // convertido abaixo
+    try{out.hora=new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(S.live.at))}catch(e){}
+  }else if(l){
+    out.total=valorCol(l,"total"); out.hora=l[0];
+    ["Z01","Z02","Z03","Z04","Z05","Z06","Z07"].forEach(function(z){out.zonas[z]=valorCol(l,z)});
+    var soma=0,ok=true; ["Z01","Z02","Z03","Z04","Z05","Z06","Z07"].forEach(function(z){if(out.zonas[z]===null)ok=false;else soma+=out.zonas[z]});
+    if(out.total===null&&ok) out.total=soma;
+  }
+  return out;
+}
+function mostrar(){
+  var v=snapshot();
+  $("numero").textContent=v.total===null?"—":String(v.total);
+  $("rotuloTotal").textContent=v.agora?"Pessoas no Largo agora":"Pessoas no Largo";
+  $("faixa").textContent=(v.agora&&v.min!==null&&v.max!==null)?("Faixa: entre "+v.min+" e "+v.max+" pessoas"):"";
+  $("quando").textContent=(S.dia?ptData(S.dia):"")+(v.hora?" · "+v.hora:"")+(v.agora?" · ao vivo":"");
+  $("horaSel").textContent=v.hora||"—";
+  var ul=$("zonas"); ul.innerHTML="";
+  ZONAS.forEach(function(z){
+    var li=document.createElement("li"), cob=zonaCoberta(z.id);
+    if(cob) li.className="coberta";
+    li.innerHTML='<span class="pt"></span><span class="nome"></span><span class="estado"></span><span class="val"></span>';
+    li.querySelector(".nome").textContent=NOMES[z.id]||z.name;
+    li.querySelector(".estado").textContent=cob?"zona coberta pelos sensores vizinhos":"";
+    var n=v.zonas[z.id]; li.querySelector(".val").textContent=(n===null||n===undefined)?"—":String(n);
+    ul.appendChild(li);
+  });
+  $("pdfDia").href=S.dia?("../relatorios/pdf/relatorio_"+S.dia+".pdf"):"#";
+}
+
+/* ---------- mapa ---------- */
+var cv=$("mapa"), ctx=cv.getContext("2d"), T={s:1,ox:0,oy:0};
+function limites(){
+  var xs=[],ys=[];
+  ZONAS.forEach(function(z){z.polygon.forEach(function(p){xs.push(p[0]);ys.push(p[1])})});
+  S.postos.forEach(function(p){xs.push(p.x);ys.push(p.y)});
+  return {x0:Math.min.apply(null,xs),x1:Math.max.apply(null,xs),y0:Math.min.apply(null,ys),y1:Math.max.apply(null,ys)};
+}
+function ajustar(){
+  var w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+  var b=limites(), m=28;
+  var s=Math.min((w-2*m)/Math.max(1,b.x1-b.x0),(h-2*m)/Math.max(1,b.y1-b.y0));
+  T.s=s; T.ox=(w-(b.x1-b.x0)*s)/2-b.x0*s; T.oy=(h+(b.y1-b.y0)*s)/2+b.y0*s; // norte para cima
+  T.w=w;T.h=h;
+}
+function px(x,y){return [T.ox+x*T.s, T.oy-y*T.s]}
+function dentro(poly,x,y){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function rnd(seed){var x=Math.sin(seed*12.9898)*43758.5453;return x-Math.floor(x)}
+var cachePts={};
+function pontosZona(z,n){
+  var chave=z.id+":"+n;
+  if(cachePts[chave]) return cachePts[chave];
+  var xs=z.polygon.map(function(p){return p[0]}), ys=z.polygon.map(function(p){return p[1]});
+  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  var out=[],k=0,tent=0,seed=z.id.charCodeAt(2)*97;
+  while(out.length<n&&tent<n*60+200){
+    tent++;
+    var x=x0+rnd(seed+tent*1.7)*(x1-x0), y=y0+rnd(seed+tent*3.1+11)*(y1-y0);
+    if(dentro(z.polygon,x,y)){out.push({x:x,y:y,f:rnd(seed+tent+5)});k++}
+  }
+  cachePts[chave]=out; return out;
+}
+function desenhar(){
+  if(!T.w) ajustar();
+  var w=T.w,h=T.h,v=snapshot(),t=(performance.now()-S.t0)/1000;
+  ctx.clearRect(0,0,w,h); ctx.fillStyle="#fff"; ctx.fillRect(0,0,w,h);
+  ZONAS.forEach(function(z){
+    var cob=zonaCoberta(z.id);
+    ctx.beginPath();
+    z.polygon.forEach(function(p,i){var q=px(p[0],p[1]); if(i)ctx.lineTo(q[0],q[1]); else ctx.moveTo(q[0],q[1])});
+    ctx.closePath();
+    ctx.fillStyle=cob?"rgba(154,161,155,0.10)":"rgba(95,138,85,0.13)"; ctx.fill();
+    ctx.strokeStyle=cob?"rgba(154,161,155,0.7)":"rgba(95,138,85,0.75)"; ctx.lineWidth=1.2; ctx.stroke();
+    ctx.save(); ctx.clip();
+    var n=v.zonas[z.id]||0;
+    var pts=pontosZona(z,Math.min(400,Math.max(0,Math.round(n))));
+    ctx.fillStyle=cob?"rgba(109,117,111,0.55)":"rgba(31,42,36,0.72)";
+    pts.forEach(function(p,i){
+      var dx=Math.sin(t*0.9+p.f*6.28+i)*0.35, dy=Math.cos(t*0.7+p.f*6.28)*0.35;
+      var q=px(p.x+dx,p.y+dy);
+      ctx.beginPath(); ctx.arc(q[0],q[1],2.4,0,Math.PI*2); ctx.fill();
+    });
+    ctx.restore();
+    var c=px(z.center[0],z.center[1]);
+    ctx.font="600 11px Inter, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    var txt=(NOMES[z.id]||z.name)+" · "+((v.zonas[z.id]===null||v.zonas[z.id]===undefined)?"—":v.zonas[z.id]);
+    var tw=ctx.measureText(txt).width;
+    ctx.fillStyle="rgba(251,250,246,0.82)"; ctx.fillRect(c[0]-tw/2-4,c[1]-8,tw+8,16);
+    ctx.fillStyle=cob?COR.grey:COR.ink; ctx.fillText(txt,c[0],c[1]);
+  });
+  // postos
+  S.postos.forEach(function(p){
+    var cob=zonaCoberta(p.zid), q=px(p.x,p.y);
+    ctx.beginPath(); ctx.arc(q[0],q[1],5,0,Math.PI*2);
+    ctx.fillStyle=cob?COR.grey:COR.leaf; ctx.fill();
+    ctx.lineWidth=1.5; ctx.strokeStyle="#fff"; ctx.stroke();
+  });
+  // marcos
+  MARCOS.forEach(function(m){
+    var p=S.postos.filter(function(s){return s.id===m[0]})[0]; if(!p) return;
+    var q=px(p.x+m[2],p.y+m[3]);
+    ctx.font="500 11px Newsreader, Georgia, serif"; ctx.textAlign="center"; ctx.textBaseline="bottom";
+    ctx.fillStyle=COR.gold;
+    ctx.beginPath(); var x=q[0],y=q[1]-14; ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath(); ctx.fill();
+    ctx.fillText(m[1],q[0],q[1]-19);
+  });
+  // barra de escala 10 m
+  var bx=12, by=h-26, len=10*T.s;
+  ctx.strokeStyle=COR.ink; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+len,by); ctx.moveTo(bx,by-4); ctx.lineTo(bx,by+4); ctx.moveTo(bx+len,by-4); ctx.lineTo(bx+len,by+4); ctx.stroke();
+  ctx.font="500 10px Inter, sans-serif"; ctx.textAlign="left"; ctx.textBaseline="bottom"; ctx.fillStyle=COR.ink; ctx.fillText("10 m",bx+len+5,by+4);
+  requestAnimationFrame(passo);
+}
+var rafPendente=false;
+function passo(ts){
+  if(S.play&&S.serie&&S.serie.length){
+    if(!S.ultimoTick) S.ultimoTick=ts;
+    var avanco=Math.floor((ts-S.ultimoTick)/1000*S.vel);
+    if(avanco>0){
+      S.ultimoTick+=avanco*1000/S.vel;
+      S.idx=Math.min(S.serie.length-1,S.idx+avanco);
+      S.aoVivo=false; $("slider").value=S.idx; mostrar(); desenharGraf();
+      if(S.idx>=S.serie.length-1){ parar(); if(S.dia===hojeLisboa()){S.aoVivo=true;mostrar();} }
+    }
+  }
+  desenhar();
+}
+
+/* ---------- linha do tempo ---------- */
+var gc=$("graf"), gx=gc.getContext("2d");
+function picos(){
+  var out=[], max=0, s=S.serie||[];
+  s.forEach(function(l){var t=valorCol(l,"total"); if(t!==null&&t>max)max=t});
+  if(max<=0) return {max:0,idx:[]};
+  var i=0;
+  while(i<s.length){
+    if(valorCol(s[i],"total")===max){var j=i; while(j+1<s.length&&valorCol(s[j+1],"total")===max)j++; out.push(Math.round((i+j)/2)); i=j+1}
+    else i++;
+  }
+  return {max:max,idx:out};
+}
+function desenharGraf(){
+  var w=gc.clientWidth,h=gc.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+  if(gc.width!==Math.round(w*dpr)){gc.width=Math.round(w*dpr);gc.height=Math.round(h*dpr)}
+  gx.setTransform(dpr,0,0,dpr,0,0); gx.clearRect(0,0,w,h);
+  var s=S.serie||[], n=1440, p=picos(), top=6, bot=h-4;
+  gx.strokeStyle=COR.line; gx.beginPath(); gx.moveTo(0,bot); gx.lineTo(w,bot); gx.stroke();
+  if(!s.length){gx.fillStyle="#6d756f";gx.font="11px Inter, sans-serif";gx.fillText("Sem dados para este dia",6,h/2);return}
+  gx.beginPath();
+  s.forEach(function(l,i){
+    var t=valorCol(l,"total")||0, x=i/(n-1)*w, y=bot-(p.max?t/p.max:0)*(bot-top);
+    if(i)gx.lineTo(x,y); else gx.moveTo(x,y);
+  });
+  gx.strokeStyle=COR.leaf; gx.lineWidth=1.4; gx.stroke();
+  gx.lineTo((s.length-1)/(n-1)*w,bot); gx.lineTo(0,bot); gx.closePath(); gx.fillStyle="rgba(95,138,85,0.12)"; gx.fill();
+  p.idx.forEach(function(i){
+    var x=i/(n-1)*w, y=top;
+    gx.fillStyle=COR.gold; gx.beginPath(); gx.arc(x,y+3,3.5,0,Math.PI*2); gx.fill();
+  });
+  if(S.idx>=0){var cx=S.idx/(n-1)*w; gx.strokeStyle=COR.ink; gx.lineWidth=1; gx.beginPath(); gx.moveTo(cx,0); gx.lineTo(cx,bot); gx.stroke();}
+}
+function parar(){S.play=false;$("play").textContent="▶";$("play").setAttribute("aria-label","Reproduzir")}
+$("play").addEventListener("click",function(){
+  if(S.play){parar();return}
+  if(!S.serie||!S.serie.length) return;
+  if(S.idx>=S.serie.length-1) S.idx=0;
+  S.play=true; S.aoVivo=false; S.ultimoTick=0;
+  $("play").textContent="❚❚"; $("play").setAttribute("aria-label","Pausar");
+});
+Array.prototype.forEach.call(document.querySelectorAll(".vel button"),function(b){
+  b.addEventListener("click",function(){
+    S.vel=Number(b.getAttribute("data-v"))||1;
+    Array.prototype.forEach.call(document.querySelectorAll(".vel button"),function(o){o.setAttribute("aria-pressed",o===b?"true":"false")});
+  });
+});
+$("slider").addEventListener("input",function(){
+  parar(); S.idx=Number(this.value);
+  S.aoVivo=(S.dia===hojeLisboa()&&S.idx>=(S.serie?S.serie.length-1:0));
+  mostrar(); desenharGraf();
+});
+$("dia").addEventListener("change",function(){
+  var d=this.value; if(!d) return;
+  if(d<"2026-12-05") d="2026-12-05"; if(d>hojeLisboa()) d=hojeLisboa();
+  this.value=d; parar(); S.dia=d; S.aoVivo=(d===hojeLisboa()); S.idx=-1; carregarSerie(d);
+});
+function redimensionar(){ajustar();desenharGraf()}
+window.addEventListener("resize",redimensionar);
+
+/* ---------- arranque ---------- */
+var hoje=hojeLisboa();
+function encherDias(){
+  var sel=$("dia"), atual=sel.value||hoje, d=new Date(Date.UTC(2026,11,5)), fim=hojeLisboa();
+  sel.innerHTML="";
+  for(;;){var iso=d.toISOString().slice(0,10); if(iso>fim) break;
+    var o=document.createElement("option"); o.value=iso; o.textContent=ptData(iso)+"/"+iso.slice(0,4); sel.appendChild(o);
+    d=new Date(d.getTime()+86400000);}
+  sel.value=(atual<=fim&&atual>="2026-12-05")?atual:fim;
+}
+encherDias(); $("dia").value=hoje; S.dia=hoje;
+function relogio(){
+  $("horaAtual").textContent=new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon",weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" · Lisboa";
+  var h=hojeLisboa(); if(h!==hoje){hoje=h;encherDias()}
+}
+relogio(); ajustar();
+carregarLive().then(function(){return carregarSerie(hoje)});
+setInterval(function(){relogio(); carregarLive(); if(S.dia===hojeLisboa()&&!S.play) carregarSerie(S.dia);},60000);
+requestAnimationFrame(passo);
+})();
+</script>
+</body>
+</html>
