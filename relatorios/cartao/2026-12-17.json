@@ -2,19 +2,19 @@
   "dia": "2026-12-17",
   "titulo": "Quinta-feira, 17 de dezembro",
   "parcial": true,
-  "ate": "03:00",
+  "ate": "03:04",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–03:00",
+  "periodo": "00:00–03:04",
   "min": null,
   "max": null,
   "pico": 2,
-  "hora_pico": "02:19–02:20, 02:22–02:23, 02:30, 02:34–02:35, 02:44–02:49, 02:51–02:54, 02:56–03:00",
-  "resumo": "O pico foi de 2 pessoas às 02:19–02:20 e às 02:22–02:23 e às 02:30 e às 02:34–02:35 e às 02:44–02:49 e às 02:51–02:54 e às 02:56–03:00.",
+  "hora_pico": "02:19–02:20, 02:22–02:23, 02:30, 02:34–02:35, 02:44–02:49, 02:51–02:54, 02:56–03:04",
+  "resumo": "O pico foi de 2 pessoas às 02:19–02:20 e às 02:22–02:23 e às 02:30 e às 02:34–02:35 e às 02:44–02:49 e às 02:51–02:54 e às 02:56–03:04.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-17.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-17.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-6cc94eb14ba8",
+  "versao": "palmela-civil-3.1-758133f2e77d",
   "equivalentes": {
     "central": 4,
     "min": 3,
@@ -24,8 +24,8 @@
     "central": 4,
     "min": 3,
     "max": 6,
-    "personMinutes": 196,
-    "minutes": 181,
+    "personMinutes": 204,
+    "minutes": 185,
     "recovered": []
   },
   "arquivo": {
@@ -41,11 +41,11 @@
     "visitas": null,
     "equivalentes": 4,
     "pico": 2,
-    "horaPico": "02:19–02:20, 02:22–02:23, 02:30, 02:34–02:35, 02:44–02:49, 02:51–02:54, 02:56–03:00",
+    "horaPico": "02:19–02:20, 02:22–02:23, 02:30, 02:34–02:35, 02:44–02:49, 02:51–02:54, 02:56–03:04",
     "origemPico": "Série do Largo",
-    "media": 1.08,
+    "media": 1.1,
     "origem": "Série Supabase",
-    "periodo": "00:00–03:00"
+    "periodo": "00:00–03:04"
   },
   "abertura": {
     "equivalentes": null,
@@ -53,6 +53,6 @@
     "media": null,
     "horaPico": null,
     "periodo": "13:00–19:00",
-    "corte": "03:00"
+    "corte": "03:04"
   }
 }

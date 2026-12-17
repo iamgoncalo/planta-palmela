@@ -45,7 +45,7 @@ Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por p
 | 2026-12-14 | 23:59 | 360 / 360 | 152 | 143 | 90 | 1466.0 |
 | 2026-12-15 | 23:59 | 360 / 360 | 230 | 16 | 0 | 2011.0 |
 | 2026-12-16 | 23:59 | 360 / 360 | 74 | None | None | 622.5 |
-| 2026-12-17 | 03:00 | 0 / 0 | None | None | None | Sem janela comparável |
+| 2026-12-17 | 03:04 | 0 / 0 | None | None | None | Sem janela comparável |
 
 ## Estabilidade da série por minuto
 Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.
@@ -63,7 +63,7 @@ Uma transição viola o limite quando a diferença absoluta supera o maior valor
 | 2026-12-14 | 111 / 1439 | 5 / 359 | 0 |
 | 2026-12-15 | 0 / 1439 | 0 / 359 | 0 |
 | 2026-12-16 | 0 / 1439 | 0 / 359 | 0 |
-| 2026-12-17 | 0 / 180 | 0 / 0 | 0 |
+| 2026-12-17 | 0 / 184 | 0 / 0 | 0 |
 
 Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.
 
