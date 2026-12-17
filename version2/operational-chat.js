@@ -20,8 +20,9 @@ export async function operationalAnswer(q,{live,readSpatial,readIndicators,readC
   const {z,occupancy,ratio,free}=candidate;
   const time=live?.at?new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(live.at)):'';
   const lines=[z.name+'.'];
-  if(numeric(occupancy))lines.push(time+' · '+fmt(occupancy)+' pessoas pelo modelo.');
-  if(capacity){lines.push(z.comfortableCapacity>0?'Cenário de conforto: '+fmt(z.comfortableCapacity)+' pessoas.':'Capacidade confortável por determinar.');if(ratio!==null)lines.push(fmt(100*ratio)+'% de utilização · margem de '+fmt(Math.max(0,free))+' pessoas até ao patamar de conforto.');lines.push('Capacidade autorizada: '+(numeric(z.authorizedCapacity)?fmt(z.authorizedCapacity):'sem valor oficial')+'.')}
+  const gente=n=>fmt(n)+' '+(Number(n)===1?'pessoa':'pessoas');
+  if(numeric(occupancy))lines.push(time+' · '+gente(occupancy)+' pelo modelo.');
+  if(capacity){lines.push(z.comfortableCapacity>0?'Cenário de conforto: '+gente(z.comfortableCapacity)+'.':'Capacidade confortável por determinar.');if(ratio!==null)lines.push(fmt(100*ratio)+'% de utilização · margem de '+gente(Math.max(0,free))+' até ao patamar de conforto.');lines.push('Capacidade autorizada: '+(numeric(z.authorizedCapacity)?fmt(z.authorizedCapacity):'sem valor oficial')+'.')}
   return {a:lines.join(' '),action:'zone-'+z.id};
  }
  if(/\b230\b/.test(q)&&/pico|pessoas/.test(q)&&!/(?:dia\s+\d|\d(?: de dezembro|\/12)|hoje|ontem)/.test(q)){
@@ -41,7 +42,7 @@ export async function operationalAnswer(q,{live,readSpatial,readIndicators,readC
    const groups=new Map();
    for(const d of days)for(const p of d.periods||[]){if(p.minutes!==60||!numeric(p.mean))continue;const list=groups.get(p.from)||[];list.push(p.mean);groups.set(p.from,list)}
    const best=[...groups].filter(([,v])=>v.length>=2).map(([time,v])=>({time,n:v.length,mean:v.reduce((a,b)=>a+b)/v.length})).sort((a,b)=>a.mean-b.mean)[0];
-   return best?{a:'Nos horários de abertura, a faixa completa das '+best.time+' teve a menor ocupação média do histórico: '+fmt(Math.ceil(best.mean))+' pessoas em '+best.n+' dias comparáveis. É um padrão observado; a agenda pode alterar a afluência.',action:'agenda'}:{a:'Ainda faltam faixas horárias completas para comparar dias.',action:'reports'};
+   return best?{a:'Nas 24 h, a faixa completa das '+best.time+' teve a menor ocupação média do histórico: '+fmt(Math.ceil(best.mean))+' '+(Math.ceil(best.mean)===1?'pessoa':'pessoas')+' em '+best.n+' dias comparáveis. É um padrão observado; a agenda pode alterar a afluência.',action:'agenda'}:{a:'Ainda faltam faixas horárias completas para comparar dias.',action:'reports'};
   }
   if(/mais visitas/.test(q)){
    const best=days.filter(d=>d.cutoff==='23:59'&&numeric(d.civil.visits)).sort((a,b)=>b.civil.visits-a.civil.visits)[0];

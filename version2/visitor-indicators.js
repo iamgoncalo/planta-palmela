@@ -1,4 +1,5 @@
 const number=n=>new Intl.NumberFormat('pt-PT',{maximumFractionDigits:2}).format(n);
+const pessoas=n=>number(n)+' '+(Number(n)===1?'pessoa':'pessoas');
 export async function publishedIndicators(reportRoot){
  const res=await fetch(new URL('validacao/indicadores.json',reportRoot),{cache:'no-store',signal:AbortSignal.timeout(12000)});
  if(!res.ok)throw Error('Indicadores indisponíveis');
@@ -22,13 +23,13 @@ export async function publishedCard(reportRoot,id){
 }
 const ddmm=d=>String(d||'').slice(8,10)+'/'+String(d||'').slice(5,7);
 export function eventHeadline(days,card){
- if(card)return number(card.afluencia.central)+' presenças aproximadas nos totais de todos os dias'+(card.ate?' (até '+card.ate+')':'')+' · pico de '+number(card.pico)+' pessoas em '+ddmm(card.dia_pico)+' às '+card.hora_pico+'. Inclui equipas e possíveis regressos.';
+ if(card)return number(card.afluencia.central)+' presenças aproximadas nos totais de todos os dias'+(card.ate?' (até '+card.ate+')':'')+' · pico de '+pessoas(card.pico)+' em '+ddmm(card.dia_pico)+' às '+card.hora_pico+'. Inclui equipas e possíveis regressos.';
  return 'Consulta «Totais de todos os dias» nos relatórios para a afluência acumulada.';
 }
 export function dailyHeadline(d,card){
  const o=d.civil.occupancy;
- if(card)return 'Dia civil 00:00–'+card.ate+(card.parcial?' (parcial)':'')+' · afluência de '+number(card.afluencia.central)+' presenças aproximadas · pico de '+number(card.pico)+' pessoas · '+card.hora_pico+' · média de '+number(o.mean)+' pessoas.';
- return 'Dia civil 00:00–'+d.cutoff+' · pico de '+number(o.peak)+' pessoas · '+(o.peakLabel??o.peakTime)+' · média de '+number(o.mean)+' pessoas.';
+ if(card)return 'Dia civil 00:00–'+card.ate+(card.parcial?' (parcial)':'')+' · afluência de '+number(card.afluencia.central)+' presenças aproximadas · pico de '+pessoas(card.pico)+' · '+card.hora_pico+' · média de '+pessoas(o.mean)+'.';
+ return 'Dia civil 00:00–'+d.cutoff+' · pico de '+pessoas(o.peak)+' · '+(o.peakLabel??o.peakTime)+' · média de '+pessoas(o.mean)+'.';
 }
 export function daySummary(d,card){
  return d?dailyHeadline(d,card)+' Trabalhadores e visitantes podem contribuir para a ocupação.':'Ainda não existe uma revisão publicada para esse dia.';
@@ -41,5 +42,5 @@ export function isMarketReview(q){
 export function marketSummary(days){
  const a=days.find(d=>d.date==='2026-12-07')?.marketReview,b=days.find(d=>d.date==='2026-12-14')?.marketReview;
  if(!a||!b||![a.modeledMean,b.modeledMean].every(Number.isFinite))return 'Consulta a conferência municipal para a comparação entre as duas segundas-feiras.';
- return b.municipalObservation+' Ana Filipa esteve no mercado no dia 14, das '+b.period.join(' às ')+'. Para o mercado superior e inferior em conjunto, o modelo indica uma média de '+number(a.modeledMean)+' pessoas no dia 7 e '+number(b.modeledMean)+' no dia 14, durante o mesmo período. '+b.confidence+' A observação refere-se ao mercado e não quantifica as entradas no Largo.';
+ return b.municipalObservation+' Ana Filipa esteve no mercado no dia 14, das '+b.period.join(' às ')+'. Para o mercado superior e inferior em conjunto, o modelo indica uma média de '+pessoas(a.modeledMean)+' no dia 7 e '+pessoas(b.modeledMean)+' no dia 14, durante o mesmo período. '+b.confidence+' A observação refere-se ao mercado e não quantifica as entradas no Largo.';
 }

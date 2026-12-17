@@ -30,14 +30,16 @@ export function attachSpatial(scene,choose,refresh){
   const z=zones.find(z=>z.id===selected);if(!z)return;
   const n=counts[z.id],pct=utilization(n,z.comfortableCapacity),key=[z.id,n].join(':');
   if(key===revision)return;revision=key;
-  const metric=text('p',format(n)+' pessoas · '+format(z.comfortableCapacity)+' lugares de conforto'+(pct===null?'':' · '+format(pct)+'%'));
-  const caption=text('p',state(z)[1]+' · '+(z.usableM2>0&&Number.isFinite(n)?(n/z.usableM2).toLocaleString('pt-PT',{maximumFractionDigits:3}):'por aferir')+' pessoas/m²');
+  const gente=v=>format(v)+' '+(Number(v)===1?'pessoa':'pessoas');
+  const metric=text('p',gente(n)+' · '+format(z.comfortableCapacity)+' lugares de conforto'+(pct===null?'':' · '+format(pct)+'%'));
+  const caption=text('p',state(z)[1]+' · '+(z.usableM2>0&&Number.isFinite(n)?(n/z.usableM2).toLocaleString('pt-PT',{maximumFractionDigits:3}):'por aferir')+' '+(n===1?'pessoa':'pessoas')+'/m²');
   const area=text('small',format(z.usableM2)+' m² úteis · '+format(z.obstacleM2)+' m² de obstáculos');
   const more=document.createElement('details');more.append(text('summary','Atividades e equipamento'),text('p',(z.activities||[]).join(' · ')),text('small',(z.equipment||[]).map(e=>e.name).join(' · ')),text('small','Postos de referência: '+(z.sensors||[]).join(', ')));
   const nav=document.createElement('nav');nav.setAttribute('aria-label','Zonas adjacentes');
   for(const id of z.adjacent){const next=zones.find(a=>a.id===id);if(next){const b=text('button',next.name);b.onclick=()=>choose(id);nav.append(b)}}
   const spare=Number.isFinite(n)&&Number.isFinite(z.comfortableCapacity)?Math.max(0,z.comfortableCapacity-n):null;
-  more.append(text('p','Margem de conforto: '+format(spare)+' pessoas · área total: '+format(z.grossM2)+' m².'),text('small','Cenário operacional: '+format(z.operationalScenarioCapacity)+' pessoas. '+(Number.isFinite(z.authorizedCapacity)?'Lotação autorizada: '+format(z.authorizedCapacity)+' pessoas.':'A lotação autorizada depende de confirmação municipal.')),text('small','Permanência: requer observação por visita.'));
+  const lot=v=>format(v)+' '+(Number(v)===1?'pessoa':'pessoas');
+  more.append(text('p','Margem de conforto: '+lot(spare)+' · área total: '+format(z.grossM2)+' m².'),text('small','Cenário operacional: '+lot(z.operationalScenarioCapacity)+'. '+(Number.isFinite(z.authorizedCapacity)?'Lotação autorizada: '+lot(z.authorizedCapacity)+'.':'A lotação autorizada depende de confirmação municipal.')),text('small','Permanência: requer observação por visita.'));
   more.querySelectorAll('p')[1].className='zone-margin';
   if(detail.dataset.zone===z.id){
    detail.querySelector('.zone-usage').textContent=metric.textContent;
