@@ -1,4 +1,5 @@
 import * as DET from './det.js';
+import * as V7 from './det_v7.js';   // 17/12/2026: motor v7 (zona a zona; manual > auto > defeito)
 import * as PDFLIB from 'npm:pdf-lib@1.17.1';   // t679u: relatório PDF público gerado no pedido
 import FONTKIT from 'npm:@pdf-lib/fontkit@1.1.1';
 import { gerarPDF } from './relpdf.js';
@@ -3193,7 +3194,7 @@ async function relAssets(ilust) {
   return { fonts: REL_A.fonts, imgs: { brasao: REL_A.all.brasao, logo: REL_A.all.logo, mapa: REL_A.all.mapa, ilust: ilust === 'coreto' ? REL_A.all.c : REL_A.all.m } };
 }
 // t690u: PDF pre-calculado no Storage (bucket privado palmela-rel). O botao so le o ficheiro (rapido); pg_cron + pg_net (e, se estiver velho, um pedido) renovam-no. Nome tem a versao do motor.
-const REL_B = 'palmela-rel', REL_V = 'v68', REL_TTL = 240e3; let REL_BUSY = 0;
+const REL_B = 'palmela-rel', REL_V = 'v69-motor-v7', REL_TTL = 240e3; let REL_BUSY = 0;
 async function relLer(nome) {
   try { const r = await sbs('object/authenticated/' + REL_B + '/' + nome); if (!r.ok) { await r.arrayBuffer().catch(() => 0); return null; }
     const t = Date.parse(r.headers.get('last-modified') || ''); return { bytes: new Uint8Array(await r.arrayBuffer()), t: Number.isFinite(t) ? t : 0 }; } catch { return null; }
@@ -3205,9 +3206,9 @@ async function relGravar(nome, bytes) {
 async function relGerar(dia) {
   const fim = Math.floor((Date.now() - DET.ATRASO_S * 1000 - 15e3) / 60e3) * 60e3, hoje = DET.lx(Date.now()).dia;
   let lin, tipo;
-  if (dia) { const o = await detSerieDia(dia); lin = o.minutos.map(m => ({ M: Date.parse(dia + 'T' + m[0] + ':00Z'), total: m[1], z: m.slice(2, 9) })); tipo = dia === hoje ? 'hoje' : 'dia'; }
+  if (dia) { const o = await serieDiaPDF(dia); lin = o.minutos.map(m => ({ M: Date.parse(dia + 'T' + m[0] + ':00Z'), total: m[1], z: m.slice(2, 9) })); tipo = dia === hoje ? 'hoje' : 'dia'; }
   else { const ini = fim - 1439 * 60e3, d0 = DET.lx(ini).dia, dias = d0 === hoje ? [hoje] : [d0, hoje]; lin = [];   // exatamente as linhas da /serie (dia anterior + hoje)
-    for (const dd of dias) { const o = await detSerieDia(dd); for (const m of o.minutos) { const M = Date.parse(dd + 'T' + m[0] + ':00Z'); if (M >= ini && M <= fim) lin.push({ M, total: m[1], z: m.slice(2, 9) }); } } tipo = '24h'; }
+    for (const dd of dias) { const o = await serieDiaPDF(dd); for (const m of o.minutos) { const M = Date.parse(dd + 'T' + m[0] + ':00Z'); if (M >= ini && M <= fim) lin.push({ M, total: m[1], z: m.slice(2, 9) }); } } tipo = '24h'; }
   // sem leituras (antes da primeira leitura de cada dia) a série é só o calendário: fica fora do PDF
   const porDia = new Map();
   for (const linha of lin) {
@@ -3231,6 +3232,42 @@ async function relGerar(dia) {
   const A = await relAssets(dm.ilust);
   return await gerarPDF(PDFLIB, FONTKIT, A, dm);
 }
+
+// ===== motor v7 (17/12/2026) — configuração versionada em festival_sensor_config (scope 'v7', key 'calib', JSON em nota) =====
+let V7_CFG: any = null, V7_CFG_T = 0; const V7_CACHE = new Map();
+async function v7Cfg(forcar: boolean = false): Promise<any> { if (!forcar && V7_CFG && Date.now() - V7_CFG_T < 60e3) return V7_CFG;
+  let c = { ativo: true, manual: {}, auto: V7.AUTO_17DEZ, versoes: [] };
+  try { const r = await sb('festival_sensor_config?select=*&scope=eq.v7&key=eq.calib'); const row = Array.isArray(r) ? r[0] : null; if (row && row.nota) c = { ...c, ...JSON.parse(row.nota) }; } catch { /* defeito */ }
+  V7_CFG = c; V7_CFG_T = Date.now(); return c; }
+async function v7Gravar(c: any, quem: string) { const v = (c.versoes || []).slice(-19); v.push({ t: new Date().toISOString(), quem, manual: c.manual, auto: c.auto }); c.versoes = v; await upsert({ scope: 'v7', key: 'calib', nota: JSON.stringify(c) }); V7_CFG = c; V7_CFG_T = Date.now(); V7_CACHE.clear(); return c; }
+async function v7WB(desde: number, ate: number) { const wb: any = {}; try { const r = await sb('festival_sensor_readings?select=sensor_id,ts,wifi,ble&raw->>test=is.null&ts=gte.' + new Date(desde).toISOString() + '&ts=lte.' + new Date(ate).toISOString() + '&limit=200000');
+  for (const x of r || []) { const h = Math.floor(Date.parse(x.ts) / 3600e3), o = (wb[x.sensor_id] ||= {}), a = (o[h] ||= [0, 0, 0]); a[0] += Number(x.wifi) || 0; a[1] += Number(x.ble) || 0; a[2]++; }
+  for (const o of Object.values(wb)) for (const [h, a] of Object.entries(o)) o[h] = [a[0] / a[2], a[1] / a[2]]; } catch { /* usa médias medidas WB_MEDIA */ } for (const [id, m] of Object.entries(V7.WB_MEDIA)) (wb[id] ||= {}).media = m; return wb; }
+async function v7Serie(desde: number, ate: number): Promise<any> { const c = await v7Cfg(), k = desde + ':' + ate + ':' + JSON.stringify([c.manual, c.auto]); const hit = V7_CACHE.get(k); if (hit && Date.now() - hit.t < 55e3) return hit.v;
+  const H = await detBrutos(desde - 8 * 86400e3, ate, 20000, 0), wb = await v7WB(desde - 86400e3, ate), v = V7.serieV7(H, wb, desde, ate, c); V7_CACHE.set(k, { t: Date.now(), v }); if (V7_CACHE.size > 40) V7_CACHE.delete(V7_CACHE.keys().next().value); return v; }
+// série diária no formato de detSerieDia (minutos: [HH:MM, total, Z01..Z07]) para os PDF
+async function serieDiaPDF(dia: string): Promise<any> { const c = await v7Cfg(); if (!c.ativo) return detSerieDia(dia);
+  const d0 = Date.parse(dia + 'T00:00:00Z'), fim = Math.min(d0 + 1439 * 60e3, Math.floor((Date.now() - DET.ATRASO_S * 1000 - 15e3) / 60e3) * 60e3); if (fim < d0) return { minutos: [] };
+  const { serie } = await v7Serie(d0, fim); return { versao: V7.VERSAO_V7, minutos: serie.map(x => [new Date(x.M).toISOString().slice(11, 16), x.total, ...x.zonas]) }; }
+// /live: o TOTAL é a soma das 7 zonas do v7, igual para o público e para o admin
+async function aplicarV7(out: any, adm: boolean) { const c = await v7Cfg(); if (!c.ativo || !out) return; const M = Math.floor((Date.now() - DET.ATRASO_S * 1000 - 15e3) / 60e3) * 60e3;
+  const { serie } = await v7Serie(M - 5 * 60e3, M), x = serie[serie.length - 1]; if (!x) return;
+  out.people_total_est = x.total; out.people_total_min = x.total; out.people_total_max = x.total; out.people_faixa = String(x.total); out.motor = V7.VERSAO_V7;
+  out.zonas = V7.ZONAS.map((z, i) => ({ ...((out.zonas || []).find((o: any) => o.id === z) || { id: z, nome: V7.ZONA_NOME[i] }), pessoas: x.zonas[i] }));
+  if (adm) out.v7 = { minuto: new Date(x.M).toISOString(), fase: x.fase, D: x.D, zonas: x.det, config: (await v7Cfg()).manual }; }
+async function v7Rota(req: Request, route: string) { if (!(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return new Response('Not Found', { status: 404, headers: CORS });   // admin = 404 público
+  if (route === 'v7-config') { if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || typeof b !== 'object') return json(400, { error: 'json' }); const c = await v7Cfg(true); if (b.manual) c.manual = b.manual; if (b.limpar_manual) c.manual = {}; if (b.ativo != null) c.ativo = !!b.ativo; await v7Gravar(c, 'admin'); return json(200, { ok: true, efetiva: V7.resolver(c), versoes: c.versoes.length }); }
+    const c = await v7Cfg(true); return json(200, { ok: true, versao: V7.VERSAO_V7, ativo: c.ativo, manual: c.manual, auto: c.auto, defeito: V7.DEFEITO, limites: V7.LIMITES, efetiva: V7.resolver(c), versoes: (c.versoes || []).map(v => ({ t: v.t, quem: v.quem })) }); }
+  if (route === 'v7-calibrar') { if (req.method !== 'POST') return json(405, { error: 'POST' }); const b = await req.json().catch(() => ({})); const desde = Date.parse((b.desde || '2026-12-13') + 'T00:00:00Z'), ate = Math.min(Date.parse((b.ate || '2026-12-17') + 'T23:59:00Z'), Date.now() - 120e3);
+    const c = await v7Cfg(true), H = await detBrutos(desde - 8 * 86400e3, ate, 25000, 0), wb = await v7WB(desde, ate);
+    const r = V7.calibrarAuto(H, wb, desde, ate, c.auto, Math.min(400, Number(b.iter) || 60)); r.auto.versao = 'auto-' + new Date().toISOString(); r.auto.J_defeito = r.J_defeito; r.auto.J_auto = r.J;
+    if (b.guardar !== false) { c.auto = r.auto; await v7Gravar(c, 'calibrar-auto'); } return json(200, { ok: true, ...r, efetiva: V7.resolver(c) }); }
+  if (route === 'v7-regenerar') { if (req.method !== 'POST') return json(405, { error: 'POST' }); const hoje = DET.lx(Date.now()).dia, res: any[] = [];
+    for (let t = Date.parse('2026-12-05T00:00:00Z'); DET.lx(t).dia <= hoje; t += 86400e3) { const dia = new Date(t).toISOString().slice(0, 10); try { const o = await serieDiaPDF(dia), pm = o.minutos.reduce((a, m) => a + m[1], 0), pico = o.minutos.reduce((a, m) => Math.max(a, m[1]), 0);
+      await upsert({ scope: 'v7', key: 'dia:' + dia, nota: JSON.stringify({ versao: V7.VERSAO_V7, presencas: V7.presencas(pm), pico, pessoa_min: Math.round(pm) }) });
+      const b = await relGerar(dia); const g = b ? await relGravar(REL_V + '-' + dia + '.pdf', b) : null; res.push({ dia, presencas: V7.presencas(pm), pico, pdf: !!b, gravado: g }); } catch (e) { res.push({ dia, erro: String(e && e.message || e) }); } }
+    return json(200, { ok: true, versao: V7.VERSAO_V7, dias: res }); }
+  return new Response('Not Found', { status: 404, headers: CORS }); }
 async function relatorioPdf(req) {
   const u = new URL(req.url), dia = u.searchParams.get('dia'), refresh = u.searchParams.get('refresh') === '1';
   if (dia && !/^2026-12-\d\d$|^2027-01-0\d$/.test(dia)) return json(400, { error: 'dia' });
@@ -3435,6 +3472,7 @@ async function liveCalc550(adm) {
 async function tratar(req) {
   const route = new URL(req.url).pathname.split('/').filter(Boolean).pop();
   try {
+    if (route === 'v7-config' || route === 'v7-calibrar' || route === 'v7-regenerar') return await v7Rota(req, route);   // 17/12: painel v7 (404 público)
     if (route === 'ingest') return await ingest(req);
     if (route === 'config') return await config(req);
     if (route === 'v2') { if (!(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' }); return await v2Rota(req); }
@@ -3450,13 +3488,13 @@ async function tratar(req) {
     }
     if (route === 'live') { const adm = await tokOk(req.headers.get('x-admin-token'), 'admin');
       let __r = await (async () => {   // auditoria 16/12: todas as saídas da /live passam por um único filtro (público) ou pelo estado real (admin)
-      { const lvD = await liveLeve590(adm, null).catch(() => null); if (lvD && lvD.det) { const sz = (lvD.out.zonas || []).reduce((a, z) => a + (z.pessoas || 0), 0); if (sz !== lvD.out.people_total_est) return json(503, { erro: 'Soma das zonas diferente do total', total: lvD.out.people_total_est, soma_zonas: sz }); if (adm) { lvD.out.det = lvD.det_info; lvD.out.calc = lvD.det_info; } return json(200, lvD.out); }   // v5: total = soma das zonas
+      { const lvD = await liveLeve590(adm, null).catch(() => null); if (lvD && lvD.det) { await aplicarV7(lvD.out, adm).catch(() => null); const sz = (lvD.out.zonas || []).reduce((a, z) => a + (z.pessoas || 0), 0); if (sz !== lvD.out.people_total_est) return json(503, { erro: 'Soma das zonas diferente do total', total: lvD.out.people_total_est, soma_zonas: sz }); if (adm) { lvD.out.det = lvD.det_info; lvD.out.calc = lvD.det_info; } return json(200, lvD.out); }   // v5: total = soma das zonas
         if (Date.now() - DET.ATRASO_S * 1000 - 15000 >= FIRST_MINUTE)
           return json(503,{erro:'Minuto consolidado temporariamente indisponível'});
       }   // t646u: mesmo numero em todas as instancias
       const calc = liveCalc550(adm); bg(calc); const leveP590 = liveLeve590(adm, null).catch(() => null); if (!(adm ? LIVE_ULT_ADM : LIVE_ULT_PUB)) { const pc = await Promise.race([cacheLer550(adm ? 'a' : 'p'), new Promise(r => setTimeout(() => r(null), 150))]); if (pc && pc.p) { if (adm) { LIVE_ULT_ADM = pc.p; LIVE_ULT_T.a = pc.t; } else { LIVE_ULT_PUB = pc.p; LIVE_ULT_T.p = pc.t; } } } const pronto = await Promise.race([calc.then(r => r.status === 200, () => false), new Promise(r => setTimeout(() => r(false), LIVE_PRAZO_MS))]); const c590 = adm ? LIVE_ULT_ADM : LIVE_ULT_PUB;
-    if (pronto) { const rr = await calc; try { const jj = await rr.clone().json(); const lv = (await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 3200))])) || { n: 0 }; if (lv.n >= 2 && lv.plano !== 'Z') return json(200, lv.out); } catch { /* nada */ } return rr; }
-    { const lv = (await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 3200))])) || { n: 0 }; if (lv.n >= 2 && lv.plano !== 'Z') return json(200, lv.out); }
+    if (pronto) { const rr = await calc; try { const jj = await rr.clone().json(); const lv = (await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 3200))])) || { n: 0 }; if (lv.n >= 2 && lv.plano !== 'Z') { await aplicarV7(lv.out, adm).catch(() => null); return json(200, lv.out); } } catch { /* nada */ } return rr; }
+    { const lv = (await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 3200))])) || { n: 0 }; if (lv.n >= 2 && lv.plano !== 'Z') { await aplicarV7(lv.out, adm).catch(() => null); return json(200, lv.out); } }
     { const fb = respostaAtual550(c590 ? { p: c590, t: LIVE_ULT_T[adm ? 'a' : 'p'] } : null, adm); if (adm) { const lv2 = await Promise.race([leveP590, new Promise(r => setTimeout(() => r(null), 50))]); fb.leve_dbg = lv2 ? { n: lv2.n, plano: lv2.plano, total: lv2.total } : 'nao-pronto'; fb.cache_api = typeof caches !== 'undefined'; } return json(200, fb); }
       })();
       if (adm) return await liveAdmEstado(__r);
