@@ -190,6 +190,16 @@ def build_day(day,asof,legacy,receptions):
             'source': 'Comunicação municipal recebida em 2026-12-15T16:57:09Z.',
             'classification': 'Comparação ordinal localizada. Sem contagem presencial simultânea.',
             'confidence': 'Ordenação das duas segundas-feiras por validar no terreno.'}
+        # Só minutos com aquisição local podem avaliar o ajuste dos postos do mercado.
+        window = result['coverage'].get('radioWindow')
+        if window:
+            local_rows = [r for r in rows if masks[minute(r[0])] & 3]
+            review = result['marketReview']
+            review['localAcquisitionMinutes'] = len(local_rows)
+            review['minutesWithoutLocalAcquisition'] = len(rows) - len(local_rows)
+            review['usableForAbsoluteCalibration'] = False
+            review['calibrationReason'] = 'Faltam contagens de pessoas independentes e simultâneas nas bancas.'
+            review['localStations'] = {key: window['minutesByStation'][key] for key in ('PAL26-01','PAL26-02')}
         result['evidence'].append('Observação de Ana Filipa Rodrigues confirmada na comunicação municipal de 15/12: mercado pouco movimentado em 14/12, 13h00–19h00; perceção de maior afluência em 7/12. Comparação qualitativa localizada, sem contagem simultânea. Nenhum ganho foi ajustado por esta observação.')
     result['openingStayEquivalents']=equivalents(sum(r[1] for r in rows),len(rows))
     oldcut=result['legacy']['cutoff']

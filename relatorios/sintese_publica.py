@@ -54,6 +54,11 @@ def resumo_diario(day, volume, peak, time, rows=None):
                          f'as bancas do mercado tiveram em média {average} '
                          + ('pessoa' if average == 1 else 'pessoas') + ' em simultâneo.')
             options = [options[0]+' '+sustained, sustained+' '+options[1]]
+    review = day.get('marketReview', {})
+    if 'localAcquisitionMinutes' in review:
+        count = review['localAcquisitionMinutes']
+        options = [f'Das 13h às 19h, os postos das bancas registaram dados em {count} dos 360 minutos. '
+                   'A ocupação das bancas nesta janela é reconstruída e inclui equipas.'] * 2
     card = CARDS / (day['date'] + '.json')
     if card.exists():
         previous = json.loads(card.read_text()).get('resumo')

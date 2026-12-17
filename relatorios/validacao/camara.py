@@ -101,6 +101,20 @@ def build():
             rows.append([f'{h}h–{h+1}h', *[decimal(sum(sum(series[d][t][1:3]) for t in hour)/len(hour),2) for d in (seven,fourteen)]])
     html += table(['Hora de Lisboa','Mercado dia 7','Mercado dia 14'], rows)
     html += '<p>Os zeros modelados nas duas primeiras horas de dia 7 coincidem com ausência de aquisição nos dois postos locais. Não demonstram um mercado vazio. A comparação das seis horas inclui esses zeros. A janela das 18h00 às 19h00 dá uma média maior no dia 7 e é compatível com a perceção municipal nesse período.</p>'
+    def market_exposure(day, selected):
+        return sum(sum(series[day][t][1:3]) for t in selected)
+    early = [t for t in times if t < '15:00']
+    late = [t for t in times if t >= '15:00']
+    delta = market_exposure(fourteen, times) - market_exposure(seven, times)
+    html += table(['Período', 'Dia 7 · pessoas-minuto', 'Dia 14 · pessoas-minuto'],
+                  [[label, market_exposure(seven, minutes), market_exposure(fourteen, minutes)]
+                   for label, minutes in [('13h–15h', early), ('15h–19h', late), ('13h–19h', times)]])
+    if early and delta > 0 and market_exposure(seven, early) == 0:
+        html += (f'<p>A diferença nas seis horas é de {delta} pessoas-minuto. Bastaria que a ocupação média '
+                 f'das bancas nos {len(early)} minutos inicialmente a zero de dia 7 fosse superior a '
+                 f'{decimal(delta/len(early),2)} pessoas para inverter a ordem. '
+                 'O arquivo fornece uma média para 12h–15h e não individualiza 13h–15h. '
+                 'Esta comparação não permite calibrar o número absoluto de visitantes.</p>')
     pairs=[(seven,fourteen),(date(5),date(12)),(date(6),date(13))]
     latest=max(days)
     prior=(datetime.fromisoformat(latest)-timedelta(days=7)).date().isoformat()
