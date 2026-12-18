@@ -3240,8 +3240,17 @@ async function rel15Bytes(nome) {
 }
 async function relatorioPdf(req) {
   const q = new URL(req.url).searchParams;
+  if (q.get('janela') === '24h') return await relatorioJanela24(req);
   if (q.get('estilo') === 'completo' || q.get('modo')) return await relatorioV15Completo(req);
   return await relatorioPdfAtual(req);
+}
+async function relatorioJanela24(req) {
+  const q = new URL(req.url).searchParams, modo = q.get('modo') || 'externo';
+  if (modo !== 'externo' && modo !== 'interno') return json(400, { error: 'modo', texto: 'modo=externo|interno' });
+  if (modo === 'interno' && !(await tokOk(req.headers.get('x-admin-token'), 'admin'))) return json(401, { error: 'token', texto: 'só administrador' });
+  const u = new URL(req.url);
+  for (const k of ['estilo', 'modo', 'janela', 'dia', 'consolidado']) u.searchParams.delete(k);
+  return await relatorioPdfAtual(new Request(u.href, { method: 'GET', headers: req.headers }));
 }
 async function relatorioV15Completo(req) {
   const q = new URL(req.url).searchParams, modo = q.get('modo') || 'externo', dia = q.get('dia');

@@ -277,6 +277,21 @@ body:has(#fxp:not(.is-min)) #cob.is-min{left:16px!important;top:96px!important}
 .report-title .em-curso{display:inline-block;margin:0 0 0 8px;padding:2px 7px;border-radius:999px;background:rgba(61,220,151,.16);color:var(--ac2);font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;line-height:1.3}
 .report-values{display:flex;gap:12px;justify-content:space-between;margin-top:12px}
 .report-values span{font-size:11px;color:#c5d0c8}.report-values strong{display:block;font:650 21px/1.2 var(--f);color:var(--tx);font-variant-numeric:tabular-nums}
+.report-live{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px 15px;border-radius:16px;background:var(--ac);color:#04271a;box-shadow:0 10px 24px rgba(61,220,151,.16)}
+.report-live>span{min-width:0}.report-live strong{display:block;font-size:16px;font-weight:760;letter-spacing:-.015em;line-height:1.2}
+.report-live small{display:block;margin-top:3px;font-size:12px;font-weight:560;line-height:1.3;color:#0c3b28;opacity:.82}
+.report-live b{flex:none;font-size:11px;font-weight:780;letter-spacing:.06em;background:rgba(4,39,26,.12);border-radius:999px;padding:5px 9px}
+.report-live:hover{filter:brightness(1.04)}.report-live:focus-visible{outline:2px solid #fff;outline-offset:3px}.report-live:disabled{opacity:.65;filter:none}
+#comp{display:none;align-items:center;gap:6px;max-width:100%;margin:0;padding:3px 9px 3px 8px;border-radius:999px;border:1px solid rgba(255,181,71,.34);background:rgba(255,181,71,.12);color:#f3d7a6;font:640 11.5px/1.2 var(--f);letter-spacing:-.01em;white-space:nowrap}
+#comp::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(255,181,71,.18);flex:none}
+body.adm #comp:not([hidden]){display:inline-flex}
+#comp.ok{border-color:rgba(61,220,151,.30);background:rgba(61,220,151,.10);color:#b9f6d9;cursor:default}
+#comp.ok::before{box-shadow:0 0 0 3px rgba(61,220,151,.16)}
+#comp:not(.ok){cursor:pointer}#comp:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+body.adm #onn,body.adm #onl,body.adm #ond{display:none}
+body.adm #ons>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+@media (min-width:761px){body.adm #top{max-width:calc(100vw - var(--nav-reserve, 540px));flex-wrap:wrap;row-gap:6px}}
+@media (max-width:380px){body.adm #comp{white-space:normal;text-align:left}}
 </style>
 </head>
 <body>
@@ -284,7 +299,7 @@ body:has(#fxp:not(.is-min)) #cob.is-min{left:16px!important;top:96px!important}
 <header id="top" class="gl">
   <div id="brand"><span class="logo"><img src="planta_logo.png" alt="Planta Smart Homes"></span><div class="word">Viva o Natal<small>Palmela · Largo de São João</small></div></div>
   <div id="big"><div class="totstack"><b id="tot" class="tn">–</b><small id="etq" class="etq"></small></div><span>pessoas<br>agora</span></div>
-  <button type="button" id="modo" class="modo" onclick="trocaModo()">USER</button><button type="button" id="vpbtn" class="modo" style="display:none" onclick="verPublico(true)">Ver como público</button><div id="ons"><span class="dot pi" id="ond"></span><div><b id="onn" class="tn">–</b> a comunicar<div id="clock" class="tn">–</div></div></div>
+  <button type="button" id="modo" class="modo" onclick="trocaModo()">USER</button><button type="button" id="vpbtn" class="modo" style="display:none" onclick="verPublico(true)">Ver como público</button><div id="ons"><span class="dot pi" id="ond"></span><div><b id="onn" class="tn">–</b><span id="onl"> a comunicar</span><button type="button" id="comp" class="comp" hidden></button><div id="clock" class="tn">–</div></div></div>
 </header>
 <div id="vpbar" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin:6px 10px 0;padding:6px 10px;border-radius:10px;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.35);font-size:12px"><span>Vista pública (como um visitante a vê)</span><button type="button" class="btn" style="padding:4px 10px" onclick="verPublico(false)">Voltar ao admin</button></div><nav id="nav" class="gl"><button data-v="mapa" class="sel">Mapa</button><button data-v="sensores">Sensores</button><button data-v="relatorio">Relatório</button><button data-v="agenda">Agenda</button><button data-v="chat">Chat</button><button data-v="definicoes">Definições</button></nav>
 <section id="com" class="gl"><h4><span>Comunicação com os sensores</span><span>últimas 24 h</span></h4><div id="crs"></div><div class="tlx tn" id="tlx"></div></section>
@@ -299,7 +314,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261217-v159';
-const SITE_RELEASE='20261217-fluxos-1';
+const SITE_RELEASE='20261218-24h-xcal';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -466,8 +481,12 @@ function atualizarVisor(){
   tot.title='Última estimativa da série às '+hms(LIVE.at)+': '+(LIVE.people_total_est??'indisponível')+(faixa?' ('+faixa+')':'');
 }
 setInterval(atualizarVisor,125);
+function contagemLigados(d){const lista=Array.isArray(d&&d.sensors)?d.sensors:[];const contados=lista.filter(s=>s.online).length;const campo=Number(d&&d.online);const on=Number.isFinite(campo)?campo:contados;const pedido=Number(d&&d.n_sensores);const n=Number.isFinite(pedido)&&pedido>0?pedido:(lista.length||7);return{on,n}}
+function reserveNav(){const nav=$('#nav');if(!nav||innerWidth<=760)return;const w=Math.ceil(nav.getBoundingClientRect().width)+36;document.documentElement.style.setProperty('--nav-reserve',w+'px')}
+function placeAdminChrome(){reserveNav();const top=$('#top'),com=$('#com'),pn=$('#pn');if(!top)return;const adm=document.body.classList.contains('adm'),narrow=innerWidth<=760;if(com){if(narrow&&adm&&getComputedStyle(com).display!=='none')com.style.setProperty('top',Math.round(top.getBoundingClientRect().bottom)+8+'px','important');else com.style.removeProperty('top')}if(pn){if(narrow&&adm&&pn.classList.contains('open')){const base=com&&getComputedStyle(com).display!=='none'?com.getBoundingClientRect().bottom:top.getBoundingClientRect().bottom;pn.style.top=Math.round(base)+8+'px'}else pn.style.top=''}}
+function paintComp(){const el=$('#comp');if(!el)return;const adm=!!(isAdm()&&LIVE&&Array.isArray(LIVE.sensors));const antes=el.textContent,escondido=el.hidden;if(!adm){el.hidden=true;el.textContent='';el.className='comp';el.onclick=null;el.removeAttribute('title');el.removeAttribute('aria-label');if(!escondido)requestAnimationFrame(placeAdminChrome);return}const {on,n}=contagemLigados(LIVE);const falta=on<n;const texto=on+'/'+n+' ligados'+(falta?' · compensação ativa':'');el.hidden=false;el.textContent=texto;el.className='comp'+(falta?'':' ok');el.title=falta?'Sensores offline e ativos · Sensores › XCal':'Todos os sensores estão ligados';el.setAttribute('aria-label',texto+(falta?'. Abrir Sensores, XCal':''));el.tabIndex=falta?0:-1;el.onclick=falta?()=>{SUB='xcal';openView('sensores')}:null;if(el.textContent!==antes||escondido)requestAnimationFrame(placeAdminChrome)}
 function render(){const d=LIVE;atualizarVisor();
-  const on=d.sensors.filter(s=>s.online).length;$('#onn').textContent=`${on}/${d.sensors.length}`;$('#ond').className='dot '+(on?'on':'pi');
+  const {on,n}=contagemLigados(d);$('#onn').textContent=`${on}/${n}`;$('#ond').className='dot '+(on?'on':'pi');paintComp();
   $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else if(SUB==='xcal')drawXCal();else updSensores()}
@@ -503,7 +522,7 @@ function drawCom(){paintModo();if(!LIVE||!TOKEN()){const b=$('#crs');if(b)b.inne
 // ---------- vistas ----------
 $$('#nav button').forEach(b=>b.onclick=()=>openView(b.dataset.v));
 function openView(v){VIEW=v;history.replaceState(null,'','#'+v);$$('#nav button').forEach(x=>x.classList.toggle('sel',x.dataset.v===v));
-  const pn=$('#pn');pn.classList.toggle('open',v!=='mapa');if(v==='relatorio')viewRelPub();if(v==='agenda')viewAgenda();if(v==='sensores')viewSensores();if(v==='definicoes')viewDef();if(v==='chat')viewChat()}
+  const pn=$('#pn');pn.classList.toggle('open',v!=='mapa');if(v==='relatorio')viewRelPub();if(v==='agenda')viewAgenda();if(v==='sensores')viewSensores();if(v==='definicoes')viewDef();if(v==='chat')viewChat();requestAnimationFrame(placeAdminChrome)}
 const head=(t,p)=>`<div class="ph"><h2>${t}<button class="x" onclick="openView('mapa')" aria-label="Fechar">✕</button></h2>${p?`<p>${p}</p>`:''}</div>`;
 // ---------- confirmação, estado e verificação (FEITA só depois de reler o servidor) ----------
 function limpa24(s){return String(s??'').replace(/m[eé]dia no hor[aá]rio de abertura/gi,'Média 24 h').replace(/hor[aá]rio de abertura/gi,'24 h').replace(/\bfora do hor[aá]rio\b/gi,'').replace(/\bfechad[oa]s?\b/gi,'').replace(/(?:\s*[·,;]\s*){2,}/g,' · ').replace(/\s{2,}/g,' ').replace(/^\s*[·,;]\s*|\s*[·,;]\s*$/g,'').trim()}
@@ -1072,6 +1091,11 @@ function chatMode(){if(MSGK!==chatKey())MSG=loadMsg()}
 function diaLisboa(d=new Date()){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);const g=t=>{const x=p.find(v=>v.type===t);return x?x.value:''};return g('year')+'-'+g('month')+'-'+g('day')}
 function reportIds(){const hoje=diaLisboa(),o=['acumulado','global'];for(let d=23;d>=5;d--){const id='2026-12-'+String(d).padStart(2,'0');if(id<=hoje)o.push(id)}return o}
 let RELCAT=null,RELTICK=0;
+function legenda24(){const t=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());return 'Últimas 24 h até '+t}
+function url24(){return API+'/relatorio.pdf?estilo=completo&modo='+(isAdm()?'interno':'externo')+'&janela=24h'}
+function botao24(){return '<button type="button" class="report-live" id="r24"><span><strong>Últimas 24 h (até agora)</strong><small data-janela>'+esc(legenda24())+'</small></span><b>PDF</b></button>'}
+function ligar24(){const b=$('#r24');if(!b||b.dataset.ligado)return;b.dataset.ligado='1';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await abrirPdf(url24(),'ultimas-24h.pdf')}finally{if(b.isConnected)b.disabled=false}}}
+async function abrirPdf(url,nome){const tok=TOKEN();if(!tok){const w=window.open(url,'_blank','noopener');if(!w)toast('no','O navegador bloqueou o PDF. Permite janelas para abrir o relatório.');return}const win=window.open('','_blank','noopener');try{const r=await fetch(url,{cache:'no-store',headers:{'x-admin-token':tok}});const tipo=r.headers.get('content-type')||'';if(!r.ok||!tipo.includes('pdf'))throw 0;const blob=await r.blob(),u=URL.createObjectURL(blob.type&&blob.type.includes('pdf')?blob:new Blob([blob],{type:'application/pdf'}));if(win)win.location.replace(u);else{const a=document.createElement('a');a.href=u;a.download=nome||'relatorio.pdf';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),180000)}catch(e){if(win)win.close();toast('no','Não foi possível abrir o PDF das últimas 24 h.')}}
 function paintRelDrawer(box,cat){
  const hoje=diaLisboa();box.dataset.lx=hoje;
  const fallback=API+'/relatorio.pdf?estilo=completo&modo=externo';
@@ -1094,13 +1118,13 @@ function paintRelDrawer(box,cat){
    const extra=bits.length?'<div class="report-values">'+bits.join('')+'</div>':'';
    return '<a class="report-day" href="'+esc(href)+'" target="_blank" rel="noopener"><span class="report-title"><strong>'+title+'</strong>'+curso+pdfBtn+'</span>'+extra+'</a>';
  }).join('');
- box.innerHTML=cover(ext?abs(ext.url):fallback)+rows;
+ box.innerHTML=botao24()+cover(ext?abs(ext.url):fallback)+rows;ligar24();
 }
-function armRelDia(){clearInterval(RELTICK);RELTICK=setInterval(()=>{const box=$('#rb');if(!box||!box.isConnected||VIEW!=='relatorio'){clearInterval(RELTICK);return}if(box.dataset.lx!==diaLisboa()&&RELCAT)paintRelDrawer(box,RELCAT)},15000)}
+function armRelDia(){clearInterval(RELTICK);RELTICK=setInterval(()=>{const box=$('#rb');if(!box||!box.isConnected||VIEW!=='relatorio'){clearInterval(RELTICK);return}const sub=box.querySelector('[data-janela]');if(sub){const t=legenda24();if(sub.textContent!==t)sub.textContent=t}if(box.dataset.lx!==diaLisboa()&&RELCAT)paintRelDrawer(box,RELCAT)},5000)}
 async function viewRelPubEst(){
  const pn=$('#pn');
- pn.innerHTML=head('Relatórios','Viva o Natal · Largo de São João')+'<div class="pb"><div class="sc report-list" id="rb">A abrir os relatórios…</div></div>';
- const box=$('#rb');
+ pn.innerHTML=head('Relatórios','Viva o Natal · Largo de São João')+'<div class="pb"><div class="sc report-list" id="rb">'+botao24()+'<div class="stt">A abrir os relatórios…</div></div></div>';
+ const box=$('#rb');ligar24();armRelDia();
  const fallback=API+'/relatorio.pdf?estilo=completo&modo=externo';
  const cover=href=>'<a class="report-cover" href="'+esc(href)+'" target="_blank" rel="noopener"><span><small>VIVA O NATAL</small><strong>Relatório completo</strong></span><b>PDF</b></a>';
  try{
@@ -1108,7 +1132,7 @@ async function viewRelPubEst(){
    if(!r.ok)throw Error('HTTP '+r.status);
    RELCAT=await r.json();
    if(box.isConnected){paintRelDrawer(box,RELCAT);armRelDia()}
- }catch(e){if(box.isConnected)box.innerHTML=cover(fallback)}
+ }catch(e){if(box.isConnected){box.innerHTML=botao24()+cover(fallback);ligar24()}}
 }
 function viewZonasPub(){if(!LIVE)return;const pn=$('#pn');pn.innerHTML=head('Zonas','Ocupação por zona · hora de Lisboa')+'<div class="pb"><div id="zpb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden"></div></div>';drawZonasPub()}
 function drawZonasPub(){const b=$('#zpb');if(!b||!LIVE)return;const zs=(LIVE.zonas||[]).map(z=>({...z,pessoas:visorZonas.valores[z.id]??z.pessoas})),mx=Math.max(1,...zs.map(z=>z.pessoas||0)),n=ni(visorOcupacao.valor??LIVE.people_total_est),fx=n===LIVE.people_total_est?faixaN():'ocupação suavizada';
@@ -1311,7 +1335,7 @@ async function drawCm(){const el=$('#cmf');if(!el)return;const S=((LIVE||{}).sen
 function isAdm(){return !!TOKEN()}
 function temAdmin(){try{return !!localStorage.getItem('palmela_admin')&&localStorage.getItem('palmela_modo')==='admin'}catch(e){return false}}
 async function verPublico(on){try{if(on)sessionStorage.setItem('palmela_verpub','1');else sessionStorage.removeItem('palmela_verpub')}catch(e){}COM=null;LIVE=null;paintModo();await tick();openView('mapa')}
-function paintModo(){paintChatModo();const b=$('#modo');if(!b)return;const a=isAdm();b.textContent=a?'ADMIN':'USER';b.className=a?'modo adm':'modo';document.body.classList.toggle('adm',a);const c=$('#com');if(c)c.style.display=a?'':'none';const o=$('#ons');if(o)o.style.visibility=a?'':'hidden';const vp=$('#vpbtn');if(vp)vp.style.display=a?'':'none';const vb=$('#vpbar');if(vb)vb.style.display=(!a&&!PUBV&&VERPUB()&&temAdmin())?'flex':'none'}
+function paintModo(){paintChatModo();const b=$('#modo');if(!b)return;const a=isAdm();b.textContent=a?'ADMIN':'USER';b.className=a?'modo adm':'modo';document.body.classList.toggle('adm',a);const c=$('#com');if(c)c.style.display=a?'':'none';const o=$('#ons');if(o)o.style.visibility=a?'':'hidden';const vp=$('#vpbtn');if(vp)vp.style.display=a?'':'none';const vb=$('#vpbar');if(vb)vb.style.display=(!a&&!PUBV&&VERPUB()&&temAdmin())?'flex':'none';if(!a){const el=$('#comp');if(el){el.hidden=true;el.textContent='';el.className='comp';el.onclick=null}}else paintComp();requestAnimationFrame(placeAdminChrome)}
 async function trocaModo(){
   if(isAdm()){localStorage.setItem('palmela_modo','user');COM=null;LIVE=null;paintModo();await tick();openView(VIEW==='definicoes'?'definicoes':'mapa');return}
   let t=localStorage.getItem('palmela_admin')||'';
@@ -1325,6 +1349,7 @@ const pessV=s=>isAdm()&&s.v2_passos&&s.v2_passos.zona_real!=null?String(ni(s.v2_
 const travF=p=>{const b=p.contagem_limpa/p.div_raio/p.div_onda*p.ganho*p.f_prox;return b>0?p.pess_zona/b:1};
 
 paintModo();ensurePainelMin('com');ensurePainelMin('cob');
+addEventListener('resize',placeAdminChrome);
 
 // ---------- c20: RelatórioX limpo, Agenda, chat ADMIN visível, caminhantes por contexto ----------
 function zonaPub(){const L=LIVE||{};if(L.modo==='admin'&&L.planos)return{tot:L.planos.total,tag:L.planos.tag,z:L.planos.zonas||{},areas:L.planos.areas||[]};
