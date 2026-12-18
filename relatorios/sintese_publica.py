@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
-BOT = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/bot'
+BOT = 'https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/bot'
 CARDS = Path(__file__).resolve().parent / 'cartao'
 
 

@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
-API = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie'
+API = 'https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie'
 FIRST, LAST = date(2026, 12, 5), date(2026, 12, 23)
 
 

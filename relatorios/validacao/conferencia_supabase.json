@@ -6,7 +6,7 @@
   "dias": [
     {
       "dia": "2026-12-05",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-05",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-05",
       "primeiroMinuto": "10:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 69420,
@@ -21,7 +21,7 @@
     },
     {
       "dia": "2026-12-06",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-06",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-06",
       "primeiroMinuto": "10:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 67740,
@@ -36,7 +36,7 @@
     },
     {
       "dia": "2026-12-07",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-07",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-07",
       "primeiroMinuto": "13:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 23280,
@@ -51,7 +51,7 @@
     },
     {
       "dia": "2026-12-08",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-08",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-08",
       "primeiroMinuto": "10:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 68280,
@@ -66,7 +66,7 @@
     },
     {
       "dia": "2026-12-09",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-09",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-09",
       "primeiroMinuto": "13:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 21060,
@@ -81,7 +81,7 @@
     },
     {
       "dia": "2026-12-10",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-10",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-10",
       "primeiroMinuto": "13:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 30708,
@@ -96,7 +96,7 @@
     },
     {
       "dia": "2026-12-11",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-11",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-11",
       "primeiroMinuto": "13:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 53647,
@@ -111,7 +111,7 @@
     },
     {
       "dia": "2026-12-12",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-12",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-12",
       "primeiroMinuto": "10:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 94995,
@@ -126,7 +126,7 @@
     },
     {
       "dia": "2026-12-13",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-13",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-13",
       "primeiroMinuto": "10:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 101648,
@@ -141,7 +141,7 @@
     },
     {
       "dia": "2026-12-14",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-14",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-14",
       "primeiroMinuto": "13:00",
       "ultimoMinuto": "18:59",
       "pessoasMinuto": 29056,
@@ -156,7 +156,7 @@
     },
     {
       "dia": "2026-12-15",
-      "serieSupabase": "https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia=2026-12-15",
+      "serieSupabase": "https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia=2026-12-15",
       "primeiroMinuto": "13:00",
       "ultimoMinuto": "16:11",
       "pessoasMinuto": 20557,

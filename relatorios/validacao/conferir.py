@@ -47,7 +47,7 @@ def main():
                         f'<p><strong>{civil_note}</strong></p><p>Abertura {start}–{stop}. Série publicada até {day["cutoff"]}.</p>'
                         f'{original_note}<p><strong>Série do Supabase.</strong> {calculation}</p><p>{coverage}</p>'
                         f'<p><a href="../{path}">Minutos desta edição</a> · '
-                        f'<a href="https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie?dia={date}">'
+                        f'<a href="https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie?dia={date}">'
                         f'Série atual do Supabase</a>{link}</p></section>')
     page = """<!doctype html><html lang="pt-PT"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Conferir os números · Viva o Natal</title>

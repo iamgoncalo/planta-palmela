@@ -3,7 +3,7 @@ import {FLOW_KEYS, defaultFlows, saveFlows, flowsFromParam, refreshMeteo, snapsh
 import {createI18n} from './i18n.js';
 import {createScene} from './scene.js';
 
-const API = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
+const API = 'https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela';
 const TZ = 'Europe/Lisbon';
 const i18n = createI18n('pt');
 const t = (k, v) => i18n.t(k, v);

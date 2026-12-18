@@ -4,7 +4,7 @@ import {mountComposer} from './composer.js?v=07e1048ce8';
 import {createFestivalMap} from './map.js?v=d9ebc0e9d2';
 import {mountPanels} from './panels.js?v=3af1531c25';
 
-const api='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
+const api='https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela';
 const reportRoot=new URL('../relatorios/',document.baseURI).href;
 const names=['Mercado superior','Mercado inferior','Presépio e Pai Natal','Rulotes','Árvore de Natal','Bosque','Coreto, palco e tenda'];
 const ids=names.map((_,i)=>'Z0'+(i+1));

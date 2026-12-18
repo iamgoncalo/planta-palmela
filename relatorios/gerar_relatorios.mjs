@@ -4,7 +4,7 @@
 // Sem argumentos: o dia de hoje (hora de Lisboa) e, antes das 09:00, também o de ontem (para fechar o «Dia completo»).
 // Nunca reescreve os relatórios de 05 a 09/12 (já publicados, com outro método e outra fonte).
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
-const API = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
+const API = 'https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela';
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);   // .../relatorios
 const BASE_URL = 'https://iamgoncalo.github.io/planta-palmela/relatorios/';
 const ctx = { Intl, console }; ctx.globalThis = ctx; vm.createContext(ctx); vm.runInContext(fs.readFileSync(RAIZ + '/m/calc_dia.js', 'utf8'), ctx);
@@ -26,7 +26,7 @@ async function serie(dia) {
   throw new Error('sem serie para ' + dia);
 }
 function pdfDia(dia, hoje) {
-  return hoje ? 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?dia=' + dia : 'https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_' + dia + '.pdf';
+  return hoje ? 'https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/relatorio.pdf?dia=' + dia : 'https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_' + dia + '.pdf';
 }
 function pagina(S, C, hoje) {
   const fx = C.faixas.filter(f => f.media !== null), mx = Math.max(1, ...fx.map(f => f.media || 0));
