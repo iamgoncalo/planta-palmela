@@ -2,9 +2,9 @@ import {ZONES, pessoasLabel, wgsToEnu} from './geo.js';
 import {createScene} from './scene.js';
 import {createPlan} from './plan.js';
 
-const API = 'https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela';
+const API = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const PRIMARY = API + '/live';
-const FALLBACK = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/live';
+const FALLBACK = 'https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/live';
 const TZ = 'Europe/Lisbon';
 const RIR = [[5, -65], [10, -75], [15, -82], [20, -86], [25, -90], [60, -93]];
 
@@ -347,6 +347,9 @@ async function ask(raw) {
   if (!q || asking) return;
   asking = true;
   const side = intent(q);
+  if (window.__setLightChatOpen && !(side.focus && !/(quant|pessoa|gente|relat)/i.test(q))) {
+    window.__setLightChatOpen(true);
+  }
   if (side.plus && mode !== 'plus') setMode('plus');
   if (side.focus) focusZone(side.focus);
   messages.push({w: 'u', t: q});
@@ -395,6 +398,7 @@ function closePanel() {
 function openPanel(key) {
   panelKey = key;
   activeBot = key;
+  if (window.__setLightChatOpen) window.__setLightChatOpen(false);
   panel.hidden = false;
   document.body.classList.add('panel-open');
   document.body.classList.remove('nav-open');
@@ -841,11 +845,17 @@ async function pull() {
 
 function placePills() {
   if (mode !== 'plan') {
+    const sw = canvas.clientWidth || window.innerWidth;
+    const sh = canvas.clientHeight || window.innerHeight;
     for (const b of pills.children) {
       const p = scene.project(b.dataset.zone);
-      if (!p || p.behind) { b.style.visibility = 'hidden'; continue; }
-      b.style.visibility = 'visible';
-      b.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -130%)`;
+      if (!p || p.behind || p.x < -40 || p.x > sw + 40 || p.y < -40 || p.y > sh + 40) {
+        if (b.style.visibility !== 'hidden') b.style.visibility = 'hidden';
+        continue;
+      }
+      if (b.style.visibility !== 'visible') b.style.visibility = 'visible';
+      const tx = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -130%)`;
+      if (b._tx !== tx) { b._tx = tx; b.style.transform = tx; }
     }
   }
   requestAnimationFrame(placePills);
@@ -985,9 +995,8 @@ main();
       setTimeout(() => setChatOpen(false), 60);
     }
   }, true);
-  document.querySelectorAll('nav button, #view').forEach((el) => {
-    el.addEventListener('click', () => {
-      if (!dockEl.classList.contains('is-min')) setChatOpen(false);
-    }, true);
+  const viewEl = document.getElementById('view');
+  if (viewEl) viewEl.addEventListener('pointerdown', () => {
+    if (!dockEl.classList.contains('is-min')) setChatOpen(false);
   });
 })();
