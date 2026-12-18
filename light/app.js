@@ -962,3 +962,39 @@ async function main() {
 }
 
 main();
+
+// --- Chat minimizável e foco limpo de lugares (18/12/2026) ---
+(() => {
+  const dockEl = document.getElementById('dock');
+  const fabEl = document.getElementById('chat-fab');
+  const minBtn = document.getElementById('dock-min');
+  const qEl = document.getElementById('q');
+  if (!dockEl || !fabEl) return;
+
+  function setChatOpen(open) {
+    dockEl.classList.toggle('is-min', !open);
+    fabEl.hidden = !!open;
+    fabEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && qEl) setTimeout(() => qEl.focus(), 40);
+  }
+  window.__setLightChatOpen = setChatOpen;
+  setChatOpen(false);
+
+  fabEl.addEventListener('click', () => setChatOpen(true));
+  if (minBtn) minBtn.addEventListener('click', () => setChatOpen(false));
+
+  const pillsEl = document.getElementById('pills');
+  if (pillsEl) pillsEl.addEventListener('click', () => setChatOpen(false), true);
+  const promptsEl = document.getElementById('prompts');
+  if (promptsEl) promptsEl.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest && e.target.closest('button');
+    if (btn && /focar|árvore|coreto|relat[oó]rio/i.test(btn.textContent || '')) {
+      setTimeout(() => setChatOpen(false), 60);
+    }
+  }, true);
+  document.querySelectorAll('nav button, #view').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (!dockEl.classList.contains('is-min')) setChatOpen(false);
+    }, true);
+  });
+})();

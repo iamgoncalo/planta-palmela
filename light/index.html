@@ -51,7 +51,7 @@
       </button>
     </nav>
     <footer class="foot">
-      <span class="who"><i aria-hidden="true">GM</i><b>Gonçalo Melo de Magalhães</b></span>
+      <span class="who"><i aria-hidden="true">✦</i><b>Visitante · Público</b></span>
       <span class="grid" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><path d="M17 14.25v5.5M14.25 17h5.5"/></svg></span>
     </footer>
   </aside>
@@ -78,7 +78,9 @@
     </div>
     <div id="pills"></div>
     <p id="credit">© OpenStreetMap contributors</p>
-    <div id="dock">
+    <button type="button" id="chat-fab" aria-label="Abrir assistente do Largo de São João" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H10l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Perguntar ao Largo</span></button>
+    <div id="dock" class="is-min">
+      <div id="dock-bar"><span class="dock-lbl">Assistente do Largo</span><button type="button" id="dock-min" aria-label="Minimizar chat" title="Minimizar chat">− Minimizar</button></div>
       <article id="answer" hidden aria-live="polite">
         <header class="answer-h">
           <strong>Largo de São João</strong>
