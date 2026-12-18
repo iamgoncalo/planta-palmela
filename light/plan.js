@@ -28,7 +28,7 @@ export function createPlan(host, hooks) {
   chrome.innerHTML = '<div class="plan-scale"><i></i><span>20 m</span></div><div class="plan-north" aria-label="Norte"><b>N</b><i></i></div>';
   host.appendChild(chrome);
   const layers = {};
-    for (const name of ['ground', 'park', 'plaza', 'streets', 'buildings', 'installs', 'labels', 'zones']) {
+    for (const name of ['ground', 'park', 'plaza', 'streets', 'buildings', 'installs', 'rays', 'labels', 'zones']) {
       layers[name] = el('g', {id: 'g-' + name}, svg);
     }
     layers.labels.setAttribute('pointer-events', 'none');
@@ -119,7 +119,7 @@ export function createPlan(host, hooks) {
         }, g);
       }
       const badge = el('g', {transform: `translate(${z.x.toFixed(2)} ${(-z.y).toFixed(2)})`}, g);
-      el('rect', {x: -11, y: -4.2, width: 22, height: 8.4, rx: 4.2, fill: '#fffdf8', stroke: '#e4d5c4', 'stroke-width': 0.35}, badge);
+      el('rect', {x: -14, y: -4.2, width: 28, height: 8.4, rx: 4.2, fill: '#fffdf8', stroke: '#e4d5c4', 'stroke-width': 0.35, 'data-badge-box': z.id}, badge);
       const label = el('text', {y: 1.5, 'text-anchor': 'middle', 'font-size': 3.15, 'font-weight': 700, fill: '#241c16', 'data-badge': z.id}, badge);
       label.textContent = z.id;
       g.addEventListener('click', ev => { ev.stopPropagation(); hooks.select(z.id); });
@@ -149,7 +149,7 @@ export function createPlan(host, hooks) {
   }
   function badgeBox(z) {
     const pad = 2.2;
-    return {x: z.x - 11 - pad, y: -z.y - 4.2 - pad, w: 22 + pad * 2, h: 8.4 + pad * 2};
+    return {x: z.x - 14 - pad, y: -z.y - 4.2 - pad, w: 28 + pad * 2, h: 8.4 + pad * 2};
   }
   function hits(a, b) {
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -227,11 +227,36 @@ export function createPlan(host, hooks) {
     bar.style.width = Math.round(Math.max(36, 20 * px)) + 'px';
   }
 
+  function setRays(list) {
+    layers.rays.replaceChildren();
+    for (const s of list || []) {
+      const r = Math.max(1.2, Number(s.r) || 12);
+      el('circle', {
+        cx: s.x.toFixed(2),
+        cy: (-s.y).toFixed(2),
+        r: r.toFixed(2),
+        fill: s.warm ? 'rgba(232,160,74,.08)' : 'rgba(46,196,207,.08)',
+        stroke: s.warm ? '#c4843a' : '#1f8a96',
+        'stroke-width': 0.42,
+        'stroke-dasharray': '1.15 0.85',
+        'pointer-events': 'none'
+      }, layers.rays);
+    }
+  }
+
   function setCounts(counts) {
     for (const z of zones) {
       const n = counts[z.id];
       const node = svg.querySelector(`[data-badge="${z.id}"]`);
-      if (node) node.textContent = `${z.id}  ${n == null ? '–' : n}`;
+      if (!node) continue;
+      const text = `${z.id} · ${n == null ? '–' : n}`;
+      node.textContent = text;
+      const box = node.parentElement?.querySelector('[data-badge-box]');
+      if (box) {
+        const w = Math.max(28, text.length * 1.72 + 3.2);
+        box.setAttribute('x', (-w / 2).toFixed(2));
+        box.setAttribute('width', w.toFixed(2));
+      }
     }
   }
 
@@ -276,5 +301,5 @@ export function createPlan(host, hooks) {
   svg.addEventListener('click', () => { if (!drag?.moved) hooks.select(null); });
 
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => syncScale()).observe(host);
-  return {setData, setCounts, setSelected, reset() { vb = {...VIEW}; applyView(); }};
+  return {setData, setCounts, setSelected, setRays, reset() { vb = {...VIEW}; applyView(); }};
 }

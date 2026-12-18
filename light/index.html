@@ -35,20 +35,20 @@
       </button>
       <button type="button" class="bot" data-bot="sensores">
         <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8"/></svg></i>
-        <span><b>Sensores</b><small>7 zonas no Largo de São João</small></span>
+        <span><b>Sensores &amp; Raios</b><small>7 zonas no Largo de São João</small></span>
       </button>
-      <button type="button" class="bot" data-bot="festival">
-        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 13.6 8H18l-3.6 2.7 1.4 4.3L12 12.4 8.2 15l1.4-4.3L6 8h4.4Z"/></svg></i>
-        <span><b>Planta Smart Festival</b><small>Viva o Natal · Palmela</small></span>
-      </button>
-      <div class="bot" data-bot="relatorios">
+      <button type="button" class="bot" data-bot="relatorios">
         <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5H7Z"/><path d="M14 3.8V8h4.2M8.5 12.5h7M8.5 16h5"/></svg></i>
-        <span>
-          <b>Relatórios</b>
-          <a id="link-hoje" href="../relatorios/acumulado.html" target="_blank" rel="noopener noreferrer">Relatório de hoje</a>
-          <a id="link-evento" href="../relatorios/acumulado.html" target="_blank" rel="noopener noreferrer">Relatório do evento</a>
-        </span>
-      </div>
+        <span><b>Relatórios</b><small>Diários, 24 h e completo</small></span>
+      </button>
+      <button type="button" class="bot" data-bot="agenda">
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16"/></svg></i>
+        <span><b>Agenda</b><small>Viva o Natal · hora de Lisboa</small></span>
+      </button>
+      <button type="button" class="bot" data-bot="definicoes">
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3V20.5M3.5 12h2.2M18.3 12H20.5M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/></svg></i>
+        <span><b>ADMIN / Definições</b><small id="def-sub">Conta</small></span>
+      </button>
     </nav>
     <footer class="foot">
       <span class="who"><i aria-hidden="true">GM</i><b>Gonçalo Melo de Magalhães</b></span>
@@ -60,6 +60,17 @@
   <main id="stage">
     <canvas id="view" aria-label="Vista tridimensional do Largo de São João"></canvas>
     <div id="plan" hidden></div>
+    <div id="pubbar" hidden>
+      <span>Vista pública (como um visitante a vê)</span>
+      <button type="button" id="pub-back">Voltar ao ADMIN</button>
+    </div>
+    <aside id="panel" hidden aria-label="Painel">
+      <header class="panel-h">
+        <h2 id="panel-title"></h2>
+        <button type="button" id="panel-x" aria-label="Fechar o painel">×</button>
+      </header>
+      <div id="panel-body"></div>
+    </aside>
     <div id="modes" role="group" aria-label="Vista do largo">
       <button type="button" data-mode="plus" aria-pressed="true">3D+</button>
       <button type="button" data-mode="day" aria-pressed="false">3D</button>
@@ -69,11 +80,12 @@
     <p id="credit">© OpenStreetMap contributors</p>
     <div id="dock">
       <article id="answer" hidden aria-live="polite">
-        <button type="button" id="answer-x" aria-label="Fechar a resposta">×</button>
-        <h2 id="answer-title"></h2>
-        <p id="answer-body"></p>
-        <ul id="answer-list" hidden></ul>
-        <a id="answer-link" hidden target="_blank" rel="noopener noreferrer"></a>
+        <header class="answer-h">
+          <strong>Largo de São João</strong>
+          <button type="button" id="answer-clear">Limpar conversa</button>
+          <button type="button" id="answer-x" aria-label="Fechar a conversa">×</button>
+        </header>
+        <div id="thread"></div>
       </article>
       <form id="ask" autocomplete="off">
         <input id="q" name="q" maxlength="300" placeholder="Pergunta ao Largo de São João…" aria-label="Pergunta ao Largo de São João…" enterkeyhint="send">
