@@ -3,6 +3,7 @@ import argparse
 from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
+import sys
 import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -10,6 +11,10 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
 API = 'https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/serie'
+# Espelho só de leitura (mesma base de dados Neon), usado apenas se a Neon Function falhar todas as tentativas.
+FALLBACK_API = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/serie'
+ESPERAS_NEON = (2, 4, 8, 12)      # 5 tentativas, 26 s de tolerância ao arranque a frio/reinício da Neon
+ESPERAS_FALLBACK = (2, 4)         # 3 tentativas no espelho de leitura
 FIRST, LAST = date(2026, 12, 5), date(2026, 12, 23)
 
 
@@ -22,20 +27,41 @@ def revision_days(today, explicit):
             if FIRST <= (day := today - timedelta(days=n)) <= LAST]
 
 
-def fetch(day):
-    for attempt in range(3):
+def _obter(api, day):
+    url = api + '?' + urlencode({'dia': str(day), 'rev': time.time_ns()})
+    request = Request(url, headers={'Cache-Control': 'no-store', 'Accept': 'application/json'})
+    with urlopen(request, timeout=30) as response:
+        series = json.load(response)
+    if series.get('dia') != str(day) or not series.get('minutos'):
+        raise ValueError(f'Série vazia ou de outra data para {day}.')
+    return series
+
+
+def _tentar(api, day, esperas, nome):
+    total = len(esperas) + 1
+    ultimo = None
+    for attempt in range(total):
         try:
-            url = API + '?' + urlencode({'dia': str(day), 'rev': time.time_ns()})
-            request = Request(url, headers={'Cache-Control': 'no-store', 'Accept': 'application/json'})
-            with urlopen(request, timeout=30) as response:
-                series = json.load(response)
-            if series.get('dia') != str(day) or not series.get('minutos'):
-                raise ValueError(f'Série vazia ou de outra data para {day}.')
-            return series
-        except (OSError, ValueError):
-            if attempt == 2:
-                raise
-            time.sleep(2 ** attempt)
+            return _obter(api, day)
+        except (OSError, ValueError) as erro:
+            ultimo = erro
+            if attempt < total - 1:
+                espera = esperas[attempt]
+                print(f'{day}: {nome} falhou na tentativa {attempt + 1}/{total} '
+                      f'({type(erro).__name__}: {erro}); nova tentativa em {espera} s.',
+                      file=sys.stderr, flush=True)
+                time.sleep(espera)
+    raise ultimo
+
+
+def fetch(day):
+    try:
+        return _tentar(API, day, ESPERAS_NEON, 'Neon Function')
+    except (OSError, ValueError) as erro:
+        print(f'AVISO {day}: a Neon Function falhou as {len(ESPERAS_NEON) + 1} tentativas '
+              f'({type(erro).__name__}: {erro}); a usar o espelho de leitura (fallback, só leitura) {FALLBACK_API}.',
+              flush=True)
+    return _tentar(FALLBACK_API, day, ESPERAS_FALLBACK, 'espelho de leitura')
 
 
 def main():
