@@ -3,1589 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4EFE6">
+<meta name="theme-color" content="#e7eee6">
 <meta name="color-scheme" content="light">
-<meta name="description" content="O Largo de São João, em Palmela, com luz de Natal. Pessoas em direto nas sete zonas. Planta Smart Homes.">
-<title>Viva o Natal · Largo de São João | Planta Smart Homes</title>
+<title>Largo de São João · Planta Smart Homes</title>
 <link rel="icon" href="../favicon.svg">
-<link rel="apple-touch-icon" href="../planta_folha.png">
-<link rel="canonical" href="https://iamgoncalo.github.io/planta-palmela/light/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;1,9..144,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ivory: #FAF6EF;
-    --snow: rgba(255, 252, 247, 0.78);
-    --pine: #14452F;
-    --pine-deep: #0E3323;
-    --ink: #1C2E26;
-    --muted: #3E5348;
-    --gold: #C8922A;
-    --gold-ink: #6F4E14;
-    --crimson: #B91C1C;
-    --line: rgba(200, 146, 42, 0.45);
-    --serif: Fraunces, "Iowan Old Style", Palatino, Georgia, serif;
-    --sans: Outfit, "Avenir Next", "Segoe UI", sans-serif;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: rgba(15, 23, 42, 0.08);
+    --glass: rgba(255, 255, 255, 0.92);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body {
-    color: var(--ink);
-    font-family: var(--sans);
-    font-weight: 400;
-    line-height: 1.45;
-    background:
-      radial-gradient(880px 420px at 50% -10%, rgba(255,255,255,0.95), transparent 62%),
-      radial-gradient(640px 280px at 100% 0%, rgba(226, 240, 246, 0.9), transparent 58%),
-      linear-gradient(180deg, #E5F3F8 0%, #F6F1E8 32%, #FAF6EF 60%, #F6E7D6 100%);
-    background-attachment: fixed;
-    -webkit-tap-highlight-color: transparent;
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe7dc; }
+  body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--ink); }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  button, a { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
   }
-  button, a { font-family: inherit; }
-  :focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
-  ::selection { background: #F3D48A; color: var(--pine-deep); }
-  .sky {
+  .top {
     position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .page {
-    position: relative;
-    z-index: 1;
-    width: min(1120px, 100%);
-    margin: 0 auto;
-    padding: 22px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
-  }
-  .brandline {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px 18px;
-    flex-wrap: wrap;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    color: var(--pine);
-    text-decoration: none;
-  }
-  .mark {
-    width: 76px;
-    height: 36px;
-    overflow: hidden;
-    flex: none;
-    mix-blend-mode: multiply;
-  }
-  .mark img {
-    width: 92px;
-    height: 94px;
-    max-width: none;
-    margin: -8px 0 0 -8px;
-    display: block;
-  }
-  .brand strong {
-    font-family: var(--serif);
-    font-weight: 620;
-    font-size: clamp(1.05rem, 2.1vw, 1.35rem);
-    letter-spacing: -0.02em;
-    line-height: 1.05;
-  }
-  .clock {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.92rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .hero-main {
+    z-index: 5;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.86fr);
-    gap: 26px;
-    align-items: center;
-    margin-top: 22px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 10px 12px;
+    align-items: start;
+    pointer-events: none;
   }
-  .eyebrow {
-    margin: 0 0 8px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--gold-ink);
-  }
-  h1 {
-    margin: 0;
-    max-width: 100%;
-    font-family: var(--serif);
-    font-weight: 620;
-    font-optical-sizing: auto;
-    font-size: clamp(2.35rem, 4.5vw, 4.35rem);
-    letter-spacing: -0.035em;
-    line-height: 0.96;
-    color: var(--pine);
-    text-wrap: balance;
-  }
-  h1::after {
-    content: "";
-    display: block;
-    width: 72px;
-    height: 2px;
-    margin-top: 14px;
-    background: linear-gradient(90deg, var(--gold), transparent);
-  }
-  .lead {
-    margin: 12px 0 0;
-    max-width: 38rem;
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 500;
-    font-size: 1.12rem;
-    line-height: 1.45;
-    color: var(--muted);
-  }
-  .mood {
+  .top > * { pointer-events: auto; }
+  .cluster { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .left { justify-self: start; flex-direction: column; align-items: flex-start; }
+  .center { justify-self: center; }
+  .right { justify-self: end; }
+  .pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    max-width: 100%;
-    margin: 16px 0 0;
-    padding: 7px 14px 7px 10px;
+    min-height: 36px;
+    padding: 6px 12px;
     border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--snow);
-    color: var(--pine);
-    font-size: 0.98rem;
+    font-size: 13px;
+    font-weight: 500;
     line-height: 1.25;
+    letter-spacing: -0.011em;
+    text-decoration: none;
+    white-space: nowrap;
   }
-  .mood[data-mood="cozy"] { background: #F8EBD3; }
-  .mood[data-mood="lively"] { background: #F8E4E2; color: #7F1D1D; border-color: rgba(185, 28, 28, 0.35); }
-  .mood[data-mood="full"] { background: var(--crimson); color: #FFF8F2; border-color: var(--crimson); }
-  .candle {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--gold);
-    box-shadow: 0 0 0 4px rgba(200, 146, 42, 0.22);
-    flex: none;
-    animation: flame 2.2s ease-in-out infinite;
+  .brand { padding-left: 8px; }
+  .brand svg { flex: none; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex: none;
+    background: #F5A642;
+    box-shadow: 0 0 0 3px rgba(245, 166, 66, 0.18);
   }
-  .mood[data-mood="full"] .candle { background: #FFE7A8; box-shadow: 0 0 0 4px rgba(255, 231, 168, 0.28); }
-  @keyframes flame {
-    50% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(200, 146, 42, 0.12); }
-  }
-  .count {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.15rem 0.55rem;
-    margin: 12px 0 0;
-  }
-  #total {
-    font-family: var(--serif);
-    font-weight: 620;
-    font-size: clamp(3.3rem, 7vw, 6.1rem);
-    letter-spacing: -0.045em;
-    line-height: 0.84;
-    font-variant-numeric: tabular-nums;
-    color: var(--pine);
-  }
-  #unit { font-size: 1.02rem; color: var(--muted); }
-  #faixa {
-    margin: 2px 0 0;
-    color: var(--gold-ink);
-    font-variant-numeric: tabular-nums;
-    font-size: 0.95rem;
-  }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-  .btn {
+  .dot.live { background: #14b8a6; box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16); }
+  .seg { padding: 3px; gap: 2px; }
+  .seg button {
     appearance: none;
+    border: 0;
+    background: transparent;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-weight: 500;
+    color: #334155;
+  }
+  .seg button[aria-pressed="true"] { background: #111827; color: #fff; }
+  .iconbtn svg { width: 15px; height: 15px; }
+  .pop {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 196px;
+    padding: 8px;
+    border-radius: 16px;
+    display: grid;
+    gap: 2px;
+  }
+  .pop[hidden] { display: none; }
+  .pop label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .pop label:hover { background: rgba(15, 23, 42, 0.04); }
+  .anchor { position: relative; }
+  .callout {
+    position: fixed;
+    z-index: 4;
+    left: 0; top: 0;
     display: inline-flex;
     align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 5px 11px 5px 8px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+  .callout[hidden] { display: none; }
+  .callout i {
+    width: 8px; height: 8px; border-radius: 50%; flex: none;
+    background: #38E8D6;
+    box-shadow: 0 0 0 3px rgba(56, 232, 214, 0.2);
+  }
+  .callout.warm i { background: #F5A642; box-shadow: 0 0 0 3px rgba(245, 166, 66, 0.22); }
+  .dock {
+    position: fixed;
+    z-index: 5;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 0.65rem 1.05rem;
-    border-radius: 999px;
-    border: 1px solid rgba(200, 146, 42, 0.72);
-    background: rgba(255, 252, 247, 0.86);
-    color: var(--pine);
-    text-decoration: none;
-    font-weight: 560;
-    font-size: 0.96rem;
-    line-height: 1;
-    cursor: pointer;
-    box-shadow: inset 0 1px 0 #fff, 0 8px 18px rgba(20, 69, 47, 0.05);
+    width: max-content;
+    max-width: calc(100% - 20px);
   }
-  .btn svg { width: 16px; height: 16px; flex: none; }
-  .btn.ghost { background: transparent; }
-  .btn[aria-pressed="true"], .btn.is-burst {
-    background: var(--pine);
-    color: var(--ivory);
-    border-color: var(--pine);
-  }
-  @media (hover: hover) {
-    .btn:hover { background: #fff; border-color: var(--gold); }
-    .btn[aria-pressed="true"]:hover, .btn.is-burst:hover { background: var(--pine-deep); color: var(--ivory); }
-  }
-  .xmas {
-    border-radius: 26px;
-    padding: 16px 16px 14px;
-    background: rgba(255, 252, 247, 0.62);
-    border: 1px solid var(--line);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 18px 40px rgba(20, 69, 47, 0.05);
-    backdrop-filter: blur(12px);
-  }
-  .xmas-date {
-    margin: 0 0 12px;
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 500;
-    font-size: clamp(1.15rem, 2vw, 1.4rem);
-    color: var(--pine);
-    line-height: 1.2;
-  }
-  .ticks {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .ticks div {
-    min-width: 0;
-    text-align: center;
-    padding: 10px 2px 8px;
-    border-radius: 16px;
-    background: rgba(255, 252, 247, 0.78);
-    border: 1px solid rgba(200, 146, 42, 0.35);
-  }
-  .ticks b {
-    display: block;
-    font-family: var(--serif);
-    font-weight: 620;
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(1.35rem, 2.4vw, 2.15rem);
-    line-height: 1;
-    color: var(--pine);
-  }
-  .ticks span {
-    display: block;
-    margin-top: 5px;
-    font-size: 0.66rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--gold-ink);
-  }
-  .xmas-note { margin: 10px 0 0; font-size: 0.8rem; color: #5C6B62; }
-  .stage { margin-top: 26px; }
-  .frame {
-    position: relative;
-    width: min(100%, 820px);
-    margin: 0 auto;
-    aspect-ratio: 980 / 1120;
-    height: auto;
-    border-radius: 28px;
-    overflow: hidden;
-    background: linear-gradient(180deg, #E6F4F8 0%, #F7F1E6 48%, #E7F2E8 100%);
-    box-shadow:
-      inset 0 0 0 1px rgba(200, 146, 42, 0.6),
-      inset 0 0 0 7px rgba(255, 252, 247, 0.55),
-      inset 0 0 0 8px rgba(200, 146, 42, 0.28),
-      0 24px 50px rgba(20, 69, 47, 0.08);
-  }
-  .frame::before {
-    content: "";
-    position: absolute;
-    inset: 12px;
-    border-radius: 18px;
-    border: 1px solid rgba(200, 146, 42, 0.28);
-    pointer-events: none;
-    z-index: 4;
-  }
-  #largo, #life { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #largo { z-index: 0; }
-  #life { z-index: 1; }
-  #largo, #life, .flyer, .pins, .gem, .frame::before { pointer-events: none; }
-  .pins { position: absolute; inset: 0; z-index: 2; }
-  .pin {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    min-width: 30px;
-    height: 30px;
-    padding: 0 7px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(200, 146, 42, 0.95);
-    background: rgba(255, 252, 247, 0.94);
-    color: var(--pine);
-    font-family: var(--sans);
-    font-weight: 600;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    pointer-events: auto;
-    box-shadow: 0 6px 16px rgba(20, 69, 47, 0.12);
-  }
-  .pin::after { content: ""; position: absolute; inset: -8px; }
-  .pin.is-on {
-    background: var(--pine);
-    color: var(--ivory);
-    border-color: var(--pine);
-    z-index: 3;
-  }
-  .flyer { position: absolute; inset: 0; z-index: 3; overflow: hidden; }
-  .gem {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    background: var(--ivory);
-    border: 1.5px solid var(--gold);
-    transform: rotate(45deg);
-    z-index: 5;
-  }
-  .gem.tl { top: 14px; left: 14px; }
-  .gem.tr { top: 14px; right: 14px; }
-  .gem.bl { bottom: 14px; left: 14px; }
-  .gem.br { bottom: 14px; right: 14px; }
-  .shoot {
-    position: absolute;
-    width: 78px;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, transparent, #fff 30%, #C8922A);
-    filter: drop-shadow(0 0 4px rgba(200, 146, 42, 0.8));
-    animation: shoot 1.8s ease-in forwards;
-  }
-  @keyframes shoot {
-    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-18deg); }
-    12% { opacity: 1; }
-    100% { opacity: 0; transform: translate3d(220px, 54px, 0) rotate(-18deg); }
-  }
-  .sleigh {
-    position: absolute;
-    top: 7%;
-    left: -28%;
-    width: min(148px, 28vw);
-    height: auto;
-    animation: glide 18s linear forwards;
-  }
-  @keyframes glide { to { left: 112%; } }
-  .zone { stroke: rgba(111, 78, 20, 0.55); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: opacity 0.35s ease; }
-  .zone.is-dim { opacity: 0.38; }
-  .zone.is-hot { stroke: var(--crimson); stroke-width: 2.4px; }
-  .note { font-family: var(--serif); }
-  @keyframes rise {
-    0% { opacity: 0.2; transform: translateY(2px); }
-    40% { opacity: 0.95; }
-    100% { opacity: 0.15; transform: translateY(-12px); }
-  }
-  .note { animation: rise 3.8s ease-in infinite; }
-  .note.n2 { animation-delay: 1.5s; }
-  .spot[hidden] { display: none !important; }
-  .spot {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 18px;
-    align-items: end;
-    margin-top: 12px;
-    padding: 14px 16px 16px;
-    border-radius: 22px;
-    background: rgba(255, 252, 247, 0.82);
-    border: 1px solid var(--line);
-    box-shadow: 0 16px 36px rgba(20, 69, 47, 0.06);
-    backdrop-filter: blur(12px);
-  }
-  .spot-k {
-    margin: 0;
-    grid-column: 1 / -1;
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--gold-ink);
-  }
-  .spot h3 {
-    margin: 0;
-    font-family: var(--serif);
-    font-weight: 620;
-    font-size: clamp(1.35rem, 2.5vw, 1.7rem);
-    line-height: 1.15;
-    color: var(--pine);
-  }
-  .spot-n {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-    color: var(--pine);
-    text-align: right;
-  }
-  .spot-n b {
-    font-family: var(--serif);
-    font-weight: 620;
-    font-size: 1.8rem;
-    letter-spacing: -0.03em;
-  }
-  .spot-n span { margin-left: 4px; color: var(--muted); font-size: 0.92rem; }
-  .spot-w { grid-column: 1 / -1; margin: 4px 0 0; color: var(--muted); }
-  .hint { margin: 10px 0 0; color: #5C6B62; font-size: 0.92rem; }
-  .strip { margin-top: 28px; }
-  .strip h2 {
-    margin: 0 0 12px;
-    font-family: var(--serif);
-    font-weight: 500;
-    font-size: 1.45rem;
-    color: var(--pine);
-  }
-  .zones {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .zcard {
-    scroll-snap-align: start;
-    min-height: 132px;
-    padding: 12px 12px 14px;
-    border-radius: 18px;
-    border: 1px solid var(--line);
-    background: rgba(255, 252, 247, 0.8);
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .zcard[data-zone="Z01"] { border-top: 3px solid #B91C1C; }
-  .zcard[data-zone="Z02"] { border-top: 3px solid #8E2F2F; }
-  .zcard[data-zone="Z03"] { border-top: 3px solid #C8922A; }
-  .zcard[data-zone="Z04"] { border-top: 3px solid #C56A32; }
-  .zcard[data-zone="Z05"] { border-top: 3px solid #14452F; }
-  .zcard[data-zone="Z06"] { border-top: 3px solid #1E6B45; }
-  .zcard[data-zone="Z07"] { border-top: 3px solid #6F4E14; }
-  .zidx { font-size: 0.68rem; letter-spacing: 0.16em; color: var(--gold-ink); }
-  .zname {
-    font-family: var(--serif);
-    font-weight: 620;
-    font-size: 1.05rem;
-    line-height: 1.2;
-    color: var(--pine);
-    text-wrap: balance;
-  }
-  .zcount { margin-top: auto; color: var(--pine); }
-  .zcount b {
-    font-family: var(--serif);
-    font-weight: 620;
-    font-variant-numeric: tabular-nums;
-    font-size: 1.85rem;
-    letter-spacing: -0.03em;
-    line-height: 1;
-  }
-  .zcount small { margin-left: 4px; font-size: 0.78rem; color: var(--muted); }
-  .zcard.is-on { background: var(--pine); border-color: var(--pine); }
-  .zcard.is-on .zname, .zcard.is-on .zcount b { color: var(--ivory); }
-  .zcard.is-on .zidx, .zcard.is-on .zcount small { color: #F0D48A; }
-  footer {
-    margin-top: 34px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-  }
-  .sign-name {
-    margin: 0;
-    font-family: var(--serif);
-    font-weight: 620;
-    font-size: 1.45rem;
-    color: var(--pine);
-  }
-  .sign-place { margin: 3px 0 0; color: #5C6B62; }
-  .sign-line { margin: 8px 0 0; max-width: 36rem; color: var(--muted); font-family: var(--serif); font-style: italic; }
-  .foot-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  .noscript {
-    margin: 16px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    background: var(--ivory);
-    color: var(--pine);
-  }
-  @media (min-width: 980px) {
-    .page { padding: 32px 28px 72px; }
-    .zones { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .dock a, .dock button { appearance: none; }
+  #fallback {
+    position: fixed; inset: 0; display: none; place-items: center;
+    padding: 24px; text-align: center; background: #f4f7f3;
   }
   @media (max-width: 860px) {
-    .hero-main { grid-template-columns: 1fr; gap: 16px; }
-    .clock { text-align: left; }
-    .pin { min-width: 24px; height: 24px; font-size: 11px; padding: 0 5px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition: none !important;
-    }
+    .top { grid-template-columns: 1fr; }
+    .center, .right { justify-self: start; }
+    .pill { font-size: 12.5px; }
+    .seg button { padding: 0 9px; }
+    .brand, #livepill { white-space: normal; }
   }
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
-<canvas class="sky" id="sky" aria-hidden="true"></canvas>
-<div class="page">
-  <header class="hero">
-    <div class="brandline">
-      <a class="brand" href="../">
-        <span class="mark"><img src="../planta_logo.png" alt="" width="92" height="94"></span>
-        <strong>Planta Smart Homes</strong>
-      </a>
-      <p class="clock"><span id="liveword">a consultar</span> · <span id="clock">hora de Lisboa</span></p>
+<canvas id="view" aria-label="Largo de São João em três dimensões"></canvas>
+<header class="top">
+  <div class="cluster left">
+    <div class="pill glass brand">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 16 V8" stroke="#1f6b45" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M9 9.2 C9 5.8 4.2 5.2 2.6 7.2 C5 7.4 7.6 9 9 11.2" fill="#2f8a58"/><path d="M9 8.2 C9 4.4 14 3.6 15.6 6.2 C12.8 6.6 10.2 8.2 9 10.6" fill="#1f6b45"/></svg>
+      <span>Planta Smart Homes · Palmela · Largo de São João</span>
     </div>
-    <div class="hero-main">
-      <div class="intro">
-        <p class="eyebrow">Viva o Natal · Palmela</p>
-        <h1>Largo de São João</h1>
-        <p class="lead">Neve suave, luzes acesas e o largo a mover-se com quem está cá, neste momento.</p>
-        <p class="mood" id="mood" data-mood="wait"><i class="candle" id="candle" aria-hidden="true"></i><span id="mood-label">A aguardar o largo</span></p>
-        <p class="count" id="countline">
-          <span id="total">—</span>
-          <span id="unit">a consultar</span>
-        </p>
-        <p id="faixa" hidden></p>
-        <div class="actions">
-          <button type="button" class="btn" id="snowbtn">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.2l.7 2.2H11L9.2 4.8 10 7 8 5.6 6 7l.8-2.2L5 3.4h2.3L8 1.2zM2.2 8l1.5.6-.6 1.5 1.5-.6.6 1.5.6-1.5 1.5.6-.6-1.5L8.2 8 6.7 7.4l.6-1.5-1.5.6L5.2 5l-.6 1.5-1.5-.6.6 1.5L2.2 8zm7.1 1.2.8 1.6 1.6-.5-.9 1.4.9 1.5-1.7-.3-.7 1.6-.6-1.6-1.6.5.8-1.5-.9-1.4 1.6.4.7-1.7z"/></svg>
-            <span>Fazer nevar</span>
-          </button>
-          <button type="button" class="btn" id="tune" aria-pressed="false" aria-label="Melodia suave de Natal">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9 2.2v7.1a2.4 2.4 0 1 1-1.2-2.1V4.4l5-1.2v4.6a2.4 2.4 0 1 1-1.2-2.1V2.8L9 2.2z"/></svg>
-            <span id="tune-label">Melodia</span>
-          </button>
-        </div>
+    <div class="pill glass" id="livepill"><i class="dot" id="dot"></i><span id="livetext">a consultar · Largo de São João</span></div>
+  </div>
+  <div class="cluster center">
+    <div class="pill glass seg" role="group" aria-label="Luz">
+      <button type="button" data-luz="day" aria-pressed="false">Dia</button>
+      <button type="button" data-luz="sunset" aria-pressed="true">Pôr do sol</button>
+      <button type="button" data-luz="night" aria-pressed="false">Noite</button>
+    </div>
+    <button type="button" class="pill glass" id="neve" aria-pressed="true">Neve</button>
+  </div>
+  <div class="cluster right">
+    <div class="pill glass seg" role="group" aria-label="Vista">
+      <button type="button" data-vista="iso" aria-pressed="true">3D+</button>
+      <button type="button" data-vista="persp" aria-pressed="false">3D</button>
+      <button type="button" data-vista="top" aria-pressed="false">2D</button>
+    </div>
+    <div class="anchor">
+      <button type="button" class="pill glass iconbtn" id="layers-btn" aria-expanded="false" aria-controls="layers">Camadas</button>
+      <div class="pop glass" id="layers" hidden>
+        <label><input type="checkbox" data-layer="fluxos" checked> Fluxos</label>
+        <label><input type="checkbox" data-layer="pessoas" checked> Pessoas 3D</label>
+        <label><input type="checkbox" data-layer="luzes" checked> Luzes de Natal</label>
+        <label><input type="checkbox" data-layer="neve" checked> Neve</label>
+        <label><input type="checkbox" data-layer="zonas" checked> Zonas</label>
       </div>
-      <aside class="xmas" aria-label="Contagem decrescente para o Natal, 25 de dezembro de 2026, hora de Lisboa">
-        <p class="eyebrow">Para o Natal</p>
-        <p class="xmas-date">25 de dezembro de 2026</p>
-        <div class="ticks">
-          <div><b id="dd">––</b><span id="dl">dias</span></div>
-          <div><b id="hh">––</b><span id="hl">horas</span></div>
-          <div><b id="mm">––</b><span>min</span></div>
-          <div><b id="ss">––</b><span>seg</span></div>
-        </div>
-        <p class="xmas-note" id="xmas-note">hora de Lisboa</p>
-      </aside>
     </div>
-  </header>
-
-  <main>
-    <section class="stage" aria-label="Mapa do Largo de São João">
-      <div class="frame" id="frame">
-        <svg id="largo" role="img" aria-labelledby="maptitle" preserveAspectRatio="xMidYMid meet"></svg>
-        <canvas id="life" aria-hidden="true"></canvas>
-        <div class="pins" id="pins" role="group" aria-label="Zonas do Largo de São João"></div>
-        <div class="flyer" id="flyer" aria-hidden="true"></div>
-        <i class="gem tl" aria-hidden="true"></i>
-        <i class="gem tr" aria-hidden="true"></i>
-        <i class="gem bl" aria-hidden="true"></i>
-        <i class="gem br" aria-hidden="true"></i>
-      </div>
-      <article class="spot" id="spot" hidden></article>
-      <p class="hint" id="hint">Toque numa zona para a ver de perto.</p>
-    </section>
-
-    <section class="strip" aria-labelledby="strip-title">
-      <h2 id="strip-title">Sete zonas do largo</h2>
-      <div class="zones" id="zones" role="group" aria-label="Contagem por zona"></div>
-    </section>
-  </main>
-
-  <footer>
-    <p class="sign-name">Planta Smart Homes</p>
-    <p class="sign-place">Largo de São João · Palmela</p>
-    <p class="sign-line">Uma luz de Natal no largo, ao ritmo de quem está cá.</p>
-    <div class="foot-links">
-      <a class="btn" href="https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?janela=24h&amp;modo=externo" target="_blank" rel="noopener noreferrer">Relatório 24 h</a>
-      <a class="btn" href="https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/relatorio.pdf?estilo=completo&amp;modo=externo" target="_blank" rel="noopener noreferrer">Relatório completo</a>
-    </div>
-    <div class="foot-links">
-      <a class="btn ghost" href="../version2/">Mapa do Largo</a>
-      <a class="btn ghost" href="../version3/">Passeio pelo recinto</a>
-    </div>
-  </footer>
-</div>
-<p class="sr" id="announce" aria-live="polite"></p>
-<noscript><p class="noscript">Para ver o largo em direto, o JavaScript tem de estar ativo.</p></noscript>
-<script>
-'use strict';
-const API = 'https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela/live';
-const TZ = 'Europe/Lisbon';
-const GEO = {x0: -74, y0: -74, x1: 104, y1: 128};
-const VB = {w: 980, h: 1120};
-const GEO_S = Math.min(VB.w / (GEO.x1 - GEO.x0), VB.h / (GEO.y1 - GEO.y0));
-const GEO_OX = (VB.w - (GEO.x1 - GEO.x0) * GEO_S) / 2;
-const GEO_OY = (VB.h - (GEO.y1 - GEO.y0) * GEO_S) / 2;
-const BANNED = /dbm|divisor|metaheur|bruto|grok|compensa|sem sinal|offline|falha|abertura|fechado|fxyzt/i;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const canHover = matchMedia('(hover: hover)').matches;
-const nf = new Intl.NumberFormat('pt-PT', {maximumFractionDigits: 1});
-
-/* Metres from version3/world.js: origin near the stage, +x east, +y north. */
-const ZONES = [
-  {id:'Z01', n:'01', sensor:'PAL26-01', name:'Mercado superior', x:-43.93, y:-27.47, phase:0.2, scale:1.55, tint:'#F4D4C2', whisper:'Barracas com luz quente no mercado de cima.',
-    poly:[[-58.3,-26.4],[-29.7,-1.7],[-23.4,-7.4],[-18.6,-16.3],[-42.4,-44.6]]},
-  {id:'Z02', n:'02', sensor:'PAL26-02', name:'Mercado inferior', x:-25.27, y:-43.21, phase:1.1, scale:1.48, tint:'#F0CBBE', whisper:'O mercado desce, suave, pelo largo.',
-    poly:[[-5.3,-25.7],[-6.6,-27.6],[-6.0,-32.5],[-3.7,-36.3],[-29.8,-58.9],[-42.4,-44.6],[-18.6,-16.3]]},
-  {id:'Z03', n:'03', sensor:'PAL26-03', name:'Presépio / Pai Natal', x:-5.26, y:14.78, phase:2.0, scale:1.62, tint:'#F6E0B0', whisper:'O presépio guarda uma luz pequena.',
-    poly:[[-29.7,-1.7],[-19.2,7.3],[-12.2,14.9],[-8.2,18.1],[-6.4,17.6],[2.6,25.4],[4.4,27.5],[13.5,33.9],[20.2,25.2],[21.6,20.5],[-23.4,-7.4]]},
-  {id:'Z04', n:'04', sensor:'PAL26-04', name:'Rulotes', x:47.18, y:30.73, phase:2.8, scale:1.38, tint:'#F3C9AE', whisper:'Lanternas acesas junto às rulotes.',
-    poly:[[56.7,48.3],[72.1,41.7],[31.7,7.0],[21.6,20.5],[20.2,25.2]]},
-  {id:'Z05', n:'05', sensor:'PAL26-05', name:'Árvore de Natal', x:62.74, y:67.31, phase:0.6, scale:2.05, tint:'#C5E0D0', whisper:'A grande árvore acende o largo.',
-    poly:[[24.6,72.3],[71.6,112.9],[88.9,92.7],[83.3,79.5],[81.5,65.4],[80.2,53.6],[74.5,43.9],[72.1,41.7],[56.7,48.3],[46.7,61.2],[51.4,65.1],[32.2,70.8]]},
-  {id:'Z06', n:'06', sensor:'PAL26-06', name:'Bosque', x:36.78, y:47.22, phase:1.7, scale:1.42, tint:'#B7D7C4', whisper:'Pinheiros quietos, com neve no ramo.',
-    poly:[[13.5,33.9],[22.6,40.3],[46.7,61.2],[56.7,48.3],[20.2,25.2]]},
-  {id:'Z07', n:'07', sensor:'PAL26-07', name:'Coreto / Palco', x:4.51, y:-0.98, phase:3.3, scale:1.58, tint:'#D5E3EE', whisper:'O coreto espera a próxima música.',
-    poly:[[31.7,7.0],[-4.0,-23.9],[-5.3,-25.7],[-18.6,-16.3],[-23.4,-7.4],[21.6,20.5]]}
-];
-const byId = Object.fromEntries(ZONES.map(z => [z.id, z]));
-const GARLAND = ['Z02','Z01','Z07','Z03','Z06','Z04','Z05'];
-const COATS = ['#14452F', '#B91C1C', '#1E6B45', '#8C2F2F', '#6F4E14'];
-const BULBS = ['#C8922A', '#B91C1C', '#FFF6D8', '#1E6B45', '#F0C56A'];
-
-const state = {
-  counts: Object.fromEntries(ZONES.map(z => [z.id, null])),
-  names: Object.fromEntries(ZONES.map(z => [z.id, z.name])),
-  total: null,
-  at: null,
-  receivedAt: 0,
-  activity: 0.16,
-  locked: null,
-  hover: null
-};
-let burstUntil = 0;
-let mapKey = '';
-let lastDraw = 0;
-let raf = 0;
-let announced = null;
-
-const $ = id => document.getElementById(id);
-const sky = $('sky');
-const life = $('life');
-const frame = $('frame');
-const svg = $('largo');
-const pinsHost = $('pins');
-const cardsHost = $('zones');
-const spot = $('spot');
-const flyer = $('flyer');
-const skyCtx = sky.getContext('2d');
-const lifeCtx = life.getContext('2d');
-const flakes = [];
-const ground = [];
-const el = {halos:{}, zones:{}, pins:{}, cards:{}, tw:[], star:null, nstar:null, treeglow:null, wire:null, glow:null};
-
-function proj(x, y) {
-  return [GEO_OX + (x - GEO.x0) * GEO_S, GEO_OY + (GEO.y1 - y) * GEO_S];
-}
-function fmt(n) { return nf.format(n); }
-function peopleBits(n) {
-  if (n == null || !Number.isFinite(+n) || +n < 0) return null;
-  const shown = fmt(+n);
-  const unit = shown === '1' ? 'pessoa' : 'pessoas';
-  return {shown, unit, full: shown + '\u00a0' + unit};
-}
-function lisbonHour(d = new Date()) {
-  return Number(new Intl.DateTimeFormat('en-GB', {timeZone: TZ, hour: '2-digit', hourCycle: 'h23'}).format(d));
-}
-function lisbonClock(d) {
-  return new Intl.DateTimeFormat('pt-PT', {timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(d);
-}
-function lisbonInstant(y, m, d, hh, mm) {
-  const guess = Date.UTC(y, m - 1, d, hh, mm, 0);
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-    timeZone: TZ, hourCycle: 'h23',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
-  }).formatToParts(new Date(guess)).map(p => [p.type, p.value]));
-  const asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
-  return guess - (asUTC - guess);
-}
-const CHRISTMAS = lisbonInstant(2026, 12, 25, 0, 0);
-
-function moodOf(total) {
-  if (total == null) return {key:'wait', label:'A aguardar o largo'};
-  const h = lisbonHour();
-  if (total <= 12) {
-    if (h >= 20 || h < 7) return {key:'quiet', label:'Noite tranquila de Natal'};
-    if (h < 12) return {key:'quiet', label:'Manhã serena de Natal'};
-    return {key:'quiet', label:'Tarde serena de Natal'};
-  }
-  if (total < 55) return {key:'cozy', label:'Ambiente acolhedor'};
-  if (total < 160) return {key:'lively', label:'Largo animado'};
-  return {key:'full', label:'Festa cheia no Largo!'};
-}
-function zoneMood(n) {
-  if (n == null) return 'A aguardar';
-  if (n <= 0) return 'Em sossego';
-  if (peopleBits(n).shown === '1') return 'Uma presença suave';
-  if (n < 8) return 'Ambiente acolhedor';
-  if (n < 35) return 'Zona animada';
-  if (n < 90) return 'Muito movimento';
-  return 'Em festa';
-}
-function snowEnergy() {
-  const burst = Math.max(0, burstUntil - performance.now()) / 3200;
-  return Math.min(1, state.activity + burst * 0.85);
-}
-function starPoints(r, r2) {
-  const pts = [];
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 5;
-    const rad = i % 2 ? r2 : r;
-    pts.push((Math.cos(a) * rad).toFixed(2) + ',' + (Math.sin(a) * rad).toFixed(2));
-  }
-  return pts.join(' ');
-}
-function polyD(poly) {
-  return poly.map((p, i) => {
-    const [x, y] = proj(p[0], p[1]);
-    return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-  }).join(' ') + 'Z';
-}
-function catmull(points) {
-  const out = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[Math.max(0, i - 1)];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[Math.min(points.length - 1, i + 2)];
-    for (let s = 0; s < 18; s++) {
-      const t = s / 18, t2 = t * t, t3 = t2 * t;
-      out.push([
-        0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-        0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
-      ]);
-    }
-  }
-  out.push(points[points.length - 1]);
-  return out;
-}
-function withSag(pts, amount) {
-  const out = [];
-  for (let i = 0; i < pts.length; i++) {
-    out.push(pts[i]);
-    if (i < pts.length - 1) {
-      const dist = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
-      out.push([(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2 + Math.min(34, dist * amount)]);
-    }
-  }
-  return out;
-}
-function toD(pts) {
-  let d = '';
-  for (let i = 0; i < pts.length; i++) d += (i ? 'L' : 'M') + pts[i][0].toFixed(1) + ' ' + pts[i][1].toFixed(1);
-  return d;
-}
-function garlandPoints(t, sag) {
-  const controls = GARLAND.map((id, i) => {
-    const [x, y] = proj(byId[id].x, byId[id].y);
-    return [x, y + Math.sin(t * 0.7 + i * 0.9) * 8];
-  });
-  return catmull(sag ? withSag(controls, 0.075) : controls);
-}
-
-function artTree() {
-  return `<ellipse id="treeglow" cx="0" cy="-48" rx="52" ry="58" fill="url(#treeGlow)" opacity="0.4"/>
-    <g class="sway">
-      <ellipse cx="0" cy="4" rx="36" ry="8" fill="#fff"/>
-      <rect x="-5" y="-16" width="10" height="18" rx="1.4" fill="#6B4423"/>
-      <path d="M0,-104 L20,-66 H8 L32,-38 H14 L44,-6 H-44 L-14,-38 H-32 L-8,-66 H-20 Z" fill="#14452F"/>
-      <path d="M0,-90 L14,-60 H6 L24,-36 H10 L32,-12 H-32 L-10,-36 H-24 L-6,-60 H-14 Z" fill="#1E6B45"/>
-      <path d="M0,-104 L8,-86 L1,-88 L-6,-82 Z" fill="#fff"/>
-      <path d="M8,-66 L18,-54 L8,-58 Z" fill="#fff"/>
-      <path d="M-32,-38 L-20,-30 L-24,-40 Z" fill="#fff"/>
-      <path d="M14,-38 L26,-24 L12,-28 Z" fill="#fff"/>
-      <circle class="tw" cx="0" cy="-78" r="2.5" fill="#F8E7A0"/>
-      <circle class="tw" cx="-8" cy="-52" r="2.6" fill="#B91C1C"/>
-      <circle class="tw" cx="10" cy="-44" r="2.5" fill="#F8E7A0"/>
-      <circle class="tw" cx="-14" cy="-24" r="2.5" fill="#C8922A"/>
-      <circle class="tw" cx="12" cy="-18" r="2.4" fill="#fff"/>
-      <circle class="tw" cx="-4" cy="-14" r="2.3" fill="#B91C1C"/>
-      <circle class="tw" cx="6" cy="-62" r="2.2" fill="#7DCEA0"/>
-      <g id="star"><polygon points="${starPoints(12, 5)}" fill="#F8E7A0" stroke="#C8922A" stroke-width="0.7"/></g>
-    </g>`;
-}
-function artStalls(crimsonFirst) {
-  const tops = crimsonFirst ? ['#B91C1C', '#14452F', '#A32020'] : ['#14452F', '#B91C1C', '#6F4E14'];
-  return `<ellipse cx="0" cy="4" rx="40" ry="8" fill="#fff"/>` + [-24, 0, 24].map((x, i) => `
-    <g transform="translate(${x} 0)">
-      <rect x="-11" y="-20" width="22" height="20" rx="1.2" fill="#FFF9F2" stroke="#E2C48A" stroke-width="0.7"/>
-      <path d="M-13,-20 L0,-33 L13,-20 Z" fill="${tops[i]}"/>
-      <path d="M-7,-20 L0,-27 L7,-20" fill="#F8E7D0"/>
-      <rect class="tw" x="-4" y="-13" width="8" height="7" rx="1" fill="#F8E7A0"/>
-    </g>`).join('');
-}
-function artNativity() {
-  return `<ellipse cx="0" cy="6" rx="32" ry="8" fill="#fff"/>
-    <path d="M-28,2 L0,-30 L28,2 Z" fill="#8C5A32"/>
-    <rect x="-22" y="0" width="44" height="18" fill="#C4A574"/>
-    <rect x="-7" y="4" width="14" height="14" rx="1" fill="#F6D48A"/>
-    <rect class="tw" x="-5" y="7" width="10" height="8" fill="#FFE7A8"/>
-    <g id="nstar"><polygon points="${starPoints(7, 2.8)}" fill="#F8E7A0" stroke="#C8922A" stroke-width="0.5"/></g>`;
-}
-function artTrucks() {
-  const van = (x, color) => `<g transform="translate(${x} 0)">
-      <rect x="-16" y="-18" width="32" height="16" rx="3" fill="${color}"/>
-      <rect x="-8" y="-24" width="18" height="8" rx="2" fill="#F7F1E6"/>
-      <circle cx="-9" cy="0" r="3.1" fill="#2C241C"/>
-      <circle cx="9" cy="0" r="3.1" fill="#2C241C"/>
-      <circle class="tw" cx="4" cy="-10" r="1.8" fill="#F8E7A0"/>
-    </g>`;
-  return `<ellipse cx="0" cy="6" rx="40" ry="8" fill="#fff"/>${van(-18, '#B91C1C')}${van(18, '#14452F')}
-    <line x1="0" y1="-26" x2="0" y2="-14" stroke="#6F4E14" stroke-width="1"/>
-    <circle class="tw" cx="0" cy="-12" r="3" fill="#F8E7A0"/>`;
-}
-function artGrove() {
-  const pine = (x, h, fill) => {
-    const w = h * 0.46;
-    return `<g transform="translate(${x} 0)">
-      <polygon points="0,${-h} ${w * 0.55},${-h * 0.42} ${-w * 0.55},${-h * 0.42}" fill="${fill}"/>
-      <polygon points="0,${-h * 0.7} ${w},${-h * 0.12} ${-w},${-h * 0.12}" fill="#1E6B45"/>
-      <polygon points="0,${-h * 0.42} ${w * 1.05},2 ${-w * 1.05},2" fill="${fill}"/>
-      <polygon points="0,${-h} 5,${-h + 9} 0,${-h + 5} -4,${-h + 10}" fill="#fff"/>
-      <rect x="-2" y="0" width="4" height="8" fill="#6B4423"/>
-    </g>`;
-  };
-  return `<ellipse cx="0" cy="6" rx="36" ry="8" fill="#fff"/>
-    <g class="sway">${pine(-22, 36, '#14452F')}${pine(-6, 50, '#0E3323')}${pine(10, 42, '#14452F')}${pine(24, 32, '#1E6B45')}</g>`;
-}
-function pineDecor(x, h, fill) {
-  const w = h * 0.42;
-  return `<g transform="translate(${x} 0)">
-    <polygon points="0,${-h} ${w * 0.5},${-h * 0.4} ${-w * 0.5},${-h * 0.4}" fill="${fill}"/>
-    <polygon points="0,${-h * 0.62} ${w * 0.85},0 ${-w * 0.85},0" fill="#1E6B45"/>
-    <polygon points="0,${-h} 4,${-h + 7} -3,${-h + 8}" fill="#fff"/>
-  </g>`;
-}
-function decorPines() {
-  const clusters = [
-    {x: -60, y: 96, s: 1},
-    {x: 92, y: -48, s: 0.9}
-  ];
-  return clusters.map(c => {
-    const [px, py] = proj(c.x, c.y);
-    return `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${c.s})" opacity="0.9">
-      <ellipse cx="0" cy="4" rx="34" ry="7" fill="#fff"/>
-      ${pineDecor(-16, 28, '#14452F')}${pineDecor(0, 40, '#0E3323')}${pineDecor(16, 30, '#1E6B45')}
-    </g>`;
-  }).join('');
-}
-function artCoreto() {
-  const col = x => `<rect x="${x}" y="-18" width="3.2" height="22" rx="0.6" fill="#FFF9F2" stroke="#E2C48A" stroke-width="0.45"/>`;
-  return `<ellipse cx="0" cy="8" rx="30" ry="8" fill="#fff"/>
-    <ellipse cx="0" cy="4" rx="22" ry="7" fill="#E7D7B4"/>
-    ${col(-16)}${col(-5)}${col(3)}${col(14)}
-    <path d="M-24,-16 Q0,-42 24,-16 Z" fill="#14452F"/>
-    <path d="M-18,-18 Q0,-36 18,-18" fill="none" stroke="#C8922A" stroke-width="1.3"/>
-    <circle class="tw" cx="0" cy="-34" r="2.5" fill="#F8E7A0"/>
-    <ellipse class="tw" cx="0" cy="-8" rx="12" ry="4" fill="#F8E7A0"/>
-    <text class="note" x="26" y="-10" font-size="13" fill="#B91C1C">♪</text>
-    <text class="note n2" x="-34" y="-18" font-size="12" fill="#6F4E14">♫</text>`;
-}
-const ART = {Z01: artStalls(true), Z02: artStalls(false), Z03: artNativity(), Z04: artTrucks(), Z05: artTree(), Z06: artGrove(), Z07: artCoreto()};
-
-function buildScene() {
-  const stars = [[140, 64], [860, 78], [620, 42], [300, 36], [480, 92]].map(([x, y]) =>
-    `<g transform="translate(${x} ${y})"><polygon class="tw" points="${starPoints(5, 2)}" fill="#C8922A"/></g>`).join('');
-  const zones = ZONES.map(z => `<path class="zone" data-zone="${z.id}" d="${polyD(z.poly)}" fill="${z.tint}"/>`).join('');
-  const halos = ZONES.map(z => {
-    const [x, y] = proj(z.x, z.y);
-    return `<circle class="halo" data-zone="${z.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="36" fill="url(#haloGrad)"/>`;
-  }).join('');
-  const marks = ZONES.map(z => {
-    const [x, y] = proj(z.x, z.y);
-    return `<g class="mark" data-zone="${z.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${z.scale})">${ART[z.id]}</g>`;
-  }).join('');
-  svg.setAttribute('viewBox', `0 0 ${VB.w} ${VB.h}`);
-  svg.innerHTML = `<title id="maptitle">Largo de São João, com as sete zonas de Natal</title>
-    <defs>
-      <linearGradient id="skygrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#E7F5FA"/>
-        <stop offset="48%" stop-color="#F6F0E6"/>
-        <stop offset="100%" stop-color="#E6F2E8"/>
-      </linearGradient>
-      <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#F8E2A8" stop-opacity="0.95"/>
-        <stop offset="42%" stop-color="#F0C56A" stop-opacity="0.28"/>
-        <stop offset="100%" stop-color="#F0C56A" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="treeGlow" cx="50%" cy="45%" r="50%">
-        <stop offset="0%" stop-color="#F8E7A0" stop-opacity="0.8"/>
-        <stop offset="100%" stop-color="#F8E7A0" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#skygrad)"/>
-    <ellipse cx="180" cy="70" rx="200" ry="36" fill="#D7E7EF"/>
-    <ellipse cx="800" cy="1040" rx="220" ry="40" fill="#E7F3EA"/>
-    ${stars}
-    ${decorPines()}
-    <ellipse cx="490" cy="620" rx="340" ry="280" fill="#FFFcf8" opacity="0.35"/>
-    ${zones}
-    <path id="foot" fill="none" stroke="#FFFcf8" stroke-width="54" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
-    ${halos}
-    <path id="wireglow" fill="none" stroke="#F0D48A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity="0.55"/>
-    <path id="wire" fill="none" stroke="#6F4E14" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-    ${marks}`;
-  const foot = garlandPoints(0, false);
-  $('foot').setAttribute('d', toD(foot));
-  el.wire = $('wire');
-  el.glow = $('wireglow');
-  el.star = $('star');
-  el.nstar = $('nstar');
-  el.treeglow = $('treeglow');
-  el.tw = [...svg.querySelectorAll('.tw')];
-  svg.querySelectorAll('.halo').forEach(node => { el.halos[node.dataset.zone] = node; });
-  svg.querySelectorAll('.zone').forEach(node => { el.zones[node.dataset.zone] = node; });
-}
-
-function buildChrome() {
-  for (const z of ZONES) {
-    const pin = document.createElement('button');
-    pin.type = 'button';
-    pin.className = 'pin';
-    pin.dataset.zone = z.id;
-    pin.textContent = '·';
-    pinsHost.appendChild(pin);
-    el.pins[z.id] = pin;
-    pin.addEventListener('click', ev => {
-      ev.stopPropagation();
-      state.locked = state.locked === z.id ? null : z.id;
-      state.hover = null;
-      paintSel();
-      if (state.locked) el.cards[z.id].scrollIntoView({inline:'center', block:'nearest', behavior: reduce ? 'auto' : 'smooth'});
-    });
-    if (canHover) {
-      pin.addEventListener('pointerenter', () => {
-        if (state.locked) return;
-        state.hover = z.id;
-        paintSel();
-      });
-      pin.addEventListener('pointerleave', () => {
-        if (state.hover !== z.id) return;
-        state.hover = null;
-        paintSel();
-      });
-    }
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'zcard';
-    card.dataset.zone = z.id;
-    card.innerHTML = `<span class="zidx">${z.n}</span><span class="zname"></span><span class="zcount"><b></b><small></small></span>`;
-    cardsHost.appendChild(card);
-    el.cards[z.id] = card;
-    card.addEventListener('click', () => {
-      state.locked = state.locked === z.id ? null : z.id;
-      state.hover = null;
-      paintSel();
-      if (state.locked && matchMedia('(max-width: 860px)').matches) {
-        frame.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
-      }
-    });
-  }
-  frame.addEventListener('click', ev => {
-    if (ev.target.closest('.pin')) return;
-    if (!state.locked && !state.hover) return;
-    state.locked = null;
-    state.hover = null;
-    paintSel();
-  });
-}
-
-function activeId() { return state.locked || state.hover; }
-
-function paintSel() {
-  const id = activeId();
-  for (const z of ZONES) {
-    el.zones[z.id].classList.toggle('is-hot', id === z.id);
-    el.zones[z.id].classList.toggle('is-dim', !!id && id !== z.id);
-    el.pins[z.id].classList.toggle('is-on', id === z.id);
-    el.pins[z.id].setAttribute('aria-pressed', String(state.locked === z.id));
-    el.cards[z.id].classList.toggle('is-on', state.locked === z.id);
-    el.cards[z.id].setAttribute('aria-pressed', String(state.locked === z.id));
-  }
-  if (!id) { spot.hidden = true; return; }
-  const z = byId[id];
-  const name = state.names[id] || z.name;
-  const bits = peopleBits(state.counts[id]);
-  spot.hidden = false;
-  spot.replaceChildren();
-  const k = document.createElement('p');
-  k.className = 'spot-k';
-  k.textContent = z.n + ' · ' + zoneMood(state.counts[id]);
-  const h = document.createElement('h3');
-  h.textContent = name;
-  const n = document.createElement('p');
-  n.className = 'spot-n';
-  const b = document.createElement('b');
-  const s = document.createElement('span');
-  b.textContent = bits ? bits.shown : '—';
-  s.textContent = bits ? bits.unit : '';
-  n.append(b, document.createTextNode(' '), s);
-  const w = document.createElement('p');
-  w.className = 'spot-w';
-  w.textContent = z.whisper;
-  spot.append(k, h, n, w);
-}
-
-function renderNumbers() {
-  const bits = peopleBits(state.total);
-  const mood = moodOf(state.total);
-  $('total').textContent = bits ? bits.shown : '—';
-  $('unit').textContent = bits ? (bits.unit + ' agora') : 'a consultar';
-  $('countline').setAttribute('aria-label', bits ? (bits.full + ' agora') : 'A consultar');
-  $('mood').dataset.mood = mood.key;
-  $('mood-label').textContent = mood.label;
-  const faixa = state.faixa || '';
-  $('faixa').hidden = !faixa;
-  $('faixa').textContent = faixa;
-  for (const z of ZONES) {
-    const name = state.names[z.id] || z.name;
-    const zb = peopleBits(state.counts[z.id]);
-    const pin = el.pins[z.id];
-    pin.textContent = zb ? zb.shown : '·';
-    const phrase = zb ? zb.full : 'a consultar';
-    pin.setAttribute('aria-label', name + ', ' + phrase);
-    const card = el.cards[z.id];
-    card.querySelector('.zname').textContent = name;
-    card.querySelector('b').textContent = zb ? zb.shown : '—';
-    card.querySelector('small').textContent = zb ? zb.unit : '';
-    card.setAttribute('aria-label', name + ', ' + phrase);
-  }
-  const key = (state.total == null ? 'x' : String(state.total)) + '|' + mood.label;
-  if (key !== announced && state.receivedAt) {
-    announced = key;
-    let line;
-    if (state.total == null) line = 'A consultar o largo.';
-    else if (state.total === 0) line = 'Neste momento não está ninguém no Largo de São João.';
-    else if (peopleBits(state.total).shown === '1') line = 'Está 1 pessoa no Largo de São João.';
-    else line = 'Estão ' + peopleBits(state.total).full + ' no Largo de São João.';
-    $('announce').textContent = line + ' ' + mood.label + '.';
-  }
-  paintSel();
-}
-
-function cleanName(value, fallback) {
-  const raw = typeof value === 'string' ? value.trim() : '';
-  if (!raw || raw.length > 80 || BANNED.test(raw)) return fallback;
-  return raw;
-}
-function readCount(data, z) {
-  const row = Array.isArray(data.zonas) ? data.zonas.find(item => item && item.id === z.id) : null;
-  if (row && Number.isFinite(+row.pessoas) && +row.pessoas >= 0) return +row.pessoas;
-  const sensor = Array.isArray(data.sensors) ? data.sensors.find(item => item && item.sensor_id === z.sensor) : null;
-  if (sensor && Number.isFinite(+sensor.pessoas) && +sensor.pessoas >= 0) return +sensor.pessoas;
-  return null;
-}
-function applyLive(data) {
-  const at = data.at ? new Date(data.at) : new Date();
-  state.at = Number.isNaN(at.getTime()) ? new Date() : at;
-  state.receivedAt = Date.now();
-  for (const z of ZONES) {
-    state.counts[z.id] = readCount(data, z);
-    const row = Array.isArray(data.zonas) ? data.zonas.find(item => item && item.id === z.id) : null;
-    state.names[z.id] = cleanName(row && row.nome, z.name);
-  }
-  if (Number.isFinite(+data.people_total_est) && +data.people_total_est >= 0) state.total = +data.people_total_est;
-  else if (ZONES.every(z => state.counts[z.id] != null)) state.total = ZONES.reduce((sum, z) => sum + state.counts[z.id], 0);
-  else state.total = null;
-  const rawFaixa = typeof data.people_faixa === 'string' ? data.people_faixa.trim() : '';
-  if (rawFaixa && rawFaixa.length < 60 && !BANNED.test(rawFaixa)) state.faixa = rawFaixa;
-  else if (Number.isFinite(+data.people_total_min) && Number.isFinite(+data.people_total_max) && +data.people_total_min >= 0 && +data.people_total_max >= 0) {
-    state.faixa = 'entre ' + fmt(+data.people_total_min) + ' e ' + fmt(+data.people_total_max);
-  } else state.faixa = '';
-  state.activity = state.total == null ? 0.16 : Math.min(1, 0.16 + state.total / 130);
-  $('liveword').textContent = 'em direto';
-  $('clock').textContent = 'hora de Lisboa · ' + lisbonClock(state.at);
-  renderNumbers();
-}
-function holdReading() {
-  $('liveword').textContent = state.receivedAt ? 'última leitura' : 'a consultar';
-}
-let pulling = false;
-async function pull() {
-  if (pulling) return;
-  pulling = true;
-  try {
-    const response = await fetch(API, {cache: 'no-store', signal: AbortSignal.timeout(8000)});
-    if (!response.ok) throw new Error('status');
-    const data = await response.json();
-    const useful = data && (Number.isFinite(+data.people_total_est) || (Array.isArray(data.zonas) && data.zonas.length));
-    if (!useful) throw new Error('shape');
-    applyLive(data);
-  } catch {
-    holdReading();
-  } finally {
-    pulling = false;
-  }
-}
-
-function tick() {
-  const diff = CHRISTMAS - Date.now();
-  const dd = $('dd'), hh = $('hh'), mm = $('mm'), ss = $('ss');
-  if (diff <= 0) {
-    dd.textContent = hh.textContent = mm.textContent = ss.textContent = '00';
-    $('dl').textContent = 'dias';
-    $('hl').textContent = 'horas';
-    $('xmas-note').textContent = 'O Natal chegou ao Largo.';
-    return;
-  }
-  const secs = Math.floor(diff / 1000);
-  const days = Math.floor(secs / 86400);
-  const hours = Math.floor((secs % 86400) / 3600);
-  const mins = Math.floor((secs % 3600) / 60);
-  dd.textContent = String(days).padStart(2, '0');
-  hh.textContent = String(hours).padStart(2, '0');
-  mm.textContent = String(mins).padStart(2, '0');
-  ss.textContent = String(secs % 60).padStart(2, '0');
-  $('dl').textContent = days === 1 ? 'dia' : 'dias';
-  $('hl').textContent = hours === 1 ? 'hora' : 'horas';
-  $('xmas-note').textContent = 'hora de Lisboa';
-}
-
-let audioOn = false, audioCtx = null, master = null, delayNode = null, audioTimer = 0;
-const MELODY = [
-  [392, 1.5],[392, 0.5],[440, 1],[392, 2],[329.63, 3],
-  [392, 1.5],[392, 0.5],[440, 1],[392, 2],[329.63, 3],
-  [587.33, 1.5],[587.33, 0.5],[493.88, 1],[523.25, 2],[392, 3],
-  [587.33, 1.5],[587.33, 0.5],[493.88, 1],[523.25, 2],[392, 4],[0, 2]
-];
-function bell(freq, when, dur) {
-  if (!freq || !audioCtx) return;
-  const o = audioCtx.createOscillator();
-  const o2 = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  const g2 = audioCtx.createGain();
-  o.type = 'sine';
-  o2.type = 'triangle';
-  o.frequency.setValueAtTime(freq, when);
-  o2.frequency.setValueAtTime(freq * 2, when);
-  g.gain.setValueAtTime(0.0001, when);
-  g.gain.exponentialRampToValueAtTime(0.06, when + 0.03);
-  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-  g2.gain.setValueAtTime(0.0001, when);
-  g2.gain.exponentialRampToValueAtTime(0.016, when + 0.02);
-  g2.gain.exponentialRampToValueAtTime(0.0001, when + dur * 0.72);
-  o.connect(g); o2.connect(g2); g.connect(master); g2.connect(master);
-  if (delayNode) g.connect(delayNode);
-  o.start(when); o2.start(when);
-  o.stop(when + dur + 0.06); o2.stop(when + dur + 0.06);
-}
-function stopTune() {
-  audioOn = false;
-  clearTimeout(audioTimer);
-  $('tune').setAttribute('aria-pressed', 'false');
-  $('tune').setAttribute('aria-label', 'Melodia suave de Natal');
-  $('tune-label').textContent = 'Melodia';
-  if (!audioCtx || !master) { audioCtx = null; return; }
-  const old = audioCtx, gain = master, t = old.currentTime;
-  try {
-    gain.gain.cancelScheduledValues(t);
-    gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), t);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-  } catch { /* already closed */ }
-  setTimeout(() => { old.close().catch(() => {}); }, 340);
-  audioCtx = null; master = null; delayNode = null;
-}
-$('tune').addEventListener('click', async () => {
-  if (audioOn) { stopTune(); return; }
-  audioOn = true;
-  $('tune').setAttribute('aria-pressed', 'true');
-  $('tune').setAttribute('aria-label', 'Parar a melodia');
-  $('tune-label').textContent = 'A tocar';
-  try {
-    audioCtx = new AudioContext();
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
-    master = audioCtx.createGain();
-    master.connect(audioCtx.destination);
-    master.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.85, audioCtx.currentTime + 0.4);
-    delayNode = audioCtx.createDelay();
-    delayNode.delayTime.value = 0.28;
-    const feedback = audioCtx.createGain();
-    feedback.gain.value = 0.18;
-    delayNode.connect(feedback); feedback.connect(delayNode); delayNode.connect(master);
-    let next = audioCtx.currentTime + 0.08, step = 0;
-    const beat = 0.46;
-    const pump = () => {
-      if (!audioOn || !audioCtx) return;
-      while (next < audioCtx.currentTime + 1.35) {
-        const [freq, beats] = MELODY[step % MELODY.length];
-        const dur = beats * beat;
-        bell(freq, next, Math.max(0.12, dur * 0.9));
-        next += dur;
-        step++;
-      }
-      audioTimer = setTimeout(pump, 250);
-    };
-    pump();
-  } catch { stopTune(); }
-});
-
-$('snowbtn').addEventListener('click', () => {
-  burstUntil = performance.now() + 3400;
-  $('snowbtn').classList.add('is-burst');
-  clearTimeout($('snowbtn')._t);
-  $('snowbtn')._t = setTimeout(() => $('snowbtn').classList.remove('is-burst'), 3400);
-  const room = Math.max(0, 380 - flakes.length);
-  for (let i = 0; i < Math.min(150, room); i++) flakes.push(makeFlake(true));
-  for (let i = 0; i < 70; i++) ground.push(makeGround(true));
-});
-
-function makeFlake(burst) {
-  const energy = snowEnergy();
-  return {
-    x: Math.random() * innerWidth,
-    y: burst ? -Math.random() * innerHeight * 0.35 : Math.random() * innerHeight,
-    r: (burst ? 1.5 : 0.8) + Math.random() * (burst ? 2.4 : 1.8),
-    vy: (burst ? 70 : 16) + Math.random() * (24 + energy * 70),
-    vx: -10 + Math.random() * 20,
-    ph: Math.random() * Math.PI * 2,
-    gold: Math.random() < (burst ? 0.62 : energy * 0.5),
-    crystal: Math.random() < 0.16,
-    burst,
-    life: burst ? 3.2 + Math.random() : 0
-  };
-}
-function makeGround(burst) {
-  const energy = snowEnergy();
-  return {
-    x: Math.random(),
-    y: burst ? -Math.random() * 0.2 : Math.random(),
-    r: 0.8 + Math.random() * 1.8,
-    vy: (burst ? 0.18 : 0.035) + Math.random() * (0.05 + energy * 0.12),
-    vx: -0.01 + Math.random() * 0.02,
-    ph: Math.random() * 6,
-    gold: Math.random() < (burst ? 0.5 : energy * 0.4),
-    crystal: Math.random() < 0.2,
-    burst,
-    life: burst ? 3.4 : 0
-  };
-}
-function drawFlake(ctx, x, y, r, gold, crystal) {
-  if (crystal) {
-    ctx.strokeStyle = gold ? 'rgba(176,122,32,0.75)' : 'rgba(148,172,186,0.8)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI / 3;
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + Math.cos(a) * r * 2.2, y + Math.sin(a) * r * 2.2);
-    }
-    ctx.stroke();
-    return;
-  }
-  ctx.fillStyle = gold ? 'rgba(212,158,48,0.92)' : 'rgba(255,255,255,0.96)';
-  ctx.strokeStyle = gold ? 'rgba(122,84,20,0.4)' : 'rgba(136,160,174,0.72)';
-  ctx.lineWidth = 0.7;
-  ctx.beginPath();
-  ctx.arc(x, y, Math.max(0.6, r), 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-}
-function stepList(list, dt, w, h, normalized) {
-  for (let i = list.length - 1; i >= 0; i--) {
-    const f = list[i];
-    f.y += f.vy * dt;
-    f.x += (f.vx + Math.sin(f.y * (normalized ? 12 : 0.012) + f.ph) * (normalized ? 0.02 : 14)) * dt;
-    if (f.burst) f.life -= dt;
-    const off = normalized ? f.y > 1.08 : f.y > h + 8;
-    if ((f.burst && (f.life <= 0 || off)) || (!f.burst && off && f.burst)) { list.splice(i, 1); continue; }
-    if (!f.burst && off) {
-      f.y = normalized ? -0.02 : -8;
-      f.x = Math.random() * (normalized ? 1 : w);
-    }
-    if (!normalized) {
-      if (f.x < -12) f.x = w + 8;
-      if (f.x > w + 12) f.x = -8;
-    } else if (f.x < -0.02) f.x = 1;
-    else if (f.x > 1.02) f.x = 0;
-  }
-}
-function balance() {
-  const energy = snowEnergy();
-  const want = Math.round(32 + energy * 100);
-  let base = 0;
-  for (const f of flakes) if (!f.burst) base++;
-  if (base < want) for (let i = base; i < want; i++) flakes.push(makeFlake(false));
-  const gwant = Math.round(16 + energy * 36);
-  let gbase = 0;
-  for (const f of ground) if (!f.burst) gbase++;
-  if (gbase < gwant) for (let i = gbase; i < gwant; i++) ground.push(makeGround(false));
-}
-
-function frameMap() {
-  const w = frame.clientWidth, h = frame.clientHeight;
-  const scale = Math.min(w / VB.w, h / VB.h);
-  return {w, h, scale, ox: (w - VB.w * scale) / 2, oy: (h - VB.h * scale) / 2};
-}
-function toScreen(vx, vy, m) { return [m.ox + vx * m.scale, m.oy + vy * m.scale]; }
-function placePins(m) {
-  for (const z of ZONES) {
-    const [vx, vy] = proj(z.x, z.y);
-    const [x, y] = toScreen(vx, vy, m);
-    const pin = el.pins[z.id];
-    pin.style.left = x + 'px';
-    pin.style.top = y + 'px';
-  }
-}
-function fitCanvas(canvas, cssW, cssH) {
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  const w = Math.max(1, Math.round(cssW * dpr));
-  const h = Math.max(1, Math.round(cssH * dpr));
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return ctx;
-}
-function visualCount(n) {
-  if (n == null || n <= 0) return 0;
-  if (n <= 6) return n;
-  return Math.min(18, 6 + Math.round(Math.sqrt(n - 6)));
-}
-function drawPerson(ctx, x, y, ang, i) {
-  const dir = Math.sin(ang) > 0 ? -1 : 1;
-  ctx.save();
-  ctx.translate(x, y + Math.sin(ang * 2) * 0.8);
-  ctx.scale(dir * 1.45, 1.45);
-  ctx.fillStyle = 'rgba(20,69,47,0.13)';
-  ctx.beginPath();
-  ctx.ellipse(0, 7, 4.6, 1.5, 0, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = COATS[i % COATS.length];
-  ctx.beginPath();
-  ctx.moveTo(0, -2);
-  ctx.lineTo(4.5, 6.6);
-  ctx.lineTo(-4.5, 6.6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#F4D2C0';
-  ctx.beginPath();
-  ctx.arc(0, -5.3, 2.5, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = COATS[i % COATS.length];
-  ctx.beginPath();
-  ctx.moveTo(-3.1, -6.3);
-  ctx.lineTo(3.2, -6.3);
-  ctx.lineTo(0, -10.4);
-  ctx.fill();
-  ctx.fillStyle = '#FFF8EE';
-  ctx.beginPath();
-  ctx.arc(0, -10.3, 1.15, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = '#FFE7A0';
-  ctx.beginPath();
-  ctx.arc(6.3, -1, 1.85, 0, 7);
-  ctx.fill();
-  ctx.restore();
-}
-function drawBulb(ctx, x, y, color, glow) {
-  const rad = 2.6 + glow * 2.1;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, rad * 3.4);
-  g.addColorStop(0, color);
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.globalAlpha = 0.28 + glow * 0.6;
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, rad * 3.4, 0, 7);
-  ctx.fill();
-  ctx.globalAlpha = 0.95;
-  ctx.fillStyle = glow > 0.62 ? '#FFF8E8' : color;
-  ctx.beginPath();
-  ctx.arc(x, y, Math.max(1, rad * 0.48), 0, 7);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-}
-function bulbsAlong(pts, gap) {
-  const out = [];
-  let carry = gap;
-  for (let i = 1; i < pts.length; i++) {
-    let x0 = pts[i - 1][0], y0 = pts[i - 1][1];
-    const x1 = pts[i][0], y1 = pts[i][1];
-    let dx = x1 - x0, dy = y1 - y0;
-    let len = Math.hypot(dx, dy);
-    if (!len) continue;
-    while (carry < len) {
-      const t = carry / len;
-      out.push([x0 + dx * t, y0 + dy * t]);
-      carry += gap;
-    }
-    carry -= len;
-  }
-  return out;
-}
-
-let nextStar = 0, nextSleigh = 0;
-const SLEIGH = `<svg class="sleigh" viewBox="0 0 160 48" aria-hidden="true">
-  <g fill="#14452F"><ellipse cx="30" cy="30" rx="16" ry="6.5"/><circle cx="46" cy="24" r="4.6"/>
-  <path d="M42 18 L38 8 M46 17 L51 7" stroke="#14452F" stroke-width="1.5" fill="none"/>
-  <path d="M16 28 L8 20" stroke="#14452F" stroke-width="1.4" fill="none"/></g>
-  <path d="M58 20 h64 q16 0 16 12 h-10 q-2 8 -18 8 H68 q-16 0 -20 -12 q6 -8 10 -8z" fill="#B91C1C"/>
-  <path d="M66 32 h56" stroke="#F0D48A" stroke-width="1.4" fill="none"/>
-  <rect x="92" y="14" width="12" height="9" rx="1.2" fill="#C8922A"/>
-  <path d="M98 14 v9 M92 18.5 h12" stroke="#FAF6EF" stroke-width="1"/>
-</svg>`;
-function maybeFly(now) {
-  if (reduce) return;
-  if (!nextStar) nextStar = now + 1200;
-  if (!nextSleigh) nextSleigh = now + 6400;
-  if (now > nextStar) {
-    const star = document.createElement('i');
-    star.className = 'shoot';
-    star.style.left = (4 + Math.random() * 48) + '%';
-    star.style.top = (3 + Math.random() * 14) + '%';
-    flyer.appendChild(star);
-    star.addEventListener('animationend', () => star.remove());
-    nextStar = now + 19000 + Math.random() * 16000;
-  }
-  if (now > nextSleigh && !flyer.querySelector('.sleigh')) {
-    flyer.insertAdjacentHTML('beforeend', SLEIGH);
-    const node = flyer.lastElementChild;
-    node.addEventListener('animationend', () => node.remove());
-    nextSleigh = now + 40000 + Math.random() * 26000;
-  }
-}
-
-function draw(now) {
-  const dt = Math.min(0.05, lastDraw ? (now - lastDraw) / 1000 : 0.016);
-  lastDraw = now;
-  const t = now / 1000;
-  const energy = snowEnergy();
-  const m = frameMap();
-  const key = m.w + 'x' + m.h;
-  if (key !== mapKey) { mapKey = key; placePins(m); }
-  const skyContext = fitCanvas(sky, innerWidth, innerHeight);
-  const lifeContext = fitCanvas(life, m.w, m.h);
-  balance();
-  if (!reduce) {
-    stepList(flakes, dt, innerWidth, innerHeight, false);
-    stepList(ground, dt, m.w, m.h, true);
-  }
-  skyContext.clearRect(0, 0, innerWidth, innerHeight);
-  for (const f of flakes) drawFlake(skyContext, f.x, f.y, f.r, f.gold, f.crystal);
-  const wire = garlandPoints(reduce ? 0 : t, true);
-  const d = toD(wire);
-  if (el.wire) el.wire.setAttribute('d', d);
-  if (el.glow) el.glow.setAttribute('d', d);
-  for (const z of ZONES) {
-    const halo = el.halos[z.id];
-    if (!halo) continue;
-    const n = state.counts[z.id] || 0;
-    const breathe = 1 + (0.04 + Math.min(n, 40) / 700) * Math.sin(t * (0.85 + Math.min(n, 36) / 20) + z.phase);
-    halo.setAttribute('r', ((40 + Math.sqrt(n) * 15) * breathe).toFixed(1));
-    halo.setAttribute('opacity', Math.min(0.82, 0.2 + Math.min(0.5, n * 0.04) + energy * 0.1).toFixed(3));
-  }
-  const spd = 1.15 + energy * 5.2;
-  el.tw.forEach((node, i) => {
-    node.setAttribute('opacity', (0.22 + 0.78 * (0.5 + 0.5 * Math.sin(t * spd + i * 0.85))).toFixed(3));
-  });
-  if (el.star) {
-    const s = 0.84 + 0.2 * (0.5 + 0.5 * Math.sin(t * (1.5 + energy * 3.4)));
-    el.star.setAttribute('transform', `translate(0 -112) scale(${s.toFixed(3)})`);
-  }
-  if (el.nstar) {
-    const s = 0.88 + 0.16 * (0.5 + 0.5 * Math.sin(t * 1.8));
-    el.nstar.setAttribute('transform', `translate(0 -38) scale(${s.toFixed(3)})`);
-  }
-  if (el.treeglow) el.treeglow.setAttribute('opacity', (0.26 + energy * 0.48 + 0.08 * Math.sin(t * 2)).toFixed(3));
-  svg.querySelectorAll('.sway').forEach((node, i) => {
-    const angle = reduce ? 0 : Math.sin(t * (0.55 + energy * 0.45) + i) * (1 + energy * 1.1);
-    node.setAttribute('transform', `rotate(${angle.toFixed(2)})`);
-  });
-  const dur = (2.4 - energy * 1.35).toFixed(2) + 's';
-  if ($('candle').style.animationDuration !== dur) $('candle').style.animationDuration = dur;
-
-  lifeContext.clearRect(0, 0, m.w, m.h);
-  const screenWire = wire.map(p => toScreen(p[0], p[1], m));
-  const bulbs = bulbsAlong(screenWire, 13);
-  bulbs.forEach((p, i) => {
-    const glow = Math.pow(0.5 + 0.5 * Math.sin(t * spd + i * 0.7), 1.35);
-    drawBulb(lifeContext, p[0], p[1], BULBS[i % BULBS.length], glow);
-  });
-  for (const z of ZONES) {
-    const count = visualCount(state.counts[z.id]);
-    if (!count) continue;
-    const [vx, vy] = proj(z.x, z.y);
-    const [cx, cy] = toScreen(vx, vy, m);
-    const n = state.counts[z.id] || 0;
-    for (let i = 0; i < count; i++) {
-      const figure = i < Math.min(count, 6);
-      const ang = t * (0.26 + Math.min(n, 40) * 0.013 + (figure ? 0 : 0.28)) + i * 1.73 + z.phase;
-      const rx = (figure ? 16 : 24) + (i % 4) * 6;
-      const ry = (figure ? 9 : 13) + (i % 3) * 4;
-      const x = cx + Math.cos(ang) * rx;
-      const y = cy + Math.sin(ang) * ry;
-      if (figure) drawPerson(lifeContext, x, y, ang, i);
-      else {
-        lifeContext.fillStyle = i % 2 ? 'rgba(200,146,42,0.92)' : 'rgba(255,246,214,0.95)';
-        lifeContext.beginPath();
-        lifeContext.arc(x, y, 2.1, 0, 7);
-        lifeContext.fill();
-      }
-    }
-  }
-  for (const f of ground) drawFlake(lifeContext, f.x * m.w, f.y * m.h, f.r, f.gold, f.crystal);
-  maybeFly(now);
-}
-
-function loop(now) {
-  draw(now);
-  if (!document.hidden) raf = requestAnimationFrame(loop);
-  else raf = 0;
-}
-
-document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') {
-    state.locked = null;
-    state.hover = null;
-    paintSel();
-    return;
-  }
-  if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
-  const host = ev.target.closest && ev.target.closest('.pin, .zcard');
-  if (!host) return;
-  ev.preventDefault();
-  const ids = ZONES.map(z => z.id);
-  let index = ids.indexOf(host.dataset.zone);
-  index = ev.key === 'ArrowRight' ? (index + 1) % ids.length : (index + ids.length - 1) % ids.length;
-  state.locked = ids[index];
-  state.hover = null;
-  paintSel();
-  (host.classList.contains('pin') ? el.pins : el.cards)[ids[index]].focus();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  if (!raf && !reduce) raf = requestAnimationFrame(loop);
-  if (Date.now() - state.receivedAt > 25000) pull();
-});
-new ResizeObserver(() => {
-  mapKey = '';
-  if (reduce) draw(performance.now());
-}).observe(frame);
-
-buildScene();
-buildChrome();
-renderNumbers();
-tick();
-setInterval(tick, 1000);
-pull();
-setInterval(pull, 30000);
-if (reduce) draw(performance.now());
-else raf = requestAnimationFrame(loop);
-</script>
+  </div>
+</header>
+<div id="callouts"></div>
+<nav class="dock" aria-label="Ações">
+  <a class="pill glass" href="https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/relatorio.pdf?janela=24h&amp;modo=externo" target="_blank" rel="noopener noreferrer">Relatório 24 h</a>
+  <a class="pill glass" href="https://br-hidden-heart-bh2sjm8l-palmela.compute.c-10.eu-central-1.aws.neon.tech/palmela/relatorio.pdf?estilo=completo&amp;modo=externo" target="_blank" rel="noopener noreferrer">Relatório completo</a>
+  <button type="button" class="pill glass" id="mapa2d">Mapa 2D</button>
+  <button type="button" class="pill glass" id="burst">Fazer nevar</button>
+  <div class="pill glass" id="natal">Natal · hora de Lisboa</div>
+</nav>
+<div id="fallback"><p>O largo em três dimensões precisa de um ecrã compatível.</p></div>
+<script type="module" src="./app.js"></script>
 </body>
 </html>
