@@ -7319,7 +7319,7 @@
         "10:00",
         "19:00"
       ],
-      "sourceSha256": "13786922e5fbe3228b32e1a66b7b3165f341a6bd4652b89afecf74c6fc4a05e8",
+      "sourceSha256": "7fc2737fa7c8d140ab74f64734db90c1af17783326d706ff43f5e78bdf23f9a3",
       "coverage": {
         "minutes": 540,
         "expected": 540,
@@ -7400,26 +7400,27 @@
             "PAL26-06": 142,
             "PAL26-07": 459
           },
-          "peakTime": "18:00",
+          "peakTime": "17:07",
           "peakStations": [
+            "PAL26-03",
             "PAL26-04",
             "PAL26-07"
           ]
         }
       },
       "occupancy": {
-        "mean": 150.44,
-        "peak": 283,
-        "peakTime": "18:00",
-        "peakLabel": "18:00–18:59",
+        "mean": 175.92,
+        "peak": 329,
+        "peakTime": "17:07",
+        "peakLabel": "17:07",
         "peakRanges": [
           {
-            "from": "18:00",
-            "to": "18:59"
+            "from": "17:07",
+            "to": "17:07"
           }
         ],
-        "personMinutes": 81240,
-        "initial": 0
+        "personMinutes": 94995,
+        "initial": 33
       },
       "workers": {
         "value": null,
@@ -7435,191 +7436,191 @@
         {
           "id": "Z01",
           "name": "Mercado superior",
-          "mean": 19.11
+          "mean": 17.64
         },
         {
           "id": "Z02",
           "name": "Mercado inferior",
-          "mean": 17.52
+          "mean": 13.5
         },
         {
           "id": "Z03",
           "name": "Presépio",
-          "mean": 31.69
+          "mean": 22.64
         },
         {
           "id": "Z04",
           "name": "Rulotes",
-          "mean": 14.44
+          "mean": 78.55
         },
         {
           "id": "Z05",
           "name": "Árvore de Natal",
-          "mean": 15.28
+          "mean": 2.89
         },
         {
           "id": "Z06",
           "name": "Bosque",
-          "mean": 12.38
+          "mean": 11.79
         },
         {
           "id": "Z07",
           "name": "Coreto",
-          "mean": 40.02
+          "mean": 28.89
         }
       ],
       "periods": [
         {
           "from": "10:00",
           "to": "11:00",
-          "mean": 0.0,
-          "peak": 0,
-          "peakTime": "10:00",
-          "peakLabel": "10:00–10:59",
+          "mean": 73.57,
+          "peak": 105,
+          "peakTime": "10:53",
+          "peakLabel": "10:53",
           "peakRanges": [
             {
-              "from": "10:00",
-              "to": "10:59"
+              "from": "10:53",
+              "to": "10:53"
             }
           ],
-          "personMinutes": 0,
-          "initial": 0,
+          "personMinutes": 4414,
+          "initial": 33,
           "minutes": 60
         },
         {
           "from": "11:00",
           "to": "12:00",
-          "mean": 0.0,
-          "peak": 0,
-          "peakTime": "11:00",
-          "peakLabel": "11:00–11:59",
+          "mean": 103.73,
+          "peak": 164,
+          "peakTime": "11:56",
+          "peakLabel": "11:56",
           "peakRanges": [
             {
-              "from": "11:00",
-              "to": "11:59"
+              "from": "11:56",
+              "to": "11:56"
             }
           ],
-          "personMinutes": 0,
-          "initial": 0,
+          "personMinutes": 6224,
+          "initial": 89,
           "minutes": 60
         },
         {
           "from": "12:00",
           "to": "13:00",
-          "mean": 149.0,
-          "peak": 149,
-          "peakTime": "12:00",
-          "peakLabel": "12:00–12:59",
+          "mean": 170.45,
+          "peak": 260,
+          "peakTime": "12:59",
+          "peakLabel": "12:59",
           "peakRanges": [
             {
-              "from": "12:00",
+              "from": "12:59",
               "to": "12:59"
             }
           ],
-          "personMinutes": 8940,
-          "initial": 149,
+          "personMinutes": 10227,
+          "initial": 136,
           "minutes": 60
         },
         {
           "from": "13:00",
           "to": "14:00",
-          "mean": 149.0,
-          "peak": 149,
-          "peakTime": "13:00",
-          "peakLabel": "13:00–13:59",
+          "mean": 228.93,
+          "peak": 311,
+          "peakTime": "13:02",
+          "peakLabel": "13:02",
           "peakRanges": [
             {
-              "from": "13:00",
-              "to": "13:59"
+              "from": "13:02",
+              "to": "13:02"
             }
           ],
-          "personMinutes": 8940,
-          "initial": 149,
+          "personMinutes": 13736,
+          "initial": 278,
           "minutes": 60
         },
         {
           "from": "14:00",
           "to": "15:00",
-          "mean": 149.0,
-          "peak": 149,
-          "peakTime": "14:00",
-          "peakLabel": "14:00–14:59",
+          "mean": 199.08,
+          "peak": 264,
+          "peakTime": "14:26",
+          "peakLabel": "14:26",
           "peakRanges": [
             {
-              "from": "14:00",
-              "to": "14:59"
+              "from": "14:26",
+              "to": "14:26"
             }
           ],
-          "personMinutes": 8940,
-          "initial": 149,
+          "personMinutes": 11945,
+          "initial": 224,
           "minutes": 60
         },
         {
           "from": "15:00",
           "to": "16:00",
-          "mean": 208.0,
-          "peak": 208,
-          "peakTime": "15:00",
-          "peakLabel": "15:00–15:59",
+          "mean": 190.82,
+          "peak": 243,
+          "peakTime": "15:52",
+          "peakLabel": "15:52",
           "peakRanges": [
             {
-              "from": "15:00",
-              "to": "15:59"
+              "from": "15:52",
+              "to": "15:52"
             }
           ],
-          "personMinutes": 12480,
-          "initial": 208,
+          "personMinutes": 11449,
+          "initial": 158,
           "minutes": 60
         },
         {
           "from": "16:00",
           "to": "17:00",
-          "mean": 208.0,
-          "peak": 208,
-          "peakTime": "16:00",
-          "peakLabel": "16:00–16:59",
+          "mean": 211.97,
+          "peak": 265,
+          "peakTime": "16:16",
+          "peakLabel": "16:16",
           "peakRanges": [
             {
-              "from": "16:00",
-              "to": "16:59"
+              "from": "16:16",
+              "to": "16:16"
             }
           ],
-          "personMinutes": 12480,
-          "initial": 208,
+          "personMinutes": 12718,
+          "initial": 232,
           "minutes": 60
         },
         {
           "from": "17:00",
           "to": "18:00",
-          "mean": 208.0,
-          "peak": 208,
-          "peakTime": "17:00",
-          "peakLabel": "17:00–17:59",
+          "mean": 223.18,
+          "peak": 329,
+          "peakTime": "17:07",
+          "peakLabel": "17:07",
           "peakRanges": [
             {
-              "from": "17:00",
-              "to": "17:59"
+              "from": "17:07",
+              "to": "17:07"
             }
           ],
-          "personMinutes": 12480,
-          "initial": 208,
+          "personMinutes": 13391,
+          "initial": 265,
           "minutes": 60
         },
         {
           "from": "18:00",
           "to": "19:00",
-          "mean": 283.0,
-          "peak": 283,
-          "peakTime": "18:00",
-          "peakLabel": "18:00–18:59",
+          "mean": 181.52,
+          "peak": 244,
+          "peakTime": "18:23",
+          "peakLabel": "18:23",
           "peakRanges": [
             {
-              "from": "18:00",
-              "to": "18:59"
+              "from": "18:23",
+              "to": "18:23"
             }
           ],
-          "personMinutes": 16980,
-          "initial": 283,
+          "personMinutes": 10891,
+          "initial": 178,
           "minutes": 60
         }
       ],
@@ -7627,38 +7628,38 @@
         {
           "dwell": 30,
           "staff": 0,
-          "initial": 0,
-          "end": 283,
-          "exposure": 81098.5,
-          "minimumPath": 283,
-          "visits": 2937.1,
-          "arrivals": 2937.1,
-          "pooled": 2986.3,
+          "initial": 33,
+          "end": 158,
+          "exposure": 94899.5,
+          "minimumPath": 2752,
+          "visits": 5776.1,
+          "arrivals": 5743.1,
+          "pooled": 3321.3,
           "pooledCompatible": true
         },
         {
           "dwell": 45,
           "staff": 0,
-          "initial": 0,
-          "end": 283,
-          "exposure": 81098.5,
-          "minimumPath": 283,
-          "visits": 2062.2,
-          "arrivals": 2062.2,
-          "pooled": 2085.2,
-          "pooledCompatible": true
+          "initial": 33,
+          "end": 158,
+          "exposure": 94899.5,
+          "minimumPath": 2752,
+          "visits": 4779.2,
+          "arrivals": 4746.2,
+          "pooled": 2266.9,
+          "pooledCompatible": false
         },
         {
           "dwell": 60,
           "staff": 0,
-          "initial": 0,
-          "end": 283,
-          "exposure": 81098.5,
-          "minimumPath": 283,
-          "visits": 1621.1,
-          "arrivals": 1621.1,
-          "pooled": 1634.6,
-          "pooledCompatible": true
+          "initial": 33,
+          "end": 158,
+          "exposure": 94899.5,
+          "minimumPath": 2752,
+          "visits": 4276.6,
+          "arrivals": 4243.6,
+          "pooled": 1739.7,
+          "pooledCompatible": false
         }
       ],
       "legacy": {
@@ -7669,7 +7670,7 @@
         "peakTime": "17:07",
         "cutoff": "24:00"
       },
-      "revision": "palmela-civil-3.1-7cc99f018fbc",
+      "revision": "palmela-civil-3.1-ce157c88dbd0",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -7680,35 +7681,1260 @@
           "compared": 1439,
           "gaps": 0,
           "missingBetweenSamples": 0,
-          "count": 4,
+          "count": 179,
           "violations": [
             {
-              "time": "12:00",
-              "previous": 0,
-              "current": 149,
-              "change": 149,
+              "time": "00:19",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
               "allowed": 1
             },
             {
-              "time": "15:00",
-              "previous": 149,
-              "current": 208,
-              "change": 59,
-              "allowed": 29
+              "time": "00:20",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
             },
             {
-              "time": "18:00",
+              "time": "00:21",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "00:22",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:23",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:24",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:25",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:26",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:27",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:31",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:36",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:43",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:45",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:53",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:55",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:01",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:03",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:07",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:11",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:12",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:13",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:16",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:26",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:28",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:30",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:33",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:39",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:42",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:43",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:45",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:49",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:51",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:53",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:56",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:58",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:02",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:06",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:07",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:09",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:12",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:14",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:17",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:21",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:22",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:26",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:29",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:31",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:33",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:41",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:43",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:45",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:53",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:54",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:55",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:57",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:59",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:01",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "04:23",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:02",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:24",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:32",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "05:33",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:12",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:25",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:36",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:39",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:40",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:42",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:44",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:04",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:05",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:07",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:09",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:12",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:13",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:14",
+              "previous": 8,
+              "current": 6,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:15",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:16",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:19",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:20",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:21",
+              "previous": 8,
+              "current": 10,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:23",
+              "previous": 8,
+              "current": 6,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:24",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:27",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:28",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:29",
+              "previous": 8,
+              "current": 6,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:31",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:36",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:37",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:38",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:39",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:42",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:48",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "08:52",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:54",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:02",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:04",
+              "previous": 8,
+              "current": 6,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:06",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:07",
+              "previous": 8,
+              "current": 10,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:09",
+              "previous": 8,
+              "current": 6,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:14",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:16",
+              "previous": 7,
+              "current": 9,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:23",
+              "previous": 7,
+              "current": 9,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:24",
+              "previous": 9,
+              "current": 11,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:26",
+              "previous": 13,
+              "current": 10,
+              "change": -3,
+              "allowed": 2
+            },
+            {
+              "time": "09:29",
+              "previous": 8,
+              "current": 10,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:37",
+              "previous": 16,
+              "current": 20,
+              "change": 4,
+              "allowed": 3
+            },
+            {
+              "time": "09:43",
+              "previous": 18,
+              "current": 22,
+              "change": 4,
+              "allowed": 3
+            },
+            {
+              "time": "09:45",
+              "previous": 19,
+              "current": 15,
+              "change": -4,
+              "allowed": 3
+            },
+            {
+              "time": "09:50",
+              "previous": 12,
+              "current": 15,
+              "change": 3,
+              "allowed": 2
+            },
+            {
+              "time": "09:52",
+              "previous": 17,
+              "current": 21,
+              "change": 4,
+              "allowed": 3
+            },
+            {
+              "time": "09:59",
+              "previous": 34,
+              "current": 27,
+              "change": -7,
+              "allowed": 6
+            },
+            {
+              "time": "10:00",
+              "previous": 27,
+              "current": 33,
+              "change": 6,
+              "allowed": 5
+            },
+            {
+              "time": "10:02",
+              "previous": 39,
+              "current": 47,
+              "change": 8,
+              "allowed": 7
+            },
+            {
+              "time": "10:04",
+              "previous": 48,
+              "current": 58,
+              "change": 10,
+              "allowed": 9
+            },
+            {
+              "time": "10:22",
+              "previous": 59,
+              "current": 71,
+              "change": 12,
+              "allowed": 11
+            },
+            {
+              "time": "13:46",
               "previous": 208,
-              "current": 283,
-              "change": 75,
+              "current": 250,
+              "change": 42,
               "allowed": 41
             },
             {
-              "time": "21:00",
-              "previous": 283,
-              "current": 0,
-              "change": -283,
-              "allowed": 56
+              "time": "19:37",
+              "previous": 144,
+              "current": 115,
+              "change": -29,
+              "allowed": 28
+            },
+            {
+              "time": "19:39",
+              "previous": 99,
+              "current": 119,
+              "change": 20,
+              "allowed": 19
+            },
+            {
+              "time": "19:43",
+              "previous": 123,
+              "current": 148,
+              "change": 25,
+              "allowed": 24
+            },
+            {
+              "time": "20:10",
+              "previous": 164,
+              "current": 131,
+              "change": -33,
+              "allowed": 32
+            },
+            {
+              "time": "20:26",
+              "previous": 104,
+              "current": 125,
+              "change": 21,
+              "allowed": 20
+            },
+            {
+              "time": "20:34",
+              "previous": 198,
+              "current": 158,
+              "change": -40,
+              "allowed": 39
+            },
+            {
+              "time": "20:49",
+              "previous": 104,
+              "current": 83,
+              "change": -21,
+              "allowed": 20
+            },
+            {
+              "time": "20:55",
+              "previous": 59,
+              "current": 47,
+              "change": -12,
+              "allowed": 11
+            },
+            {
+              "time": "20:56",
+              "previous": 47,
+              "current": 57,
+              "change": 10,
+              "allowed": 9
+            },
+            {
+              "time": "21:05",
+              "previous": 64,
+              "current": 51,
+              "change": -13,
+              "allowed": 12
+            },
+            {
+              "time": "21:08",
+              "previous": 68,
+              "current": 54,
+              "change": -14,
+              "allowed": 13
+            },
+            {
+              "time": "21:21",
+              "previous": 24,
+              "current": 29,
+              "change": 5,
+              "allowed": 4
+            },
+            {
+              "time": "21:24",
+              "previous": 34,
+              "current": 27,
+              "change": -7,
+              "allowed": 6
+            },
+            {
+              "time": "21:35",
+              "previous": 23,
+              "current": 18,
+              "change": -5,
+              "allowed": 4
+            },
+            {
+              "time": "21:38",
+              "previous": 12,
+              "current": 9,
+              "change": -3,
+              "allowed": 2
+            },
+            {
+              "time": "21:39",
+              "previous": 9,
+              "current": 7,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "21:41",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "21:49",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "21:50",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "21:52",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "21:54",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "21:58",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:00",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:05",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:06",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:07",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:09",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:11",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:12",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:13",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:14",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:15",
+              "previous": 8,
+              "current": 10,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:18",
+              "previous": 9,
+              "current": 7,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:19",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:20",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:23",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:26",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:27",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:34",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:37",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:42",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:46",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:47",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:50",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:51",
+              "previous": 7,
+              "current": 9,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:54",
+              "previous": 12,
+              "current": 15,
+              "change": 3,
+              "allowed": 2
+            },
+            {
+              "time": "22:56",
+              "previous": 12,
+              "current": 9,
+              "change": -3,
+              "allowed": 2
+            },
+            {
+              "time": "22:57",
+              "previous": 9,
+              "current": 7,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:58",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:59",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "23:03",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "23:04",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "23:06",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "23:08",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "23:10",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "23:14",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "23:15",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "23:16",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "23:25",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "23:26",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "23:29",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "23:33",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
             }
           ]
         },
@@ -7716,27 +8942,34 @@
           "compared": 539,
           "gaps": 0,
           "missingBetweenSamples": 0,
-          "count": 3,
+          "count": 4,
           "violations": [
             {
-              "time": "12:00",
-              "previous": 0,
-              "current": 149,
-              "change": 149,
-              "allowed": 1
+              "time": "10:02",
+              "previous": 39,
+              "current": 47,
+              "change": 8,
+              "allowed": 7
             },
             {
-              "time": "15:00",
-              "previous": 149,
-              "current": 208,
-              "change": 59,
-              "allowed": 29
+              "time": "10:04",
+              "previous": 48,
+              "current": 58,
+              "change": 10,
+              "allowed": 9
             },
             {
-              "time": "18:00",
+              "time": "10:22",
+              "previous": 59,
+              "current": 71,
+              "change": 12,
+              "allowed": 11
+            },
+            {
+              "time": "13:46",
               "previous": 208,
-              "current": 283,
-              "change": 75,
+              "current": 250,
+              "change": 42,
               "allowed": 41
             }
           ]
@@ -7747,20 +8980,20 @@
         "minutes": 1440,
         "expected": 1440,
         "occupancy": {
-          "mean": 80.0,
-          "peak": 283,
-          "peakTime": "18:00",
-          "peakLabel": "18:00–20:59",
+          "mean": 80.28,
+          "peak": 329,
+          "peakTime": "17:07",
+          "peakLabel": "17:07",
           "peakRanges": [
             {
-              "from": "18:00",
-              "to": "20:59"
+              "from": "17:07",
+              "to": "17:07"
             }
           ],
-          "personMinutes": 115200,
-          "initial": 0
+          "personMinutes": 115604,
+          "initial": 1
         },
-        "current": 0,
+        "current": 4,
         "radioObservedMinutes": 1429,
         "radioAuditedMinutes": 1440,
         "visits": null,
@@ -7770,10 +9003,10 @@
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
         "stayEquivalents": {
-          "central": 2227,
-          "min": 1670,
-          "max": 3340,
-          "personMinutes": 115200,
+          "central": 2234,
+          "min": 1676,
+          "max": 3351,
+          "personMinutes": 115604,
           "minutes": 1440
         },
         "coverageAssessment": {
@@ -7787,17 +9020,17 @@
       },
       "installationPhase": "Instalação concluída segundo a Planta; cobertura conforme receção",
       "openingStayEquivalents": {
-        "central": 1570,
-        "min": 1178,
-        "max": 2355,
-        "personMinutes": 81240,
+        "central": 1836,
+        "min": 1377,
+        "max": 2754,
+        "personMinutes": 94995,
         "minutes": 540
       },
       "openingAtArchivedCutoff": {
-        "central": 1570,
-        "min": 1178,
-        "max": 2355,
-        "personMinutes": 81240,
+        "central": 1836,
+        "min": 1377,
+        "max": 2754,
+        "personMinutes": 94995,
         "minutes": 540
       },
       "indicators": {
@@ -7828,9 +9061,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-e58eb171accd",
-        "updatedAt": "2026-12-18T00:10:35Z",
-        "reason": "Revisão do estado de calibração.",
+        "previousRevision": "palmela-civil-3.1-7cc99f018fbc",
+        "updatedAt": "2026-12-18T11:44:15Z",
+        "reason": "Atualização da série por minuto. Revisão da cobertura auditada.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 80.0,
@@ -7843,10 +9076,10 @@
         },
         "currentValues": {
           "cutoff": "23:59",
-          "mean": 80.0,
-          "peak": 283,
-          "exposure": 115200,
-          "equivalents": 2227,
+          "mean": 80.28,
+          "peak": 329,
+          "exposure": 115604,
+          "equivalents": 2234,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1429
@@ -7863,7 +9096,7 @@
         "10:00",
         "19:00"
       ],
-      "sourceSha256": "65556e26d510fc627aeff1aee2c3c77b4cbd66705f6c270f3fde5852a66c64f4",
+      "sourceSha256": "abc4d617568398249b0e56cfb3e569e0cfcfe83dd944a96e2b2c65c151ff4d6a",
       "coverage": {
         "minutes": 540,
         "expected": 540,
@@ -7943,23 +9176,25 @@
             "PAL26-06": 286,
             "PAL26-07": 50
           },
-          "peakTime": "18:00",
-          "peakStations": []
+          "peakTime": "17:45",
+          "peakStations": [
+            "PAL26-06"
+          ]
         }
       },
       "occupancy": {
-        "mean": 125.44,
-        "peak": 229,
-        "peakTime": "18:00",
-        "peakLabel": "18:00–18:59",
+        "mean": 188.24,
+        "peak": 380,
+        "peakTime": "17:45",
+        "peakLabel": "17:45",
         "peakRanges": [
           {
-            "from": "18:00",
-            "to": "18:59"
+            "from": "17:45",
+            "to": "17:45"
           }
         ],
-        "personMinutes": 67740,
-        "initial": 0
+        "personMinutes": 101648,
+        "initial": 58
       },
       "workers": {
         "value": null,
@@ -7975,191 +9210,199 @@
         {
           "id": "Z01",
           "name": "Mercado superior",
-          "mean": 15.94
+          "mean": 16.05
         },
         {
           "id": "Z02",
           "name": "Mercado inferior",
-          "mean": 14.77
+          "mean": 12.94
         },
         {
           "id": "Z03",
           "name": "Presépio",
-          "mean": 26.42
+          "mean": 28.13
         },
         {
           "id": "Z04",
           "name": "Rulotes",
-          "mean": 12.03
+          "mean": 83.47
         },
         {
           "id": "Z05",
           "name": "Árvore de Natal",
-          "mean": 12.71
+          "mean": 5.98
         },
         {
           "id": "Z06",
           "name": "Bosque",
-          "mean": 10.16
+          "mean": 19.83
         },
         {
           "id": "Z07",
           "name": "Coreto",
-          "mean": 33.41
+          "mean": 21.85
         }
       ],
       "periods": [
         {
           "from": "10:00",
           "to": "11:00",
-          "mean": 0.0,
-          "peak": 0,
-          "peakTime": "10:00",
-          "peakLabel": "10:00–10:59",
+          "mean": 59.4,
+          "peak": 74,
+          "peakTime": "10:07",
+          "peakLabel": "10:07, 10:58",
           "peakRanges": [
             {
-              "from": "10:00",
-              "to": "10:59"
+              "from": "10:07",
+              "to": "10:07"
+            },
+            {
+              "from": "10:58",
+              "to": "10:58"
             }
           ],
-          "personMinutes": 0,
-          "initial": 0,
+          "personMinutes": 3564,
+          "initial": 58,
           "minutes": 60
         },
         {
           "from": "11:00",
           "to": "12:00",
-          "mean": 0.0,
-          "peak": 0,
-          "peakTime": "11:00",
-          "peakLabel": "11:00–11:59",
+          "mean": 90.02,
+          "peak": 134,
+          "peakTime": "11:52",
+          "peakLabel": "11:52",
           "peakRanges": [
             {
-              "from": "11:00",
-              "to": "11:59"
+              "from": "11:52",
+              "to": "11:52"
             }
           ],
-          "personMinutes": 0,
-          "initial": 0,
+          "personMinutes": 5401,
+          "initial": 69,
           "minutes": 60
         },
         {
           "from": "12:00",
           "to": "13:00",
-          "mean": 123.0,
-          "peak": 123,
-          "peakTime": "12:00",
-          "peakLabel": "12:00–12:59",
+          "mean": 137.17,
+          "peak": 210,
+          "peakTime": "12:50",
+          "peakLabel": "12:50",
           "peakRanges": [
             {
-              "from": "12:00",
-              "to": "12:59"
+              "from": "12:50",
+              "to": "12:50"
             }
           ],
-          "personMinutes": 7380,
-          "initial": 123,
+          "personMinutes": 8230,
+          "initial": 115,
           "minutes": 60
         },
         {
           "from": "13:00",
           "to": "14:00",
-          "mean": 123.0,
-          "peak": 123,
-          "peakTime": "13:00",
-          "peakLabel": "13:00–13:59",
+          "mean": 150.22,
+          "peak": 254,
+          "peakTime": "13:59",
+          "peakLabel": "13:59",
           "peakRanges": [
             {
-              "from": "13:00",
+              "from": "13:59",
               "to": "13:59"
             }
           ],
-          "personMinutes": 7380,
-          "initial": 123,
+          "personMinutes": 9013,
+          "initial": 102,
           "minutes": 60
         },
         {
           "from": "14:00",
           "to": "15:00",
-          "mean": 123.0,
-          "peak": 123,
-          "peakTime": "14:00",
-          "peakLabel": "14:00–14:59",
+          "mean": 252.93,
+          "peak": 315,
+          "peakTime": "14:02",
+          "peakLabel": "14:02",
           "peakRanges": [
             {
-              "from": "14:00",
-              "to": "14:59"
+              "from": "14:02",
+              "to": "14:02"
             }
           ],
-          "personMinutes": 7380,
-          "initial": 123,
+          "personMinutes": 15176,
+          "initial": 285,
           "minutes": 60
         },
         {
           "from": "15:00",
           "to": "16:00",
-          "mean": 177.0,
-          "peak": 177,
-          "peakTime": "15:00",
-          "peakLabel": "15:00–15:59",
+          "mean": 266.25,
+          "peak": 352,
+          "peakTime": "15:36",
+          "peakLabel": "15:36",
           "peakRanges": [
             {
-              "from": "15:00",
-              "to": "15:59"
+              "from": "15:36",
+              "to": "15:36"
             }
           ],
-          "personMinutes": 10620,
-          "initial": 177,
+          "personMinutes": 15975,
+          "initial": 213,
           "minutes": 60
         },
         {
           "from": "16:00",
           "to": "17:00",
-          "mean": 177.0,
-          "peak": 177,
-          "peakTime": "16:00",
-          "peakLabel": "16:00–16:59",
+          "mean": 292.48,
+          "peak": 342,
+          "peakTime": "16:31",
+          "peakLabel": "16:31, 16:34",
           "peakRanges": [
             {
-              "from": "16:00",
-              "to": "16:59"
+              "from": "16:31",
+              "to": "16:31"
+            },
+            {
+              "from": "16:34",
+              "to": "16:34"
             }
           ],
-          "personMinutes": 10620,
-          "initial": 177,
+          "personMinutes": 17549,
+          "initial": 301,
           "minutes": 60
         },
         {
           "from": "17:00",
           "to": "18:00",
-          "mean": 177.0,
-          "peak": 177,
-          "peakTime": "17:00",
-          "peakLabel": "17:00–17:59",
+          "mean": 262.77,
+          "peak": 380,
+          "peakTime": "17:45",
+          "peakLabel": "17:45",
           "peakRanges": [
             {
-              "from": "17:00",
-              "to": "17:59"
+              "from": "17:45",
+              "to": "17:45"
             }
           ],
-          "personMinutes": 10620,
-          "initial": 177,
+          "personMinutes": 15766,
+          "initial": 255,
           "minutes": 60
         },
         {
           "from": "18:00",
           "to": "19:00",
-          "mean": 229.0,
-          "peak": 229,
+          "mean": 182.9,
+          "peak": 294,
           "peakTime": "18:00",
-          "peakLabel": "18:00–18:59",
+          "peakLabel": "18:00",
           "peakRanges": [
             {
               "from": "18:00",
-              "to": "18:59"
+              "to": "18:00"
             }
           ],
-          "personMinutes": 13740,
-          "initial": 229,
+          "personMinutes": 10974,
+          "initial": 294,
           "minutes": 60
         }
       ],
@@ -8167,38 +9410,38 @@
         {
           "dwell": 30,
           "staff": 0,
-          "initial": 0,
-          "end": 229,
-          "exposure": 67625.5,
-          "minimumPath": 229,
-          "visits": 2442.3,
-          "arrivals": 2442.3,
-          "pooled": 2483.2,
+          "initial": 58,
+          "end": 133,
+          "exposure": 101552.5,
+          "minimumPath": 3092,
+          "visits": 6323.1,
+          "arrivals": 6265.1,
+          "pooled": 3518.1,
           "pooledCompatible": true
         },
         {
           "dwell": 45,
           "staff": 0,
-          "initial": 0,
-          "end": 229,
-          "exposure": 67625.5,
-          "minimumPath": 229,
-          "visits": 1712.7,
-          "arrivals": 1712.7,
-          "pooled": 1731.8,
-          "pooledCompatible": true
+          "initial": 58,
+          "end": 133,
+          "exposure": 101552.5,
+          "minimumPath": 3092,
+          "visits": 5258.0,
+          "arrivals": 5200.0,
+          "pooled": 2389.7,
+          "pooledCompatible": false
         },
         {
           "dwell": 60,
           "staff": 0,
-          "initial": 0,
-          "end": 229,
-          "exposure": 67625.5,
-          "minimumPath": 229,
-          "visits": 1344.9,
-          "arrivals": 1344.9,
-          "pooled": 1356.1,
-          "pooledCompatible": true
+          "initial": 58,
+          "end": 133,
+          "exposure": 101552.5,
+          "minimumPath": 3092,
+          "visits": 4721.0,
+          "arrivals": 4663.0,
+          "pooled": 1825.5,
+          "pooledCompatible": false
         }
       ],
       "legacy": {
@@ -8209,7 +9452,7 @@
         "peakTime": "17:45",
         "cutoff": "24:00"
       },
-      "revision": "palmela-civil-3.1-6a23b577d262",
+      "revision": "palmela-civil-3.1-14f78c534ca9",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -8220,35 +9463,1372 @@
           "compared": 1439,
           "gaps": 0,
           "missingBetweenSamples": 0,
-          "count": 4,
+          "count": 195,
           "violations": [
             {
-              "time": "12:00",
-              "previous": 0,
-              "current": 123,
-              "change": 123,
+              "time": "00:04",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
               "allowed": 1
             },
             {
-              "time": "15:00",
-              "previous": 123,
-              "current": 177,
-              "change": 54,
+              "time": "00:06",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "00:12",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "00:13",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "00:18",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "00:22",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "00:25",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "00:32",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "00:33",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "00:38",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "00:48",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "00:54",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "00:56",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:01",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:05",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:07",
+              "previous": 8,
+              "current": 6,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:08",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:10",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:11",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:18",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:20",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:22",
+              "previous": 8,
+              "current": 6,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:26",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:28",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:29",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:34",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:35",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:36",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:39",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:40",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:44",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:46",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:55",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:56",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "01:58",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "01:59",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:02",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:05",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:07",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:08",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:12",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:21",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:23",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:31",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:33",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:35",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:36",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:37",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:39",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:43",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:44",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:46",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:47",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:48",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:49",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:50",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:51",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "02:57",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "02:59",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:04",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:05",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:09",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:10",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:11",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:12",
+              "previous": 8,
+              "current": 6,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:13",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:14",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:17",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:21",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:30",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:39",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:44",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:47",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:49",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "03:52",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:58",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "03:59",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "04:06",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:10",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:12",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "04:16",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:21",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "04:31",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:33",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "04:34",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:35",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "04:36",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:40",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:41",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "04:47",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "04:48",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "04:49",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:05",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:12",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:16",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "05:22",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:25",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "05:26",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:28",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "05:37",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "05:55",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:03",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:04",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:05",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:13",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:17",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:18",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:20",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:22",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:23",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:25",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:26",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:31",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:32",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:33",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:37",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:39",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:51",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:52",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:53",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:54",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "06:55",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "06:59",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:00",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:02",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:06",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:09",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:10",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:19",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:21",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:22",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:25",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:42",
+              "previous": 6,
+              "current": 4,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:46",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "07:49",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:54",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:55",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "07:57",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:00",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "08:20",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:05",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:06",
+              "previous": 1,
+              "current": 3,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:07",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:11",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:12",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:19",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:23",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:24",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:34",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:35",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:36",
+              "previous": 7,
+              "current": 9,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:37",
+              "previous": 9,
+              "current": 11,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:39",
+              "previous": 9,
+              "current": 7,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:40",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "09:43",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:44",
+              "previous": 6,
+              "current": 8,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:45",
+              "previous": 8,
+              "current": 10,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "09:54",
+              "previous": 16,
+              "current": 20,
+              "change": 4,
+              "allowed": 3
+            },
+            {
+              "time": "09:57",
+              "previous": 28,
+              "current": 34,
+              "change": 6,
+              "allowed": 5
+            },
+            {
+              "time": "09:58",
+              "previous": 34,
+              "current": 41,
+              "change": 7,
+              "allowed": 6
+            },
+            {
+              "time": "10:08",
+              "previous": 74,
+              "current": 59,
+              "change": -15,
+              "allowed": 14
+            },
+            {
+              "time": "10:42",
+              "previous": 49,
+              "current": 59,
+              "change": 10,
+              "allowed": 9
+            },
+            {
+              "time": "13:16",
+              "previous": 121,
+              "current": 146,
+              "change": 25,
               "allowed": 24
             },
             {
-              "time": "18:00",
-              "previous": 177,
-              "current": 229,
-              "change": 52,
-              "allowed": 35
+              "time": "13:59",
+              "previous": 211,
+              "current": 254,
+              "change": 43,
+              "allowed": 42
             },
             {
-              "time": "21:00",
-              "previous": 229,
-              "current": 0,
-              "change": -229,
-              "allowed": 45
+              "time": "14:46",
+              "previous": 189,
+              "current": 227,
+              "change": 38,
+              "allowed": 37
+            },
+            {
+              "time": "15:22",
+              "previous": 259,
+              "current": 311,
+              "change": 52,
+              "allowed": 51
+            },
+            {
+              "time": "16:42",
+              "previous": 253,
+              "current": 304,
+              "change": 51,
+              "allowed": 50
+            },
+            {
+              "time": "17:19",
+              "previous": 239,
+              "current": 191,
+              "change": -48,
+              "allowed": 47
+            },
+            {
+              "time": "17:21",
+              "previous": 154,
+              "current": 185,
+              "change": 31,
+              "allowed": 30
+            },
+            {
+              "time": "20:16",
+              "previous": 149,
+              "current": 179,
+              "change": 30,
+              "allowed": 29
+            },
+            {
+              "time": "20:27",
+              "previous": 94,
+              "current": 113,
+              "change": 19,
+              "allowed": 18
+            },
+            {
+              "time": "20:38",
+              "previous": 74,
+              "current": 59,
+              "change": -15,
+              "allowed": 14
+            },
+            {
+              "time": "20:39",
+              "previous": 59,
+              "current": 47,
+              "change": -12,
+              "allowed": 11
+            },
+            {
+              "time": "20:43",
+              "previous": 27,
+              "current": 21,
+              "change": -6,
+              "allowed": 5
+            },
+            {
+              "time": "20:47",
+              "previous": 24,
+              "current": 29,
+              "change": 5,
+              "allowed": 4
+            },
+            {
+              "time": "20:49",
+              "previous": 34,
+              "current": 27,
+              "change": -7,
+              "allowed": 6
+            },
+            {
+              "time": "20:52",
+              "previous": 18,
+              "current": 14,
+              "change": -4,
+              "allowed": 3
+            },
+            {
+              "time": "20:53",
+              "previous": 14,
+              "current": 11,
+              "change": -3,
+              "allowed": 2
+            },
+            {
+              "time": "21:15",
+              "previous": 9,
+              "current": 7,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "21:16",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "21:17",
+              "previous": 5,
+              "current": 7,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "21:18",
+              "previous": 7,
+              "current": 9,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "21:19",
+              "previous": 9,
+              "current": 11,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "21:30",
+              "previous": 19,
+              "current": 23,
+              "change": 4,
+              "allowed": 3
+            },
+            {
+              "time": "21:43",
+              "previous": 19,
+              "current": 15,
+              "change": -4,
+              "allowed": 3
+            },
+            {
+              "time": "21:45",
+              "previous": 12,
+              "current": 9,
+              "change": -3,
+              "allowed": 2
+            },
+            {
+              "time": "22:10",
+              "previous": 9,
+              "current": 7,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:11",
+              "previous": 7,
+              "current": 5,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:13",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:14",
+              "previous": 3,
+              "current": 5,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "22:23",
+              "previous": 5,
+              "current": 3,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "22:34",
+              "previous": 4,
+              "current": 6,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "23:05",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
+            },
+            {
+              "time": "23:12",
+              "previous": 2,
+              "current": 4,
+              "change": 2,
+              "allowed": 1
+            },
+            {
+              "time": "23:14",
+              "previous": 4,
+              "current": 2,
+              "change": -2,
+              "allowed": 1
             }
           ]
         },
@@ -8256,28 +10836,70 @@
           "compared": 539,
           "gaps": 0,
           "missingBetweenSamples": 0,
-          "count": 3,
+          "count": 9,
           "violations": [
             {
-              "time": "12:00",
-              "previous": 0,
-              "current": 123,
-              "change": 123,
-              "allowed": 1
+              "time": "10:08",
+              "previous": 74,
+              "current": 59,
+              "change": -15,
+              "allowed": 14
             },
             {
-              "time": "15:00",
-              "previous": 123,
-              "current": 177,
-              "change": 54,
+              "time": "10:42",
+              "previous": 49,
+              "current": 59,
+              "change": 10,
+              "allowed": 9
+            },
+            {
+              "time": "13:16",
+              "previous": 121,
+              "current": 146,
+              "change": 25,
               "allowed": 24
             },
             {
-              "time": "18:00",
-              "previous": 177,
-              "current": 229,
+              "time": "13:59",
+              "previous": 211,
+              "current": 254,
+              "change": 43,
+              "allowed": 42
+            },
+            {
+              "time": "14:46",
+              "previous": 189,
+              "current": 227,
+              "change": 38,
+              "allowed": 37
+            },
+            {
+              "time": "15:22",
+              "previous": 259,
+              "current": 311,
               "change": 52,
-              "allowed": 35
+              "allowed": 51
+            },
+            {
+              "time": "16:42",
+              "previous": 253,
+              "current": 304,
+              "change": 51,
+              "allowed": 50
+            },
+            {
+              "time": "17:19",
+              "previous": 239,
+              "current": 191,
+              "change": -48,
+              "allowed": 47
+            },
+            {
+              "time": "17:21",
+              "previous": 154,
+              "current": 185,
+              "change": 31,
+              "allowed": 30
             }
           ]
         }
@@ -8287,20 +10909,20 @@
         "minutes": 1440,
         "expected": 1440,
         "occupancy": {
-          "mean": 66.12,
-          "peak": 229,
-          "peakTime": "18:00",
-          "peakLabel": "18:00–20:59",
+          "mean": 82.7,
+          "peak": 380,
+          "peakTime": "17:45",
+          "peakLabel": "17:45",
           "peakRanges": [
             {
-              "from": "18:00",
-              "to": "20:59"
+              "from": "17:45",
+              "to": "17:45"
             }
           ],
-          "personMinutes": 95220,
-          "initial": 0
+          "personMinutes": 119095,
+          "initial": 3
         },
-        "current": 0,
+        "current": 1,
         "radioObservedMinutes": 1421,
         "radioAuditedMinutes": 1440,
         "visits": null,
@@ -8310,10 +10932,10 @@
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
         "stayEquivalents": {
-          "central": 1840,
-          "min": 1380,
-          "max": 2760,
-          "personMinutes": 95220,
+          "central": 2302,
+          "min": 1727,
+          "max": 3453,
+          "personMinutes": 119095,
           "minutes": 1440
         },
         "coverageAssessment": {
@@ -8327,17 +10949,17 @@
       },
       "installationPhase": "Instalação concluída segundo a Planta; cobertura conforme receção",
       "openingStayEquivalents": {
-        "central": 1309,
-        "min": 982,
-        "max": 1964,
-        "personMinutes": 67740,
+        "central": 1965,
+        "min": 1474,
+        "max": 2947,
+        "personMinutes": 101648,
         "minutes": 540
       },
       "openingAtArchivedCutoff": {
-        "central": 1309,
-        "min": 982,
-        "max": 1964,
-        "personMinutes": 67740,
+        "central": 1965,
+        "min": 1474,
+        "max": 2947,
+        "personMinutes": 101648,
         "minutes": 540
       },
       "indicators": {
@@ -8368,9 +10990,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-f1bc76f9c81f",
-        "updatedAt": "2026-12-18T00:10:35Z",
-        "reason": "Revisão do estado de calibração.",
+        "previousRevision": "palmela-civil-3.1-6a23b577d262",
+        "updatedAt": "2026-12-18T11:44:15Z",
+        "reason": "Atualização da série por minuto. Revisão da cobertura auditada.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 66.12,
@@ -8383,10 +11005,10 @@
         },
         "currentValues": {
           "cutoff": "23:59",
-          "mean": 66.12,
-          "peak": 229,
-          "exposure": 95220,
-          "equivalents": 1840,
+          "mean": 82.7,
+          "peak": 380,
+          "exposure": 119095,
+          "equivalents": 2302,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1421
@@ -9696,7 +12318,7 @@
         "13:00",
         "19:00"
       ],
-      "sourceSha256": "7bb4afc463752d9aa7a0bc87e317338869de4feedeafd71926794a3181fd41ac",
+      "sourceSha256": "8c2c5394975ab213c037ba7079af2b803eab6ee0caf2f81638bb13a769cb29bc",
       "coverage": {
         "minutes": 360,
         "expected": 360,
@@ -9772,27 +12394,28 @@
             "PAL26-06": 158,
             "PAL26-07": 125
           },
-          "peakTime": "13:00",
+          "peakTime": "15:49",
           "peakStations": [
+            "PAL26-02",
             "PAL26-03",
-            "PAL26-05",
-            "PAL26-06"
+            "PAL26-06",
+            "PAL26-07"
           ]
         }
       },
       "occupancy": {
-        "mean": 129.0,
-        "peak": 129,
-        "peakTime": "13:00",
-        "peakLabel": "13:00–18:59",
+        "mean": 111.65,
+        "peak": 230,
+        "peakTime": "15:49",
+        "peakLabel": "15:49",
         "peakRanges": [
           {
-            "from": "13:00",
-            "to": "18:59"
+            "from": "15:49",
+            "to": "15:49"
           }
         ],
-        "personMinutes": 46440,
-        "initial": 129
+        "personMinutes": 40194,
+        "initial": 63
       },
       "workers": {
         "value": null,
@@ -9808,140 +12431,140 @@
         {
           "id": "Z01",
           "name": "Mercado superior",
-          "mean": 16.48
+          "mean": 15.59
         },
         {
           "id": "Z02",
           "name": "Mercado inferior",
-          "mean": 14.99
+          "mean": 11.89
         },
         {
           "id": "Z03",
           "name": "Presépio",
-          "mean": 27.15
+          "mean": 9.7
         },
         {
           "id": "Z04",
           "name": "Rulotes",
-          "mean": 12.36
+          "mean": 34.92
         },
         {
           "id": "Z05",
           "name": "Árvore de Natal",
-          "mean": 13.28
+          "mean": 2.08
         },
         {
           "id": "Z06",
           "name": "Bosque",
-          "mean": 10.4
+          "mean": 15.49
         },
         {
           "id": "Z07",
           "name": "Coreto",
-          "mean": 34.34
+          "mean": 21.98
         }
       ],
       "periods": [
         {
           "from": "13:00",
           "to": "14:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "13:00",
-          "peakLabel": "13:00–13:59",
+          "mean": 91.32,
+          "peak": 117,
+          "peakTime": "13:26",
+          "peakLabel": "13:26",
           "peakRanges": [
             {
-              "from": "13:00",
-              "to": "13:59"
+              "from": "13:26",
+              "to": "13:26"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 5479,
+          "initial": 63,
           "minutes": 60
         },
         {
           "from": "14:00",
           "to": "15:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "14:00",
-          "peakLabel": "14:00–14:59",
+          "mean": 61.53,
+          "peak": 80,
+          "peakTime": "14:01",
+          "peakLabel": "14:01",
           "peakRanges": [
             {
-              "from": "14:00",
-              "to": "14:59"
+              "from": "14:01",
+              "to": "14:01"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 3692,
+          "initial": 75,
           "minutes": 60
         },
         {
           "from": "15:00",
           "to": "16:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "15:00",
-          "peakLabel": "15:00–15:59",
+          "mean": 153.47,
+          "peak": 230,
+          "peakTime": "15:49",
+          "peakLabel": "15:49",
           "peakRanges": [
             {
-              "from": "15:00",
-              "to": "15:59"
+              "from": "15:49",
+              "to": "15:49"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 9208,
+          "initial": 74,
           "minutes": 60
         },
         {
           "from": "16:00",
           "to": "17:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "16:00",
-          "peakLabel": "16:00–16:59",
+          "mean": 114.42,
+          "peak": 206,
+          "peakTime": "16:08",
+          "peakLabel": "16:08",
           "peakRanges": [
             {
-              "from": "16:00",
-              "to": "16:59"
+              "from": "16:08",
+              "to": "16:08"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 6865,
+          "initial": 178,
           "minutes": 60
         },
         {
           "from": "17:00",
           "to": "18:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "17:00",
-          "peakLabel": "17:00–17:59",
+          "mean": 108.2,
+          "peak": 130,
+          "peakTime": "17:03",
+          "peakLabel": "17:03",
           "peakRanges": [
             {
-              "from": "17:00",
-              "to": "17:59"
+              "from": "17:03",
+              "to": "17:03"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 6492,
+          "initial": 115,
           "minutes": 60
         },
         {
           "from": "18:00",
           "to": "19:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "18:00",
-          "peakLabel": "18:00–18:59",
+          "mean": 140.97,
+          "peak": 214,
+          "peakTime": "18:40",
+          "peakLabel": "18:40",
           "peakRanges": [
             {
-              "from": "18:00",
-              "to": "18:59"
+              "from": "18:40",
+              "to": "18:40"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 8458,
+          "initial": 114,
           "minutes": 60
         }
       ],
@@ -9949,38 +12572,38 @@
         {
           "dwell": 30,
           "staff": 0,
-          "initial": 129,
-          "end": 129,
-          "exposure": 46311.0,
-          "minimumPath": 129,
-          "visits": 1647.3,
-          "arrivals": 1518.3,
-          "pooled": 1672.7,
+          "initial": 63,
+          "end": 101,
+          "exposure": 40112.0,
+          "minimumPath": 1153,
+          "visits": 2432.9,
+          "arrivals": 2369.9,
+          "pooled": 1438.1,
           "pooledCompatible": true
         },
         {
           "dwell": 45,
           "staff": 0,
-          "initial": 129,
-          "end": 129,
-          "exposure": 46311.0,
-          "minimumPath": 129,
-          "visits": 1146.8,
-          "arrivals": 1017.8,
-          "pooled": 1158.1,
-          "pooledCompatible": true
+          "initial": 63,
+          "end": 101,
+          "exposure": 40112.0,
+          "minimumPath": 1153,
+          "visits": 2011.0,
+          "arrivals": 1948.0,
+          "pooled": 992.4,
+          "pooledCompatible": false
         },
         {
           "dwell": 60,
           "staff": 0,
-          "initial": 129,
-          "end": 129,
-          "exposure": 46311.0,
-          "minimumPath": 129,
-          "visits": 894.5,
-          "arrivals": 765.5,
-          "pooled": 900.9,
-          "pooledCompatible": true
+          "initial": 63,
+          "end": 101,
+          "exposure": 40112.0,
+          "minimumPath": 1153,
+          "visits": 1798.3,
+          "arrivals": 1735.3,
+          "pooled": 769.5,
+          "pooledCompatible": false
         }
       ],
       "legacy": {
@@ -9991,7 +12614,7 @@
         "peakTime": "10:31",
         "cutoff": "10:51"
       },
-      "revision": "palmela-civil-3.1-2d84da4275c2",
+      "revision": "palmela-civil-3.1-0d0022a95735",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -10018,20 +12641,20 @@
         "minutes": 1440,
         "expected": 1440,
         "occupancy": {
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "00:00",
-          "peakLabel": "00:00–23:59",
+          "mean": 34.36,
+          "peak": 230,
+          "peakTime": "15:49",
+          "peakLabel": "15:49",
           "peakRanges": [
             {
-              "from": "00:00",
-              "to": "23:59"
+              "from": "15:49",
+              "to": "15:49"
             }
           ],
-          "personMinutes": 185760,
-          "initial": 129
+          "personMinutes": 49476,
+          "initial": 1
         },
-        "current": 129,
+        "current": 3,
         "radioObservedMinutes": 1017,
         "radioAuditedMinutes": 1040,
         "visits": null,
@@ -10041,10 +12664,10 @@
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
         "stayEquivalents": {
-          "central": 3590,
-          "min": 2693,
-          "max": 5385,
-          "personMinutes": 185760,
+          "central": 957,
+          "min": 718,
+          "max": 1435,
+          "personMinutes": 49476,
           "minutes": 1440
         },
         "coverageAssessment": {
@@ -10058,10 +12681,10 @@
       },
       "installationPhase": "Instalação concluída segundo a Planta; cobertura conforme receção",
       "openingStayEquivalents": {
-        "central": 898,
-        "min": 674,
-        "max": 1347,
-        "personMinutes": 46440,
+        "central": 777,
+        "min": 583,
+        "max": 1166,
+        "personMinutes": 40194,
         "minutes": 360
       },
       "openingAtArchivedCutoff": {
@@ -10099,9 +12722,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-b3a308b168ec",
-        "updatedAt": "2026-12-18T00:10:35Z",
-        "reason": "Revisão do estado de calibração.",
+        "previousRevision": "palmela-civil-3.1-2d84da4275c2",
+        "updatedAt": "2026-12-18T11:44:15Z",
+        "reason": "Atualização da série por minuto. Revisão da cobertura auditada.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 129.0,
@@ -10114,10 +12737,10 @@
         },
         "currentValues": {
           "cutoff": "23:59",
-          "mean": 129.0,
-          "peak": 129,
-          "exposure": 185760,
-          "equivalents": 3590,
+          "mean": 34.36,
+          "peak": 230,
+          "exposure": 49476,
+          "equivalents": 957,
           "visits": null,
           "auditedMinutes": 1040,
           "minutesWithReception": 1017
@@ -10134,7 +12757,7 @@
         "13:00",
         "19:00"
       ],
-      "sourceSha256": "998384f7f830ee600e300b37eb634240433810d99a48ea301faa1bf8119f6bb2",
+      "sourceSha256": "3c9554fe0a204d669406e8a4a9719dd6b63f0fb8c05099fd98a0dee26556d8f4",
       "coverage": {
         "minutes": 360,
         "expected": 360,
@@ -10142,18 +12765,18 @@
         "radio": null
       },
       "occupancy": {
-        "mean": 129.0,
-        "peak": 129,
-        "peakTime": "13:00",
-        "peakLabel": "13:00–18:59",
+        "mean": 33.44,
+        "peak": 74,
+        "peakTime": "15:48",
+        "peakLabel": "15:48",
         "peakRanges": [
           {
-            "from": "13:00",
-            "to": "18:59"
+            "from": "15:48",
+            "to": "15:48"
           }
         ],
-        "personMinutes": 46440,
-        "initial": 129
+        "personMinutes": 12038,
+        "initial": 19
       },
       "workers": {
         "value": null,
@@ -10169,140 +12792,144 @@
         {
           "id": "Z01",
           "name": "Mercado superior",
-          "mean": 16.18
+          "mean": 4.6
         },
         {
           "id": "Z02",
           "name": "Mercado inferior",
-          "mean": 14.91
+          "mean": 3.36
         },
         {
           "id": "Z03",
           "name": "Presépio",
-          "mean": 26.7
+          "mean": 9.11
         },
         {
           "id": "Z04",
           "name": "Rulotes",
-          "mean": 12.18
+          "mean": 3.54
         },
         {
           "id": "Z05",
           "name": "Árvore de Natal",
-          "mean": 12.95
+          "mean": 0.96
         },
         {
           "id": "Z06",
           "name": "Bosque",
-          "mean": 10.4
+          "mean": 3.19
         },
         {
           "id": "Z07",
           "name": "Coreto",
-          "mean": 35.67
+          "mean": 8.67
         }
       ],
       "periods": [
         {
           "from": "13:00",
           "to": "14:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "13:00",
-          "peakLabel": "13:00–13:59",
+          "mean": 28.35,
+          "peak": 44,
+          "peakTime": "13:05",
+          "peakLabel": "13:05",
           "peakRanges": [
             {
-              "from": "13:00",
-              "to": "13:59"
+              "from": "13:05",
+              "to": "13:05"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 1701,
+          "initial": 19,
           "minutes": 60
         },
         {
           "from": "14:00",
           "to": "15:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "14:00",
-          "peakLabel": "14:00–14:59",
+          "mean": 34.87,
+          "peak": 57,
+          "peakTime": "14:31",
+          "peakLabel": "14:31",
           "peakRanges": [
             {
-              "from": "14:00",
-              "to": "14:59"
+              "from": "14:31",
+              "to": "14:31"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 2092,
+          "initial": 32,
           "minutes": 60
         },
         {
           "from": "15:00",
           "to": "16:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "15:00",
-          "peakLabel": "15:00–15:59",
+          "mean": 40.55,
+          "peak": 74,
+          "peakTime": "15:48",
+          "peakLabel": "15:48",
           "peakRanges": [
             {
-              "from": "15:00",
-              "to": "15:59"
+              "from": "15:48",
+              "to": "15:48"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 2433,
+          "initial": 49,
           "minutes": 60
         },
         {
           "from": "16:00",
           "to": "17:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "16:00",
-          "peakLabel": "16:00–16:59",
+          "mean": 35.77,
+          "peak": 45,
+          "peakTime": "16:06",
+          "peakLabel": "16:06",
           "peakRanges": [
             {
-              "from": "16:00",
-              "to": "16:59"
+              "from": "16:06",
+              "to": "16:06"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 2146,
+          "initial": 42,
           "minutes": 60
         },
         {
           "from": "17:00",
           "to": "18:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "17:00",
-          "peakLabel": "17:00–17:59",
+          "mean": 35.22,
+          "peak": 51,
+          "peakTime": "17:15",
+          "peakLabel": "17:15",
           "peakRanges": [
             {
-              "from": "17:00",
-              "to": "17:59"
+              "from": "17:15",
+              "to": "17:15"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 2113,
+          "initial": 33,
           "minutes": 60
         },
         {
           "from": "18:00",
           "to": "19:00",
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "18:00",
-          "peakLabel": "18:00–18:59",
+          "mean": 25.88,
+          "peak": 38,
+          "peakTime": "18:05",
+          "peakLabel": "18:05, 18:10",
           "peakRanges": [
             {
-              "from": "18:00",
-              "to": "18:59"
+              "from": "18:05",
+              "to": "18:05"
+            },
+            {
+              "from": "18:10",
+              "to": "18:10"
             }
           ],
-          "personMinutes": 7740,
-          "initial": 129,
+          "personMinutes": 1553,
+          "initial": 31,
           "minutes": 60
         }
       ],
@@ -10310,38 +12937,38 @@
         {
           "dwell": 30,
           "staff": 0,
-          "initial": 129,
-          "end": 129,
-          "exposure": 46311.0,
-          "minimumPath": 129,
-          "visits": 1647.3,
-          "arrivals": 1518.3,
-          "pooled": 1672.7,
+          "initial": 19,
+          "end": 21,
+          "exposure": 12018.0,
+          "minimumPath": 366,
+          "visits": 748.7,
+          "arrivals": 729.7,
+          "pooled": 421.6,
           "pooledCompatible": true
         },
         {
           "dwell": 45,
           "staff": 0,
-          "initial": 129,
-          "end": 129,
-          "exposure": 46311.0,
-          "minimumPath": 129,
-          "visits": 1146.8,
-          "arrivals": 1017.8,
-          "pooled": 1158.1,
-          "pooledCompatible": true
+          "initial": 19,
+          "end": 21,
+          "exposure": 12018.0,
+          "minimumPath": 366,
+          "visits": 622.5,
+          "arrivals": 603.5,
+          "pooled": 288.1,
+          "pooledCompatible": false
         },
         {
           "dwell": 60,
           "staff": 0,
-          "initial": 129,
-          "end": 129,
-          "exposure": 46311.0,
-          "minimumPath": 129,
-          "visits": 894.5,
-          "arrivals": 765.5,
-          "pooled": 900.9,
-          "pooledCompatible": true
+          "initial": 19,
+          "end": 21,
+          "exposure": 12018.0,
+          "minimumPath": 366,
+          "visits": 558.9,
+          "arrivals": 539.9,
+          "pooled": 221.3,
+          "pooledCompatible": false
         }
       ],
       "legacy": {
@@ -10352,7 +12979,7 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-2b68cce8e434",
+      "revision": "palmela-civil-3.1-3c62b9429599",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir."
@@ -10378,20 +13005,20 @@
         "minutes": 1440,
         "expected": 1440,
         "occupancy": {
-          "mean": 129.0,
-          "peak": 129,
-          "peakTime": "00:00",
-          "peakLabel": "00:00–23:59",
+          "mean": 11.14,
+          "peak": 74,
+          "peakTime": "15:48",
+          "peakLabel": "15:48",
           "peakRanges": [
             {
-              "from": "00:00",
-              "to": "23:59"
+              "from": "15:48",
+              "to": "15:48"
             }
           ],
-          "personMinutes": 185760,
-          "initial": 129
+          "personMinutes": 16037,
+          "initial": 4
         },
-        "current": 129,
+        "current": 1,
         "radioObservedMinutes": null,
         "radioAuditedMinutes": null,
         "visits": null,
@@ -10401,10 +13028,10 @@
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
         "stayEquivalents": {
-          "central": 3590,
-          "min": 2693,
-          "max": 5385,
-          "personMinutes": 185760,
+          "central": 310,
+          "min": 233,
+          "max": 465,
+          "personMinutes": 16037,
           "minutes": 1440
         },
         "coverageAssessment": {
@@ -10418,10 +13045,10 @@
       },
       "installationPhase": "Instalação concluída segundo a Planta; cobertura conforme receção",
       "openingStayEquivalents": {
-        "central": 898,
-        "min": 674,
-        "max": 1347,
-        "personMinutes": 46440,
+        "central": 233,
+        "min": 175,
+        "max": 349,
+        "personMinutes": 12038,
         "minutes": 360
       },
       "indicators": {
@@ -10452,9 +13079,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-699b28550454",
-        "updatedAt": "2026-12-18T00:10:35Z",
-        "reason": "Revisão do estado de calibração.",
+        "previousRevision": "palmela-civil-3.1-2b68cce8e434",
+        "updatedAt": "2026-12-18T11:44:15Z",
+        "reason": "Atualização da série por minuto.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 129.0,
@@ -10467,10 +13094,10 @@
         },
         "currentValues": {
           "cutoff": "23:59",
-          "mean": 129.0,
-          "peak": 129,
-          "exposure": 185760,
-          "equivalents": 3590,
+          "mean": 11.14,
+          "peak": 74,
+          "exposure": 16037,
+          "equivalents": 310,
           "visits": null,
           "auditedMinutes": null,
           "minutesWithReception": null
@@ -10861,12 +13488,12 @@
       "stage": "D+0 · preliminar",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-18.json",
-      "cutoff": "11:10",
+      "cutoff": "11:43",
       "opening": [
         "13:00",
         "19:00"
       ],
-      "sourceSha256": "557aadde97461e7981ee593565f37fe1bf487a4b8ae3c16a8558fce4b569a36b",
+      "sourceSha256": "50eafbd4dd0976f04a55e9af2600387acd22ce49dd788280f61036ab2a015494",
       "coverage": {
         "minutes": 0,
         "expected": 0,
@@ -10939,14 +13566,14 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-e1a28739604b",
+      "revision": "palmela-civil-3.1-8e5862ce5be2",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir."
       ],
       "stability": {
         "wholeDay": {
-          "compared": 670,
+          "compared": 703,
           "gaps": 0,
           "missingBetweenSamples": 0,
           "count": 0,
@@ -10961,11 +13588,11 @@
         }
       },
       "civil": {
-        "to": "11:10",
-        "minutes": 671,
-        "expected": 671,
+        "to": "11:43",
+        "minutes": 704,
+        "expected": 704,
         "occupancy": {
-          "mean": 14.05,
+          "mean": 16.01,
           "peak": 172,
           "peakTime": "10:47",
           "peakLabel": "10:47",
@@ -10975,10 +13602,10 @@
               "to": "10:47"
             }
           ],
-          "personMinutes": 9427,
+          "personMinutes": 11271,
           "initial": 1
         },
-        "current": 68,
+        "current": 19,
         "radioObservedMinutes": null,
         "radioAuditedMinutes": null,
         "visits": null,
@@ -10988,17 +13615,17 @@
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
         "stayEquivalents": {
-          "central": 183,
-          "min": 137,
-          "max": 274,
-          "personMinutes": 9427,
-          "minutes": 671
+          "central": 218,
+          "min": 164,
+          "max": 327,
+          "personMinutes": 11271,
+          "minutes": 704
         },
         "coverageAssessment": {
           "source": null,
           "auditedThrough": null,
           "minutesWithoutReceptionInAudit": null,
-          "minutesBeyondAudit": 671,
+          "minutesBeyondAudit": 704,
           "meaning": "Aquisição de pelo menos um posto por minuto. A cobertura posterior ao corte da consulta SQL é desconhecida."
         },
         "eventVisitsToCutoff": null
@@ -11039,25 +13666,25 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-baa3a3c512ae",
-        "updatedAt": "2026-12-18T11:10:35Z",
+        "previousRevision": "palmela-civil-3.1-e1a28739604b",
+        "updatedAt": "2026-12-18T11:44:15Z",
         "reason": "Atualização da série por minuto.",
         "previousValues": {
-          "cutoff": "11:07",
-          "mean": 13.85,
-          "peak": 172,
-          "exposure": 9254,
-          "equivalents": 179,
-          "visits": null,
-          "auditedMinutes": null,
-          "minutesWithReception": null
-        },
-        "currentValues": {
           "cutoff": "11:10",
           "mean": 14.05,
           "peak": 172,
           "exposure": 9427,
           "equivalents": 183,
+          "visits": null,
+          "auditedMinutes": null,
+          "minutesWithReception": null
+        },
+        "currentValues": {
+          "cutoff": "11:43",
+          "mean": 16.01,
+          "peak": 172,
+          "exposure": 11271,
+          "equivalents": 218,
           "visits": null,
           "auditedMinutes": null,
           "minutesWithReception": null
@@ -11068,23 +13695,23 @@
   "event": {
     "from": "2026-12-05",
     "to": "2026-12-18",
-    "cutoff": "11:10",
+    "cutoff": "11:43",
     "visits": null,
     "unique": null,
     "daysWithVisits": 0,
     "totalDays": 14,
     "civilStayEquivalents": {
-      "central": 22314,
-      "min": 16736,
-      "max": 33471,
-      "personMinutes": 1154727,
-      "minutes": 19391
+      "central": 16906,
+      "min": 12679,
+      "max": 25358,
+      "personMinutes": 874843,
+      "minutes": 19424
     },
     "openingStayEquivalents": {
-      "central": 12120,
-      "min": 9090,
-      "max": 18179,
-      "personMinutes": 627174,
+      "central": 12255,
+      "min": 9192,
+      "max": 18383,
+      "personMinutes": 634189,
       "minutes": 5580
     },
     "archivedTotals": {
@@ -11116,10 +13743,10 @@
       ],
       "archived": 5520,
       "equivalents": {
-        "central": 4599,
-        "min": 3450,
-        "max": 6899,
-        "personMinutes": 237986,
+        "central": 5520,
+        "min": 4140,
+        "max": 8280,
+        "personMinutes": 285649,
         "minutes": 1867
       }
     }
