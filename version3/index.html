@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Viva o Natal · Palmela — Planta Smart Homes</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../planta_folha.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="luz-dia vista-3d">
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <img class="logo" src="../planta_logo.png" alt="Planta Smart Homes" data-i18n-alt="logoAlt">
+      <img class="brasao" src="../relatorios/web/assets/brasao_palmela.png" alt="Brasão de Palmela" data-i18n-alt="brasaoAlt">
+      <div><strong data-i18n="brand">Planta Smart Homes</strong><span data-i18n="square">Largo de São João</span></div>
+    </div>
+    <article id="livecard" data-i18n-aria="countLabel" aria-label="Pessoas no Largo agora">
+      <div class="count-row"><b id="tot">–</b><span id="unit" data-i18n="peopleNow">pessoas agora</span></div>
+      <div class="meta-row"><i id="live-dot" class="dot wait"></i><span id="status" data-i18n="updating">A consultar</span><span id="clock">–</span></div>
+      <div id="wx" data-i18n="wxWait">Meteorologia a atualizar</div>
+      <div id="quest"></div>
+      <div class="zlist" id="zlist"></div>
+    </article>
+    <div class="section-label" data-i18n="section">O recinto</div>
+    <nav id="nav" data-i18n-aria="nav" aria-label="Navegação principal"></nav>
+    <div id="panel" class="off"></div>
+    <div class="side-foot">
+      <button type="button" id="mode" class="mode" data-i18n="visitor">Visitante</button>
+      <button type="button" id="lang" class="lang" data-i18n="langBtn" data-i18n-aria="langLabel">EN</button>
+    </div>
+  </aside>
+  <header id="topbar">
+    <div class="top-brand">
+      <img class="logo" src="../planta_logo.png" alt="Planta Smart Homes" data-i18n-alt="logoAlt">
+      <img class="brasao" src="../relatorios/web/assets/brasao_palmela.png" alt="Brasão de Palmela" data-i18n-alt="brasaoAlt">
+      <div><strong data-i18n="brand">Planta Smart Homes</strong><span data-i18n="place">Palmela</span></div>
+    </div>
+    <div id="mpill" data-i18n-aria="countLabel" aria-label="Pessoas no Largo agora"><b id="totm">–</b><i id="live-dot-m" class="dot wait"></i></div>
+    <button type="button" id="mode-m" class="mode" data-i18n="visitor">Visitante</button>
+    <button type="button" id="lang-m" class="lang" data-i18n="langBtn" data-i18n-aria="langLabel">EN</button>
+  </header>
+  <div id="mcounts" aria-label="Postos"></div>
+  <main id="stage">
+    <canvas id="view"></canvas>
+    <div id="hud">
+      <div id="controls" role="group" data-i18n-aria="lightLabel" aria-label="Iluminação">
+        <button type="button" data-luz="dia" data-i18n="day">Dia</button>
+        <button type="button" data-luz="por"><span class="full" data-i18n="sunset">Pôr do Sol</span><span class="short" data-i18n="sunsetShort">Pôr</span></button>
+        <button type="button" data-luz="noite" data-i18n="night">Noite</button>
+      </div>
+      <div id="views" role="group" data-i18n-aria="viewLabel" aria-label="Vista do recinto">
+        <button type="button" data-vista="3d" data-i18n="view3d">3D</button>
+        <button type="button" data-vista="2d" data-i18n="view2d">2D</button>
+        <button type="button" data-vista="gta" data-i18n="viewGta">GTA</button>
+        <button type="button" id="layers-btn" data-i18n="layers" data-i18n-aria="layers">Camadas</button>
+      </div>
+      <div id="wxpill" hidden></div>
+      <div id="layers-pop" hidden></div>
+      <article id="detail" hidden></article>
+      <button type="button" id="prompt" hidden></button>
+      <div id="stick" data-i18n-aria="joystick" aria-label="Manípulo de movimento"><div id="knob"></div></div>
+      <button type="button" id="act" data-i18n="action" data-i18n-aria="action">Ação</button>
+      <canvas id="minimap" data-i18n-aria="minimap" aria-label="Minimapa do Largo"></canvas>
+      <form id="ask" autocomplete="off">
+        <div id="ask-row">
+          <input id="q" maxlength="300" data-i18n-ph="askPh" placeholder="Pergunta ao Largo…" aria-label="Pergunta ao Largo…">
+          <button class="send" type="submit" data-i18n="send">Enviar</button>
+        </div>
+        <div class="sugs" id="sugs"></div>
+      </form>
+    </div>
+  </main>
+  <nav id="dock" data-i18n-aria="dock" aria-label="Secções"></nav>
+  <div id="sheet" role="dialog" aria-modal="true" data-i18n-aria="sheet" aria-label="Painel">
+    <div class="sheet-head"><h2 id="sheet-title"></h2><button type="button" class="x" id="sheet-x" data-i18n-aria="close" aria-label="Fechar">×</button></div>
+    <div id="sheetbody"></div>
+  </div>
+</div>
+<script src="../ocupacao-visor.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
