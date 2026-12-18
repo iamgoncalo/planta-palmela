@@ -23,18 +23,24 @@ export function createPlan(host, hooks) {
   let selected = null;
   const svg = el('svg', {viewBox: `${vb.x} ${vb.y} ${vb.w} ${vb.h}`, role: 'img'}, host);
   svg.setAttribute('aria-label', 'Planta do Largo de São João, Palmela');
+  const chrome = document.createElement('div');
+  chrome.className = 'plan-chrome';
+  chrome.innerHTML = '<div class="plan-scale"><i></i><span>20 m</span></div><div class="plan-north" aria-label="Norte"><b>N</b><i></i></div>';
+  host.appendChild(chrome);
   const layers = {};
-    for (const name of ['ground', 'park', 'plaza', 'streets', 'buildings', 'installs', 'zones', 'labels']) {
+    for (const name of ['ground', 'park', 'plaza', 'streets', 'buildings', 'installs', 'labels', 'zones']) {
       layers[name] = el('g', {id: 'g-' + name}, svg);
     }
     layers.labels.setAttribute('pointer-events', 'none');
 
   function applyView() {
     svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    syncScale();
   }
 
   function setData(data) {
     zones = zonesFrom(data.divisoes);
+    placed.length = 0;
     for (const g of Object.values(layers)) g.replaceChildren();
     const buildings = buildingsFrom(data.enu);
     const park = parkFrom(data.enu);
@@ -46,8 +52,7 @@ export function createPlan(host, hooks) {
     if (park?.ring?.length) {
       el('path', {d: pathOf(park.ring) + ' Z', fill: '#d5e6cc', stroke: '#8eaa86', 'stroke-width': 0.6}, layers.park);
       const c = centroid(park.ring);
-      const t = el('text', {x: c[0], y: -c[1], 'text-anchor': 'middle', class: 'plan-label', 'font-size': 5.2}, layers.labels);
-      t.textContent = 'Largo de São João';
+      placeLabel(c[0], -c[1], 'Largo de São João', 0, 'landmark');
     }
 
     const plazaPts = zones.flatMap(z => z.ring);
@@ -81,8 +86,8 @@ export function createPlan(host, hooks) {
       }, layers.buildings);
       buildingRings.push(b);
       if (b.nome && /Capela de São João|Biblioteca Municipal|Cine Teatro/.test(b.nome)) {
-        const t = el('text', {x: c[0], y: -c[1], 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3.6}, layers.labels);
-        t.textContent = b.nome.replace('Municipal de Palmela', 'Municipal').replace('São João Baptista', 'S. João');
+        const short = b.nome.replace('Municipal de Palmela', 'Municipal').replace('São João Baptista', 'S. João');
+        placeLabel(c[0], -c[1], short, 0, 'landmark');
       }
     }
 
@@ -90,8 +95,7 @@ export function createPlan(host, hooks) {
     if (coreto) {
       el('path', {d: pathOf(coreto.ring) + ' Z', fill: '#fbf6ee', stroke: '#8d734c', 'stroke-width': 0.8}, layers.installs);
       const c = centroid(coreto.ring);
-      const t = el('text', {x: c[0], y: -c[1] + 1.2, 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3.3}, layers.labels);
-      t.textContent = 'Coreto';
+      placeLabel(c[0], -c[1], 'Coreto', 0, 'landmark');
     }
 
     for (const item of installs) {
@@ -122,7 +126,7 @@ export function createPlan(host, hooks) {
     }
 
     labelStreets(streets);
-    drawNorth();
+    syncScale();
     paintSelected();
   }
 
@@ -135,6 +139,59 @@ export function createPlan(host, hooks) {
     return inside;
   }
 
+  const placed = [];
+  function mapScale() {
+    const rect = svg.getBoundingClientRect();
+    if (rect.width > 40 && rect.height > 40 && vb.w > 0 && vb.h > 0) {
+      return Math.min(rect.width / vb.w, rect.height / vb.h);
+    }
+    return 4.4;
+  }
+  function badgeBox(z) {
+    const pad = 2.2;
+    return {x: z.x - 11 - pad, y: -z.y - 4.2 - pad, w: 22 + pad * 2, h: 8.4 + pad * 2};
+  }
+  function hits(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+  function textBox(x, y, text, px, angleDeg) {
+    const s = mapScale();
+    const w = Math.max(4, text.length * px * 0.62) / s;
+    const h = (px + 4) / s;
+    const rad = angleDeg * Math.PI / 180;
+    const cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
+    const bw = w * cos + h * sin;
+    const bh = w * sin + h * cos;
+    return {x: x - bw / 2, y: y - bh / 2, w: bw, h: bh};
+  }
+  function blocked(box) {
+    return zones.some(z => hits(box, badgeBox(z))) || placed.some(p => hits(box, p));
+  }
+  function placeLabel(x, y, text, angle, kind) {
+    const px = kind === 'landmark' ? 12 : 10;
+    const spots = kind === 'landmark'
+      ? [[0, 0], [0, 8], [0, -8], [12, 0], [-12, 0], [0, 16], [0, -16], [18, 8], [-18, -8], [22, 0], [-22, 0]]
+      : [[0, 0]];
+    for (const [ox, oy] of spots) {
+      const box = textBox(x + ox, y + oy, text, px, angle);
+      if (blocked(box)) continue;
+      const t = el('text', {
+        x: (x + ox).toFixed(2),
+        y: (y + oy).toFixed(2),
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        'font-size': (px / mapScale()).toFixed(3),
+        'stroke-width': (2.2 / mapScale()).toFixed(3),
+        class: kind === 'landmark' ? 'plan-label landmark' : 'plan-label'
+      }, layers.labels);
+      if (angle) t.setAttribute('transform', `rotate(${angle.toFixed(1)} ${(x + ox).toFixed(1)} ${(y + oy).toFixed(1)})`);
+      t.textContent = text;
+      placed.push(box);
+      return true;
+    }
+    return false;
+  }
+
   function labelStreets(streets) {
     const seen = new Set();
     for (const s of streets) {
@@ -143,31 +200,31 @@ export function createPlan(host, hooks) {
       const part = parts.sort((a, b) => b.length - a.length)[0];
       if (!part || part.length < 2) continue;
       const a = part[0], b = part[part.length - 1];
-      const mid = centroid(part);
-      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 26) continue;
-      const crowded = mid[0] > -20 && mid[0] < 100 && mid[1] > -5 && mid[1] < 90 && !/Largo de São João Baptista/.test(s.nome);
-      if (crowded) continue;
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 28) continue;
       seen.add(s.nome);
-      let ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180 / Math.PI;
+      let ang = Math.atan2(-dy, dx) * 180 / Math.PI;
       if (ang > 90 || ang < -90) ang += 180;
-      const name = s.nome.length > 42 ? s.nome.slice(0, 40) + '…' : s.nome;
-      const t = el('text', {
-        x: mid[0], y: -mid[1], 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3.15,
-        stroke: '#f6f0e4', 'stroke-width': 0.9, 'paint-order': 'stroke',
-        transform: `rotate(${ang.toFixed(1)} ${mid[0].toFixed(1)} ${(-mid[1]).toFixed(1)})`
-      }, layers.labels);
-      t.textContent = name;
+      const name = s.nome.length > 36 ? s.nome.slice(0, 34) + '…' : s.nome;
+      const nx = -dy / len, ny = dx / len;
+      let posted = false;
+      for (const t of [0.5, 0.32, 0.68, 0.22, 0.78]) {
+        if (posted) break;
+        for (const off of [2.4, -2.4, 4.8, -4.8, 0]) {
+          const x = a[0] + dx * t + nx * off;
+          const y = -(a[1] + dy * t + ny * off);
+          if (placeLabel(x, y, name, ang, 'street')) { posted = true; break; }
+        }
+      }
     }
   }
 
-  function drawNorth() {
-    const x = vb.x + vb.w - 16, y = vb.y + 18;
-    el('path', {d: `M${x} ${y + 8} L${x} ${y - 6} L${x - 2.2} ${y - 2} M${x} ${y - 6} L${x + 2.2} ${y - 2}`, stroke: '#5c5348', 'stroke-width': 0.6, fill: 'none'}, layers.labels);
-    const t = el('text', {x, y: y - 8, 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3.2}, layers.labels);
-    t.textContent = 'Norte';
-    el('line', {x1: vb.x + 12, y1: vb.y + vb.h - 12, x2: vb.x + 32, y2: vb.y + vb.h - 12, stroke: '#5c5348', 'stroke-width': 0.7}, layers.labels);
-    const s = el('text', {x: vb.x + 22, y: vb.y + vb.h - 14, 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3}, layers.labels);
-    s.textContent = '20 m';
+  function syncScale() {
+    const bar = chrome.querySelector('.plan-scale i');
+    if (!bar) return;
+    const px = mapScale();
+    bar.style.width = Math.round(Math.max(36, 20 * px)) + 'px';
   }
 
   function setCounts(counts) {
@@ -218,5 +275,6 @@ export function createPlan(host, hooks) {
   }, {passive: false});
   svg.addEventListener('click', () => { if (!drag?.moved) hooks.select(null); });
 
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => syncScale()).observe(host);
   return {setData, setCounts, setSelected, reset() { vb = {...VIEW}; applyView(); }};
 }
