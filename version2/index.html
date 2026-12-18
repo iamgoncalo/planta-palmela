@@ -386,7 +386,7 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
       m=markers[s.sensor_id]=new maplibregl.Marker({element:el,anchor:'bottom',draggable:!!TOKEN()}).setLngLat([s.lon,s.lat]).addTo(map);
       m.on('dragend',()=>{const p=m.getLngLat();SEL={scope:'sensor',keys:[s.sensor_id]};DRAFT={lat:+p.lat.toFixed(7),lon:+p.lng.toFixed(7)};SUB='calib';openView('sensores');setStt('posição nova por gravar','wa')})}
     m.setDraggable(!!TOKEN());const el=m.getElement();el.classList.toggle('pi',!!TOKEN() && s.estado!=='ligado');
-    const zvM=visorZonas.valores['Z'+s.sensor_id.slice(-2)]??zonaPub().z['Z'+s.sensor_id.slice(-2)],nLbl=zvM!=null?zvM:s.pessoas;   // c37 + PSF-16: publico e admin: etiqueta = numero da zona suavizado em conjunto com o topo (soma das etiquetas = topo)
+    const zId='Z'+s.sensor_id.slice(-2),zRaw=d.zonas?.find(z=>z.id===zId)?.pessoas;const zvM=TOKEN()?(zRaw!=null?zRaw:zonaPub().z[zId]):(visorZonas.valores[zId]??zonaPub().z[zId]),nLbl=zvM!=null?zvM:s.pessoas;   // ADMIN: numero exato ao vivo (= topo = painel Sensores); publico: suavizado em conjunto
     if(!TOKEN()){
       const zone=d.zonas?.find(z=>z.id==='Z'+s.sensor_id.slice(-2));
       const count=zone?(visorZonas.valores[zone.id]??zone.pessoas):null;
@@ -467,10 +467,19 @@ let ultimaRespostaLive = -Infinity;
 function atualizarVisor(){
   if(!LIVE || document.hidden || performance.now()-ultimaRespostaLive>10000)return;
   const agora=performance.timeOrigin+performance.now();
-  // PSF-16: admin usa a mesma suavizacao conjunta das zonas que o publico
-  const mudou=visorZonas.atualizar(LIVE.zonas,LIVE.people_total_est,visorOcupacao,agora);
-  const n=Object.keys(visorZonas.postos).length ? visorOcupacao.valor : visorOcupacao.atualizar(LIVE.people_total_est,agora);
-  if(mudou){drawMap();drawZonasPub()}
+  let n;
+  if(TOKEN()){
+    // ADMIN: sem atraso de suavizacao — topo, pins das 7 zonas e painel Sensores mostram sempre o mesmo valor exato ao vivo
+    n=LIVE.people_total_est!=null?Math.round(Number(LIVE.people_total_est)):null;
+  }else{
+    if(visorOcupacao.valor!=null && LIVE.people_total_est!=null && Math.abs(visorOcupacao.valor-Number(LIVE.people_total_est))>12){
+      visorOcupacao.valor=Math.round(Number(LIVE.people_total_est));visorOcupacao.historico=[];visorOcupacao.ultimaMudanca=agora;
+      visorZonas.postos={};visorZonas.valores={};
+    }
+    const mudou=visorZonas.atualizar(LIVE.zonas,LIVE.people_total_est,visorOcupacao,agora);
+    n=Object.keys(visorZonas.postos).length ? visorOcupacao.valor : visorOcupacao.atualizar(LIVE.people_total_est,agora);
+    if(mudou){drawMap();drawZonasPub()}
+  }
   const tot=$('#tot'),texto=n==null?'–':String(n);
   if(tot.textContent!==texto)tot.textContent=texto;
   const lab=$('#big span');
@@ -514,7 +523,7 @@ function barras24(s,c){const raw=Array.isArray(c.barras)?c.barras:[];const n=raw
 function drawCom(){paintModo();if(!LIVE||!TOKEN()){const b=$('#crs');if(b)b.innerHTML='';const x=$('#tlx');if(x)x.innerHTML='';return}const box=$('#crs');const cm=Object.fromEntries((COM?.sensores||[]).map(s=>[s.sensor_id,s]));
   box.innerHTML=LIVE.sensors.map(s=>{const c=cm[s.sensor_id]||{};const bars=barras24(s,c);
     let st;if(s.estado==='ligado'){const desde=c.a_enviar_desde?` · há ${dur(Date.now()-Date.parse(c.a_enviar_desde))}`:'';st=`<b>a comunicar</b> · ${idade(s.last_ts?Math.max(0,Math.round((Date.now()-Date.parse(s.last_ts))/1000)):s.age_s)}${s.last?.rede?' · '+esc(s.last.rede):''}${s.last?.ap_rssi!=null?' · '+s.last.ap_rssi+' dBm':''}${desde}`}
-    else if(s.estado==='caiu')st=`<b style="color:var(--bad)">sem sinal</b> · último ${(Date.now()-Date.parse(s.last_ts))>864e5?dm(s.last_ts)+' ':''}${hm(s.last_ts)}`;else if(s.estado==='desativado')st='desativado (peso 0 %)';else if(instalado(s)){const last=msContacto(s,c);const ageS=Number.isFinite(last)?Math.max(0,Math.round((Date.now()-last)/1000)):null;const dt=Number.isFinite(last)?((Date.now()-last)>864e5?dm(last)+' ':'')+hm(last):'';st=`<b style="color:var(--bad)">sem sinal</b>${ageS!=null?' · '+idade(ageS)+' (último '+dt+')':(s.zona?' · '+esc(s.zona):'')}`;}else st=s.last_ts?`<b style="color:var(--mu)">sem contacto</b> · último ${dm(s.last_ts)} ${hm(s.last_ts)}`:'por instalar';
+    else if(s.estado==='caiu'){const last=msContacto(s,c);const ageS=Number.isFinite(last)?Math.max(0,Math.round((Date.now()-last)/1000)):null;const dt=Number.isFinite(last)?((Date.now()-last)>864e5?dm(last)+' ':'')+hm(last):'';st=`<b style="color:var(--bad)">sem sinal</b>${ageS!=null?' · '+idade(ageS)+' (último '+dt+')':''}`;}else if(s.estado==='desativado')st='desativado (peso 0 %)';else if(instalado(s)){const last=msContacto(s,c);const ageS=Number.isFinite(last)?Math.max(0,Math.round((Date.now()-last)/1000)):null;const dt=Number.isFinite(last)?((Date.now()-last)>864e5?dm(last)+' ':'')+hm(last):'';st=`<b style="color:var(--bad)">sem sinal</b>${ageS!=null?' · '+idade(ageS)+' (último '+dt+')':(s.zona?' · '+esc(s.zona):'')}`;}else st=s.last_ts?`<b style="color:var(--mu)">sem contacto</b> · último ${dm(s.last_ts)} ${hm(s.last_ts)}`:'por instalar';
     return `<div class="cr" data-id="${s.sensor_id}" title="${esc(s.zona||'')}"><span class="dot ${s.estado==='ligado'&&s.v2&&s.v2.subtitulo?'fr':s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><span class="id">${s.sensor_id.slice(-2)}</span><span class="st">${st}</span><span class="ag">${(()=>{const last=msContacto(s,c);const ageS=Number.isFinite(last)?Math.max(0,Math.round((Date.now()-last)/1000)):null;return s.estado==='ligado'?idade(ageS??s.age_s).replace('há ',''):(ageS!=null?idade(ageS).replace('há ',''):(s.estado==='caiu'?'caiu':'—'));})()}</span><div class="tl">${bars}</div></div>`}).join('');
   {const a=COM?Date.parse(COM.desde):NaN,z=COM?Date.parse(COM.ate):NaN;$('#tlx').innerHTML=isFinite(a)&&isFinite(z)?[0,2,4].map(i=>`<span>${hm(a+(z-a)*i/4)}</span>`).join(''):''}
   $$('.cr').forEach(r=>r.onclick=()=>pickSensor(r.dataset.id))}
