@@ -1,0 +1,222 @@
+import {buildingsFrom, parkFrom, streetsFrom, installsFrom, zonesFrom, clipLine, centroid} from './geo.js';
+
+const BOX = {minX: -130, maxX: 230, minY: -165, maxY: 155};
+const VIEW = {x: -78, y: -112, w: 230, h: 200};
+
+const WIDTH = {primary: 7.2, tertiary: 6.2, residential: 4.6, service: 3.1, footway: 1.7, steps: 1.5};
+const STROKE = {primary: '#c5b7a4', tertiary: '#cbbfae', residential: '#d4c8b6', service: '#d9cfc0', footway: '#e4d9c8', steps: '#ddd3c4'};
+
+function el(name, attrs, parent) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function pathOf(pts) {
+  return pts.map((p, i) => `${i ? 'L' : 'M'}${(p[0]).toFixed(2)} ${(-p[1]).toFixed(2)}`).join(' ');
+}
+
+export function createPlan(host, hooks) {
+  let vb = {...VIEW};
+  let zones = [];
+  let selected = null;
+  const svg = el('svg', {viewBox: `${vb.x} ${vb.y} ${vb.w} ${vb.h}`, role: 'img'}, host);
+  svg.setAttribute('aria-label', 'Planta do Largo de São João, Palmela');
+  const layers = {};
+    for (const name of ['ground', 'park', 'plaza', 'streets', 'buildings', 'installs', 'zones', 'labels']) {
+      layers[name] = el('g', {id: 'g-' + name}, svg);
+    }
+    layers.labels.setAttribute('pointer-events', 'none');
+
+  function applyView() {
+    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  }
+
+  function setData(data) {
+    zones = zonesFrom(data.divisoes);
+    for (const g of Object.values(layers)) g.replaceChildren();
+    const buildings = buildingsFrom(data.enu);
+    const park = parkFrom(data.enu);
+    const streets = streetsFrom(data.enu);
+    const installs = installsFrom(data.geo);
+
+    el('rect', {x: BOX.minX, y: -BOX.maxY, width: BOX.maxX - BOX.minX, height: BOX.maxY - BOX.minY, fill: '#e7efe0'}, layers.ground);
+
+    if (park?.ring?.length) {
+      el('path', {d: pathOf(park.ring) + ' Z', fill: '#d5e6cc', stroke: '#8eaa86', 'stroke-width': 0.6}, layers.park);
+      const c = centroid(park.ring);
+      const t = el('text', {x: c[0], y: -c[1], 'text-anchor': 'middle', class: 'plan-label', 'font-size': 5.2}, layers.labels);
+      t.textContent = 'Largo de São João';
+    }
+
+    const plazaPts = zones.flatMap(z => z.ring);
+    if (plazaPts.length > 3) {
+      // Soft limestone field under the seven zones, drawn as the union of their rings.
+      for (const z of zones) {
+        if (z.ring.length < 3) continue;
+        el('path', {d: pathOf(z.ring) + ' Z', fill: '#f3ead8', stroke: 'none'}, layers.plaza);
+      }
+    }
+
+    for (const s of streets) {
+      const w = WIDTH[s.highway] || 1.8;
+      const stroke = STROKE[s.highway] || '#ddd3c4';
+      for (const part of clipLine(s.line, BOX)) {
+        el('path', {d: pathOf(part), class: 'plan-street', stroke, 'stroke-width': w, fill: 'none'}, layers.streets);
+      }
+    }
+
+    const buildingRings = [];
+    for (const b of buildings) {
+      if (b.tipo === 'coreto') continue;
+      const c = centroid(b.ring);
+      if (c[0] < BOX.minX || c[0] > BOX.maxX || c[1] < BOX.minY || c[1] > BOX.maxY) continue;
+      const named = /Capela|Biblioteca|Cine|Coreto|Associação/.test(b.nome);
+      el('path', {
+        d: pathOf(b.ring) + ' Z',
+        fill: named ? '#f7f1e6' : '#f3ecdf',
+        stroke: named ? '#b7a48e' : '#d2c4b0',
+        'stroke-width': named ? 0.7 : 0.35
+      }, layers.buildings);
+      buildingRings.push(b);
+      if (b.nome && /Capela de São João|Biblioteca Municipal|Cine Teatro/.test(b.nome)) {
+        const t = el('text', {x: c[0], y: -c[1], 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3.6}, layers.labels);
+        t.textContent = b.nome.replace('Municipal de Palmela', 'Municipal').replace('São João Baptista', 'S. João');
+      }
+    }
+
+    const coreto = buildings.find(b => b.tipo === 'coreto');
+    if (coreto) {
+      el('path', {d: pathOf(coreto.ring) + ' Z', fill: '#fbf6ee', stroke: '#8d734c', 'stroke-width': 0.8}, layers.installs);
+      const c = centroid(coreto.ring);
+      const t = el('text', {x: c[0], y: -c[1] + 1.2, 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3.3}, layers.labels);
+      t.textContent = 'Coreto';
+    }
+
+    for (const item of installs) {
+      if (item.id === 'est-wc' || item.id === 'est-coreto' || item.id === 'palco-fonte-sonora') continue;
+      const inside = buildingRings.some(b => pointRough(item.cx, item.cy, b.ring));
+      if (inside) continue;
+      const tone = item.id.includes('arvore') ? '#2f6b45' : item.id.includes('barraca') ? '#8d5a32' : item.id.includes('rulote') ? '#8a3d32' : '#9a7b52';
+      el('path', {d: pathOf(item.ring) + ' Z', fill: 'rgba(255,252,247,.55)', stroke: tone, 'stroke-width': 0.45}, layers.installs);
+    }
+
+    for (const z of zones) {
+      const g = el('g', {class: 'plan-badge', 'data-zone': z.id}, layers.zones);
+      if (z.ring.length >= 3) {
+        el('path', {
+          d: pathOf(z.ring) + ' Z',
+          fill: 'rgba(255,255,255,.18)',
+          stroke: '#1f6b45',
+          'stroke-width': 0.55,
+          'stroke-dasharray': '1.4 1.1',
+          'data-ring': z.id
+        }, g);
+      }
+      const badge = el('g', {transform: `translate(${z.x.toFixed(2)} ${(-z.y).toFixed(2)})`}, g);
+      el('rect', {x: -11, y: -4.2, width: 22, height: 8.4, rx: 4.2, fill: '#fffdf8', stroke: '#e4d5c4', 'stroke-width': 0.35}, badge);
+      const label = el('text', {y: 1.5, 'text-anchor': 'middle', 'font-size': 3.15, 'font-weight': 700, fill: '#241c16', 'data-badge': z.id}, badge);
+      label.textContent = z.id;
+      g.addEventListener('click', ev => { ev.stopPropagation(); hooks.select(z.id); });
+    }
+
+    labelStreets(streets);
+    drawNorth();
+    paintSelected();
+  }
+
+  function pointRough(x, y, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-9) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function labelStreets(streets) {
+    const seen = new Set();
+    for (const s of streets) {
+      if (!s.nome || seen.has(s.nome) || s.highway === 'footway' || s.highway === 'steps') continue;
+      const parts = clipLine(s.line, BOX);
+      const part = parts.sort((a, b) => b.length - a.length)[0];
+      if (!part || part.length < 2) continue;
+      const a = part[0], b = part[part.length - 1];
+      const mid = centroid(part);
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 26) continue;
+      const crowded = mid[0] > -20 && mid[0] < 100 && mid[1] > -5 && mid[1] < 90 && !/Largo de São João Baptista/.test(s.nome);
+      if (crowded) continue;
+      seen.add(s.nome);
+      let ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180 / Math.PI;
+      if (ang > 90 || ang < -90) ang += 180;
+      const name = s.nome.length > 42 ? s.nome.slice(0, 40) + '…' : s.nome;
+      const t = el('text', {
+        x: mid[0], y: -mid[1], 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3.15,
+        stroke: '#f6f0e4', 'stroke-width': 0.9, 'paint-order': 'stroke',
+        transform: `rotate(${ang.toFixed(1)} ${mid[0].toFixed(1)} ${(-mid[1]).toFixed(1)})`
+      }, layers.labels);
+      t.textContent = name;
+    }
+  }
+
+  function drawNorth() {
+    const x = vb.x + vb.w - 16, y = vb.y + 18;
+    el('path', {d: `M${x} ${y + 8} L${x} ${y - 6} L${x - 2.2} ${y - 2} M${x} ${y - 6} L${x + 2.2} ${y - 2}`, stroke: '#5c5348', 'stroke-width': 0.6, fill: 'none'}, layers.labels);
+    const t = el('text', {x, y: y - 8, 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3.2}, layers.labels);
+    t.textContent = 'Norte';
+    el('line', {x1: vb.x + 12, y1: vb.y + vb.h - 12, x2: vb.x + 32, y2: vb.y + vb.h - 12, stroke: '#5c5348', 'stroke-width': 0.7}, layers.labels);
+    const s = el('text', {x: vb.x + 22, y: vb.y + vb.h - 14, 'text-anchor': 'middle', class: 'plan-label', 'font-size': 3}, layers.labels);
+    s.textContent = '20 m';
+  }
+
+  function setCounts(counts) {
+    for (const z of zones) {
+      const n = counts[z.id];
+      const node = svg.querySelector(`[data-badge="${z.id}"]`);
+      if (node) node.textContent = `${z.id}  ${n == null ? '–' : n}`;
+    }
+  }
+
+  function paintSelected() {
+    svg.querySelectorAll('[data-ring]').forEach(n => {
+      const on = n.getAttribute('data-ring') === selected;
+      n.setAttribute('stroke-width', on ? '1.3' : '0.55');
+      n.setAttribute('stroke', on ? '#8a1e2a' : '#1f6b45');
+    });
+  }
+
+  function setSelected(id) {
+    selected = id;
+    paintSelected();
+  }
+
+  let drag = null;
+  svg.addEventListener('pointerdown', ev => {
+    if (ev.target.closest('.plan-badge')) return;
+    drag = {x: ev.clientX, y: ev.clientY, vb: {...vb}, moved: false};
+    svg.setPointerCapture(ev.pointerId);
+  });
+  svg.addEventListener('pointermove', ev => {
+    if (!drag) return;
+    const rect = svg.getBoundingClientRect();
+    const dx = (ev.clientX - drag.x) / rect.width * drag.vb.w;
+    const dy = (ev.clientY - drag.y) / rect.height * drag.vb.h;
+    if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 4) drag.moved = true;
+    vb = {x: drag.vb.x - dx, y: drag.vb.y - dy, w: drag.vb.w, h: drag.vb.h};
+    applyView();
+  });
+  svg.addEventListener('pointerup', () => { drag = null; });
+  svg.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    const scale = ev.deltaY > 0 ? 1.08 : 0.92;
+    const next = Math.min(640, Math.max(80, vb.w * scale));
+    const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
+    const h = next * (vb.h / vb.w);
+    vb = {x: cx - next / 2, y: cy - h / 2, w: next, h};
+    applyView();
+  }, {passive: false});
+  svg.addEventListener('click', () => { if (!drag?.moved) hooks.select(null); });
+
+  return {setData, setCounts, setSelected, reset() { vb = {...VIEW}; applyView(); }};
+}

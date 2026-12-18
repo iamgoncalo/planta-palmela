@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1714">
+<title>Viva o Natal · Largo de São João — Planta Smart Homes</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../planta_folha.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body data-mode="plus">
+<div id="app">
+  <aside id="side">
+    <div class="side-top">
+      <a class="brand" href="../version2/">
+        <img src="../planta_logo.png" alt="Planta Smart Homes">
+        <span><strong>Planta Smart Homes</strong><em>Planta Bot</em></span>
+      </a>
+      <button type="button" id="collapse" aria-label="Recolher o menu">×</button>
+    </div>
+    <p class="kicker">Espaço</p>
+    <div class="space on" aria-current="true">
+      <i class="dot live" id="space-dot"></i>
+      <span><b>Palmela · Largo de São João</b><small>Viva o Natal</small></span>
+    </div>
+    <article id="live" aria-label="Pessoas no largo agora">
+      <div class="count"><b id="tot">–</b><span id="unit">pessoas agora</span></div>
+      <div class="meta"><i id="dot" class="dot wait"></i><span id="status">A atualizar</span><time id="clock">–</time></div>
+    </article>
+    <p class="kicker">Zonas</p>
+    <nav id="zones" aria-label="Zonas do largo"></nav>
+    <p class="kicker">Relatórios</p>
+    <nav id="reports" aria-label="Relatórios">
+      <a id="link-hoje" href="../relatorios/acumulado.html">Relatório de hoje</a>
+      <a href="../relatorios/acumulado.html">Relatório do evento</a>
+      <a href="../relatorios/validacao/index.html">Validação</a>
+    </nav>
+    <p class="foot">Hora de Lisboa · Planta Smart Homes</p>
+  </aside>
+  <button type="button" id="scrim" aria-label="Recolher o menu"></button>
+  <button type="button" id="collapse-m" aria-label="Abrir o menu"><span></span>Menu</button>
+  <main id="stage">
+    <canvas id="view" aria-label="Vista tridimensional do Largo de São João"></canvas>
+    <div id="plan" hidden></div>
+    <div id="modes" role="group" aria-label="Vista do largo">
+      <button type="button" data-mode="plus" aria-pressed="true">3D+</button>
+      <button type="button" data-mode="day" aria-pressed="false">3D</button>
+      <button type="button" data-mode="plan" aria-pressed="false">2D</button>
+    </div>
+    <div id="pills"></div>
+    <article id="inspect" hidden></article>
+    <p id="credit">© OpenStreetMap contributors</p>
+  </main>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
