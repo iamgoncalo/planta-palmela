@@ -22,15 +22,15 @@ function calcadaTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
   const g = c.getContext('2d');
-  g.fillStyle = '#e4d9c6';
+  g.fillStyle = '#f4ecdf';
   g.fillRect(0, 0, 512, 512);
   const s = 8;
   for (let y = 0; y < 512; y += s) {
     for (let x = 0; x < 512; x += s) {
       const n = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
-      const wave = Math.sin((x + y) * 0.05) * 8;
-      const v = 214 + (n - 0.5) * 30 + wave;
-      g.fillStyle = `rgb(${v | 0},${(v - 8) | 0},${(v - 18) | 0})`;
+      const wave = Math.sin((x + y) * 0.05) * 6;
+      const v = 236 + (n - 0.5) * 16 + wave;
+      g.fillStyle = `rgb(${v | 0},${(v - 6) | 0},${(v - 16) | 0})`;
       g.fillRect(x + 0.7, y + 0.7, s - 1.5, s - 1.5);
     }
   }
@@ -183,10 +183,10 @@ export function createScene(canvas) {
       void main(){
         vec3 n = normalize(vP);
       float h = n.y;
-      vec3 col = mix(horizon, top, smoothstep(0.0, 0.045, max(h, 0.0)));
-      col = mix(bottom, col, smoothstep(-0.25, 0.04, h));
-      float sun = pow(max(dot(n, normalize(sunDir)), 0.0), 24.0);
-      col += glow * sun * 1.15;
+      vec3 col = mix(bottom, horizon, smoothstep(-0.2, 0.02, h));
+      col = mix(col, top, smoothstep(-0.02, 0.22, h));
+      float sun = pow(max(dot(n, normalize(sunDir)), 0.0), 28.0);
+      col = mix(col, glow, sun * 0.55);
       gl_FragColor = vec4(col, 1.0);
       }`
   });
@@ -194,14 +194,14 @@ export function createScene(canvas) {
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(420, 28, 18), skyMat));
   scene.background = new THREE.Color('#1a2340');
 
-  const plaster = new THREE.MeshStandardMaterial({color: 0xf0d7c0, roughness: 0.92});
-  const stone = new THREE.MeshStandardMaterial({color: 0xe7dcc8, roughness: 0.82});
-  const corniceMat = new THREE.MeshStandardMaterial({color: 0xf7efe4, roughness: 0.78});
-  const roofMat = new THREE.MeshStandardMaterial({color: 0x9a4632, roughness: 0.88, side: THREE.DoubleSide});
-  const wood = new THREE.MeshStandardMaterial({color: 0x8a5a38, roughness: 0.78});
-  const woodDark = new THREE.MeshStandardMaterial({color: 0x5c3b28, roughness: 0.82});
-  const pineMat = new THREE.MeshStandardMaterial({color: 0x1d4a32, roughness: 0.9});
-  const pineDark = new THREE.MeshStandardMaterial({color: 0x143828, roughness: 0.92});
+  const plaster = new THREE.MeshStandardMaterial({color: 0xf6efe4, roughness: 0.9});
+  const stone = new THREE.MeshStandardMaterial({color: 0xf3eadc, roughness: 0.8});
+  const corniceMat = new THREE.MeshStandardMaterial({color: 0xfbf6ee, roughness: 0.74});
+  const roofMat = new THREE.MeshStandardMaterial({color: 0xc46a45, roughness: 0.86, side: THREE.DoubleSide});
+  const wood = new THREE.MeshStandardMaterial({color: 0xc4894e, roughness: 0.74});
+  const woodDark = new THREE.MeshStandardMaterial({color: 0x8a5a34, roughness: 0.8});
+  const pineMat = new THREE.MeshStandardMaterial({color: 0x3e7a4c, roughness: 0.88});
+  const pineDark = new THREE.MeshStandardMaterial({color: 0x2f6240, roughness: 0.9});
   const snowMat = new THREE.MeshStandardMaterial({color: 0xf4f8fb, roughness: 0.62});
   const glowWarm = new THREE.MeshStandardMaterial({color: 0xffe1b0, emissive: 0xff9a3c, emissiveIntensity: 1.55, roughness: 0.2});
   const lampMat = new THREE.MeshStandardMaterial({color: 0xffe2a8, emissive: 0xffb15a, emissiveIntensity: 2.2, roughness: 0.28});
@@ -210,11 +210,11 @@ export function createScene(canvas) {
   const porcelain = new THREE.MeshStandardMaterial({color: 0xf6f1ea, roughness: 0.4});
   const metal = new THREE.MeshStandardMaterial({color: 0x2c2926, roughness: 0.42, metalness: 0.55});
   const rubber = new THREE.MeshStandardMaterial({color: 0x1c1c1c, roughness: 0.9});
-  const plazaMat = new THREE.MeshStandardMaterial({color: 0xe8c8a4, map: calcadaTexture(), roughness: 0.94});
-  const terrainMat = new THREE.MeshStandardMaterial({color: 0x6d6458, roughness: 1});
-  const grassMat = new THREE.MeshStandardMaterial({color: 0x6e8f62, roughness: 0.96});
-  const asphalt = new THREE.MeshStandardMaterial({color: 0x3e3a36, roughness: 0.96});
-  const pathMat = new THREE.MeshStandardMaterial({color: 0xcbb89a, roughness: 0.94});
+  const plazaMat = new THREE.MeshStandardMaterial({color: 0xfff8ef, map: calcadaTexture(), roughness: 0.9});
+  const terrainMat = new THREE.MeshStandardMaterial({color: 0xd5d0b8, roughness: 1});
+  const grassMat = new THREE.MeshStandardMaterial({color: 0xa9c48e, roughness: 0.94});
+  const asphalt = new THREE.MeshStandardMaterial({color: 0xd2c6b4, roughness: 0.94});
+  const pathMat = new THREE.MeshStandardMaterial({color: 0xe7d8c4, roughness: 0.92});
   const noseMat = new THREE.MeshStandardMaterial({color: 0xc5364e, emissive: 0xff3355, emissiveIntensity: 1.4, roughness: 0.4});
   const signPlus = signTexture(true);
   const signDay = signTexture(false);
@@ -236,6 +236,7 @@ export function createScene(canvas) {
   let bulbMesh = null;
   let bulbPhases = null;
   let snow = null;
+  const flowMats = [];
   const figures = new THREE.Group();
   scene.add(figures);
   const selectRing = new THREE.Mesh(
@@ -271,34 +272,38 @@ export function createScene(canvas) {
     const plus = mode === 'plus';
     for (const n of festiveNodes) n.visible = plus;
     if (bulbMesh) bulbMesh.visible = plus;
-    sun.color.set(plus ? 0xffb36a : 0xfff7ea);
-    sun.intensity = plus ? 1.25 : 2.45;
-    skyMat.uniforms.sunDir.value.set(plus ? -0.75 : 0.25, plus ? 0.28 : 0.92, plus ? 0.42 : 0.12);
-    skyMat.uniforms.top.value.set(plus ? '#243056' : '#7eb6ea');
-    skyMat.uniforms.horizon.value.set(plus ? '#f0a56a' : '#f4efe4');
-    skyMat.uniforms.bottom.value.set(plus ? '#2a1824' : '#d7e4c8');
-    skyMat.uniforms.glow.value.set(plus ? '#ffd9a8' : '#fff8e8');
-    hemi.color.set(plus ? 0x6d7eae : 0xe7f1fb);
-    hemi.groundColor.set(plus ? 0x3a241c : 0xe4d8c4);
-    hemi.intensity = plus ? 0.34 : 0.55;
-    sun.position.set(plus ? -86 : 55, plus ? 24 : 72, plus ? 54 : 28);
-    scene.fog = plus ? new THREE.FogExp2(0x2a1c24, 0.0048) : new THREE.Fog(0xe7eef6, 120, 380);
-    scene.background = new THREE.Color(plus ? '#1a2340' : '#c5dff6');
-    glowWarm.emissiveIntensity = plus ? 1.6 : 0;
-    glowWarm.color.set(plus ? 0xffe1b0 : 0xb7c9d6);
-    lampMat.emissiveIntensity = plus ? 2.3 : 0;
-    lampMat.color.set(plus ? 0xffe2a8 : 0xd9d3c7);
-    stageGlow.emissiveIntensity = plus ? 1.15 : 0;
-    goldMat.emissiveIntensity = plus ? 0.9 : 0.04;
-    noseMat.emissiveIntensity = plus ? 1.5 : 0;
-    plazaMat.color.set(plus ? 0xe8c8a4 : 0xf7f3ea);
-    terrainMat.color.set(plus ? 0x6d6458 : 0xc9d2b6);
-    asphalt.color.set(plus ? 0x3a3632 : 0x8a8176);
-    plaster.color.set(plus ? 0xf0d7c0 : 0xf7f4ee);
-    roofMat.color.set(plus ? 0x8d4030 : 0xb85c3e);
+    sun.color.set(plus ? 0xffe2b0 : 0xfffaf2);
+    sun.intensity = plus ? 2.65 : 2.55;
+    skyMat.uniforms.sunDir.value.set(plus ? -0.72 : 0.28, plus ? 0.42 : 0.94, plus ? 0.48 : 0.16);
+    skyMat.uniforms.top.value.set(plus ? '#7ec4f2' : '#8ec6f4');
+    skyMat.uniforms.horizon.value.set(plus ? '#ffe3bf' : '#f4f7fb');
+    skyMat.uniforms.bottom.value.set(plus ? '#f3ddc0' : '#e7f0e4');
+    skyMat.uniforms.glow.value.set(plus ? '#fff1cc' : '#ffffff');
+    hemi.color.set(plus ? 0xfff6e8 : 0xf3f7fc);
+    hemi.groundColor.set(plus ? 0xe7d2ae : 0xe4dcc8);
+    hemi.intensity = plus ? 0.58 : 0.7;
+    fill.color.set(plus ? 0xffe4c2 : 0xf7f5f1);
+    fill.intensity = plus ? 0.28 : 0.22;
+    sun.position.set(plus ? -70 : 42, plus ? 46 : 92, plus ? 36 : 18);
+    scene.fog = plus ? new THREE.Fog(0xf6efe4, 180, 560) : new THREE.Fog(0xe7eef6, 180, 480);
+    scene.background = new THREE.Color(plus ? '#9ed0f4' : '#c5dff6');
+    glowWarm.emissiveIntensity = plus ? 0.85 : 0;
+    glowWarm.color.set(plus ? 0xffe7c4 : 0xd5ddd6);
+    lampMat.emissiveIntensity = plus ? 1.35 : 0;
+    lampMat.color.set(plus ? 0xffe7c2 : 0xe4ddd2);
+    stageGlow.emissiveIntensity = plus ? 0.55 : 0;
+    goldMat.emissiveIntensity = plus ? 0.72 : 0.02;
+    noseMat.emissiveIntensity = plus ? 1.15 : 0;
+    plazaMat.color.set(plus ? 0xfff4e6 : 0xfbf8f3);
+    terrainMat.color.set(plus ? 0xb7c896 : 0xc5d4b4);
+    grassMat.color.set(plus ? 0x9dbe84 : 0xb7d0a4);
+    asphalt.color.set(plus ? 0xd4c8b6 : 0xc5beb4);
+    pathMat.color.set(plus ? 0xeadcc8 : 0xe6ddd2);
+    plaster.color.set(plus ? 0xf3e6d2 : 0xf4f1eb);
+    roofMat.color.set(plus ? 0xc56a42 : 0xb85c3e);
     signMat.map = plus ? signPlus : signDay;
-    for (const l of Object.values(points)) l.intensity = plus ? (l.userData.base || 0) : 0;
-    renderer.toneMappingExposure = plus ? 1.04 : 1.0;
+    for (const l of Object.values(points)) l.intensity = plus ? (l.userData.base || 0) * 0.55 : 0;
+    renderer.toneMappingExposure = plus ? 1.18 : 1.05;
     renderer.shadowMap.type = THREE.PCFShadowMap;
   }
 
@@ -596,6 +601,7 @@ export function createScene(canvas) {
       hook.rotation.z = Math.PI;
       cane.add(hook);
       cane.position.set(sx, 0, 1.9);
+      fest(cane, festiveNodes);
       g.add(cane);
     }
     addSnowman(g, 2.3, 1.5);
@@ -630,6 +636,7 @@ export function createScene(canvas) {
     scarf.position.y = 1.38;
     scarf.rotation.x = Math.PI / 2;
     g.add(scarf);
+    fest(g, festiveNodes);
     parent.add(g);
   }
 
@@ -673,6 +680,7 @@ export function createScene(canvas) {
       deer.add(ant);
     }
     g.add(deer);
+    fest(g, festiveNodes);
     parent.add(g);
   }
 
@@ -926,25 +934,49 @@ export function createScene(canvas) {
     }
   }
 
+  function ribbonMaterial(hex) {
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uTime: {value: 0},
+        uColor: {value: new THREE.Color(hex)}
+      },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform vec3 uColor;
+        void main(){
+          float along = fract(vUv.x * 2.2 - uTime * 0.16);
+          float head = smoothstep(0.0, 0.05, along) * smoothstep(0.38, 0.08, along);
+          float alpha = 0.28 + head * 0.55;
+          vec3 col = mix(uColor, vec3(1.0), head * 0.35);
+          gl_FragColor = vec4(col, alpha);
+        }`
+    });
+    flowMats.push(mat);
+    return mat;
+  }
+
   function buildRibbons() {
     const links = [['Z01', 'Z02'], ['Z02', 'Z07'], ['Z01', 'Z07'], ['Z07', 'Z03'], ['Z03', 'Z06'], ['Z07', 'Z04'], ['Z04', 'Z06'], ['Z06', 'Z05'], ['Z04', 'Z05'], ['Z03', 'Z05']];
     const byId = Object.fromEntries(zones.map(z => [z.id, z]));
     links.forEach((pair, i) => {
       const a = byId[pair[0]], b = byId[pair[1]];
       if (!a || !b) return;
-      const start = new THREE.Vector3(a.x, 1.35, -a.y);
-      const end = new THREE.Vector3(b.x, 1.35, -b.y);
+      const start = new THREE.Vector3(a.x, 3.2, -a.y);
+      const end = new THREE.Vector3(b.x, 3.2, -b.y);
       const mid = start.clone().lerp(end, 0.5);
-      mid.y += 1.15 + Math.min(2.4, start.distanceTo(end) * 0.012);
+      const span = start.distanceTo(end);
+      mid.y += 7 + Math.min(12, span * 0.16);
+      const side = (i % 2 ? 1 : -1) * Math.min(10, span * 0.12);
+      mid.x += side * 0.65;
+      mid.z += side * 0.35;
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-      const mat = new THREE.MeshBasicMaterial({
-        color: i % 2 ? 0xe8a24a : 0x3ec8d4,
-        transparent: true,
-        opacity: 0.46,
-        depthWrite: false,
-        side: THREE.DoubleSide
-      });
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.16, 6, false), mat);
+      const mat = ribbonMaterial(i % 2 ? 0xf0a84a : 0x2ad4e0);
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.38, 8, false), mat);
       fest(mesh, festiveNodes);
       scene.add(mesh);
     });
@@ -1002,19 +1034,19 @@ export function createScene(canvas) {
   }
 
   function buildSnow() {
-    const N = 620;
+    const N = 420;
     const pos = new Float32Array(N * 3);
     const vel = new Float32Array(N);
     for (let i = 0; i < N; i++) {
-      pos[i * 3] = -70 + Math.random() * 170;
-      pos[i * 3 + 1] = Math.random() * 24;
-      pos[i * 3 + 2] = -95 + Math.random() * 170;
-      vel[i] = 0.8 + Math.random() * 1.4;
+      pos[i * 3] = -80 + Math.random() * 190;
+      pos[i * 3 + 1] = Math.random() * 28;
+      pos[i * 3 + 2] = -110 + Math.random() * 190;
+      vel[i] = 0.35 + Math.random() * 0.7;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     snow = new THREE.Points(g, new THREE.PointsMaterial({
-      map: flakeTexture(), color: 0xffffff, size: 0.85, transparent: true, opacity: 0.92, depthWrite: false, sizeAttenuation: true
+      map: flakeTexture(), color: 0xfffdf8, size: 0.42, transparent: true, opacity: 0.62, depthWrite: false, sizeAttenuation: true
     }));
     snow.userData.vel = vel;
     fest(snow, festiveNodes);
@@ -1255,13 +1287,16 @@ export function createScene(canvas) {
     target.lerp(desired, 0.08);
     radius += (desiredRadius - radius) * 0.08;
     applyCamera();
+    if (mode === 'plus') {
+      for (const m of flowMats) m.uniforms.uTime.value = t;
+    }
     if (mode === 'plus' && snow) {
       const pos = snow.geometry.attributes.position;
       const vel = snow.userData.vel;
       for (let i = 0; i < vel.length; i++) {
         let y = pos.getY(i) - vel[i] * dt;
         let x = pos.getX(i) + Math.sin(t + i) * 0.01;
-        if (y < 0) { y = 16 + Math.random() * 8; x = -70 + Math.random() * 170; }
+        if (y < 0) { y = 18 + Math.random() * 10; x = -80 + Math.random() * 190; }
         pos.setXYZ(i, x, y, pos.getZ(i));
       }
       pos.needsUpdate = true;
@@ -1282,6 +1317,7 @@ export function createScene(canvas) {
     figures.children.forEach((f, i) => { f.position.y = Math.sin(t * 1.5 + i) * 0.025; });
     if (!canvas.hidden) renderer.render(scene, camera);
   }
+  setMode('plus');
   resize();
   applyCamera();
   requestAnimationFrame(frame);
