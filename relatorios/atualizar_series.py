@@ -63,6 +63,17 @@ def fetch(day):
               flush=True)
     return _tentar(FALLBACK_API, day, ESPERAS_FALLBACK, 'espelho de leitura')
 
+def valores_unicos(series):
+    return len({linha[1] for linha in series.get('minutos') or [] if isinstance(linha, list) and len(linha) > 1})
+
+
+def serie_degradada(arquivada, recebida):
+    """True se a série arquivada tem curva real e a recebida é constante, quase constante ou muito mais pobre."""
+    ua, ur = valores_unicos(arquivada), valores_unicos(recebida)
+    if ua <= 8:
+        return False  # a arquivada não é uma curva real: não há nada a proteger
+    return ur <= 8 or ur * 2 < ua
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -73,8 +84,16 @@ def main():
     for day in revision_days(today, args.dates):
         series = fetch(day)
         path = directory / f'serie_{day}.json'
-        if path.exists() and json.loads(path.read_text())['ate'] > series['ate']:
+        arquivada = json.loads(path.read_text()) if path.exists() else None
+        if arquivada is not None and arquivada['ate'] > series['ate']:
             raise ValueError(f'O corte recebido para {day} antecede o publicado.')
+        # 18/12/2026: um dia fechado (anterior a hoje) com curva real arquivada nunca é substituído por uma série
+        # degradada da API (constante, <= 8 valores únicos ou com menos de metade dos valores únicos arquivados).
+        if arquivada is not None and day < today and serie_degradada(arquivada, series):
+            print(f'AVISO {day}: a API devolveu uma série degradada '
+                  f'({valores_unicos(series)} valores únicos) para um dia fechado; mantém-se a série arquivada '
+                  f'({valores_unicos(arquivada)} valores únicos). Nada foi sobrescrito.', flush=True)
+            continue
         temp = path.with_suffix('.tmp')
         temp.write_text(json.dumps(series, ensure_ascii=False, separators=(',', ':')))
         temp.replace(path)
