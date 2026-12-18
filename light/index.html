@@ -3,43 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b1714">
-<title>Viva o Natal · Largo de São João — Planta Smart Homes</title>
+<meta name="theme-color" content="#f9f9f9">
+<meta name="color-scheme" content="light">
+<title>Largo de São João · Planta Smart Homes</title>
 <link rel="icon" href="../favicon.svg">
 <link rel="apple-touch-icon" href="../planta_folha.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body data-mode="plus">
 <div id="app">
-  <aside id="side">
-    <div class="side-top">
-      <a class="brand" href="../version2/">
-        <img src="../planta_logo.png" alt="Planta Smart Homes">
-        <span><strong>Planta Smart Homes</strong><em>Planta Bot</em></span>
-      </a>
-      <button type="button" id="collapse" aria-label="Recolher o menu">×</button>
+  <aside id="side" aria-label="Planta Bot">
+    <header class="brand">
+      <img src="../planta_folha.png" alt="" width="36" height="36">
+      <span>
+        <strong>Planta Smart Homes</strong>
+        <em>Palmela · Largo de São João ›</em>
+      </span>
+    </header>
+    <p class="kicker">Planta Bots</p>
+    <div class="seg" role="group" aria-label="Tipo de bots">
+      <button type="button" data-bots="classicos" aria-pressed="true">Bots clássicos</button>
+      <button type="button" data-bots="especificos" aria-pressed="false">Bots específicos</button>
     </div>
-    <p class="kicker">Espaço</p>
-    <div class="space on" aria-current="true">
-      <i class="dot live" id="space-dot"></i>
-      <span><b>Palmela · Largo de São João</b><small>Viva o Natal</small></span>
-    </div>
-    <article id="live" aria-label="Pessoas no largo agora">
-      <div class="count"><b id="tot">–</b><span id="unit">pessoas agora</span></div>
-      <div class="meta"><i id="dot" class="dot wait"></i><span id="status">A atualizar</span><time id="clock">–</time></div>
-    </article>
-    <p class="kicker">Zonas</p>
-    <nav id="zones" aria-label="Zonas do largo"></nav>
-    <p class="kicker">Relatórios</p>
-    <nav id="reports" aria-label="Relatórios">
-      <a id="link-hoje" href="../relatorios/acumulado.html">Relatório de hoje</a>
-      <a href="../relatorios/acumulado.html">Relatório do evento</a>
-      <a href="../relatorios/validacao/index.html">Validação</a>
+    <nav id="bots" aria-label="Planta Bots">
+      <button type="button" class="bot on" data-bot="fluxos">
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 15c2.2-4 4.2-4 6.2 0s4 4 6.2 0 4-4 5.6 0"/><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="8" r="1.6"/></svg></i>
+        <span><b>Fluxos &amp; Pessoas</b><small id="fluxos-sub">A atualizar · Largo de São João</small></span>
+      </button>
+      <button type="button" class="bot" data-bot="sensores">
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8"/></svg></i>
+        <span><b>Sensores</b><small>7 zonas no Largo de São João</small></span>
+      </button>
+      <button type="button" class="bot" data-bot="festival">
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 13.6 8H18l-3.6 2.7 1.4 4.3L12 12.4 8.2 15l1.4-4.3L6 8h4.4Z"/></svg></i>
+        <span><b>Planta Smart Festival</b><small>Viva o Natal · Palmela</small></span>
+      </button>
+      <div class="bot" data-bot="relatorios">
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5H7Z"/><path d="M14 3.8V8h4.2M8.5 12.5h7M8.5 16h5"/></svg></i>
+        <span>
+          <b>Relatórios</b>
+          <a id="link-hoje" href="../relatorios/acumulado.html" target="_blank" rel="noopener noreferrer">Relatório de hoje</a>
+          <a id="link-evento" href="../relatorios/acumulado.html" target="_blank" rel="noopener noreferrer">Relatório do evento</a>
+        </span>
+      </div>
     </nav>
-    <p class="foot">Hora de Lisboa · Planta Smart Homes</p>
+    <footer class="foot">
+      <span class="who"><i aria-hidden="true">GM</i><b>Gonçalo Melo de Magalhães</b></span>
+      <span class="grid" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><path d="M17 14.25v5.5M14.25 17h5.5"/></svg></span>
+    </footer>
   </aside>
-  <button type="button" id="scrim" aria-label="Recolher o menu"></button>
-  <button type="button" id="collapse-m" aria-label="Abrir o menu"><span></span>Menu</button>
+  <button type="button" id="scrim" aria-label="Fechar o menu"></button>
+  <button type="button" id="nav-open" aria-label="Abrir o menu"><span></span></button>
   <main id="stage">
     <canvas id="view" aria-label="Vista tridimensional do Largo de São João"></canvas>
     <div id="plan" hidden></div>
@@ -49,8 +66,21 @@
       <button type="button" data-mode="plan" aria-pressed="false">2D</button>
     </div>
     <div id="pills"></div>
-    <article id="inspect" hidden></article>
     <p id="credit">© OpenStreetMap contributors</p>
+    <div id="dock">
+      <article id="answer" hidden aria-live="polite">
+        <button type="button" id="answer-x" aria-label="Fechar a resposta">×</button>
+        <h2 id="answer-title"></h2>
+        <p id="answer-body"></p>
+        <ul id="answer-list" hidden></ul>
+        <a id="answer-link" hidden target="_blank" rel="noopener noreferrer"></a>
+      </article>
+      <form id="ask" autocomplete="off">
+        <input id="q" name="q" maxlength="300" placeholder="Pergunta ao Largo de São João…" aria-label="Pergunta ao Largo de São João…" enterkeyhint="send">
+        <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </form>
+      <div id="prompts" aria-label="Perguntas rápidas"></div>
+    </div>
   </main>
 </div>
 <script type="module" src="./app.js"></script>
