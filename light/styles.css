@@ -251,6 +251,7 @@ body.embed #app { grid-template-columns: 1fr; }
 }
 .zone-row i, .sensor-row i.dot { width: 8px; height: 8px; border-radius: 50%; background: #c5c5c5; }
 .zone-row i.on, .sensor-row i.dot.on { background: #2f9e62; }
+.zone-row i.pub { background: #2ec4cf; }
 .zone-row b, .sensor-row b { display: block; font-size: 13px; }
 .zone-row small, .sensor-row small { color: var(--muted); font-size: 12px; }
 .zone-row .n, .sensor-row .n { font-variant-numeric: tabular-nums; font-weight: 750; font-size: 13px; }
@@ -313,6 +314,11 @@ a.pdf { text-decoration: none; }
 .bubble a { display: inline-flex; margin-top: 8px; }
 @media (min-width: 801px) {
   body.panel-open #modes { right: auto; left: 14px; }
+  body.panel-open #dock {
+    left: 14px;
+    width: min(560px, calc(100% - 40px - min(420px, 100% - 28px)));
+    transform: none;
+  }
 }
 @media (max-width: 800px) {
   #pubbar { top: 62px; left: 14px; right: 14px; transform: none; max-width: none; }

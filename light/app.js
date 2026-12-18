@@ -447,10 +447,13 @@ function renderPessoas() {
   slot.innerHTML = ZONES.map(z => {
     const s = sensors.find(x => zoneOf(x.sensor_id)?.id === z.id);
     const on = s && (s.estado === 'ligado' || s.online === true);
-    const estado = !s ? 'a atualizar' : (on ? 'a comunicar' : (s.estado === 'desativado' ? 'desativado' : 'sem sinal'));
+    const estado = adm
+      ? (!s ? 'a atualizar' : (on ? 'a comunicar' : sinalFrase(s)))
+      : String(z.nota || 'Largo de São João').replace(/\.$/, '');
     const extra = adm && s && s.peso != null ? ` · peso ${Math.round((Number(s.peso) > 1.5 ? Number(s.peso) : Number(s.peso) * 100))} %` : '';
-    return `<div class="zone-row"><i class="${on ? 'on' : ''}"></i><span><b>${esc(z.nome)}</b><small>${esc(estado + extra)}</small></span><span class="n">${esc(pessoa(counts[z.id]))}</span></div>`;
-  }).join('') + `<div class="total-row"><span>Total</span><b>${esc(pessoa(shownTotal))}</b></div><p class="note">A soma das sete zonas é o total do Largo. ${adm ? '' : 'Sem jargão técnico nesta vista.'}</p>`;
+    const dot = adm ? (on ? 'on' : '') : 'pub';
+    return `<div class="zone-row"><i class="${dot}"></i><span><b>${esc(z.nome)}</b><small>${esc(estado + extra)}</small></span><span class="n">${esc(pessoa(counts[z.id]))}</span></div>`;
+  }).join('') + `<div class="total-row"><span>Total</span><b>${esc(pessoa(shownTotal))}</b></div><p class="note">A soma das sete zonas é o total do Largo.</p>`;
 }
 
 function msContacto(s, c) {

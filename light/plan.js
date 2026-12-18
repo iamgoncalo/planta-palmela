@@ -119,7 +119,7 @@ export function createPlan(host, hooks) {
         }, g);
       }
       const badge = el('g', {transform: `translate(${z.x.toFixed(2)} ${(-z.y).toFixed(2)})`}, g);
-      el('rect', {x: -11, y: -4.2, width: 22, height: 8.4, rx: 4.2, fill: '#fffdf8', stroke: '#e4d5c4', 'stroke-width': 0.35}, badge);
+      el('rect', {x: -14, y: -4.2, width: 28, height: 8.4, rx: 4.2, fill: '#fffdf8', stroke: '#e4d5c4', 'stroke-width': 0.35, 'data-badge-box': z.id}, badge);
       const label = el('text', {y: 1.5, 'text-anchor': 'middle', 'font-size': 3.15, 'font-weight': 700, fill: '#241c16', 'data-badge': z.id}, badge);
       label.textContent = z.id;
       g.addEventListener('click', ev => { ev.stopPropagation(); hooks.select(z.id); });
@@ -149,7 +149,7 @@ export function createPlan(host, hooks) {
   }
   function badgeBox(z) {
     const pad = 2.2;
-    return {x: z.x - 11 - pad, y: -z.y - 4.2 - pad, w: 22 + pad * 2, h: 8.4 + pad * 2};
+    return {x: z.x - 14 - pad, y: -z.y - 4.2 - pad, w: 28 + pad * 2, h: 8.4 + pad * 2};
   }
   function hits(a, b) {
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -248,7 +248,15 @@ export function createPlan(host, hooks) {
     for (const z of zones) {
       const n = counts[z.id];
       const node = svg.querySelector(`[data-badge="${z.id}"]`);
-      if (node) node.textContent = `${z.id}  ${n == null ? '–' : n}`;
+      if (!node) continue;
+      const text = `${z.id} · ${n == null ? '–' : n}`;
+      node.textContent = text;
+      const box = node.parentElement?.querySelector('[data-badge-box]');
+      if (box) {
+        const w = Math.max(28, text.length * 1.72 + 3.2);
+        box.setAttribute('x', (-w / 2).toFixed(2));
+        box.setAttribute('width', w.toFixed(2));
+      }
     }
   }
 
