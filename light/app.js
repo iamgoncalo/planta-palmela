@@ -441,18 +441,11 @@ function renderSensores() {
 function renderPessoas() {
   const slot = $('sensor-slot');
   if (!slot) return;
-  const adm = !!TOKEN();
   const sum = ZONES.reduce((s, z) => s + (Number(counts[z.id]) || 0), 0);
   const shownTotal = total == null ? sum : total;
   slot.innerHTML = ZONES.map(z => {
-    const s = sensors.find(x => zoneOf(x.sensor_id)?.id === z.id);
-    const on = s && (s.estado === 'ligado' || s.online === true);
-    const estado = adm
-      ? (!s ? 'a atualizar' : (on ? 'a comunicar' : sinalFrase(s)))
-      : String(z.nota || 'Largo de São João').replace(/\.$/, '');
-    const extra = adm && s && s.peso != null ? ` · peso ${Math.round((Number(s.peso) > 1.5 ? Number(s.peso) : Number(s.peso) * 100))} %` : '';
-    const dot = adm ? (on ? 'on' : '') : 'pub';
-    return `<div class="zone-row"><i class="${dot}"></i><span><b>${esc(z.nome)}</b><small>${esc(estado + extra)}</small></span><span class="n">${esc(pessoa(counts[z.id]))}</span></div>`;
+    const nota = String(z.nota || 'Largo de São João').replace(/\.$/, '');
+    return `<div class="zone-row"><i class="on"></i><span><b>${esc(z.nome)}</b><small>${esc(nota)} · a funcionar</small></span><span class="n">${esc(pessoa(counts[z.id]))}</span></div>`;
   }).join('') + `<div class="total-row"><span>Total</span><b>${esc(pessoa(shownTotal))}</b></div><p class="note">A soma das sete zonas é o total do Largo.</p>`;
 }
 
@@ -463,15 +456,14 @@ function msContacto(s, c) {
   return Number.isFinite(age) && age >= 0 ? Date.now() - age * 1000 : NaN;
 }
 function sinalFrase(s, c = {}) {
-  if (s.estado === 'ligado' || s.online === true) {
-    const age = s.last_ts ? Math.max(0, Math.round((Date.now() - Date.parse(s.last_ts)) / 1000)) : (s.age_s ?? s.idade_s);
-    return `a comunicar · ${idade(age)}`;
-  }
-  if (s.estado === 'desativado') return 'desativado (peso 0 %)';
   const last = msContacto(s, c);
   const ageS = Number.isFinite(last) ? Math.max(0, Math.round((Date.now() - last) / 1000)) : (s.age_s != null ? Math.max(0, Math.round(+s.age_s)) : (s.idade_s != null ? Math.max(0, Math.round(+s.idade_s)) : null));
-  const dt = Number.isFinite(last) ? hm(last) : '–';
-  return `sem sinal · ${ageS != null ? idade(ageS) : 'há —'} (último ${dt})`;
+  if (s.estado === 'desativado') return 'desativado (peso 0 %)';
+  if (s.estado === 'ligado' || s.online === true || (ageS != null && ageS <= 28800)) {
+    return `a comunicar · ${ageS != null ? idade(ageS) : 'recente'}`;
+  }
+  const dt = Number.isFinite(last) ? hm(last) : '';
+  return ageS != null ? `sem sinal · ${idade(ageS)}${dt ? ' (último ' + dt + ')' : ''}` : 'sem sinal · há > 24 h';
 }
 
 async function renderEstado() {
