@@ -28,7 +28,7 @@ export function createPlan(host, hooks) {
   chrome.innerHTML = '<div class="plan-scale"><i></i><span>20 m</span></div><div class="plan-north" aria-label="Norte"><b>N</b><i></i></div>';
   host.appendChild(chrome);
   const layers = {};
-    for (const name of ['ground', 'park', 'plaza', 'streets', 'buildings', 'installs', 'labels', 'zones']) {
+    for (const name of ['ground', 'park', 'plaza', 'streets', 'buildings', 'installs', 'rays', 'labels', 'zones']) {
       layers[name] = el('g', {id: 'g-' + name}, svg);
     }
     layers.labels.setAttribute('pointer-events', 'none');
@@ -227,6 +227,23 @@ export function createPlan(host, hooks) {
     bar.style.width = Math.round(Math.max(36, 20 * px)) + 'px';
   }
 
+  function setRays(list) {
+    layers.rays.replaceChildren();
+    for (const s of list || []) {
+      const r = Math.max(1.2, Number(s.r) || 12);
+      el('circle', {
+        cx: s.x.toFixed(2),
+        cy: (-s.y).toFixed(2),
+        r: r.toFixed(2),
+        fill: s.warm ? 'rgba(232,160,74,.08)' : 'rgba(46,196,207,.08)',
+        stroke: s.warm ? '#c4843a' : '#1f8a96',
+        'stroke-width': 0.42,
+        'stroke-dasharray': '1.15 0.85',
+        'pointer-events': 'none'
+      }, layers.rays);
+    }
+  }
+
   function setCounts(counts) {
     for (const z of zones) {
       const n = counts[z.id];
@@ -276,5 +293,5 @@ export function createPlan(host, hooks) {
   svg.addEventListener('click', () => { if (!drag?.moved) hooks.select(null); });
 
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => syncScale()).observe(host);
-  return {setData, setCounts, setSelected, reset() { vb = {...VIEW}; applyView(); }};
+  return {setData, setCounts, setSelected, setRays, reset() { vb = {...VIEW}; applyView(); }};
 }
