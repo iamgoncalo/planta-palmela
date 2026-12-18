@@ -2,30 +2,30 @@
   "dia": "2026-12-18",
   "titulo": "Sexta-feira, 18 de dezembro",
   "parcial": true,
-  "ate": "20:09",
+  "ate": "20:34",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–20:09",
+  "periodo": "00:00–20:34",
   "min": null,
   "max": null,
-  "pico": 247,
-  "hora_pico": "20:07",
-  "resumo": "O pico foi de 247 pessoas às 20:07. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 27 pessoas em simultâneo.",
+  "pico": 258,
+  "hora_pico": "20:24",
+  "resumo": "O pico foi de 258 pessoas às 20:24. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 27 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-18.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-18.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-0e83836fb3be",
+  "versao": "palmela-civil-3.1-0320447a4824",
   "equivalentes": {
-    "central": 1216,
-    "min": 912,
-    "max": 1824
+    "central": 1317,
+    "min": 988,
+    "max": 1976
   },
   "afluencia": {
-    "central": 1216,
-    "min": 912,
-    "max": 1824,
-    "personMinutes": 62914,
-    "minutes": 1210,
+    "central": 1317,
+    "min": 988,
+    "max": 1976,
+    "personMinutes": 68148,
+    "minutes": 1235,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 1216,
-    "pico": 247,
-    "horaPico": "20:07",
+    "equivalentes": 1317,
+    "pico": 258,
+    "horaPico": "20:24",
     "origemPico": "Série do Largo",
-    "media": 52.0,
+    "media": 55.18,
     "origem": "Série Supabase",
-    "periodo": "00:00–20:09"
+    "periodo": "00:00–20:34"
   },
   "abertura": {
     "equivalentes": 710,
@@ -53,6 +53,6 @@
     "media": 102.02,
     "horaPico": "16:49",
     "periodo": "13:00–19:00",
-    "corte": "20:09"
+    "corte": "20:34"
   }
 }
