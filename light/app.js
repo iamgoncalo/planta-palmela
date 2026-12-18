@@ -862,7 +862,8 @@ function bind() {
     const b = ev.target.closest('[data-mode]');
     if (b) setMode(b.dataset.mode);
   });
-  document.querySelector('.seg').addEventListener('click', ev => {
+  const segEl = document.querySelector('.seg');
+  if (segEl) segEl.addEventListener('click', ev => {
     const b = ev.target.closest('[data-bots]');
     if (!b) return;
     if (b.dataset.bots === 'especificos') {
