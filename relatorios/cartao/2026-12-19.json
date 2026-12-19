@@ -1,0 +1,58 @@
+{
+  "dia": "2026-12-19",
+  "titulo": "Sábado, 19 de dezembro",
+  "parcial": true,
+  "ate": "00:18",
+  "visitas_central": null,
+  "visitas_desde_inicio": null,
+  "periodo": "00:00–00:18",
+  "min": null,
+  "max": null,
+  "pico": 8,
+  "hora_pico": "00:18",
+  "resumo": "O pico foi de 8 pessoas às 00:18.",
+  "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-19.pdf",
+  "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-19.html",
+  "calibracao": "D+0 · preliminar",
+  "versao": "palmela-civil-3.1-c6bd52e4c254",
+  "equivalentes": {
+    "central": 2,
+    "min": 2,
+    "max": 3
+  },
+  "afluencia": {
+    "central": 2,
+    "min": 2,
+    "max": 3,
+    "personMinutes": 84,
+    "minutes": 19,
+    "recovered": []
+  },
+  "arquivo": {
+    "visits": null,
+    "min": null,
+    "max": null,
+    "peak": null,
+    "peakTime": null,
+    "cutoff": null
+  },
+  "origem_pico": "Série do Largo",
+  "destaque": {
+    "visitas": null,
+    "equivalentes": 2,
+    "pico": 8,
+    "horaPico": "00:18",
+    "origemPico": "Série do Largo",
+    "media": 4.42,
+    "origem": "Série Supabase",
+    "periodo": "00:00–00:18"
+  },
+  "abertura": {
+    "equivalentes": null,
+    "pico": null,
+    "media": null,
+    "horaPico": null,
+    "periodo": "10:00–19:00",
+    "corte": "00:18"
+  }
+}
