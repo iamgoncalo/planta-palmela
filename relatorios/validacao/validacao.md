@@ -47,7 +47,7 @@ Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por p
 | 2026-12-16 | 23:59 | 360 / 360 | 74 | None | None | 622.5 |
 | 2026-12-17 | 23:59 | 360 / 360 | 159 | None | None | 1304.8 |
 | 2026-12-18 | 23:59 | 360 / 360 | 188 | None | None | 2222.4 |
-| 2026-12-19 | 18:23 | 504 / 504 | 282 | None | None | 4216.4 |
+| 2026-12-19 | 18:45 | 526 / 526 | 282 | None | None | 4328.6 |
 
 ## Estabilidade da série por minuto
 Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.
@@ -67,7 +67,7 @@ Uma transição viola o limite quando a diferença absoluta supera o maior valor
 | 2026-12-16 | 0 / 1439 | 0 / 359 | 0 |
 | 2026-12-17 | 3 / 1439 | 0 / 359 | 0 |
 | 2026-12-18 | 0 / 1439 | 0 / 359 | 0 |
-| 2026-12-19 | 0 / 1103 | 0 / 503 | 0 |
+| 2026-12-19 | 0 / 1125 | 0 / 525 | 0 |
 
 Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.
 
@@ -112,5 +112,5 @@ Os equivalentes convertem exposição modelada de todas as pessoas em permanênc
 | 2026-12-16 | Sem valor | Hora sem registo | 310 (233–465) | 233 (175–349) |
 | 2026-12-17 | Sem valor | Hora sem registo | 585 (439–877) | 428 (321–642) |
 | 2026-12-18 | Sem valor | Hora sem registo | 1432 (1074–2148) | 710 (533–1065) |
-| 2026-12-19 | Sem valor | Hora sem registo | 1512 (1134–2268) | 1457 (1093–2186) |
-| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 19631 (14723–29446) | 14422 (10817–21633) |
+| 2026-12-19 | Sem valor | Hora sem registo | 1552 (1164–2328) | 1498 (1123–2246) |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 19671 (14753–29506) | 14462 (10847–21693) |
