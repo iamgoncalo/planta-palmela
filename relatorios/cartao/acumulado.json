@@ -7,19 +7,19 @@
   "pico": 380,
   "hora_pico": "17:45",
   "dia_pico": "2026-12-13",
-  "resumo": "18 987 permanências aproximadas de todas as idades. 05/12 a 19/12 às 01:48. Ocupação do Largo durante o período. Pico de 380 pessoas em 13/12 às 17:45.",
+  "resumo": "18 991 permanências aproximadas de todas as idades. 05/12 a 19/12 às 02:16. Ocupação do Largo durante o período. Pico de 380 pessoas em 13/12 às 17:45.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_acumulado.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/acumulado.html",
   "afluencia": {
-    "central": 18987,
-    "min": 14240,
-    "max": 28480,
-    "personMinutes": 982528,
-    "minutes": 20269
+    "central": 18991,
+    "min": 14244,
+    "max": 28487,
+    "personMinutes": 982775,
+    "minutes": 20297
   },
   "equivalentes": {
-    "central": 18131,
-    "min": 13598,
-    "max": 27196
+    "central": 18136,
+    "min": 13602,
+    "max": 27203
   }
 }
