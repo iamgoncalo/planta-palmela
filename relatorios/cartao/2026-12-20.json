@@ -2,10 +2,10 @@
   "dia": "2026-12-20",
   "titulo": "Domingo, 20 de dezembro",
   "parcial": true,
-  "ate": "02:47",
+  "ate": "03:19",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–02:47",
+  "periodo": "00:00–03:19",
   "min": null,
   "max": null,
   "pico": 7,
@@ -14,18 +14,18 @@
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-20.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-20.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-22ea603e2180",
+  "versao": "palmela-civil-3.1-67b10ad87abc",
   "equivalentes": {
-    "central": 6,
-    "min": 4,
-    "max": 8
+    "central": 7,
+    "min": 5,
+    "max": 10
   },
   "afluencia": {
-    "central": 6,
-    "min": 4,
-    "max": 8,
-    "personMinutes": 274,
-    "minutes": 168,
+    "central": 7,
+    "min": 5,
+    "max": 10,
+    "personMinutes": 343,
+    "minutes": 200,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 6,
+    "equivalentes": 7,
     "pico": 7,
     "horaPico": "00:00",
     "origemPico": "Série do Largo",
-    "media": 1.63,
+    "media": 1.72,
     "origem": "Série Supabase",
-    "periodo": "00:00–02:47"
+    "periodo": "00:00–03:19"
   },
   "abertura": {
     "equivalentes": null,
@@ -53,6 +53,6 @@
     "media": null,
     "horaPico": null,
     "periodo": "10:00–19:00",
-    "corte": "02:47"
+    "corte": "03:19"
   }
 }
