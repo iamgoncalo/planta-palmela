@@ -14253,12 +14253,12 @@
       "stage": "D+0 · preliminar",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-20.json",
-      "cutoff": "00:45",
+      "cutoff": "01:06",
       "opening": [
         "10:00",
         "19:00"
       ],
-      "sourceSha256": "1e8d7248a0f336000ef33eae703a9f0a1ef7abbd1b5acfb0f5f23b5251b306da",
+      "sourceSha256": "70878ae3a48f7c6f4872ae36d7c432981c06efb43e9187c7be5108e4a64fa219",
       "coverage": {
         "minutes": 0,
         "expected": 0,
@@ -14331,14 +14331,14 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-6c4ca9350fbe",
+      "revision": "palmela-civil-3.1-594553b784a5",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir."
       ],
       "stability": {
         "wholeDay": {
-          "compared": 45,
+          "compared": 66,
           "gaps": 0,
           "missingBetweenSamples": 0,
           "count": 0,
@@ -14353,11 +14353,11 @@
         }
       },
       "civil": {
-        "to": "00:45",
-        "minutes": 46,
-        "expected": 46,
+        "to": "01:06",
+        "minutes": 67,
+        "expected": 67,
         "occupancy": {
-          "mean": 2.65,
+          "mean": 2.21,
           "peak": 7,
           "peakTime": "00:00",
           "peakLabel": "00:00",
@@ -14367,10 +14367,10 @@
               "to": "00:00"
             }
           ],
-          "personMinutes": 122,
+          "personMinutes": 148,
           "initial": 7
         },
-        "current": 1,
+        "current": 3,
         "radioObservedMinutes": null,
         "radioAuditedMinutes": null,
         "visits": null,
@@ -14381,16 +14381,16 @@
         "from": "00:00",
         "stayEquivalents": {
           "central": 3,
-          "min": 2,
-          "max": 4,
-          "personMinutes": 122,
-          "minutes": 46
+          "min": 3,
+          "max": 5,
+          "personMinutes": 148,
+          "minutes": 67
         },
         "coverageAssessment": {
           "source": null,
           "auditedThrough": null,
           "minutesWithoutReceptionInAudit": null,
-          "minutesBeyondAudit": 46,
+          "minutesBeyondAudit": 67,
           "meaning": "Aquisição de pelo menos um posto por minuto. A cobertura posterior ao corte da consulta SQL é desconhecida."
         },
         "eventVisitsToCutoff": null
@@ -14431,24 +14431,24 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-2479dde86322",
-        "updatedAt": "2026-12-20T00:46:22Z",
+        "previousRevision": "palmela-civil-3.1-6c4ca9350fbe",
+        "updatedAt": "2026-12-20T01:06:38Z",
         "reason": "Atualização da série por minuto.",
         "previousValues": {
-          "cutoff": "00:22",
-          "mean": 2.48,
+          "cutoff": "00:45",
+          "mean": 2.65,
           "peak": 7,
-          "exposure": 57,
-          "equivalents": 2,
+          "exposure": 122,
+          "equivalents": 3,
           "visits": null,
           "auditedMinutes": null,
           "minutesWithReception": null
         },
         "currentValues": {
-          "cutoff": "00:45",
-          "mean": 2.65,
+          "cutoff": "01:06",
+          "mean": 2.21,
           "peak": 7,
-          "exposure": 122,
+          "exposure": 148,
           "equivalents": 3,
           "visits": null,
           "auditedMinutes": null,
@@ -14460,7 +14460,7 @@
   "event": {
     "from": "2026-12-05",
     "to": "2026-12-20",
-    "cutoff": "00:45",
+    "cutoff": "01:06",
     "visits": null,
     "unique": null,
     "daysWithVisits": 0,
@@ -14469,8 +14469,8 @@
       "central": 19801,
       "min": 14851,
       "max": 29701,
-      "personMinutes": 1024655,
-      "minutes": 21646
+      "personMinutes": 1024681,
+      "minutes": 21667
     },
     "openingStayEquivalents": {
       "central": 14483,
