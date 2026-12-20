@@ -2,30 +2,30 @@
   "dia": "2026-12-20",
   "titulo": "Domingo, 20 de dezembro",
   "parcial": true,
-  "ate": "09:54",
+  "ate": "10:22",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–09:54",
+  "periodo": "00:00–10:22",
   "min": null,
   "max": null,
-  "pico": 37,
-  "hora_pico": "09:54",
-  "resumo": "O pico foi de 37 pessoas às 09:54. Das 04h às 08h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 1 pessoa em simultâneo.",
+  "pico": 72,
+  "hora_pico": "10:22",
+  "resumo": "O pico foi de 72 pessoas às 10:22. Das 08h às 10h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 2 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-20.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-20.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-6340494bacc4",
+  "versao": "palmela-civil-3.1-08d14c090ad9",
   "equivalentes": {
-    "central": 35,
-    "min": 27,
-    "max": 53
+    "central": 64,
+    "min": 48,
+    "max": 95
   },
   "afluencia": {
-    "central": 35,
-    "min": 27,
-    "max": 53,
-    "personMinutes": 1797,
-    "minutes": 595,
+    "central": 64,
+    "min": 48,
+    "max": 95,
+    "personMinutes": 3266,
+    "minutes": 623,
     "recovered": []
   },
   "arquivo": {
@@ -39,20 +39,20 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 35,
-    "pico": 37,
-    "horaPico": "09:54",
+    "equivalentes": 64,
+    "pico": 72,
+    "horaPico": "10:22",
     "origemPico": "Série do Largo",
-    "media": 3.02,
+    "media": 5.24,
     "origem": "Série Supabase",
-    "periodo": "00:00–09:54"
+    "periodo": "00:00–10:22"
   },
   "abertura": {
-    "equivalentes": null,
-    "pico": null,
-    "media": null,
-    "horaPico": null,
+    "equivalentes": 25,
+    "pico": 72,
+    "media": 55.78,
+    "horaPico": "10:22",
     "periodo": "10:00–19:00",
-    "corte": "09:54"
+    "corte": "10:22"
   }
 }

@@ -33,7 +33,7 @@
 <tr><td>2026-12-17</td><td>23:59</td><td>360 / 360</td><td>159</td><td>None</td><td>None</td><td>1304.8</td></tr>
 <tr><td>2026-12-18</td><td>23:59</td><td>360 / 360</td><td>188</td><td>None</td><td>None</td><td>2222.4</td></tr>
 <tr><td>2026-12-19</td><td>23:59</td><td>540 / 540</td><td>282</td><td>None</td><td>None</td><td>4367.0</td></tr>
-<tr><td>2026-12-20</td><td>09:54</td><td>0 / 0</td><td>None</td><td>None</td><td>None</td><td>Sem janela comparável</td></tr>
+<tr><td>2026-12-20</td><td>10:22</td><td>23 / 23</td><td>72</td><td>None</td><td>None</td><td>104.5</td></tr>
 </table></section>
 <h2>Estabilidade da série por minuto</h2>
 <p>Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.</p>
@@ -54,7 +54,7 @@
 <tr><td>2026-12-17</td><td>3 / 1439</td><td>0 / 359</td><td>0</td></tr>
 <tr><td>2026-12-18</td><td>0 / 1439</td><td>0 / 359</td><td>0</td></tr>
 <tr><td>2026-12-19</td><td>0 / 1439</td><td>0 / 539</td><td>0</td></tr>
-<tr><td>2026-12-20</td><td>0 / 594</td><td>0 / 0</td><td>0</td></tr>
+<tr><td>2026-12-20</td><td>0 / 622</td><td>0 / 22</td><td>0</td></tr>
 </table></section>
 <p>Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.</p>
 <h3>Motivo das diferenças por dia</h3>
@@ -73,7 +73,7 @@
 <p><strong>2026-12-17</strong> — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.</p>
 <p><strong>2026-12-18</strong> — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.</p>
 <p><strong>2026-12-19</strong> — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.</p>
-<p><strong>2026-12-20</strong> — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.</p>
+<p><strong>2026-12-20</strong> — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.</p>
 <p>Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).</p>
 <p>D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.</p>
 <p>Receções às 13:04 de 14/12: na base Planta, duas do PAL26-03 e três do PAL26-04; o arquivo all-sensors contém adicionalmente 38 do PAL26-06. Os outros postos podem contribuir por histórico ou reconstrução. Compare o detalhe de ts/receção em <a href="fontes/cobertura_recepcao.json">cobertura SQL</a>.</p>
@@ -97,7 +97,7 @@
 <tr><td>2026-12-17</td><td>Sem valor</td><td>Hora sem registo</td><td>585 (439–877)</td><td>428 (321–642)</td></tr>
 <tr><td>2026-12-18</td><td>Sem valor</td><td>Hora sem registo</td><td>1432 (1074–2148)</td><td>710 (533–1065)</td></tr>
 <tr><td>2026-12-19</td><td>Sem valor</td><td>Hora sem registo</td><td>1679 (1259–2518)</td><td>1518 (1139–2277)</td></tr>
-<tr><td>2026-12-20</td><td>Sem valor</td><td>Hora sem registo</td><td>35 (27–53)</td><td>Sem valor</td></tr>
-<tr><td>Total dos períodos disponíveis</td><td>8320 (6449–11809)</td><td>Cortes individuais</td><td>19833 (14875–29749)</td><td>14483 (10862–21724)</td></tr>
+<tr><td>2026-12-20</td><td>Sem valor</td><td>Hora sem registo</td><td>64 (48–95)</td><td>25 (19–38)</td></tr>
+<tr><td>Total dos períodos disponíveis</td><td>8320 (6449–11809)</td><td>Cortes individuais</td><td>19861 (14896–29792)</td><td>14508 (10881–21761)</td></tr>
 </table></section>
 <p><a href="camara.html">Validação municipal e protocolo de visita</a> · <a href="ocultacao.html">Ensaio de reconstrução por zona</a></p><p><a href="metaheuristicas.html">Teste das metaheurísticas de calibração</a></p><p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>
