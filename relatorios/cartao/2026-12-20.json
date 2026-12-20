@@ -2,30 +2,30 @@
   "dia": "2026-12-20",
   "titulo": "Domingo, 20 de dezembro",
   "parcial": true,
-  "ate": "07:35",
+  "ate": "08:01",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–07:35",
+  "periodo": "00:00–08:01",
   "min": null,
   "max": null,
   "pico": 7,
   "hora_pico": "00:00, 06:41",
-  "resumo": "O pico foi de 7 pessoas às 00:00 e às 06:41.",
+  "resumo": "O pico foi de 7 pessoas às 00:00 e às 06:41. Das 04h às 08h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 1 pessoa em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-20.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-20.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-6b687c1a8c7f",
+  "versao": "palmela-civil-3.1-c3837898741c",
   "equivalentes": {
-    "central": 16,
-    "min": 12,
-    "max": 24
+    "central": 18,
+    "min": 14,
+    "max": 27
   },
   "afluencia": {
-    "central": 16,
-    "min": 12,
-    "max": 24,
-    "personMinutes": 803,
-    "minutes": 456,
+    "central": 18,
+    "min": 14,
+    "max": 27,
+    "personMinutes": 907,
+    "minutes": 482,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 16,
+    "equivalentes": 18,
     "pico": 7,
     "horaPico": "00:00, 06:41",
     "origemPico": "Série do Largo",
-    "media": 1.76,
+    "media": 1.88,
     "origem": "Série Supabase",
-    "periodo": "00:00–07:35"
+    "periodo": "00:00–08:01"
   },
   "abertura": {
     "equivalentes": null,
@@ -53,6 +53,6 @@
     "media": null,
     "horaPico": null,
     "periodo": "10:00–19:00",
-    "corte": "07:35"
+    "corte": "08:01"
   }
 }
