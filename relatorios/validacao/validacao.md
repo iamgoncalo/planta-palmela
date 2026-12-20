@@ -48,7 +48,7 @@ Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por p
 | 2026-12-17 | 23:59 | 360 / 360 | 159 | None | None | 1304.8 |
 | 2026-12-18 | 23:59 | 360 / 360 | 188 | None | None | 2222.4 |
 | 2026-12-19 | 23:59 | 540 / 540 | 282 | None | None | 4367.0 |
-| 2026-12-20 | 11:39 | 100 / 100 | 134 | None | None | 366.5 |
+| 2026-12-20 | 13:10 | 191 / 191 | 212 | None | None | 960.9 |
 
 ## Estabilidade da série por minuto
 Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.
@@ -69,7 +69,7 @@ Uma transição viola o limite quando a diferença absoluta supera o maior valor
 | 2026-12-17 | 3 / 1439 | 0 / 359 | 0 |
 | 2026-12-18 | 0 / 1439 | 0 / 359 | 0 |
 | 2026-12-19 | 0 / 1439 | 0 / 539 | 0 |
-| 2026-12-20 | 0 / 699 | 0 / 99 | 0 |
+| 2026-12-20 | 0 / 790 | 0 / 190 | 0 |
 
 Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.
 
@@ -116,5 +116,5 @@ Os equivalentes convertem exposição modelada de todas as pessoas em permanênc
 | 2026-12-17 | Sem valor | Hora sem registo | 585 (439–877) | 428 (321–642) |
 | 2026-12-18 | Sem valor | Hora sem registo | 1432 (1074–2148) | 710 (533–1065) |
 | 2026-12-19 | Sem valor | Hora sem registo | 1679 (1259–2518) | 1518 (1139–2277) |
-| 2026-12-20 | Sem valor | Hora sem registo | 182 (137–273) | 144 (108–216) |
-| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 19980 (14985–29970) | 14626 (10970–21939) |
+| 2026-12-20 | Sem valor | Hora sem registo | 424 (318–636) | 386 (290–579) |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 20222 (15167–30333) | 14869 (11152–22303) |
