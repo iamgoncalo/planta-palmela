@@ -2,30 +2,30 @@
   "dia": "2026-12-20",
   "titulo": "Domingo, 20 de dezembro",
   "parcial": true,
-  "ate": "09:19",
+  "ate": "09:54",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–09:19",
+  "periodo": "00:00–09:54",
   "min": null,
   "max": null,
-  "pico": 12,
-  "hora_pico": "09:15, 09:19",
-  "resumo": "O pico foi de 12 pessoas às 09:15 e às 09:19. Das 04h às 08h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 1 pessoa em simultâneo.",
+  "pico": 37,
+  "hora_pico": "09:54",
+  "resumo": "O pico foi de 37 pessoas às 09:54. Das 04h às 08h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 1 pessoa em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-20.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-20.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-3bb61ef41574",
+  "versao": "palmela-civil-3.1-6340494bacc4",
   "equivalentes": {
-    "central": 26,
-    "min": 20,
-    "max": 39
+    "central": 35,
+    "min": 27,
+    "max": 53
   },
   "afluencia": {
-    "central": 26,
-    "min": 20,
-    "max": 39,
-    "personMinutes": 1335,
-    "minutes": 560,
+    "central": 35,
+    "min": 27,
+    "max": 53,
+    "personMinutes": 1797,
+    "minutes": 595,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 26,
-    "pico": 12,
-    "horaPico": "09:15, 09:19",
+    "equivalentes": 35,
+    "pico": 37,
+    "horaPico": "09:54",
     "origemPico": "Série do Largo",
-    "media": 2.38,
+    "media": 3.02,
     "origem": "Série Supabase",
-    "periodo": "00:00–09:19"
+    "periodo": "00:00–09:54"
   },
   "abertura": {
     "equivalentes": null,
@@ -53,6 +53,6 @@
     "media": null,
     "horaPico": null,
     "periodo": "10:00–19:00",
-    "corte": "09:19"
+    "corte": "09:54"
   }
 }
