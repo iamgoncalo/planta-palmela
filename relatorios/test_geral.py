@@ -17,3 +17,24 @@ for m,(d,parts) in enumerate(json.loads(subprocess.check_output(['node','-e',js]
 for n in range(10001):
     z=repartir(n)
     assert sum(z)==n and all(abs(x-n*a/10000)<1 for a,x in zip(AREA,z))
+
+# Exercitar a composição final com alterações bruscas de rádio e todas as combinações.
+from datetime import datetime, timezone
+from contingencia import gerar
+end=datetime(2026,12,22,tzinfo=timezone.utc)
+ref=json.loads((root/'relatorios/arquivo/antes-divisores/serie_2026-12-14.json').read_text())['minutos']
+for mask in range(128):
+    # Cada bloco de 10 min tem 5 min de amostras e 5 min sem novas amostras.
+    rows=[dict(hora=r[0],sensor_id=f'PAL26-{z+1:02}',media=25+z if i%10==0 else 0,n=1)
+          for i,r in enumerate(ref) if i%10<5 for z in range(7) if mask>>z&1]
+    result=gerar(datetime(2026,12,21).date(),root/'relatorios/dados',end,{'dia':'2026-12-21','rows':rows})
+    assert len(result['minutos'])==1440
+    for i,(_,n,*parts) in enumerate(result['minutos']):
+        phase=i%10
+        active=mask if phase<9 else 0
+        assert result['radio5min'][i]==active
+        radio=sum((25+z)/(phase+1) for z in range(7) if active>>z&1) if phase<5 else 0
+        missing=sum(a for z,a in enumerate(AREA) if not active>>z&1)
+        want=floor((radio+ref[i][1]*missing/10000)/divisor(i,PLANO)+.500000001)
+        assert n==want and parts==repartir(want),(mask,i,n,want)
+print('Mapa e série final · 184320 combinações verificadas')
