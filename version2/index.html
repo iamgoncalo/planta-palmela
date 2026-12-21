@@ -292,6 +292,44 @@ body.adm #onn,body.adm #onl,body.adm #ond{display:none}
 body.adm #ons>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 @media (min-width:761px){body.adm #top{max-width:calc(100vw - var(--nav-reserve, 540px));flex-wrap:wrap;row-gap:6px}}
 @media (max-width:380px){body.adm #comp{white-space:normal;text-align:left}}
+
+[data-radio]{--signal:#c7cfcd}
+[data-radio=ok]{--signal:#68edb4}
+[data-radio=wait]{--signal:#ffd180}
+[data-radio=off]{--signal:#ff9591}
+body.adm #top,body.adm #com{background:#15201ef7;border:1px solid #ffffff24;box-shadow:0 6px 22px #09181326;border-radius:17px}
+body.adm #modo.adm{background:#ffffff10;color:#d9ebe4;border:1px solid #ffffff1a;font-size:10px}
+body.adm #comp{color:#f5faf7;background:none;border:0;padding:0;font-size:13px}
+body.adm #comp:before{display:none}
+body.adm #clock{font-size:11px;color:#b1c2bb}
+#com:not(.is-min){width:338px;padding:13px!important;bottom:16px}
+#com h4{font:650 15px var(--f);text-transform:none;letter-spacing:-.02em;color:white;padding-right:34px;margin:0 0 8px 4px}
+#histS{background:#ffffff0d;color:#c8d6cf;font:550 11px var(--f);padding:4px 9px;border-radius:7px;border:0;cursor:pointer}
+#histS[aria-expanded=true]{background:#d9f6e8;color:#123629}
+#com .cr{display:grid;grid-template-columns:28px 1fr auto 43px;gap:7px;width:100%;border:0;background:transparent;color:#f8faf9;padding:5px 3px;text-align:left;font:550 12px var(--f);font-variant-numeric:tabular-nums;min-height:34px}
+#com .cr:hover,#com .cr:focus-visible{background:#ffffff10}
+.cid,.pinId{font-size:11px;font-weight:750;border-radius:6px;padding:4px 0;width:27px;text-align:center;background:var(--signal);color:#11211e}
+.cstate{font-size:11px;color:var(--signal);white-space:nowrap}
+.ctime{color:#dce7e2;text-align:right}
+#com:not(.history) .tl,#com:not(.history) #tlx,.miniS{display:none}
+#com.history .tl{grid-column:1/-1;height:6px}
+#com.history #tlx{width:100%}
+.sLegend{font:500 11px var(--f);text-align:center;color:#b2c4bd;padding:9px 0 0;border-top:1px solid #ffffff17;margin-top:6px}
+.mk .bb[data-radio]{opacity:1;padding:3px 8px 3px 3px;gap:7px;border-radius:9px;background:#15201e;box-shadow:0 2px 6px #051c1540;border:1px solid #ffffff63}
+.mk .bb[data-radio] .c{font-size:14px;color:#fff}
+@media(min-width:761px) and (max-height:700px){#com .cr{min-height:26px;padding:2px 3px}}
+@media(max-width:760px){
+ body.adm #com:not(.is-min){padding:8px!important;width:auto;left:8px;right:8px;bottom:auto}
+ body.adm #ons>div{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+ #com h4{display:flex;font-size:13px;margin:0 0 3px;padding-right:28px}
+ #crs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+ #com .cr{display:flex;flex-direction:column;gap:4px;font-size:10px;padding:2px 0}
+ .cname,.cstate,.wideS{display:none}
+ .miniS{display:flex;justify-content:space-evenly;font-size:10px}
+ .miniS i{color:var(--signal);font-style:normal}
+ #com.history #tlx{display:none}
+ .sLegend{margin-top:4px;padding-top:5px}
+}
 </style>
 </head>
 <body>
@@ -302,7 +340,7 @@ body.adm #ons>div{display:flex;flex-direction:column;align-items:flex-start;gap:
   <button type="button" id="modo" class="modo" onclick="trocaModo()">USER</button><button type="button" id="vpbtn" class="modo" style="display:none" onclick="verPublico(true)">Ver como público</button><div id="ons"><span class="dot pi" id="ond"></span><div><b id="onn" class="tn">–</b><span id="onl"> a comunicar</span><button type="button" id="comp" class="comp" hidden></button><div id="clock" class="tn">–</div></div></div>
 </header>
 <div id="vpbar" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin:6px 10px 0;padding:6px 10px;border-radius:10px;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.35);font-size:12px"><span>Vista pública (como um visitante a vê)</span><button type="button" class="btn" style="padding:4px 10px" onclick="verPublico(false)">Voltar ao admin</button></div><nav id="nav" class="gl"><button data-v="mapa" class="sel">Mapa</button><button data-v="sensores">Sensores</button><button data-v="relatorio">Relatório</button><button data-v="agenda">Agenda</button><button data-v="chat">Chat</button><button data-v="definicoes">Definições</button></nav>
-<section id="com" class="gl"><h4><span>Comunicação com os sensores</span><span>últimas 24 h</span></h4><div id="crs"></div><div class="tlx tn" id="tlx"></div></section>
+<section id="com" class="gl" aria-label="Comunicação dos sensores"><h4><span>Sensores</span><button type="button" id="histS" aria-expanded="false">Últimas 24 h</button></h4><div id="crs"></div><div class="tlx tn" id="tlx"></div><div class="sLegend">Ativos até 10 h após o último sinal</div></section>
 <aside id="pn" class="gl"></aside>
 <div id="v3" class="gl"><button data-p="0" class="sel">2D</button><button data-p="60">3D</button></div>
 <div id="mdl"></div><div id="toast" class="gl"></div><div id="cob" class="gl"></div>
@@ -387,7 +425,7 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
       m.on('dragend',()=>{const p=m.getLngLat();SEL={scope:'sensor',keys:[s.sensor_id]};DRAFT={lat:+p.lat.toFixed(7),lon:+p.lng.toFixed(7)};SUB='calib';openView('sensores');setStt('posição nova por gravar','wa')})}
     m.setDraggable(!!TOKEN());const el=m.getElement();el.classList.toggle('pi',!!TOKEN() && s.estado!=='ligado');
     const zId='Z'+s.sensor_id.slice(-2),zRaw=d.zonas?.find(z=>z.id===zId)?.pessoas;const zvM=TOKEN()?(zRaw!=null?zRaw:zonaPub().z[zId]):(visorZonas.valores[zId]??zonaPub().z[zId]),nLbl=zvM!=null?zvM:s.pessoas;   // ADMIN: numero exato ao vivo (= topo = painel Sensores); publico: suavizado em conjunto
-    if(!TOKEN()){
+    if(!TOKEN()){el.querySelector('.bb').removeAttribute('data-radio');el.removeAttribute('aria-label');
       const zone=d.zonas?.find(z=>z.id==='Z'+s.sensor_id.slice(-2));
       const count=zone?(visorZonas.valores[zone.id]??zone.pessoas):null;
       const bruto=zone?zNm(zone):s.zona;
@@ -397,8 +435,8 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
       bb.innerHTML='<small>'+esc(name)+'</small><span class="c tn">'+esc(op)+'</span>';
       el.title=name+' · '+op;   // público: zona e estado operacional, sem falhas de sensor
     }else{
-      const partes=[];if(s.zona)partes.push(s.zona);if(s.quota)partes.push(s.quota);if(s.estado==='ligado'&&s.origem!=='rádio')partes.push(s.origem||'por confirmar');if(s.estado!=='ligado'){const semSinal=s.estado!=='desativado';partes.push(s.atividade||'por confirmar');if(semSinal&&zvM!=null)partes.push('repartição geral')}   // PSF-16: valor de sensor sem sinal vem estimado pelos vizinhos
-      el.querySelector('.bb').innerHTML=`<span class="dot ${s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(partes.join(' · '))}</small>`;
+      const info=estadoVisual(s), bb=el.querySelector('.bb');bb.dataset.radio=info.tipo;el.title=info.nome+' · '+info.texto+' · '+info.quando+' · '+s.quota+' · '+nLbl+' pessoas na zona';el.setAttribute('aria-label',el.title);
+      bb.innerHTML=`<span class="pinId">${s.sensor_id.slice(-2)}</span><span class="c tn">${nLbl==null?"–":esc(String(ni(nLbl)))}</span>`;
     }
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
   map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
@@ -481,17 +519,22 @@ function selecionarPulso(id,lista,agora){
   const ultimo=Math.max(...candidatos.flatMap(x=>[x.ts,x.ultimo_contacto]).map(Date.parse).filter(t=>t<=agora));
   return {dados,ultimo};
 }
+const registoSinal=new Map();
 function atividadePosto(t,agora,recente,erro){
-  if(recente)return 'a comunicar';
+
   if(!Number.isFinite(t)||t>agora)return 'por confirmar';
+  if(agora-t<=LIMITE_RADIO)return 'a comunicar';
   if(agora-t<LIMITE_ATIVO)return 'ativo · em espera';
-  return erro?'por confirmar':'inativo';
+  return 'inativo';
 }
 function atualizarAtividade(d){
   if(!d?.sensors)return;
   for(const s of d.sensors){
-    if(s.estado==='desativado'){s.atividade='desativado';continue}
-    const t=msContacto(s,{}),agora=Date.now();
+    if(s.estado==='desativado'){s.atividade='desativado';s.ativo10h=false;continue}
+    const id=s.sensor_id,c=COM?.sensores?.find(x=>x.sensor_id===id)||{},agora=Date.now();
+    const t=Math.max(msContacto(s,c)||-Infinity,registoSinal.get(id)||-Infinity);
+    if(Number.isFinite(t))registoSinal.set(id,t);
+    s.contactoConfirmado=Number.isFinite(t)?t:null;
     s.atividade=atividadePosto(t,agora,s.online&&t<=agora&&agora-t<=LIMITE_RADIO,d.fonteFalhou||s.omisso);
     s.ativo10h=s.atividade==='a comunicar'||s.atividade==='ativo · em espera';
     s.estado=s.atividade==='a comunicar'?'ligado':s.atividade==='inativo'?'caiu':s.ativo10h?'espera':'por_confirmar';
@@ -506,7 +549,20 @@ async function atualizarArquivoPostos(){
     if(LIVE){atualizarAtividade(LIVE);paintComp();drawCom();drawMap()}
   }catch{}
 }
-atualizarArquivoPostos();setInterval(atualizarArquivoPostos,900000);
+async function sinalAlternativo(){
+ if(!TOKEN()||document.hidden)return;
+ try{
+  const r=await fetch(API+'/live',{cache:'no-store',signal:AbortSignal.timeout(10500)});
+  if(!r.ok||!TOKEN())return;
+  for(const s of (await r.json()).sensors||[]){
+    const t=Date.parse(s.last_ts);
+    if(/^PAL26-0[1-7]$/.test(s.sensor_id)&&t<=Date.now()&&t>(registoSinal.get(s.sensor_id)||0))registoSinal.set(s.sensor_id,t);
+  }
+  if(LIVE){atualizarAtividade(LIVE);paintComp();drawCom();drawMap()}
+ }catch{}
+}
+atualizarArquivoPostos();setInterval(atualizarArquivoPostos,180000);
+setTimeout(sinalAlternativo,0);setInterval(sinalAlternativo,120000);
 async function tick(){
   if(busy)return;
   busy=true;
@@ -516,7 +572,7 @@ async function tick(){
   try{
     const now=new Date(),date=now.toISOString().slice(0,10),day=Number(date.slice(8));
     if(date<'2026-12-21'||date>'2026-12-23')throw Error('Fora do período de contingência');
-    const [response,profile]=await Promise.all([fetch('https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/pulso',{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('relatorios/'+'arquivo/antes-divisores'+'/serie_2026-12-'+(day-7)+'.json',{cache:'force-cache'}).then(r=>r.json())]);
+    const [response,profile]=await Promise.all([fetch('https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/pulso',{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('relatorios/'+'arquivo/antes-divisores'+'/serie_2026-12-'+(day-7)+'.json',{signal:AbortSignal.timeout(8500),cache:'force-cache'}).then(r=>r.json())]);
     if(requestedToken!==TOKEN())return;
     const radio=Array.isArray(response?.sensores)&&response.sensores.some(x=>/^PAL26-0[1-7]$/.test(x?.sensor_id))?response:null;
     const minute=now.getUTCHours()*60+now.getUTCMinutes(), fase=faseLargo(minute),base=profile.minutos[minute];
@@ -531,8 +587,8 @@ async function tick(){
     });
     const parcelas=geralLargo(sensors.map(s=>s.mediaRadio),base[1],fase.divisor);sensors.forEach((s,i)=>s.pessoas=parcelas[i]);
     const on=sensors.filter(s=>s.online),d={at:now.toISOString(),api:'Contingência 21–23/12',meta:{},sensors,online:on.length,n_sensores:7,aberto:minute>=780&&minute<1140,people_total_est:sensors.reduce((n,s)=>n+s.pessoas,0),zonas:sensors.map((s,i)=>({id:'Z0'+(i+1),nome:s.zona,pessoas:s.pessoas})),contingencia:true,fonteFalhou:!radio,fase};
-    const badge=document.querySelector('[data-recovery]');
-    if(badge)badge.textContent=(radio?.sensores?on.length+' de 7 postos · '+(on.map(s=>s.sensor_id.slice(-2)).join(' · ')||'histórico'):(on.length?'Última média válida':'Só histórico'))+' · Relatório';
+
+
     applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache_geral2',JSON.stringify(d))}catch(_){}}
   }catch(e){
     failN++;
@@ -592,10 +648,10 @@ setInterval(atualizarVisor,125);
 function contagemLigados(d){const lista=Array.isArray(d&&d.sensors)?d.sensors:[];const on=lista.filter(s=>s.estado==='ligado').length;const pedido=Number(d&&d.n_sensores);const n=Number.isFinite(pedido)&&pedido>0?pedido:(lista.length||7);return{on,n}}   // PSF-16: ligados = sensores com estado «ligado» (os verdes «a comunicar» do painel)
 function reserveNav(){const nav=$('#nav');if(!nav||innerWidth<=760)return;const w=Math.ceil(nav.getBoundingClientRect().width)+36;document.documentElement.style.setProperty('--nav-reserve',w+'px')}
 function placeAdminChrome(){reserveNav();const top=$('#top'),com=$('#com'),pn=$('#pn');if(!top)return;const adm=document.body.classList.contains('adm'),narrow=innerWidth<=760;if(com){if(narrow&&adm&&getComputedStyle(com).display!=='none')com.style.setProperty('top',Math.round(top.getBoundingClientRect().bottom)+8+'px','important');else com.style.removeProperty('top')}if(pn){if(narrow&&adm&&pn.classList.contains('open')){const base=com&&getComputedStyle(com).display!=='none'?com.getBoundingClientRect().bottom:top.getBoundingClientRect().bottom;pn.style.top=Math.round(base)+8+'px'}else pn.style.top=''}}
-function paintComp(){const el=$('#comp');if(!el)return;const adm=!!(isAdm()&&LIVE&&Array.isArray(LIVE.sensors));const antes=el.textContent,escondido=el.hidden;if(!adm){el.hidden=true;el.textContent='';el.className='comp';el.onclick=null;el.removeAttribute('title');el.removeAttribute('aria-label');if(!escondido)requestAnimationFrame(placeAdminChrome);return}const {on,n}=contagemLigados(LIVE);const falta=on<n;const texto=LIVE.ativos10h+'/'+n+' ativos · '+(LIVE.fonteFalhou?'a verificar':on+' a comunicar');el.hidden=false;el.textContent=texto;el.className='comp'+(falta?'':' ok');el.title=falta?'Ativo durante 10 h após o último contacto · Rádio recente até 5 min':'Todos os sensores estão ligados';el.setAttribute('aria-label',texto+(falta?'. Abrir Sensores, XCal':''));el.tabIndex=falta?0:-1;el.onclick=falta?()=>{SUB='xcal';openView('sensores')}:null;if(el.textContent!==antes||escondido)requestAnimationFrame(placeAdminChrome)}
+function paintComp(){const el=$('#comp');if(!el)return;const adm=!!(isAdm()&&LIVE&&Array.isArray(LIVE.sensors));const antes=el.textContent,escondido=el.hidden;if(!adm){el.hidden=true;el.textContent='';el.className='comp';el.onclick=null;el.removeAttribute('title');el.removeAttribute('aria-label');if(!escondido)requestAnimationFrame(placeAdminChrome);return}const {on,n}=contagemLigados(LIVE);const falta=on<n;const texto=LIVE.ativos10h+'/'+n+' ativos · '+on+' recentes';el.hidden=false;el.textContent=texto;el.className='comp'+(falta?'':' ok');el.title=falta?'Ativo durante 10 h após o último contacto · Rádio recente até 5 min':'Todos com sinal nos últimos 5 min';el.setAttribute('aria-label',texto+(falta?'. Abrir Sensores, XCal':''));el.tabIndex=falta?0:-1;el.onclick=falta?()=>{SUB='xcal';openView('sensores')}:null;if(el.textContent!==antes||escondido)requestAnimationFrame(placeAdminChrome)}
 function render(){const d=LIVE;atualizarVisor();
   const {on,n}=contagemLigados(d);const onVis=on;$('#onn').textContent=d.fonteFalhou?'–':`${onVis}/${n}`;$('#ond').className='dot '+(onVis?'on':'pi');paintComp();
-  $('#clock').textContent=d.fonteFalhou?'A tentar restabelecer ligação':d.contingencia?(d.online+' de 7 postos · '+hms(d.at)):`${hms(d.at)} · Lisboa`;paintEtq();
+  $('#clock').textContent=d.fonteFalhou?'Contagem em recuperação':d.contingencia?((d.online?'Contagem':'Histórico')+' · '+hms(d.at)):`${hms(d.at)} · Lisboa`;paintEtq();
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else if(SUB==='xcal')drawXCal();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
@@ -615,7 +671,7 @@ function terrPaint(){const T=TERR,mp=map;if(!T||!mp.getSource('terr'))return;con
 function ensurePainelMin(id){const el=document.getElementById(id);if(!el)return;const nomes={com:'comunicação',cob:'cobertura',fxp:'fluxos'};const all=[...el.querySelectorAll(':scope>.pmap-min')];const b=all.shift()||document.createElement('button');all.forEach(x=>x.remove());b.type='button';b.className='pmap-min';const sync=()=>{const min=el.classList.contains('is-min');b.textContent=min?'+':'−';b.setAttribute('aria-expanded',min?'false':'true');b.setAttribute('aria-label',(min?'Abrir ':'Minimizar ')+(nomes[id]||'painel'))};if(!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();el.classList.toggle('is-min');sync()})}if(b.parentElement!==el)el.appendChild(b);sync()}
 function drawCoverageSummary(){const el=$('#cob');if(!el)return;const l=TOKEN()&&LIVE?.cobertura_linhas||[];if(!l.length){el.style.display='none';return}const keep=el.querySelector(':scope>.pmap-min');const body=el.querySelector(':scope>.cob-bd')||document.createElement('div');body.className='cob-bd';body.innerHTML='<b>Cobertura inteligente</b>'+l.slice(0,3).map(x=>'<div>'+esc(limpa24(x.texto))+'</div>').join('')+(l.length>3?'<div>… e mais '+(l.length-3)+'</div>':'');if(body.parentElement!==el)el.appendChild(body);if(keep&&keep.parentElement!==el)el.appendChild(keep);ensurePainelMin('cob');el.style.display=matchMedia('(max-width:760px)').matches?'none':'block'}
 // ---------- comunicação 24 h ----------
-async function loadCom(){if(!TOKEN()){COM=null;return}try{const r=await fetch(API+'/comms',{cache:'no-store',headers:{'x-admin-token':TOKEN()}});COM=r.ok?await r.json():null;drawCom();if(VIEW==='sensores'&&typeof updSensores==='function')updSensores()}catch(e){}}
+async function loadCom(){if(!TOKEN()){COM=null;return}try{const r=await fetch(API+'/comms',{cache:'no-store',headers:{'x-admin-token':TOKEN()}});COM=r.ok?await r.json():null;if(LIVE){atualizarAtividade(LIVE);drawMap()}drawCom();if(VIEW==='sensores'&&typeof updSensores==='function')updSensores()}catch(e){}}
 setInterval(()=>{if(!document.hidden)loadCom()},120000);loadCom();
 // O arquivo só complementa o histórico. O estado ao vivo pertence ao pulso.
 const contactoArquivo=new Map();
@@ -648,18 +704,30 @@ function msContacto(s,c){
   const t=msContactoAPI(s,c),u=Math.max(contactoArquivo.get(s.sensor_id)?.at(-1)??-Infinity,Date.parse(arquivoPostos.get(s.sensor_id)?.ultimo)||-Infinity);
   return Number.isFinite(u)&&(!Number.isFinite(t)||u>t)?u:t;
 }
-function msContactoAPI(s,c){const t=Math.max(...[s.last_ts,c.ultimo_contacto,s.ultimo].map(x=>Date.parse(x||'')).filter(v=>v<=Date.now()));if(Number.isFinite(t))return t;const age=s.age_s!=null?+s.age_s:(s.idade_s!=null?+s.idade_s:(c.idade_s!=null?+c.idade_s:NaN));return Number.isFinite(age)&&age>=0?Date.now()-age*1000:NaN}
+function msContactoAPI(s,c){const t=Math.max(...[s.last_ts,c.ultimo_contacto,s.ultimo].map(x=>Date.parse(x||'')).filter(v=>v<=Date.now()));if(Number.isFinite(t))return t;return NaN}
 function sensorOffline(s){return s.online===false||s.estado==='caiu'||s.estado==='sem_sinal'||s.estado==='fonte_indisponivel'||s.estado==='por_instalar'||(s.estado&&s.estado!=='ligado'&&s.estado!=='desativado')}
 function barras24(s,c){const raw=Array.isArray(c.barras)?c.barras:[];const n=raw.length?Math.ceil(raw.length/2):48;const vazio='<i></i>'.repeat(n);const last=msContacto(s,c);const agora=Date.now();const recente=Number.isFinite(last)&&agora-last<=864e5;const arquivo=contactoArquivo.get(s.sensor_id)||[];if((c.minutos_com_dados_24h===0&&!arquivo.length)||(Number.isFinite(last)&&!recente)||(sensorOffline(s)&&!recente))return vazio;const t0=Date.parse(COM&&COM.desde),t1=Date.parse(COM&&COM.ate);const desde=Number.isFinite(t0)?t0:agora-864e5,ate=Number.isFinite(t1)?t1:agora;const falhas=(Array.isArray(c.falhas_24h)?c.falhas_24h:[]).map(f=>({a:Date.parse(f.de),b:Date.parse(f.ate)})).filter(f=>Number.isFinite(f.a)&&Number.isFinite(f.b));const denom=Math.max(1,raw.length||n);const pares=[];if(raw.length){for(let i=0;i<raw.length;i+=2)pares.push({y:Math.max(+raw[i]||0,+raw[i+1]||0),i0:i,i1:Math.min(raw.length,i+2)})}else{for(let i=0;i<n;i++)pares.push({y:0,i0:i,i1:i+1})}return pares.map(p=>{const a=desde+(ate-desde)*(p.i0/denom),b=desde+(ate-desde)*(p.i1/denom);const depois=Number.isFinite(last)&&a>last+60000;const falha=falhas.some(f=>a>=f.a-1000&&b<=f.b+1000);const guardado=arquivo.some(t=>t>=a&&t<b);const cls=!depois&&!falha&&p.y>.6?'f':(guardado||(!depois&&!falha&&p.y>0))?'p':'';return `<i class="${cls}"></i>`}).join('')}
+function estadoVisual(s){
+ const tipo=({'a comunicar':'ok','ativo · em espera':'wait','inativo':'off','desativado':'disabled'})[s.atividade]||'unknown';
+ const texto={ok:'Recente',wait:'Em espera',off:'Inativo',unknown:'Por confirmar',disabled:'Desativado'}[tipo];
+ const t=s.contactoConfirmado;
+ const nome=['Mercado sup.','Mercado inf.','Presépio','Rulotes','Árvore','Bosque','Coreto'][Number(s.sensor_id.slice(-2))-1]||s.zona;
+ const quando=t==null?'—':dm(t)===dm(Date.now())?hm(t):dm(t);
+ return {tipo,texto,nome,quando,exato:t==null?'Sem registo':dm(t)+' · '+hms(t)};
+}
 function drawCom(){paintModo();if(!LIVE||!TOKEN()){const b=$('#crs');if(b)b.innerHTML='';const x=$('#tlx');if(x)x.innerHTML='';return}carregarArquivoCom();const box=$('#crs');const cm=Object.fromEntries((COM?.sensores||[]).map(s=>[s.sensor_id,s]));
   box.innerHTML=LIVE.sensors.map(s=>{const c=cm[s.sensor_id]||{};const bars=barras24(s,c);
-    const last=msContacto(s,c),atraso=Date.now()-last,info=arquivoPostos.get(s.sensor_id);
-    const estado=s.atividade||'por confirmar',cor=estado==='inativo'?'var(--bad)':estado==='a comunicar'?'var(--fg)':'var(--mu)';
-    const detalhe=Number.isFinite(last)?idade(Math.max(0,Math.floor(atraso/1000)))+(atraso>300000?' ('+(atraso>864e5?dm(last)+' ':'')+hm(last)+')':''):esc(s.zona||'');
-    let st='<b style="color:'+cor+'">'+esc(estado)+'</b> · '+detalhe;
-    if(s.ativo10h&&info?.alerta_min&&atraso>info.alerta_min*60000)st+='<br><small>Intervalo acima do habitual</small>';
+    const v=estadoVisual(s),id=s.sensor_id.slice(-2),label=id+' · '+s.zona+' · '+v.texto+' · '+v.exato;
+    return `<button type="button" class="cr" data-radio="${v.tipo}" data-id="${s.sensor_id}" aria-label="${esc(label)}" title="${esc(label)}"><span class="cid">${id}</span><span class="cname">${esc(v.nome)}</span><span class="cstate">${v.texto}</span><span class="ctime">${v.quando}</span><span class="tl">${bars}</span></button>`
+  }).join('');
+  $('#histS').onclick=()=>$('#histS').setAttribute('aria-expanded',String($('#com').classList.toggle('history')));
+  const legend=$('#com .sLegend');legend.innerHTML='<span class="wideS">Recente até 5 min · Ativo até 10 h após o sinal</span><span class="miniS"><i data-radio="ok">Até 5 min</i><i data-radio="wait">Até 10 h</i><i data-radio="off">Inativo</i><i data-radio="unknown">Incerto</i></span>';
 
-    return `<div class="cr" data-id="${s.sensor_id}" title="${esc(s.zona||'')}"><span class="dot ${s.estado==='ligado'&&s.v2&&s.v2.subtitulo?'fr':s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span><span class="id">${s.sensor_id.slice(-2)}</span><span class="st">${st}</span><span class="ag">${(()=>{const last=msContacto(s,c);const ageS=Number.isFinite(last)?Math.max(0,Math.round((Date.now()-last)/1000)):null;return s.estado==='ligado'?idade(ageS??s.age_s).replace('há ',''):(ageS!=null?idade(ageS).replace('há ',''):'—');})()}</span><div class="tl">${bars}</div></div>`}).join('');
+
+
+
+
+
   {const a=COM?Date.parse(COM.desde):NaN,z=COM?Date.parse(COM.ate):NaN;$('#tlx').innerHTML=isFinite(a)&&isFinite(z)?[0,2,4].map(i=>`<span>${hm(a+(z-a)*i/4)}</span>`).join(''):''}
   $$('.cr').forEach(r=>r.onclick=()=>pickSensor(r.dataset.id))}
 // ---------- vistas ----------
@@ -1146,6 +1214,7 @@ function consultaPalmela(q,c,hoje,en=false){
   if(/calibr|divisor|multiplicador|percentag|porcentag|percentage|reparti[cç]|peso[s]? (?:dos?|por)|area (?:dos?|por) posto/.test(t)){
     const day=[...ids][0]||hoje;
     const d=dias.find(x=>x.dia===day);
+    if(d?.metodo==='edicao-anterior')return out(en?'This date uses the original published report.':'Este dia mantém os valores da edição original. Consulta o PDF do dia para ver o detalhe.',d.dia);
     const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
     const fases=d?.perfil||dias.find(x=>new Date(x.dia+'T12:00Z').getUTCDay()===new Date(day+'T12:00Z').getUTCDay())?.perfil;
     return out((en?'One divisor for the square. ':'Um divisor para todo o Largo. ')+(fases||[]).map(([a,b,n,v],i)=>fmt(a)+'–'+fmt(b)+' '+(en?['Calm','Steady','Peak','After peak'][i]:n)+' ÷ '+numero(v)).join(' · ')+(en?'\nArea shares · ':'\nRepartição por área · ')+c.areaBase.map((a,i)=>'0'+(i+1)+' '+numero(a/100)+' %').join(' · ')+(en?'. Total 100%. These are areas, not separate headcounts.':'. Total de 100 %. As zonas repartem o total por área.'),d?.dia);
@@ -1584,14 +1653,14 @@ function fixPills(){const W=innerWidth;for(const k in markers){const b=markers[k
   if(innerWidth<600){const ks=Object.keys(markers),R={};const rd=()=>{for(const k of ks){const b=markers[k].getElement().querySelector('.bb');if(b)R[k]=b.getBoundingClientRect()}};rd();
     for(let it=0;it<4;it++){for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=R[ks[i]],c=R[ks[j]];if(!a||!c)continue;if(a.left<c.right+3&&c.left<a.right+3&&a.top<c.bottom+3&&c.top<a.bottom+3){const up=a.top<=c.top?ks[i]:ks[j],ru=R[up],other=up===ks[i]?c:a;const dy=Math.ceil(ru.bottom-other.top+5);const bu=markers[up].getElement().querySelector('.bb');const cur=parseFloat(bu.style.marginBottom)||0;bu.style.marginBottom=(cur+dy)+'px'}}rd()}}
   for(const k in markers){const b=markers[k].getElement().querySelector('.bb');if(!b)continue;const r=b.getBoundingClientRect();let dx=0;if(r.right>W-6)dx=W-6-r.right;if(r.left+dx<6)dx=6-r.left;if(dx)b.style.transform='translateX('+Math.round(dx)+'px)'}}
-function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).filter(s=>s.lat!=null&&/^PAL26-0[1-7]$/.test(s.sensor_id));if(S.length<2)return;const lo=S.map(s=>s.lon),la=S.map(s=>s.lat),m=innerWidth<600;map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:m?{top:130,bottom:190,left:60,right:60}:{top:130,bottom:130,left:160,right:160},maxZoom:19.2,duration:0});FIT_OK=true}
+function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).filter(s=>s.lat!=null&&/^PAL26-0[1-7]$/.test(s.sensor_id));if(S.length<2)return;const lo=S.map(s=>s.lon),la=S.map(s=>s.lat),m=innerWidth<=760;map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:m?{top:isAdm()?Math.min(innerHeight*.36,255):130,bottom:165,left:60,right:60}:{top:130,bottom:130,left:isAdm()?Math.min(390,innerWidth*.39):160,right:120},maxZoom:19.2,duration:0});FIT_OK=true}
 {const _dm=drawMap;drawMap=function(){const r=_dm.apply(this,arguments);try{fitLargo();requestAnimationFrame(fixPills)}catch(e){}return r}}
 if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
 </script>
 <script src="version2/fluxos.js?v=20261217-v159"></script>
-<script>
-(()=>{const status=document.createElement('a');status.href='relatorios/pdf/relatorio_completo.pdf';status.target='_blank';status.rel='noopener';status.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;background:white;color:#184d39;box-shadow:0 2px 12px #16362124;padding:7px 12px;border-radius:20px;font:600 12px system-ui;white-space:nowrap;text-decoration:none';document.body.appendChild(status);
-status.dataset.recovery='1';status.textContent='Relatório de recuperação';
-})();
-</script></body>
+
+
+
+
+</body>
 </html>
