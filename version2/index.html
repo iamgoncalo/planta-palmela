@@ -314,7 +314,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261217-v159';
-const SITE_RELEASE='20261221-div1';
+const SITE_RELEASE='20261221-div2';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -487,7 +487,7 @@ async function tick(){
     const on=sensors.filter(s=>s.online),d={at:now.toISOString(),api:'Contingência 21–23/12',meta:{},sensors,online:on.length,n_sensores:7,aberto:minute>=780&&minute<1140,people_total_est:sensors.reduce((n,s)=>n+s.pessoas,0),zonas:sensors.map((s,i)=>({id:'Z0'+(i+1),nome:s.zona,pessoas:s.pessoas})),contingencia:true,fase};
     const badge=document.querySelector('[data-recovery]');
     if(badge)badge.textContent=(radio?.sensores?on.length+' de 7 postos · '+(on.map(s=>s.sensor_id.slice(-2)).join(' · ')||'histórico'):'Só histórico')+' · Relatório';
-    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache',JSON.stringify(d))}catch(_){}}
+    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache_div1',JSON.stringify(d))}catch(_){}}
   }catch(e){
     failN++;
     if(failN>=2){if(!LIVE||Date.now()-Date.parse(LIVE.at)>300000)$('#tot').textContent='–';
@@ -554,7 +554,7 @@ function render(){const d=LIVE;atualizarVisor();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else if(SUB==='xcal')drawXCal();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
   if(PEND)pendCheck()}
-setTimeout(()=>{try{if(LIVE)return;const c0=JSON.parse(localStorage.getItem('palmela_live_cache')||'null');if(!TOKEN()&&c0&&Date.now()-Date.parse(c0.at)<900000&&applyLive(c0,TOKEN())){ultimaRespostaLive=performance.now();render()}}catch(_){}},0);
+setTimeout(()=>{try{if(LIVE)return;const c0=JSON.parse(localStorage.getItem('palmela_live_cache_div1')||'null');if(!TOKEN()&&c0&&Date.now()-Date.parse(c0.at)<900000&&applyLive(c0,TOKEN())){ultimaRespostaLive=performance.now();render()}}catch(_){}},0);
 setInterval(()=>{if(!document.hidden)tick()},30000);tick();
 let TERR=null,TERRT=0;
 const TCOL=['#5ab0ff','#ffb454','#c792ea','#3ddc97','#ff6b81','#f6e05e','#6ee7f2'];

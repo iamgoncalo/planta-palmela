@@ -63,7 +63,7 @@ txt(42,146,'Como ler os números',15,'N')
 notes=['A afluência inclui equipas e regressos. O cálculo considera 45 minutos por permanência e fator 1,15.',
        'As zonas sem sinal usam o perfil da semana anterior. Os picos das zonas podem ocorrer em horas diferentes.']
 if any(t.day==20 and t.hour*60+t.minute>=883 for t,r,m in rows):notes.append('Em 20/12, das 14h43 às 23h59, usou-se o perfil de 13/12 para reconstruir o intervalo em falta.')
-notes.append('Desde 16/12 · Calmo ÷4 · Ritmado ÷3,5 · Pico ÷2,4 · Pós-pico ÷3,5. Transições de 10 minutos.')
+notes.append('Divisores desde 16/12 · Calmo (4) · Ritmado (3,5) · Pico (2,4) · Pós-pico (3,5). Transições de 10 minutos.')
 for i,s in enumerate(notes):txt(42,126-i*15,s,8.6,'I',muted)
 rect(42,61,510,.7,'#C9D2C7');txt(42,42,'Último minuto incluído   '+cut['dia']+'   '+cut['ate'],9,'I',muted)
 txt(552,42,'1 / 1',9,'B',sage,True);c.save()
