@@ -32,7 +32,7 @@ def divisor(m,plan):
     return fases[0][3]
 
 def recuperar_fechados(directory):
-    """Derivar sempre do arquivo de origem. Nunca aplicar um segundo divisor."""
+    """Derivar sempre do arquivo anterior à calibração geral. Nunca aplicar um segundo divisor."""
     from datetime import date
     backup=directory.parent/'arquivo'/'antes-divisores'
     bandas=json.loads((directory.parent/'validacao'/'fontes'/'faixas-recuperadas.json').read_text())
