@@ -17,7 +17,9 @@ for m,(d,parts) in enumerate(json.loads(subprocess.check_output(['node','-e',js]
     assert repartir(n)==parts
 for n in range(10001):
     z=repartir(n)
-    assert sum(z)==n and all(abs(x-n*a/10000)<1 for a,x in zip(AREA,z))
+    assert sum(z)==n and min(z)>=0 and 10*abs(z[0]-z[1])<=z[1]
+    assert all(abs(x-n*a/10000)<1 for a,x in zip(AREA,z))
+    assert sum(abs(a-b) for a,b in zip(z,repartir(n,ligar=False)))<=2
 
 # Exercitar a composição final com alterações bruscas de rádio e todas as combinações.
 from datetime import datetime, timezone
@@ -48,3 +50,7 @@ assert perfil(datetime(2026,12,16).date())['fases'][0][-1]==4
 test=gerar(datetime(2026,12,21).date(),root/'relatorios/dados',end,{'dia':'2026-12-21','rows':[dict(hora='00:00',sensor_id='PAL26-02',media=3,n=2),dict(hora='05:00',sensor_id='PAL26-04',media=10,n=2)]})
 assert test['pausa10h'][599]==10 and test['pausa10h'][600]==8
 assert test['minutos'][300][1]==floor((3*300/595+10)*10000/(1307*300/595+1484)/2.9+.5)
+
+assert [p[-1] for p in PLANO['fases']]==[2.9,2.2,1.2,1.9]
+assert [p[-1] for p in perfil(datetime(2026,12,16).date())['fases']]==[4,3.5,2.4,3.5]
+assert [divisor(m,PLANO) for m in (906,911,916,978,983,988,1086,1091,1096,1140,1150)]==[2.9,2.55,2.2,2.2,1.7,1.2,1.2,1.55,1.9,1.9,2.9]

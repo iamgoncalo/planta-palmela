@@ -93,13 +93,13 @@ def main():
             series=gerar(day,directory)
         except (OSError,ValueError) as err:
             print(f'{day}: falha de aquisição {err}; manter última versão')
-            if (directory / f'serie_{day}.json').exists() and json.loads((directory / f'serie_{day}.json').read_text()).get('ritmo',{}).get('versao')=='divisores-2':continue
+            if (directory / f'serie_{day}.json').exists() and json.loads((directory / f'serie_{day}.json').read_text()).get('ritmo',{}).get('versao')=='divisores-3':continue
             raise
         path = directory / f'serie_{day}.json'
         if path.exists():
             old=json.loads(path.read_text())
             if old['ate']>series['ate'] or any(a & ~b for a,b in zip(old.get('radio5min',[]),series['radio5min'])):
-                if old.get('ritmo',{}).get('versao')!='divisores-2':raise ValueError('Fonte incompleta para recalibrar')
+                if old.get('ritmo',{}).get('versao')!='divisores-3':raise ValueError('Fonte incompleta para recalibrar')
                 print(f'{day}: preservar cobertura anterior')
                 series=continuidade(day,directory)
         temp = path.with_suffix('.tmp')

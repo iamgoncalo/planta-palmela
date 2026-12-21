@@ -10,16 +10,29 @@ URL='https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/minutos?dia='
 PLANO=json.loads(Path(__file__).with_name('ritmo.json').read_text())
 AREA=json.loads(Path(__file__).with_name('area-largo.json').read_text())['pontosBase']
 assert len(AREA)==7 and min(AREA)>0 and sum(AREA)==10000
-def repartir(total):
+def repartir(total,ligar=True):
     base=[a*total//10000 for a in AREA]
     ordem=sorted(range(7),key=lambda z:-(AREA[z]*total%10000))
     for z in ordem[:total-sum(base)]:base[z]+=1
+    # O 01 acompanha o 02. Ajustar só a repartição inteira e conservar o total.
+    if ligar and 10*abs(base[0]-base[1])>base[1]:
+        assert base[0]==base[1]+1
+        # A menor alteração quadrática possível transfere uma pessoa.
+        candidatos=[]
+        for i in range(2,7):
+            for de,para in [(0,i),(i,1)]:
+                if base[de]==0:continue
+                delta=(base[para]-base[de])*10000+(AREA[de]-AREA[para])*total
+                candidatos.append((delta,de,para))
+        _,de,para=min(candidatos)
+        base[de]-=1
+        base[para]+=1
     assert sum(base)==total
     return base
 
 def perfil(day):
     if day.isoformat()<'2026-12-21':
-        return dict(PLANO,versao='divisores-1',fases=[[780,906,'Calmo',4],*PLANO['fases'][1:]])
+        return dict(PLANO,versao='divisores-1',fases=[[780,906,'Calmo',4],[906,978,'Ritmado',3.5],[978,1086,'Pico',2.4],[1086,1140,'Pós-pico',3.5]])
     if day.weekday()<5:return PLANO
     edges=[600,789,897,1059,1140]
     return dict(PLANO,fases=[[edges[i],edges[i+1],n,k] for i,(_,_,n,k) in enumerate(PLANO['fases'])])
@@ -54,7 +67,7 @@ def recuperar_fechados(directory):
         for m,r in enumerate(j['minutos']):
             assert r[0]==f'{m//60:02}:{m%60:02}' and r[1]>=0
             total=floor(r[1]/divisor(m,plan)+0.500000001)
-            r[1:]=[total,*repartir(total)]
+            r[1:]=[total,*repartir(total,ligar=False)]
         j.update(ritmo=plan,areaBase=AREA,calibracao='geral-v2',faixasArquivo=blocos,
                  fonteCalibracao='../arquivo/antes-divisores/'+p.name)
         p.write_text(json.dumps(j,ensure_ascii=False,separators=(',',':')))
@@ -127,7 +140,7 @@ def gerar(day,directory,agora=None,pack=None):
         masks.append(mask)
         # Mesmo resultado direto que no mapa e no assistente, sem segunda correção.
         rows.append([r[0],n,*repartir(n)])
-    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,areaBase=AREA,calibracao="geral-v2",pausa10h=pausas,incidente=f'Peso por área e atualidade da média. Sem médias válidas usa-se o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Um divisor geral antes da repartição por área. O pulso só substitui uma janela vazia no minuto do contacto. A máscara pausa10h indica médias em pausa com peso linear até 10 h. Ambas a zero indicam histórico.')
+    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,areaBase=AREA,calibracao="geral-v2",pausa10h=pausas,incidente=f'Peso por área e atualidade da média. Na repartição, o 01 acompanha o 02 com diferença até 10%. Sem médias válidas usa-se o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Um divisor geral antes da repartição por área. O pulso só substitui uma janela vazia no minuto do contacto. A máscara pausa10h indica médias em pausa com peso linear até 10 h. Ambas a zero indicam histórico.')
     return j
 
 def continuidade(day,directory,agora=None):

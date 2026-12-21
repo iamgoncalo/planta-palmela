@@ -1002,7 +1002,7 @@ function applyLive(snapshot,requestedToken){
   LIVE=snapshot; atualizarAtividade(LIVE);
   return true;
 }
-const PLANO_LARGO={"versao":"divisores-2","rampa":10,"fases":[[780,906,"Calmo",2.9],[906,978,"Ritmado",3.5],[978,1086,"Pico",2.4],[1086,1140,"Pós-pico",3.5]]};
+const PLANO_LARGO={"versao":"divisores-3","rampa":10,"fases":[[780,906,"Calmo",2.9],[906,978,"Ritmado",2.2],[978,1086,"Pico",1.2],[1086,1140,"Pós-pico",1.9]]};
 function faseLargo(m){
  const {rampa,fases}=PLANO_LARGO;
  const i=fases.findIndex(([a,b])=>m>=a&&m<b);
@@ -1019,6 +1019,15 @@ function repartirLargo(total){
  const partes=valores.map(x=>Math.floor(x/10000));
  const ordem=partes.map((_,i)=>i).sort((a,b)=>valores[b]%10000-valores[a]%10000||a-b);
  for(const i of ordem.slice(0,total-partes.reduce((a,b)=>a+b,0)))partes[i]++;
+ // Aproximar as duas zonas do Mercado na repartição, preservando o total.
+ if(10*Math.abs(partes[0]-partes[1])>partes[1]){
+  const opts=[];
+  for(let i=2;i<7;i++)for(const [a,b] of [[0,i],[i,1]]){
+   if(partes[a]>0)opts.push([(partes[b]-partes[a])*10000+valores[a]-valores[b],a,b]);
+  }
+  const [,a,b]=opts.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2])[0];
+  partes[a]--;partes[b]++;
+ }
  return partes;
 }
 function pesoSinal(min){return Math.max(0,Math.min(1,(600-min)/595))}
@@ -1076,7 +1085,7 @@ function painelRitmo(){
  const modo=box.querySelector('[data-preview]')?.dataset.preview==='1';
  box.innerHTML='<div style="padding:6px 2px" data-preview="'+(modo?1:0)+'"><div style="font-size:12px;opacity:.76">AGORA · '+fmt(now)+' · LISBOA</div><h3 style="margin:5px 0 12px;font-size:22px">'+atual.nome+'</h3><div style="display:flex;gap:3px;margin:12px 0">'+PLANO_LARGO.fases.map(([a,b],i)=>'<div style="flex:'+(b-a)+';height:7px;border-radius:4px;background:'+cor[i]+'"></div>').join('')+'</div>'+
  PLANO_LARGO.fases.map(([a,b,n,k],i)=>'<button type="button" data-fase="'+i+'" style="border:0;border-left:3px solid '+cor[i]+';font:inherit;text-align:left;background:'+(i===atual.i?'#37c78d24':'transparent')+';color:inherit;width:100%;margin:3px 0;padding:10px;display:flex;align-items:center;justify-content:space-between"><span><b>'+n+'</b><br><small>'+fmt(a)+' – '+fmt(b)+'</small></span><b>÷ '+String(k).replace('.',',')+'</b></button>').join('')+
- '<p class="nota">Perfil de dia útil · 21 a 23/12. Média de 5 min e transição de 10 min. O pico programado pode diferir do pico observado.</p><div style="display:flex;align-items:center;justify-content:space-between"><b data-leg></b><button type="button" data-agora style="color:inherit;border:1px solid #81978b88;background:transparent;padding:6px 12px;border-radius:15px">Agora</button></div><input aria-label="Consultar hora" data-hora type="range" min="0" max="1439" style="width:100%;margin:12px 0;accent-color:#38d996"><div data-val></div><p class="nota">Ativo durante 10 h após o último contacto. O divisor aplica-se uma vez ao Largo. A área de cada posto reparte o total. As falhas usam a fração correspondente do histórico geral. Fora da abertura aplica-se o regime calmo. A consulta por hora preserva os valores publicados.</p></div>';
+ '<p class="nota">Perfil de dia útil · 21 a 23/12. Média de 5 min e transição de 10 min. Mercado 01 e 02 · diferença até 10% na repartição. O pico programado pode diferir do pico observado.</p><div style="display:flex;align-items:center;justify-content:space-between"><b data-leg></b><button type="button" data-agora style="color:inherit;border:1px solid #81978b88;background:transparent;padding:6px 12px;border-radius:15px">Agora</button></div><input aria-label="Consultar hora" data-hora type="range" min="0" max="1439" style="width:100%;margin:12px 0;accent-color:#38d996"><div data-val></div><p class="nota">Ativo durante 10 h após o último contacto. O divisor aplica-se uma vez ao Largo. A área de cada posto reparte o total. As falhas usam a fração correspondente do histórico geral. Fora da abertura aplica-se o regime calmo. A consulta por hora preserva os valores publicados.</p></div>';
  const r=box.querySelector('[data-hora]');
  function show(m,pre){
   r.value=m;box.querySelector('[data-preview]').dataset.preview=pre?'1':'0';
@@ -1184,7 +1193,7 @@ async function tick(){
     const on=sensors.filter(s=>s.online),d={at:now.toISOString(),api:'Contingência 21–23/12',meta:{},sensors,online:on.length,n_sensores:7,aberto:minute>=780&&minute<1140,people_total_est:sensors.reduce((n,s)=>n+s.pessoas,0),zonas:sensors.map((s,i)=>({id:'Z0'+(i+1),nome:s.zona,pessoas:s.pessoas})),contingencia:true,fonteFalhou:!radio,fase};
 
 
-    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache_geral3',JSON.stringify(d))}catch(_){}}
+    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache_geral4',JSON.stringify(d))}catch(_){}}
   }catch(e){
     failN++;
     if(!LIVE||failN>=2){if(!LIVE||Date.now()-Date.parse(LIVE.at)>300000)$('#tot').textContent='–';
@@ -1229,6 +1238,10 @@ function atualizarVisor(){
     }
     const mudou=visorZonas.atualizar(LIVE.zonas,LIVE.people_total_est,visorOcupacao,agora);
     n=Object.keys(visorZonas.postos).length ? visorOcupacao.valor : visorOcupacao.atualizar(LIVE.people_total_est,agora);
+    if(LIVE.contingencia&&Number.isSafeInteger(n)&&n>=0){
+      const parts=repartirLargo(n);
+      for(const [i,z] of LIVE.zonas.entries())visorZonas.valores[z.id]=parts[i];
+    }
     if(mudou){drawMap();drawZonasPub()}
   }
   const tot=$('#tot'),texto=n==null?'–':String(n);
@@ -1251,7 +1264,7 @@ function render(){const d=LIVE;atualizarVisor();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else if(SUB==='xcal')drawXCal();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
   if(PEND)pendCheck()}
-setTimeout(()=>{try{if(LIVE)return;const c0=JSON.parse(localStorage.getItem('palmela_live_cache_geral3')||'null');if(!TOKEN()&&c0&&Date.now()-Date.parse(c0.at)<900000&&applyLive(c0,TOKEN())){ultimaRespostaLive=performance.now();render()}}catch(_){}},0);
+setTimeout(()=>{try{if(LIVE)return;const c0=JSON.parse(localStorage.getItem('palmela_live_cache_geral4')||'null');if(!TOKEN()&&c0&&Date.now()-Date.parse(c0.at)<900000&&applyLive(c0,TOKEN())){ultimaRespostaLive=performance.now();render()}}catch(_){}},0);
 setInterval(()=>{if(!document.hidden)tick()},30000);window.addEventListener('online',tick);tick();
 let TERR=null,TERRT=0;
 const TCOL=['#5ab0ff','#ffb454','#c792ea','#3ddc97','#ff6b81','#f6e05e','#6ee7f2'];
