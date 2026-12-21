@@ -8,23 +8,23 @@
   "periodo": "00:00–23:59",
   "min": null,
   "max": null,
-  "pico": 329,
+  "pico": 137,
   "hora_pico": "17:07",
-  "resumo": "O pico foi de 329 pessoas às 17:07. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 21 pessoas em simultâneo.",
+  "resumo": "O pico foi de 137 pessoas às 17:07. Das 15h às 17h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 23 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-12.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-12.html",
   "calibracao": "D+9 · revisão aberta",
-  "versao": "palmela-civil-3.1-dd4c5cd62aac",
+  "versao": "palmela-civil-3.1-ad81a1d99711",
   "equivalentes": {
-    "central": 2234,
-    "min": 1676,
-    "max": 3351
+    "central": 697,
+    "min": 523,
+    "max": 1045
   },
   "afluencia": {
-    "central": 2234,
-    "min": 1676,
-    "max": 3351,
-    "personMinutes": 115604,
+    "central": 697,
+    "min": 523,
+    "max": 1045,
+    "personMinutes": 36049,
     "minutes": 1440,
     "recovered": []
   },
@@ -39,18 +39,18 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 2234,
-    "pico": 329,
+    "equivalentes": 697,
+    "pico": 137,
     "horaPico": "17:07",
     "origemPico": "Série do Largo",
-    "media": 80.28,
+    "media": 25.03,
     "origem": "Série Supabase",
     "periodo": "00:00–23:59"
   },
   "abertura": {
-    "equivalentes": 1836,
-    "pico": 329,
-    "media": 175.92,
+    "equivalentes": 596,
+    "pico": 137,
+    "media": 57.02,
     "horaPico": "17:07",
     "periodo": "10:00–19:00",
     "corte": "23:59"

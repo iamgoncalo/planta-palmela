@@ -33,45 +33,45 @@ Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por p
 ## Auditoria diária
 | Dia | Corte | Minutos de abertura disponíveis / previstos até ao corte | Pico canónico na abertura | Pico arquivado | Visitas legadas | Cenário global 45 min |
 |---|---|---:|---:|---:|---:|---:|
-| 2026-12-05 | 23:59 | 540 / 540 | 230 | 136 | 220 | 1750.6 |
-| 2026-12-06 | 23:59 | 540 / 540 | 229 | 150 | 760 | 1712.7 |
-| 2026-12-07 | 23:59 | 360 / 360 | 142 | 91 | 280 | 650.5 |
-| 2026-12-08 | 23:59 | 540 / 540 | 229 | 274 | 1140 | 1724.6 |
-| 2026-12-09 | 23:59 | 360 / 360 | 129 | 222 | 400 | 589.0 |
-| 2026-12-10 | 23:59 | 360 / 360 | 166 | 182 | 593 | 2135.1 |
-| 2026-12-11 | 23:59 | 360 / 360 | 370 | 370 | 1037 | 3426.5 |
-| 2026-12-12 | 23:59 | 540 / 540 | 329 | 329 | 1836 | 4779.2 |
-| 2026-12-13 | 23:59 | 540 / 540 | 380 | 380 | 1964 | 5258.0 |
-| 2026-12-14 | 23:59 | 360 / 360 | 152 | 143 | 90 | 1466.0 |
-| 2026-12-15 | 23:59 | 360 / 360 | 230 | 16 | 0 | 2011.0 |
+| 2026-12-05 | 23:59 | 540 / 540 | 78 | 136 | 220 | 645.4 |
+| 2026-12-06 | 23:59 | 540 / 540 | 74 | 150 | 760 | 615.6 |
+| 2026-12-07 | 23:59 | 360 / 360 | 59 | 91 | 280 | 245.6 |
+| 2026-12-08 | 23:59 | 540 / 540 | 95 | 274 | 1140 | 613.6 |
+| 2026-12-09 | 23:59 | 360 / 360 | 54 | 222 | 400 | 227.6 |
+| 2026-12-10 | 23:59 | 360 / 360 | 69 | 182 | 593 | 670.0 |
+| 2026-12-11 | 23:59 | 360 / 360 | 106 | 370 | 1037 | 1054.7 |
+| 2026-12-12 | 23:59 | 540 / 540 | 137 | 329 | 1836 | 1548.2 |
+| 2026-12-13 | 23:59 | 540 / 540 | 147 | 380 | 1964 | 1770.9 |
+| 2026-12-14 | 23:59 | 360 / 360 | 63 | 143 | 90 | 457.7 |
+| 2026-12-15 | 23:59 | 360 / 360 | 66 | 16 | 0 | 622.3 |
 | 2026-12-16 | 23:59 | 360 / 360 | 21 | None | None | 194.9 |
 | 2026-12-17 | 23:59 | 360 / 360 | 66 | None | None | 449.9 |
 | 2026-12-18 | 23:59 | 360 / 360 | 78 | None | None | 718.3 |
 | 2026-12-19 | 23:59 | 540 / 540 | 86 | None | None | 1344.6 |
 | 2026-12-20 | 23:59 | 540 / 540 | 118 | None | None | 1105.3 |
-| 2026-12-21 | 11:28 | 0 / 0 | None | None | None | Sem janela comparável |
+| 2026-12-21 | 11:56 | 0 / 0 | None | None | None | Sem janela comparável |
 
 ## Estabilidade da série por minuto
 Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.
 | Dia | Saltos / pares civis | Saltos / pares na abertura | Minutos em lacunas interiores da série |
 |---|---:|---:|---:|
-| 2026-12-05 | 4 / 1439 | 3 / 539 | 0 |
-| 2026-12-06 | 4 / 1439 | 3 / 539 | 0 |
-| 2026-12-07 | 3 / 1439 | 2 / 359 | 0 |
-| 2026-12-08 | 4 / 1439 | 3 / 539 | 0 |
-| 2026-12-09 | 58 / 1439 | 2 / 359 | 0 |
-| 2026-12-10 | 232 / 1439 | 21 / 359 | 0 |
-| 2026-12-11 | 226 / 1439 | 14 / 359 | 0 |
-| 2026-12-12 | 179 / 1439 | 4 / 539 | 0 |
-| 2026-12-13 | 195 / 1439 | 9 / 539 | 0 |
-| 2026-12-14 | 111 / 1439 | 5 / 359 | 0 |
-| 2026-12-15 | 0 / 1439 | 0 / 359 | 0 |
+| 2026-12-05 | 6 / 1439 | 3 / 539 | 0 |
+| 2026-12-06 | 6 / 1439 | 3 / 539 | 0 |
+| 2026-12-07 | 5 / 1439 | 2 / 359 | 0 |
+| 2026-12-08 | 6 / 1439 | 3 / 539 | 0 |
+| 2026-12-09 | 5 / 1439 | 2 / 359 | 0 |
+| 2026-12-10 | 47 / 1439 | 29 / 359 | 0 |
+| 2026-12-11 | 53 / 1439 | 20 / 359 | 0 |
+| 2026-12-12 | 22 / 1439 | 6 / 539 | 0 |
+| 2026-12-13 | 22 / 1439 | 15 / 539 | 0 |
+| 2026-12-14 | 17 / 1439 | 2 / 359 | 0 |
+| 2026-12-15 | 9 / 1439 | 3 / 359 | 0 |
 | 2026-12-16 | 15 / 1439 | 15 / 359 | 0 |
 | 2026-12-17 | 19 / 1439 | 13 / 359 | 0 |
 | 2026-12-18 | 61 / 1439 | 12 / 359 | 0 |
 | 2026-12-19 | 21 / 1439 | 18 / 539 | 0 |
 | 2026-12-20 | 7 / 1439 | 7 / 539 | 0 |
-| 2026-12-21 | 0 / 688 | 0 / 0 | 0 |
+| 2026-12-21 | 0 / 716 | 0 / 0 | 0 |
 
 Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.
 
@@ -83,9 +83,9 @@ Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receçã
 - **2026-12-08** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 10:00 às 19:00, houve receção de pelo menos um posto em 506/540 minutos.
 - **2026-12-09** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 13:00 às 19:00, houve receção de pelo menos um posto em 293/360 minutos.
 - **2026-12-10** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 360/360 minutos.
-- **2026-12-11** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 13:00 às 19:00, houve receção de pelo menos um posto em 334/360 minutos.
-- **2026-12-12** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 529/540 minutos.
-- **2026-12-13** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 530/540 minutos.
+- **2026-12-11** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 334/360 minutos.
+- **2026-12-12** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura. Das 10:00 às 19:00, houve receção de pelo menos um posto em 529/540 minutos.
+- **2026-12-13** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura. Das 10:00 às 19:00, houve receção de pelo menos um posto em 530/540 minutos.
 - **2026-12-14** — Cartão arquivado até 14:06; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 347/360 minutos.
 - **2026-12-15** — Cartão arquivado até 10:51; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 17:20, houve receção de pelo menos um posto em 256/260 minutos.
 - **2026-12-16** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
@@ -104,21 +104,21 @@ Testes executados: ordenação e unicidade, horário de Lisboa e carimbo de cort
 Os equivalentes convertem exposição modelada de todas as pessoas em permanências de 45 minutos e aplicam o fator histórico de 1,15. As hipóteses de 60 e 30 minutos definem o intervalo de sensibilidade. Os totais correntes são calculados a partir da exposição agregada antes do arredondamento. Uma janela sem minutos não produz estimativa. O arquivo soma os inteiros que constavam de cada relatório original, com as respetivas definições e cortes.
 | Dia | Arquivo (intervalo) | Corte do arquivo | Equivalentes dia civil (intervalo) | Equivalentes abertura (intervalo) |
 |---|---|---|---|---|
-| 2026-12-05 | 220 (180–290) | Hora sem registo | 1875 (1407–2813) | 1342 (1007–2013) |
-| 2026-12-06 | 760 (640–970) | Hora sem registo | 1840 (1380–2760) | 1309 (982–1964) |
-| 2026-12-07 | 280 (230–350) | Hora sem registo | 780 (585–1169) | 450 (338–675) |
-| 2026-12-08 | 1140 (940–1420) | Hora sem registo | 1851 (1388–2776) | 1320 (990–1980) |
-| 2026-12-09 | 400 (320–500) | Hora sem registo | 721 (541–1082) | 407 (306–611) |
-| 2026-12-10 | 593 (445–890) | 24:00 | 978 (734–1467) | 594 (446–891) |
-| 2026-12-11 | 1037 (777–1555) | 24:00 | 1538 (1154–2307) | 1037 (778–1555) |
-| 2026-12-12 | 1836 (1377–2753) | 24:00 | 2234 (1676–3351) | 1836 (1377–2754) |
-| 2026-12-13 | 1964 (1473–2946) | 24:00 | 2302 (1727–3453) | 1965 (1474–2947) |
-| 2026-12-14 | 90 (67–135) | 14:06 | 722 (541–1082) | 562 (422–843) |
-| 2026-12-15 | 0 (0–0) | 10:51 | 957 (718–1435) | 777 (583–1166) |
+| 2026-12-05 | 220 (180–290) | Hora sem registo | 650 (488–975) | 490 (367–734) |
+| 2026-12-06 | 760 (640–970) | Hora sem registo | 611 (458–916) | 466 (350–699) |
+| 2026-12-07 | 280 (230–350) | Hora sem registo | 272 (204–407) | 166 (124–248) |
+| 2026-12-08 | 1140 (940–1420) | Hora sem registo | 599 (450–899) | 458 (344–687) |
+| 2026-12-09 | 400 (320–500) | Hora sem registo | 253 (190–379) | 154 (116–231) |
+| 2026-12-10 | 593 (445–890) | 24:00 | 289 (217–434) | 191 (143–286) |
+| 2026-12-11 | 1037 (777–1555) | 24:00 | 452 (339–678) | 324 (243–486) |
+| 2026-12-12 | 1836 (1377–2753) | 24:00 | 697 (523–1045) | 596 (447–893) |
+| 2026-12-13 | 1964 (1473–2946) | 24:00 | 746 (560–1119) | 660 (495–989) |
+| 2026-12-14 | 90 (67–135) | 14:06 | 222 (167–333) | 181 (136–271) |
+| 2026-12-15 | 0 (0–0) | 10:51 | 289 (217–434) | 244 (183–366) |
 | 2026-12-16 | Sem valor | Hora sem registo | 94 (71–141) | 74 (55–110) |
 | 2026-12-17 | Sem valor | Hora sem registo | 187 (140–280) | 147 (110–220) |
 | 2026-12-18 | Sem valor | Hora sem registo | 416 (312–624) | 233 (175–349) |
 | 2026-12-19 | Sem valor | Hora sem registo | 521 (391–781) | 478 (359–717) |
 | 2026-12-20 | Sem valor | Hora sem registo | 703 (528–1055) | 625 (469–937) |
-| 2026-12-21 | Sem valor | Hora sem registo | 17 (13–26) | Sem valor |
-| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 17730 (13297–26594) | 13150 (9862–19724) |
+| 2026-12-21 | Sem valor | Hora sem registo | 20 (15–30) | Sem valor |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 7016 (5262–10524) | 5479 (4109–8218) |
