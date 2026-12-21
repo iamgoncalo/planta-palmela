@@ -36,7 +36,7 @@ const kpi=(name,value,note)=>'<div><span class="k">'+name+'</span><span class="v
 const bands = [];
 const boundaries=[0,4,8,10,12,15,17,19,21,24];
 for (const [i,end] of boundaries.slice(1).entries()) {
-  const sample=measured.filter(r=>{const h=Number(r[0].slice(0,2));return h>=boundaries[i] && h<end;});
+  const sample=(preview?series.minutos:measured).filter(r=>{const h=Number(r[0].slice(0,2));return h>=boundaries[i] && h<end;});
   if (!sample.length) continue;
   const exposure=sample.reduce((total,row)=>total+row[1],0);
   const last=sample.at(-1)[0].split(':').map(Number);
@@ -76,7 +76,7 @@ const html=`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><link 
 <section class="page">${header}<div class="ttl"><h1>${title[0].toUpperCase()+title.slice(1)}</h1><p>Dia civil 00:00–${d.cutoff} · ${card.parcial?"parcial":"completo"} · hora de Lisboa</p></div>
 <div class="big visitas" style="grid-template-columns:1.2fr 1fr 1fr">${kpi('Afluência do dia · Largo',volume,'presenças aproximadas em todo o recinto')+kpi('Ocupação média',Math.ceil(d.civil.occupancy.personMinutes/d.civil.minutes),'pessoas em simultâneo, em média')+kpi('Pico simultâneo',fmt(d.civil.occupancy.peak),'pessoas · '+picoHoraHtml)}</div>
 <div class="resumo"><div><h2>Resumo do dia</h2><p class="lead">${summaryText}</p></div><figure><img src="${asset}ilustracoes/web/mercado_alegre.jpg"><figcaption>Ilustração · gerada por IA · Mercado</figcaption></figure></div>
-<h2>Ocupação entre ${open.replace('–',' e ')}</h2><p class="lead">Pessoas em simultâneo por faixa. A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
+<h2>${preview?'Ocupação antes da abertura':'Ocupação entre '+open.replace('–',' e ')}</h2><p class="lead">${preview?`Abertura prevista às ${d.opening[0]}.`:"Pessoas em simultâneo por faixa."} A barra mostra a média e a linha assinala o pico.</p><div class="bars">${bars}</div><table class="t9"><thead><tr><th>Faixa</th><th class="num">Ocupação média</th><th class="num">Pico simultâneo</th></tr></thead><tbody>${tableRows}</tbody></table>
 <p class="nota">A afluência inclui equipas e possíveis regressos.</p>${footer(1)}</section>
 <section class="page">${header}<div class="ttl s"><h1>Pessoas por zona</h1><p>${title} · ocupação média em cada faixa horária</p></div>
 <p class="lead">Cada valor indica quantas pessoas estavam, em média, em simultâneo na zona. O total do recinto inclui as sete zonas.</p>
