@@ -426,7 +426,7 @@ async function loadFx(){if(!TOKEN())return;try{const d=await (await fetch(API+'/
   map.getSource('fx').setData(fc(FX.filter(e=>e.camada!=='vida'&&e.tipo!=='sensor'&&e.lat!=null).map(e=>{const round=/Ø|r = |cilindro|Globo|Coreto/.test(e.nome);
     const g=round?circ(e.lon,e.lat,Math.max(e.dx_m,e.dy_m)/2,32):rect(e.lon,e.lat,Math.max(e.dx_m,.4),Math.max(e.dy_m,.4),e.rot_deg||0);
     return{type:'Feature',properties:{c:COL(e.rgbp),h:Math.max(.3,e.dz_m||.3)},geometry:{type:'Polygon',coordinates:[g]}}})))}catch(e){}}
-$('#v3 button[data-p]').forEach(b=>b.onclick=()=>{$('#v3 button[data-p]').forEach(x=>x.classList.toggle('sel',x===b));const p=+b.dataset.p;
+$$('#v3 button[data-p]').forEach(b=>b.onclick=()=>{$$('#v3 button[data-p]').forEach(x=>x.classList.toggle('sel',x===b));const p=+b.dataset.p;
   map.easeTo({pitch:p,bearing:p?-28:0,duration:900});map.setLayoutProperty('fx3','visibility',p?'visible':'none');map.setLayoutProperty('fx','visibility',p?'none':'visible');map.setLayoutProperty('ppl3','visibility',p?'visible':'none');map.setLayoutProperty('ppl','visibility',p?'none':'visible')});
 /* Planta Smart Homes · Largo de São João. Geometry in WGS84. */
 function cartografia(m){
@@ -514,7 +514,7 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
     if(!(DRAFT?.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
   map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
   map.getSource('cov')?.setData(fc(d.sensors.filter(s=>s.lat!=null).map(s=>({type:'Feature',properties:{on:!TOKEN()?true:s.online,sel:sel.includes(s.sensor_id)},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,rad(s))]}}))))}
-const rad=s=>(selIds().includes(s.sensor_id)&&DRAFT.radius_m)?DRAFT.radius_m:s.radius_m;
+const rad=s=>(selIds().includes(s.sensor_id)&&DRAFT?.radius_m)?DRAFT.radius_m:s.radius_m;
 const crowd={};
 function anim(t){if(LIVE&&map.getSource('ppl')){const pts=[],box=[],wv=[];const p3=map.getPitch()>20;
   for(const s of LIVE.sensors){if(s.lat==null)continue;const R=rad(s),ZP=zonaPub(),zv=(!TOKEN()?visorZonas.valores['Z'+s.sensor_id.slice(-2)]:null)??ZP.z['Z'+s.sensor_id.slice(-2)],n=Math.max(0,Math.round(zv!=null?zv:(s.online?s.pessoas:0))),c=crowd[s.sensor_id]||(crowd[s.sensor_id]=[]),rg=(LIVE.smart&&LIVE.smart.regime)||'',vel=/pico|espet/.test(rg)?.6:/calmo|encerr/.test(rg)?1.6:1.1;
