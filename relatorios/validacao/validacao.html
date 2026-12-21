@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Validação dos indicadores · Viva o Natal</title><style>body{max-width:54rem;margin:3rem auto;padding:0 1.2rem;color:#24433a;font:17px/1.6 system-ui}table{border-collapse:collapse;font-size:.85em}td,th{padding:.35rem;border-bottom:1px solid #ccd8d0;text-align:left}section{overflow-x:auto}a{color:#176449}</style><main><a href="../index.html">Relatórios</a>
 <h1>Validação da afluência · Viva o Natal</h1>
-<p>Revisão de 2026-12-20 · palmela-civil-3.1.</p>
+<p>Revisão de 2026-12-21 · palmela-civil-3.1.</p>
 <h2>Dia civil e total desde a abertura do evento</h2>
 <p>O período principal começa às 00h00 de Lisboa e termina no último minuto publicado do dia. A abertura oficial é um filtro. A ocupação média usa os minutos modelados disponíveis. A cobertura de rádio e o corte da sua auditoria são apresentados separadamente. A estimativa de visitas exige distinguir os visitantes e documentar o fluxo; entradas contam no dia de chegada, incluindo regressos. Pessoas que permanecem à meia-noite contam como ocupação inicial no dia seguinte. A soma de entradas só é publicada quando todos os dias têm evidência comparável. O total de pessoas distintas requer deduplicação adicional.</p>
 <h2>Origem das 1964 visitas de 13 de dezembro</h2>
@@ -33,7 +33,8 @@
 <tr><td>2026-12-17</td><td>23:59</td><td>360 / 360</td><td>159</td><td>None</td><td>None</td><td>1304.8</td></tr>
 <tr><td>2026-12-18</td><td>23:59</td><td>360 / 360</td><td>188</td><td>None</td><td>None</td><td>2222.4</td></tr>
 <tr><td>2026-12-19</td><td>23:59</td><td>540 / 540</td><td>282</td><td>None</td><td>None</td><td>4367.0</td></tr>
-<tr><td>2026-12-20</td><td>20:50</td><td>540 / 540</td><td>313</td><td>None</td><td>None</td><td>3694.1</td></tr>
+<tr><td>2026-12-20</td><td>23:59</td><td>540 / 540</td><td>313</td><td>None</td><td>None</td><td>3694.1</td></tr>
+<tr><td>2026-12-21</td><td>05:19</td><td>0 / 0</td><td>None</td><td>None</td><td>None</td><td>Sem janela comparável</td></tr>
 </table></section>
 <h2>Estabilidade da série por minuto</h2>
 <p>Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.</p>
@@ -54,7 +55,8 @@
 <tr><td>2026-12-17</td><td>3 / 1439</td><td>0 / 359</td><td>0</td></tr>
 <tr><td>2026-12-18</td><td>0 / 1439</td><td>0 / 359</td><td>0</td></tr>
 <tr><td>2026-12-19</td><td>0 / 1439</td><td>0 / 539</td><td>0</td></tr>
-<tr><td>2026-12-20</td><td>0 / 1250</td><td>0 / 539</td><td>0</td></tr>
+<tr><td>2026-12-20</td><td>0 / 1439</td><td>0 / 539</td><td>0</td></tr>
+<tr><td>2026-12-21</td><td>0 / 319</td><td>0 / 0</td><td>0</td></tr>
 </table></section>
 <p>Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.</p>
 <h3>Motivo das diferenças por dia</h3>
@@ -74,6 +76,7 @@
 <p><strong>2026-12-18</strong> — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.</p>
 <p><strong>2026-12-19</strong> — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.</p>
 <p><strong>2026-12-20</strong> — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.</p>
+<p><strong>2026-12-21</strong> — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.</p>
 <p>Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).</p>
 <p>D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.</p>
 <p>Receções às 13:04 de 14/12: na base Planta, duas do PAL26-03 e três do PAL26-04; o arquivo all-sensors contém adicionalmente 38 do PAL26-06. Os outros postos podem contribuir por histórico ou reconstrução. Compare o detalhe de ts/receção em <a href="fontes/cobertura_recepcao.json">cobertura SQL</a>.</p>
@@ -97,7 +100,8 @@
 <tr><td>2026-12-17</td><td>Sem valor</td><td>Hora sem registo</td><td>585 (439–877)</td><td>428 (321–642)</td></tr>
 <tr><td>2026-12-18</td><td>Sem valor</td><td>Hora sem registo</td><td>1432 (1074–2148)</td><td>710 (533–1065)</td></tr>
 <tr><td>2026-12-19</td><td>Sem valor</td><td>Hora sem registo</td><td>1679 (1259–2518)</td><td>1518 (1139–2277)</td></tr>
-<tr><td>2026-12-20</td><td>Sem valor</td><td>Hora sem registo</td><td>2968 (2226–4451)</td><td>2258 (1694–3387)</td></tr>
-<tr><td>Total dos períodos disponíveis</td><td>8320 (6449–11809)</td><td>Cortes individuais</td><td>22765 (17074–34148)</td><td>16740 (12555–25110)</td></tr>
+<tr><td>2026-12-20</td><td>Sem valor</td><td>Hora sem registo</td><td>4111 (3083–6166)</td><td>2258 (1694–3387)</td></tr>
+<tr><td>2026-12-21</td><td>Sem valor</td><td>Hora sem registo</td><td>0 (0–0)</td><td>Sem valor</td></tr>
+<tr><td>Total dos períodos disponíveis</td><td>8320 (6449–11809)</td><td>Cortes individuais</td><td>23908 (17931–35862)</td><td>16740 (12555–25110)</td></tr>
 </table></section>
 <p><a href="camara.html">Validação municipal e protocolo de visita</a> · <a href="ocultacao.html">Ensaio de reconstrução por zona</a></p><p><a href="metaheuristicas.html">Teste das metaheurísticas de calibração</a></p><p><a href="indicadores.json">Indicadores e cenários em JSON</a></p></main></html>
