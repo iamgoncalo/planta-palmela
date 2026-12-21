@@ -572,10 +572,41 @@ function drawCoverageSummary(){const el=$('#cob');if(!el)return;const l=TOKEN()&
 // ---------- comunicação 24 h ----------
 async function loadCom(){if(!TOKEN()){COM=null;return}try{const r=await fetch(API+'/comms',{cache:'no-store',headers:{'x-admin-token':TOKEN()}});COM=r.ok?await r.json():null;drawCom();if(VIEW==='sensores'&&typeof updSensores==='function')updSensores()}catch(e){}}
 setInterval(()=>{if(!document.hidden)loadCom()},120000);loadCom();
-function msContacto(s,c){const t=Math.max(...[s.last_ts,c.ultimo_contacto,s.ultimo].map(x=>Date.parse(x||'')).filter(Number.isFinite));if(Number.isFinite(t))return t;const age=s.age_s!=null?+s.age_s:(s.idade_s!=null?+s.idade_s:(c.idade_s!=null?+c.idade_s:NaN));return Number.isFinite(age)&&age>=0?Date.now()-age*1000:NaN}
+// O arquivo só complementa o histórico. O estado ao vivo pertence ao pulso.
+const contactoArquivo=new Map();
+let pedidoArquivo=false;
+function carregarArquivoCom(){
+  if(pedidoArquivo)return;
+  pedidoArquivo=true;
+  fetch('relatorios/cobertura-recuperada.json',{cache:'no-cache'}).then(r=>{
+    if(!r.ok)throw Error('arquivo');
+    return r.json();
+  }).then(data=>{
+    for(const [dia,{masks}] of Object.entries(data)){
+      const inicio=Date.parse(dia+'T00:00:00Z');
+      if(!Number.isFinite(inicio)||!Array.isArray(masks)||masks.length>1440)continue;
+      masks.forEach((mask,i)=>{
+        const t=inicio+i*60000;
+        if(t>Date.now()||!Number.isInteger(mask)||mask<1||mask>127)return;
+        for(let z=0;z<7;z++)if(mask&(1<<z)){
+          const id='PAL26-0'+(z+1);
+          if(!contactoArquivo.has(id))contactoArquivo.set(id,[]);
+          contactoArquivo.get(id).push(t);
+        }
+      });
+    }
+    for(const a of contactoArquivo.values())a.sort((x,y)=>x-y);
+    drawCom();
+  }).catch(()=>{setTimeout(()=>{pedidoArquivo=false},60000)});
+}
+function msContacto(s,c){
+  const t=msContactoAPI(s,c),u=contactoArquivo.get(s.sensor_id)?.at(-1);
+  return Number.isFinite(u)&&(!Number.isFinite(t)||u>t)?u:t;
+}
+function msContactoAPI(s,c){const t=Math.max(...[s.last_ts,c.ultimo_contacto,s.ultimo].map(x=>Date.parse(x||'')).filter(Number.isFinite));if(Number.isFinite(t))return t;const age=s.age_s!=null?+s.age_s:(s.idade_s!=null?+s.idade_s:(c.idade_s!=null?+c.idade_s:NaN));return Number.isFinite(age)&&age>=0?Date.now()-age*1000:NaN}
 function sensorOffline(s){return s.online===false||s.estado==='caiu'||s.estado==='sem_sinal'||s.estado==='fonte_indisponivel'||s.estado==='por_instalar'||(s.estado&&s.estado!=='ligado'&&s.estado!=='desativado')}
-function barras24(s,c){const raw=Array.isArray(c.barras)?c.barras:[];const n=raw.length?Math.ceil(raw.length/2):48;const vazio='<i></i>'.repeat(n);const last=msContacto(s,c);const agora=Date.now();const recente=Number.isFinite(last)&&agora-last<=864e5;if(c.minutos_com_dados_24h===0||(Number.isFinite(last)&&!recente)||(sensorOffline(s)&&!recente))return vazio;const t0=Date.parse(COM&&COM.desde),t1=Date.parse(COM&&COM.ate);const desde=Number.isFinite(t0)?t0:agora-864e5,ate=Number.isFinite(t1)?t1:agora;const falhas=(Array.isArray(c.falhas_24h)?c.falhas_24h:[]).map(f=>({a:Date.parse(f.de),b:Date.parse(f.ate)})).filter(f=>Number.isFinite(f.a)&&Number.isFinite(f.b));const denom=Math.max(1,raw.length||n);const pares=[];if(raw.length){for(let i=0;i<raw.length;i+=2)pares.push({y:Math.max(+raw[i]||0,+raw[i+1]||0),i0:i,i1:Math.min(raw.length,i+2)})}else{for(let i=0;i<n;i++)pares.push({y:0,i0:i,i1:i+1})}return pares.map(p=>{const a=desde+(ate-desde)*(p.i0/denom),b=desde+(ate-desde)*(p.i1/denom);const depois=Number.isFinite(last)&&a>last+60000;const falha=falhas.some(f=>a>=f.a-1000&&b<=f.b+1000);const cls=!depois&&!falha&&p.y>.6?'f':!depois&&!falha&&p.y>0?'p':'';return `<i class="${cls}"></i>`}).join('')}
-function drawCom(){paintModo();if(!LIVE||!TOKEN()){const b=$('#crs');if(b)b.innerHTML='';const x=$('#tlx');if(x)x.innerHTML='';return}const box=$('#crs');const cm=Object.fromEntries((COM?.sensores||[]).map(s=>[s.sensor_id,s]));
+function barras24(s,c){const raw=Array.isArray(c.barras)?c.barras:[];const n=raw.length?Math.ceil(raw.length/2):48;const vazio='<i></i>'.repeat(n);const last=msContacto(s,c);const agora=Date.now();const recente=Number.isFinite(last)&&agora-last<=864e5;const arquivo=contactoArquivo.get(s.sensor_id)||[];if((c.minutos_com_dados_24h===0&&!arquivo.length)||(Number.isFinite(last)&&!recente)||(sensorOffline(s)&&!recente))return vazio;const t0=Date.parse(COM&&COM.desde),t1=Date.parse(COM&&COM.ate);const desde=Number.isFinite(t0)?t0:agora-864e5,ate=Number.isFinite(t1)?t1:agora;const falhas=(Array.isArray(c.falhas_24h)?c.falhas_24h:[]).map(f=>({a:Date.parse(f.de),b:Date.parse(f.ate)})).filter(f=>Number.isFinite(f.a)&&Number.isFinite(f.b));const denom=Math.max(1,raw.length||n);const pares=[];if(raw.length){for(let i=0;i<raw.length;i+=2)pares.push({y:Math.max(+raw[i]||0,+raw[i+1]||0),i0:i,i1:Math.min(raw.length,i+2)})}else{for(let i=0;i<n;i++)pares.push({y:0,i0:i,i1:i+1})}return pares.map(p=>{const a=desde+(ate-desde)*(p.i0/denom),b=desde+(ate-desde)*(p.i1/denom);const depois=Number.isFinite(last)&&a>last+60000;const falha=falhas.some(f=>a>=f.a-1000&&b<=f.b+1000);const guardado=arquivo.some(t=>t>=a&&t<b);const cls=!depois&&!falha&&p.y>.6?'f':(guardado||(!depois&&!falha&&p.y>0))?'p':'';return `<i class="${cls}"></i>`}).join('')}
+function drawCom(){paintModo();if(!LIVE||!TOKEN()){const b=$('#crs');if(b)b.innerHTML='';const x=$('#tlx');if(x)x.innerHTML='';return}carregarArquivoCom();const box=$('#crs');const cm=Object.fromEntries((COM?.sensores||[]).map(s=>[s.sensor_id,s]));
   box.innerHTML=LIVE.sensors.map(s=>{const c=cm[s.sensor_id]||{};const bars=barras24(s,c);
     let st;if(LIVE.fonteFalhou){const last=msContacto(s,c);st='<b style="color:var(--mu)">por confirmar</b> · '+(Number.isFinite(last)?'último '+(Date.now()-last>864e5?dm(last)+' ':'')+hm(last):esc(s.zona||''))}else if(s.estado==='ligado'){const desde=c.a_enviar_desde?` · há ${dur(Date.now()-Date.parse(c.a_enviar_desde))}`:'';st=`<b>a comunicar</b> · ${idade(s.last_ts?Math.max(0,Math.round((Date.now()-Date.parse(s.last_ts))/1000)):s.age_s)}${s.last?.rede?' · '+esc(s.last.rede):''}${s.last?.ap_rssi!=null?' · '+s.last.ap_rssi+' dBm':''}${desde}`}
     else if(s.estado==='caiu'){const last=msContacto(s,c);const ageS=Number.isFinite(last)?Math.max(0,Math.round((Date.now()-last)/1000)):null;const dt=Number.isFinite(last)?((Date.now()-last)>864e5?dm(last)+' ':'')+hm(last):'';st=`<b style="color:var(--bad)">sem sinal</b>${ageS!=null?' · '+idade(ageS)+' (último '+dt+')':''}`;}else if(s.estado==='desativado')st='desativado (peso 0 %)';else if(instalado(s)){const last=msContacto(s,c);const ageS=Number.isFinite(last)?Math.max(0,Math.round((Date.now()-last)/1000)):null;const dt=Number.isFinite(last)?((Date.now()-last)>864e5?dm(last)+' ':'')+hm(last):'';st=`<b style="color:var(--bad)">sem sinal</b>${ageS!=null?' · '+idade(ageS)+' (último '+dt+')':' · última ligação por confirmar'+(s.zona?' · '+esc(s.zona):'')}`;}else st=s.last_ts?`<b style="color:var(--mu)">sem contacto</b> · último ${dm(s.last_ts)} ${hm(s.last_ts)}`:'por instalar';
