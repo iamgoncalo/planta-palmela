@@ -2,30 +2,30 @@
   "dia": "2026-12-21",
   "titulo": "Segunda-feira, 21 de dezembro",
   "parcial": true,
-  "ate": "13:02",
+  "ate": "13:12",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–13:02",
+  "periodo": "00:00–13:12",
   "min": null,
   "max": null,
-  "pico": 21,
-  "hora_pico": "12:57",
-  "resumo": "A área sem sinal usa o perfil geral de 14/12. O pico foi de 21 pessoas às 12:57. Das 10h às 12h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 2 pessoas em simultâneo.",
+  "pico": 27,
+  "hora_pico": "13:04",
+  "resumo": "A área sem sinal usa o perfil geral de 14/12. O pico foi de 27 pessoas às 13:04. Das 10h às 12h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 2 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-21.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-21.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-7c77438b26a3",
+  "versao": "palmela-civil-3.1-33afb45ceff8",
   "equivalentes": {
-    "central": 32,
-    "min": 24,
-    "max": 47
+    "central": 35,
+    "min": 27,
+    "max": 53
   },
   "afluencia": {
-    "central": 32,
-    "min": 24,
-    "max": 47,
-    "personMinutes": 1605,
-    "minutes": 783,
+    "central": 35,
+    "min": 27,
+    "max": 53,
+    "personMinutes": 1796,
+    "minutes": 793,
     "recovered": []
   },
   "arquivo": {
@@ -39,20 +39,20 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 32,
-    "pico": 21,
-    "horaPico": "12:57",
+    "equivalentes": 35,
+    "pico": 27,
+    "horaPico": "13:04",
     "origemPico": "Série do Largo",
-    "media": 2.05,
+    "media": 2.26,
     "origem": "Série Supabase",
-    "periodo": "00:00–13:02"
+    "periodo": "00:00–13:12"
   },
   "abertura": {
-    "equivalentes": 1,
-    "pico": 19,
-    "media": 16.33,
-    "horaPico": "13:02",
+    "equivalentes": 5,
+    "pico": 27,
+    "media": 18.46,
+    "horaPico": "13:04",
     "periodo": "13:00–19:00",
-    "corte": "13:02"
+    "corte": "13:12"
   }
 }
