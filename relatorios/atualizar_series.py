@@ -82,7 +82,22 @@ def main():
     today = datetime.now(ZoneInfo('Europe/Lisbon')).date()
     directory = ROOT / 'dados'
     for day in revision_days(today, args.dates):
-        series = fetch(day)
+        if str(day)=='2026-12-20' and json.loads((directory / f'serie_{day}.json').read_text()).get('estimativa'):
+            print('20/12: manter reconstrução documentada até conferência dos pacotes.')
+            continue
+        try:
+            series = _tentar(FALLBACK_API, day, ESPERAS_FALLBACK, 'Supabase')
+        except (OSError,ValueError):
+            if (directory / f'serie_{day}.json').exists():
+                print(f'{day}: fonte indisponível, manter arquivo')
+                continue
+            raise
+        rows = series['minutos']
+        if len(rows)>=30 and len({tuple(r[1:]) for r in rows[-30:]})==1:
+            print(f'{day}: sequência constante, reter para revisão')
+            continue
+        if str(day)=='2026-12-21':
+            series['incidente']='Até às 07h14, cobertura desconhecida. Zeros desse período não confirmam ausência de pessoas.'
         path = directory / f'serie_{day}.json'
         arquivada = json.loads(path.read_text()) if path.exists() else None
         if arquivada is not None and arquivada['ate'] > series['ate']:

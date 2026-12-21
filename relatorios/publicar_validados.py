@@ -140,6 +140,8 @@ def render():
         d['publicVolume'] = daily_volume(day, series['minutos'])
         peak, peak_time, peak_source = pico_publico(d)
         summary = resumo_diario(d, d['publicVolume']['central'], peak, peak_time, series['minutos'])
+        if series.get('estimativa'): summary='Estimativa provisória das 14h43 às 23h59 com base no domingo anterior. Incerteza elevada. '+summary
+        if series.get('incidente'): summary=series['incidente']+' '+summary
         title=day_report(d, dict(attendance=d['publicVolume']['central'], summary=summary, peak=peak, time=peak_time));url=base+'pdf/relatorio_'+day+'.pdf';o=d['civil']['occupancy'];v=d['civil']
         card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),visitas_desde_inicio=cumulative,periodo='00:00–'+d['cutoff'],min=(v.get('independentVisitsRange') or [None,None])[0],max=(v.get('independentVisitsRange') or [None,None])[1],pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Equivalentes civis de permanência: '+fmt(v['stayEquivalents']['central'])+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])
         card['equivalentes']={k:v['stayEquivalents'][k] for k in ('central','min','max')}
@@ -148,12 +150,13 @@ def render():
         card.update(pico=peak, hora_pico=peak_time, origem_pico=peak_source)
         headline = dict(visitas=v['visits'], equivalentes=v['stayEquivalents']['central'],
                         pico=peak, horaPico=peak_time, origemPico=peak_source, media=o['mean'],
-                        origem='Série Supabase', periodo='00:00–'+d['cutoff'])
+                        origem='Reconstrução parcial' if series.get('estimativa') else 'Série Supabase', periodo='00:00–'+d['cutoff'])
         card['destaque']=headline
         card['abertura']=dict(equivalentes=d['openingStayEquivalents']['central'], pico=d['occupancy']['peak'],
                               media=d['occupancy']['mean'], horaPico=d['occupancy'].get('peakLabel',d['occupancy']['peakTime']),
                               periodo='–'.join(d['opening']), corte=d['cutoff'])
         card['resumo'] = summary
+        if series.get('estimativa'): card['estimativa']=series['estimativa']
         writejson(cards/(day+'.json'),card)
         sections=[f"Afluência aproximada em todo o Largo · {fmt(d['publicVolume']['central'])} presenças.", summary]
         for directory in ['m','cartao']:html(root/directory/(day+'.html'),title,sections,url)
@@ -181,6 +184,7 @@ def render():
         card['afluencia']=volume
         card['resumo']=f"{fmt(volume['central'])} permanências aproximadas de todas as idades. "+card['resumo']
         card['equivalentes']={k:eq[k] for k in ('central','min','max')}
+        if any(x.get('date')=='2026-12-20' for x in subset): card['resumo']+=' Inclui reconstrução provisória de 20/12 entre 14h43 e 23h59.'
         writejson(cards/(key+'.json'),card);html(root/('acumulado.html' if key=='acumulado' else 'resumo.html'),short,[card['resumo']],url)
         if key=='global':html(root/'r/relatorio_global.html',short,[card['resumo']],url)
     with TemporaryDirectory() as tmp:
