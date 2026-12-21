@@ -14,11 +14,11 @@ var F=[
  {k:'agua',nome:'Água',cor:'#4fb3ff',fonte:'meteorologia'},
  {k:'eletr',nome:'Eletricidade',cor:'#7cf0ff',fonte:'estimado'},
  {k:'acust',nome:'Acústica',cor:'#c792ff',fonte:'estimado'},
- {k:'pessoas',nome:'Pessoas',cor:'#3ddc97',fonte:'medido'},
+ {k:'pessoas',nome:'Pessoas',cor:'#3ddc97',fonte:'ocupação por zona'},
  {k:'comp',nome:'Composição do ar',cor:'#b6f26b',fonte:'qualidade do ar'}
 ];
-var ON={};F.forEach(function(f){ON[f.k]=true});
-try{var sv=JSON.parse(localStorage.getItem('palmela_fluxos')||'null');if(sv)for(var k in sv)if(k in ON)ON[k]=!!sv[k]}catch(e){}
+var ON={};F.forEach(function(f){ON[f.k]=false});
+try{var sv=JSON.parse(localStorage.getItem('palmela_fluxos_mapa2')||'null');if(sv)for(var k in sv)if(k in ON)ON[k]=!!sv[k]}catch(e){}
 var MET=null, AQ=null;
 function nf(v,d){return (v==null||!isFinite(v))?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
 function getMap(){try{return (typeof map!=='undefined'&&map)?map:null}catch(e){return null}}
@@ -98,7 +98,7 @@ function placeFluxos(){var top=document.getElementById('top'),nav=document.getEl
  if(v3){var vr=v3.getBoundingClientRect();if(vr.top>80&&vr.left<180)limit=Math.min(limit,Math.round(vr.top)-8)}
  P.style.left=(innerWidth<=760?10:16)+'px';P.style.top=Math.max(8,y)+'px';P.style.bottom='auto';P.style.maxHeight=Math.max(44,limit-y)+'px'}
 addEventListener('resize',placeFluxos);placeFluxos();setInterval(placeFluxos,400);
-P.addEventListener('click',function(e){var b=e.target.closest('.fxr');if(!b||P.classList.contains('is-min'))return;var k=b.dataset.k;ON[k]=!ON[k];try{localStorage.setItem('palmela_fluxos',JSON.stringify(ON))}catch(_){}painel()});
+P.addEventListener('click',function(e){var b=e.target.closest('.fxr');if(!b||P.classList.contains('is-min'))return;var k=b.dataset.k;ON[k]=!ON[k];try{localStorage.setItem('palmela_fluxos_mapa2',JSON.stringify(ON))}catch(_){}painel()});
 function curtos(){var z=zonas(),s=sol(Date.now()),L=getLive(),mx=z.reduce(function(a,b){return Math.max(a,dB(b.p))},0);return {ar:MET?nf(MET.wind_speed_10m,0)+' km/h '+rumo(MET.wind_direction_10m):'…',calor:MET?nf(MET.temperature_2m,1)+' °C':'…',sol:s.el>0?nf(s.el,0)+'°':'noite',agua:MET?nf(MET.relative_humidity_2m,0)+' % HR':'…',eletr:luzesLigadas()?'ligada':'repouso',acust:z.length?'≈ '+nf(mx,0)+' dB':'…',pessoas:L&&isFinite(L.people_total_est)?nf(L.people_total_est,0):'…',comp:AQ?aqTxt(AQ.european_aqi):'…'}}
 function painel(){var v=valores(),c=curtos();P.querySelectorAll('.fxr').forEach(function(b){var k=b.dataset.k;b.classList.toggle('off',!ON[k]);b.querySelector('.fxv').textContent=v[k];var t=b.querySelector('.fxt');t.textContent=c[k];b.querySelector('.fxn span').textContent=MOBILE()?CURTO[k]:F.filter(function(f){return f.k===k})[0].nome;b.title=F.filter(function(f){return f.k===k})[0].nome+': '+v[k]})}
 // ---------- canvas ----------
@@ -114,7 +114,7 @@ var __last=0;function frame(now){requestAnimationFrame(frame);if(now-__last<31)r
 function frame2(now){if(document.hidden)return;if(!setup())return;var m=getMap();
  var pn=document.getElementById('pn');document.body.classList.toggle('fxpn',!!(pn&&pn.classList.contains('open')));
  if(cv.clientWidth!==W||cv.clientHeight!==H)resize();var t=(now-t0)/1000;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
- var zs=zonas(),k=1/mpp(m),hub=zs.filter(function(z){return z.id==='Z07'})[0]||zs[0],s=sol(Date.now()),bear=m.getBearing();
+ if(!Object.values(ON).some(Boolean))return; var zs=zonas(),k=1/mpp(m),hub=zs.filter(function(z){return z.id==='Z07'})[0]||zs[0],s=sol(Date.now()),bear=m.getBearing();
  var P2=zs.map(function(z){var q=m.project([z.lon,z.lat]);return {x:q.x,y:q.y,p:z.p,id:z.id}});
  // luz / sol
  if(ON.sol){var ang=(s.az-bear-90)*Math.PI/180,cx=W/2+Math.cos(ang)*Math.max(W,H)*0.62,cy=H/2+Math.sin(ang)*Math.max(W,H)*0.62;

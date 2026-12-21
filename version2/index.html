@@ -331,7 +331,18 @@ body.adm #clock{font-size:11px;color:#b1c2bb}
  .sLegend{margin-top:4px;padding-top:5px}
 }
 </style>
-</head>
+<style>
+#v3 #basemap[hidden]{display:none}
+#v3 #basemap{color:#f3fcf7;font-weight:550;padding-left:13px;border-right:1px solid #ffffff25;border-radius:0;margin-right:4px}
+#v3.gl,#nav.gl,#chat.gl,#fxp.gl{background:#15201ef5;box-shadow:0 6px 22px #09181322;border:1px solid #ffffff21}
+.mk .pin{width:2px;height:13px;background:#193c35;position:relative}
+.mk .pin:after{content:'';position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border-radius:100%;width:7px;height:7px;background:#164f44;border:2px solid white;box-shadow:0 1px 5px #11241d55}
+.mk .bb[data-radio]{padding:4px 10px 4px 4px;background:#142925;border:1.5px solid white;border-radius:11px;box-shadow:0 3px 8px #112c2733}
+.mk .bb[data-radio] .pinId{font-size:12px;width:28px}
+.mk .bb[data-radio] .c{font-size:16px}
+#map .maplibregl-ctrl-attrib{font-size:10px}
+@media(max-width:760px){.mk .bb[data-radio]{padding:2px 6px 2px 2px;gap:4px}.mk .bb[data-radio] .pinId{width:22px;font-size:10px}.mk .bb[data-radio] .c{font-size:13px}}
+</style></head>
 <body>
 <div id="map"></div>
 <header id="top" class="gl">
@@ -342,7 +353,7 @@ body.adm #clock{font-size:11px;color:#b1c2bb}
 <div id="vpbar" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin:6px 10px 0;padding:6px 10px;border-radius:10px;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.35);font-size:12px"><span>Vista pública (como um visitante a vê)</span><button type="button" class="btn" style="padding:4px 10px" onclick="verPublico(false)">Voltar ao admin</button></div><nav id="nav" class="gl"><button data-v="mapa" class="sel">Mapa</button><button data-v="sensores">Sensores</button><button data-v="relatorio">Relatório</button><button data-v="agenda">Agenda</button><button data-v="chat">Chat</button><button data-v="definicoes">Definições</button></nav>
 <section id="com" class="gl" aria-label="Comunicação dos sensores"><h4><span>Sensores</span><button type="button" id="histS" aria-expanded="false">Últimas 24 h</button></h4><div id="crs"></div><div class="tlx tn" id="tlx"></div><div class="sLegend">Ativos até 10 h após o último sinal</div></section>
 <aside id="pn" class="gl"></aside>
-<div id="v3" class="gl"><button data-p="0" class="sel">2D</button><button data-p="60">3D</button></div>
+<div id="v3" class="gl"><button type="button" id="basemap" hidden>Ruas</button><button data-p="0" class="sel">2D</button><button data-p="60">3D</button></div>
 <div id="mdl"></div><div id="toast" class="gl"></div><div id="cob" class="gl"></div>
 <form id="chat" class="gl" autocomplete="off"><input id="q" placeholder="Pergunta ao assistente… ex.: pessoas às 10h" maxlength="300"><button aria-label="Enviar">↑</button></form>
 <script src="ocupacao-visor.js?v=2"></script>
@@ -388,8 +399,8 @@ let LIVE=null,COM=null,VIEW='mapa',SUB='estado',SEL=null,DRAFT={},PROF=null,PEND
 const RIR=[[5,-65],[10,-75],[15,-82],[20,-86],[25,-90],[60,-93]];
 const raio2db=r=>{if(r<=5)return Math.round(Math.min(-55,-65+(5-r)*2));for(let i=1;i<RIR.length;i++)if(r<=RIR[i][0]){const[a,b]=RIR[i-1],[c,d]=RIR[i];return Math.round(b+(d-b)*(r-a)/(c-a))}return -93};
 // ---------- mapa ----------
-let map=null;try{map=new maplibregl.Map({container:'map',style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap'}},
-  layers:[{id:'bg',type:'background',paint:{'background-color':'#0b1210'}},{id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.9,'raster-brightness-max':.36,'raster-brightness-min':.02,'raster-contrast':.2}}]},
+let map=null;try{map=new maplibregl.Map({container:'map',style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#e6e9df'}},{id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.45,'raster-brightness-max':1,'raster-brightness-min':.12,'raster-contrast':.02}}]},
   center:[-8.90262,38.57128],zoom:18.4,minZoom:16.5,maxZoom:21,attributionControl:{compact:true}})}catch(e){console.warn('mapa',e)}
 const KX=111319.49*Math.cos(38.571191*Math.PI/180),KY=111132.954-559.822*Math.cos(2*38.571191*Math.PI/180);
 const off=(lon,lat,dx,dy)=>[lon+dx/KX,lat+dy/KY];
@@ -399,24 +410,86 @@ const fc=f=>({type:'FeatureCollection',features:f});
 const COL=rgbp=>{const[r,g,b,p]=(rgbp||'200,200,200,1').split(',').map(Number);return `rgba(${r},${g},${b},${p??1})`};
 if(map)map.on('load',()=>{
   for(const s of ['fx','cov','terr','covx','wave','ppl','ppl3'])map.addSource(s,{type:'geojson',data:fc([])});
-  map.addLayer({id:'fx',type:'fill',source:'fx',paint:{'fill-color':['get','c'],'fill-opacity':.42}});
+  map.addLayer({id:'fx',type:'fill',source:'fx',paint:{'fill-color':['get','c'],'fill-opacity':.0}});
   map.addLayer({id:'fx3',type:'fill-extrusion',source:'fx',layout:{visibility:'none'},paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.85}});
-  map.addLayer({id:'terr',type:'fill',source:'terr',paint:{'fill-color':['get','c'],'fill-opacity':.10,'fill-antialias':false}});
+  map.addLayer({id:'terr',type:'fill',source:'terr',paint:{'fill-color':['get','c'],'fill-opacity':.0,'fill-antialias':false}});
   map.addLayer({id:'covx',type:'fill',source:'covx',paint:{'fill-color':'#3ddc97','fill-opacity':.05}});
   map.addLayer({id:'covxl',type:'line',source:'covx',paint:{'line-color':'#3ddc97','line-width':1,'line-opacity':.35,'line-dasharray':[2,3]}});
-  map.addLayer({id:'cov',type:'fill',source:'cov',paint:{'fill-color':['case',['get','on'],'#3ddc97','#6b7a73'],'fill-opacity':['case',['get','on'],.14,.05]}});
-  map.addLayer({id:'covl',type:'line',source:'cov',paint:{'line-color':['case',['get','on'],'#3ddc97','#6b7a73'],'line-width':['case',['get','sel'],2.6,1.1],'line-opacity':['case',['get','on'],.95,.45]}});
-  map.addLayer({id:'wave',type:'line',source:'wave',paint:{'line-color':'#3ddc97','line-width':1.6,'line-opacity':['get','o']}});
-  map.addLayer({id:'ppl',type:'circle',source:'ppl',paint:{'circle-radius':['interpolate',['linear'],['zoom'],17,1.5,20,4.5],'circle-color':'#ffffff','circle-opacity':.92,'circle-stroke-color':'#3ddc97','circle-stroke-width':1}});
+  map.addLayer({id:'cov',type:'fill',source:'cov',paint:{'fill-color':['case',['get','on'],'#3ddc97','#6b7a73'],'fill-opacity':['case',['get','sel'],.14,0]}});
+  map.addLayer({id:'covl',type:'line',source:'cov',paint:{'line-color':['case',['get','on'],'#3ddc97','#6b7a73'],'line-width':['case',['get','sel'],2.6,1.1],'line-opacity':['case',['get','sel'],.95,0]}});
+  map.addLayer({id:'wave',type:'line',source:'wave',paint:{'line-color':'#12846e','line-width':1.1,'line-opacity':['get','o']}});
+  map.addLayer({id:'ppl',type:'circle',source:'ppl',paint:{'circle-radius':['interpolate',['linear'],['zoom'],17,1.5,20,4.5],'circle-color':'#ffffff','circle-opacity':.92,'circle-stroke-color':'#0b7862','circle-stroke-width':1.6}});
   map.addLayer({id:'ppl3',type:'fill-extrusion',source:'ppl3',layout:{visibility:'none'},paint:{'fill-extrusion-color':'#f4f7f5','fill-extrusion-height':1.7}});
-  loadFx();requestAnimationFrame(anim);
+  loadFx();requestAnimationFrame(anim);cartografia(map);
 });
 async function loadFx(){if(!TOKEN())return;try{const d=await (await fetch(API+'/fxyzt?pontos=0',{headers:{'x-admin-token':TOKEN()}})).json();FX=d.entidades||[];
   map.getSource('fx').setData(fc(FX.filter(e=>e.camada!=='vida'&&e.tipo!=='sensor'&&e.lat!=null).map(e=>{const round=/Ø|r = |cilindro|Globo|Coreto/.test(e.nome);
     const g=round?circ(e.lon,e.lat,Math.max(e.dx_m,e.dy_m)/2,32):rect(e.lon,e.lat,Math.max(e.dx_m,.4),Math.max(e.dy_m,.4),e.rot_deg||0);
     return{type:'Feature',properties:{c:COL(e.rgbp),h:Math.max(.3,e.dz_m||.3)},geometry:{type:'Polygon',coordinates:[g]}}})))}catch(e){}}
-$$('#v3 button').forEach(b=>b.onclick=()=>{$$('#v3 button').forEach(x=>x.classList.toggle('sel',x===b));const p=+b.dataset.p;
+$('#v3 button[data-p]').forEach(b=>b.onclick=()=>{$('#v3 button[data-p]').forEach(x=>x.classList.toggle('sel',x===b));const p=+b.dataset.p;
   map.easeTo({pitch:p,bearing:p?-28:0,duration:900});map.setLayoutProperty('fx3','visibility',p?'visible':'none');map.setLayoutProperty('fx','visibility',p?'none':'visible');map.setLayoutProperty('ppl3','visibility',p?'visible':'none');map.setLayoutProperty('ppl','visibility',p?'none':'visible')});
+/* Planta Smart Homes · Largo de São João. Geometry in WGS84. */
+function cartografia(m){
+ const mid='osm',eq=(k)=>['==',['get','k'],k];
+ const scale=w=>['interpolate',['exponential',2],['zoom'],15,w/16,19,w,22,w*8];
+ const add=(id,type,k,paint,layout={},src='bairro')=>m.addLayer({id,type,source:src,filter:eq(k),layout,paint});
+ const stroke=(id,k,color,w)=>add(id,'line',k,{'line-width':scale(w),'line-color':color},{'line-cap':'round','line-join':'round'});
+ const fill=(id,k,c,other={},src)=>add(id,'fill',k,{'fill-color':c,...other},{},src);
+ const tint=(a,b,c,d)=>['match',['get','c'],0,a,1,b,2,c,d];
+ let street=false;
+ const swap=document.getElementById('basemap');
+ const change=()=>{
+  m.setPaintProperty(mid,'raster-opacity',street?1:0);
+  for(const l of m.getStyle().layers)if(l.source==='bairro')m.setLayoutProperty(l.id,'visibility',street||l.id==='edificios'&&m.getPitch()<15?'none':'visible');
+  swap.textContent=street?'Planta do Largo':'Ruas';
+  swap.setAttribute('aria-pressed',String(street));
+ };
+ async function bairro(){
+  const r=await fetch('version2/bairro.geojson?v=1');if(!r.ok)return;
+  const data=await r.json();if(!data.features?.length)return;
+  m.addSource('bairro',{type:'geojson',data,maxzoom:19,tolerance:.15});
+  fill('jardins','park','#b7d6bc');
+  fill('parques','lot','#d3d9d4');
+  fill('fontes','water','#80cfd5');
+  for(const [k,w] of [['road',46],['lane',24],['path',12]])stroke(k+'-edge',k,'#cbd1c7',w+2);
+  for(const [k,w] of [['road',46],['lane',24],['path',12]])stroke(k+'-fill',k,k==='path'?'#f7f3e5':'#fffdf7',w);
+  fill('sombra','block','#203f38',{'fill-translate':[5,8],'fill-opacity':.10});
+  fill('paredes','block','#b5beb8',{'fill-translate':[2,4]});
+  fill('telhados','block',tint('#f8f6ef','#fffcf2','#f4f3ec','#fcfaf6'),{'fill-outline-color':'#bdc5be'});
+  add('edificios','fill-extrusion','block',{'fill-extrusion-height':5,'fill-extrusion-color':'#faf7ed','fill-extrusion-opacity':.96},{visibility:'none'});
+  const size=scale(12);
+  for(const [name,dx,dy,color,radius,blur] of [
+    ['sombra-copa',3,4,'#234f453d',14,.42],
+    ['copa',0,0,tint('#70a489','#58947d','#72ac90','#5a9c83'),12,.05],
+    ['luz-copa',-1,-2,tint('#95c4a0','#77b492','#90c69d','#7cba95'),9,.18]
+  ])add(name,'circle','tree',{'circle-radius':scale(radius),'circle-color':color,'circle-translate':[dx,dy],'circle-blur':blur,'circle-pitch-alignment':'map','circle-pitch-scale':'map'});
+  const names={'580935204':'Cine-Teatro São João','692812640':'Biblioteca Municipal','692812651':'Escola Básica','692812653':'Capela de São João','364596394':'Jardim Joaquim José Carvalho'};
+  for(const f of data.features){
+   const label=names[f.properties.id];if(!label)continue;
+   const cn=document.createElement('canvas');cn.width=480;cn.height=60;
+   const g=cn.getContext('2d');g.font='600 22px system-ui';g.textAlign='center';g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#faf9f1dd';g.strokeText(label,240,37);g.fillStyle='#526861';g.fillText(label,240,37);
+   m.addImage('nome-'+f.properties.id,g.getImageData(0,0,480,60),{pixelRatio:2});
+   m.addLayer({id:'leg-'+f.properties.id,type:'symbol',source:'bairro',minzoom:17.5,filter:['==',['get','id'],f.properties.id],layout:{'icon-image':'nome-'+f.properties.id,'icon-padding':1}});
+  }
+  for(const l of m.getStyle().layers)if(l.source==='bairro')m.moveLayer(l.id,'fx');
+  change();swap.hidden=false;swap.onclick=()=>{street=!street;change()};
+  m.on('pitchend',()=>{if(!street)m.setLayoutProperty('edificios','visibility',m.getPitch()>15?'visible':'none')});
+ }
+ async function evento(){
+  const r=await fetch('light/data/mapa.geojson');if(!r.ok)return;
+  const things=(await r.json()).features.filter(f=>f.properties.categoria==='coisa'&&f.properties.id!=='palco-fonte-sonora');
+  for(const f of things){
+   const id=f.properties.id;
+   f.properties={k:'stand',c:/barraca|casa|rulote/.test(id)?'#d57c52':/arvore|bosque/.test(id)?'#238068':/mesa|plateia|tunel/.test(id)?'#dcb778':'#508288'};
+  }
+  m.addSource('evento',{type:'geojson',data:{type:'FeatureCollection',features:things},tolerance:.1});
+  fill('sombra-feira','stand','#193c37',{'fill-translate':[2,3],'fill-opacity':.21},'evento');
+  fill('feira','stand',['get','c'],{'fill-opacity':.92},'evento');
+  add('borda-feira','line','stand',{'line-color':'#fff8e6','line-width':1.3},{},'evento');
+  for(const id of ['sombra-feira','feira','borda-feira'])m.moveLayer(id,'covx');
+ }
+ bairro().catch(e=>console.warn('Mapa de ruas',e));evento().catch(e=>console.warn('Montagem',e));
+}
 const markers={};
 function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
   for(const s of d.sensors){if(s.lat==null)continue;let m=markers[s.sensor_id];
@@ -438,7 +511,7 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
       const info=estadoVisual(s), bb=el.querySelector('.bb');bb.dataset.radio=info.tipo;el.title=info.nome+' · '+info.texto+' · '+info.quando+' · '+s.quota+' · '+nLbl+(nLbl===1?' pessoa na zona':' pessoas na zona');el.setAttribute('aria-label',el.title);
       bb.innerHTML=`<span class="pinId">${s.sensor_id.slice(-2)}</span><span class="c tn">${nLbl==null?"–":esc(String(ni(nLbl)))}</span>`;
     }
-    if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
+    if(!(DRAFT?.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
   map.getSource('covx')?.setData(fc(d.sensors.filter(s=>s.lat!=null&&s.online&&s.raio_efetivo_m>s.radius_m*1.02).map(s=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,s.raio_efetivo_m)]}}))));
   map.getSource('cov')?.setData(fc(d.sensors.filter(s=>s.lat!=null).map(s=>({type:'Feature',properties:{on:!TOKEN()?true:s.online,sel:sel.includes(s.sensor_id)},geometry:{type:'Polygon',coordinates:[circ(s.lon,s.lat,rad(s))]}}))))}
 const rad=s=>(selIds().includes(s.sensor_id)&&DRAFT.radius_m)?DRAFT.radius_m:s.radius_m;
@@ -447,7 +520,7 @@ function anim(t){if(LIVE&&map.getSource('ppl')){const pts=[],box=[],wv=[];const 
   for(const s of LIVE.sensors){if(s.lat==null)continue;const R=rad(s),ZP=zonaPub(),zv=(!TOKEN()?visorZonas.valores['Z'+s.sensor_id.slice(-2)]:null)??ZP.z['Z'+s.sensor_id.slice(-2)],n=Math.max(0,Math.round(zv!=null?zv:(s.online?s.pessoas:0))),c=crowd[s.sensor_id]||(crowd[s.sensor_id]=[]),rg=(LIVE.smart&&LIVE.smart.regime)||'',vel=/pico|espet/.test(rg)?.6:/calmo|encerr/.test(rg)?1.6:1.1;
     while(c.length<n)c.push({a:Math.random()*6.283,r:Math.sqrt(Math.random())*R*.9,v:(Math.random()<.5?-1:1)*(.0012+Math.random()*.0022),dr:(Math.random()-.5)*.04,ph:Math.random()*6});c.length=Math.min(c.length,n);
     for(const p of c){p.a+=p.v*vel;p.r=Math.min(R*.92,Math.max(R*.08,p.r+p.dr*vel));if(p.r>=R*.92||p.r<=R*.08)p.dr=-p.dr;const rr=p.r+Math.sin(t/900+p.ph)*.5,q=off(s.lon,s.lat,rr*Math.cos(p.a),rr*Math.sin(p.a));pts.push({type:'Feature',geometry:{type:'Point',coordinates:q}});if(p3)box.push({type:'Feature',geometry:{type:'Polygon',coordinates:[rect(q[0],q[1],.45,.3,p.a*57)]}})}
-    if(s.online)for(let k=0;k<3;k++){const ph=((t/2800)+k/3)%1;wv.push({type:'Feature',properties:{o:(1-ph)*.75},geometry:{type:'LineString',coordinates:circ(s.lon,s.lat,R*ph,40)}})}}
+    if(s.online)for(let k=0;k<1;k++){const ph=((t/2800)+k/3)%1;wv.push({type:'Feature',properties:{o:(1-ph)*.75},geometry:{type:'LineString',coordinates:circ(s.lon,s.lat,Math.min(4,R)*ph,40)}})}}
   map.getSource('ppl').setData(fc(pts));map.getSource('wave').setData(fc(wv));if(p3)map.getSource('ppl3').setData(fc(box))}
   setTimeout(()=>requestAnimationFrame(anim),70)}
 // ---------- dados ao segundo ----------
@@ -1663,7 +1736,7 @@ function fitLargo(){if(FIT_OK||!map||!LIVE)return;const S=(LIVE.sensors||[]).fil
 {const _dm=drawMap;drawMap=function(){const r=_dm.apply(this,arguments);try{fitLargo();requestAnimationFrame(fixPills)}catch(e){}return r}}
 if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
 </script>
-<script src="version2/fluxos.js?v=20261217-v159"></script>
+<script src="version2/fluxos.js?v=20261221-map"></script>
 
 
 
