@@ -8,23 +8,23 @@
   "periodo": "00:00–23:59",
   "min": null,
   "max": null,
-  "pico": 118,
-  "hora_pico": "16:36–16:39",
-  "resumo": "Das 14h43 às 23h59 usou-se o perfil do domingo anterior. O pico foi de 118 pessoas às 16:36–16:39. Das 15h às 17h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 20 pessoas em simultâneo.",
+  "pico": 97,
+  "hora_pico": "16:14–16:15, 16:25",
+  "resumo": "Ajuste manual de menos 30 por cento sobre as 633 permanências recalculadas. O pico foi de 97 pessoas às 16:14–16:15 e às 16:25. Das 15h às 17h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 20 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-20.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-20.html",
   "calibracao": "D+1 · primeira revisão",
-  "versao": "palmela-civil-3.1-298bc423a9a2",
+  "versao": "palmela-civil-3.1-206ae4d82f64",
   "equivalentes": {
-    "central": 703,
-    "min": 528,
-    "max": 1055
+    "central": 443,
+    "min": 332,
+    "max": 664
   },
   "afluencia": {
-    "central": 703,
-    "min": 528,
-    "max": 1055,
-    "personMinutes": 36368,
+    "central": 443,
+    "min": 332,
+    "max": 664,
+    "personMinutes": 22901,
     "minutes": 1440,
     "recovered": []
   },
@@ -39,27 +39,20 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 703,
-    "pico": 118,
-    "horaPico": "16:36–16:39",
+    "equivalentes": 443,
+    "pico": 97,
+    "horaPico": "16:14–16:15, 16:25",
     "origemPico": "Série do Largo",
-    "media": 25.26,
-    "origem": "Reconstrução parcial",
+    "media": 15.9,
+    "origem": "Ajuste manual",
     "periodo": "00:00–23:59"
   },
   "abertura": {
-    "equivalentes": 625,
-    "pico": 118,
-    "media": 59.84,
-    "horaPico": "16:36–16:39",
+    "equivalentes": 392,
+    "pico": 97,
+    "media": 37.55,
+    "horaPico": "16:14–16:15, 16:25",
     "periodo": "10:00–19:00",
     "corte": "23:59"
-  },
-  "estimativa": {
-    "de": "14:43",
-    "ate": "23:59",
-    "minutos": 557,
-    "metodo": "Domingo 13/12, média móvel centrada de 31 minutos por zona, ajustada pela razão de pessoas-minuto das 12:42 às 14:41 (21268/22818). Transição linear de 15 minutos. Incerteza elevada. Distribuição espacial simulada.",
-    "origem": "../arquivo/2026-12-20-congelada.json"
   }
 }
