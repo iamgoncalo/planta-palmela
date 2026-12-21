@@ -105,16 +105,22 @@ def conferir(directory):
         (directory.parent/'cobertura-radio.json').write_text(json.dumps(resumo,ensure_ascii=False))
         # Cadência observada por posto. Atrasos informativos independentes do limite de 10 h.
         postos=[]
+        previous=directory.parent/'postos.json'
+        last={r['id']:r['ultimo'] for r in json.loads(previous.read_text())} if previous.exists() else {}
+        now=datetime.now(timezone.utc)
         for z in range(7):
             sid=f'PAL26-0{z+1}'
             pontos={d+'T'+h+':00Z' for d,h in db.execute('SELECT dia,hora FROM radio WHERE sensor_id=?',(sid,))}
             pontos.update(d+'T'+h+':00Z' for d,h in db.execute('SELECT dia,hora FROM sinal_arquivo WHERE (postos & ?) != 0',(1<<z,)))
             pontos.update(t for t, in db.execute('SELECT ts FROM pulsos WHERE sensor_id=?',(sid,)))
+            # Preservar só a hora de contacto já confirmada. Nunca a usar como uma média.
+            if sid in last and datetime.fromisoformat(last[sid].replace('Z','+00:00'))<=now:
+                pontos.add(last[sid])
             if not pontos:continue
             tempos=sorted(datetime.fromisoformat(t.replace('Z','+00:00')) for t in pontos)[-360:]
             gaps=sorted((b-a).total_seconds()/60 for a,b in zip(tempos,tempos[1:]))
             limite=min(60,max(5,math.ceil(2*gaps[math.ceil(.9*len(gaps))-1]))) if len(gaps)>=20 else None
-            postos.append(dict(id=sid,ultimo=max(pontos),alerta_min=limite))
+            postos.append(dict(id=sid,ultimo=tempos[-1].isoformat().replace('+00:00','Z'),alerta_min=limite))
         (directory.parent/'postos.json').write_text(json.dumps(postos,ensure_ascii=False))
         print('Rádio consolidado',resumo)
 
