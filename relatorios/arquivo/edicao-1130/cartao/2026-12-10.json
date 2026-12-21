@@ -1,0 +1,58 @@
+{
+  "dia": "2026-12-10",
+  "titulo": "Quinta-feira, 10 de dezembro",
+  "parcial": false,
+  "ate": "23:59",
+  "visitas_central": null,
+  "visitas_desde_inicio": null,
+  "periodo": "00:00–23:59",
+  "min": null,
+  "max": null,
+  "pico": 182,
+  "hora_pico": "12:56",
+  "resumo": "O pico foi de 182 pessoas às 12:56. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 6 pessoas em simultâneo.",
+  "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-10.pdf",
+  "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-10.html",
+  "calibracao": "D+11 · revisão aberta",
+  "versao": "palmela-civil-3.1-e45f5bfecd64",
+  "equivalentes": {
+    "central": 978,
+    "min": 734,
+    "max": 1467
+  },
+  "afluencia": {
+    "central": 978,
+    "min": 734,
+    "max": 1467,
+    "personMinutes": 50592,
+    "minutes": 1440,
+    "recovered": []
+  },
+  "arquivo": {
+    "visits": 593,
+    "min": 445,
+    "max": 890,
+    "peak": 182,
+    "peakTime": "12:56",
+    "cutoff": "24:00"
+  },
+  "origem_pico": "Série do Largo",
+  "destaque": {
+    "visitas": null,
+    "equivalentes": 978,
+    "pico": 182,
+    "horaPico": "12:56",
+    "origemPico": "Série do Largo",
+    "media": 35.13,
+    "origem": "Série Supabase",
+    "periodo": "00:00–23:59"
+  },
+  "abertura": {
+    "equivalentes": 594,
+    "pico": 166,
+    "media": 85.3,
+    "horaPico": "17:17",
+    "periodo": "13:00–19:00",
+    "corte": "23:59"
+  }
+}

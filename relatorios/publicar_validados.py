@@ -82,6 +82,9 @@ def day_report(d, summary):
     day = d['date']
     script = 'pdf_inicial.mjs' if day < '2026-12-10' else 'pdf_afluencia.mjs'
     target = root/'pdf'/f'relatorio_{day}.pdf'
+    if day<'2026-12-21' and day!='2026-12-16':
+        shutil.copyfile(root/'arquivo'/'edicao-1130'/'pdf'/target.name,target)
+        return title_date(day)
     subprocess.run(['node', root/script, day, target], check=True,
                    env={**os.environ, 'PALMELA_DAILY_SUMMARY': json.dumps(summary, ensure_ascii=False)})
     return title_date(day)
@@ -139,9 +142,14 @@ def render():
         visits=d['civil']['visits']; cumulative=cumulative+visits if cumulative is not None and visits is not None else None
         d['publicVolume'] = daily_volume(day, series['minutos'])
         peak, peak_time, peak_source = pico_publico(d)
-        summary = resumo_diario(d, d['publicVolume']['central'], peak, peak_time, series['minutos'])
+        frozen=root/'arquivo'/'edicao-1130'/'cartao'/(day+'.json')
+        summary = '' if frozen.exists() else resumo_diario(d, d['publicVolume']['central'], peak, peak_time, series['minutos'])
         if series.get('estimativa'): summary='Das 14h43 às 23h59 usou-se o perfil do domingo anterior. '+summary
         if series.get('incidente'): summary=series['incidente']+' '+summary
+        if frozen.exists():
+            old=json.loads(frozen.read_text())
+            assert (old['dia'],old['afluencia']['central'],old['pico'])==(day,d['publicVolume']['central'],peak)
+            summary=old['resumo']
         title=day_report(d, dict(attendance=d['publicVolume']['central'], summary=summary, peak=peak, time=peak_time));url=base+'pdf/relatorio_'+day+'.pdf';o=d['civil']['occupancy'];v=d['civil']
         card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),visitas_desde_inicio=cumulative,periodo='00:00–'+d['cutoff'],min=(v.get('independentVisitsRange') or [None,None])[0],max=(v.get('independentVisitsRange') or [None,None])[1],pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Equivalentes civis de permanência: '+fmt(v['stayEquivalents']['central'])+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])
         card['equivalentes']={k:v['stayEquivalents'][k] for k in ('central','min','max')}

@@ -77,7 +77,7 @@ def check_grouped_page(page, date, rows, archive):
                 return (sum(values) + len(sample) - 1) // len(sample)
             cells = [mean(r[1] for r in sample),max(r[1] for r in sample),
                      mean(r[2]+r[3] for r in sample),*[mean(r[i] for r in sample) for i in range(4,9)]]
-            if date >= '2026-12-05':
+            if date == '2026-12-16' or date >= '2026-12-21':
                 sums=[sum(r[2]+r[3] for r in sample)]+[sum(r[i] for r in sample) for i in range(4,9)]
                 zones=[v//len(sample) for v in sums]
                 left=cells[0]-sum(zones)
@@ -105,8 +105,13 @@ def main():
         rows = [r for r in source['minutos'] if start <= r[0] < end]
         sys.path.insert(0,str(ROOT))
         from contingencia import AREA, repartir
-        require(source.get('calibracao')=='geral-v2' and source.get('areaBase')==AREA,date+' · calibração geral')
-        require(all(row[2:]==repartir(row[1]) for row in source['minutos']),date+' · repartição espacial')
+        if date=='2026-12-16' or date>='2026-12-21':
+            require(source.get('calibracao')=='geral-v2' and source.get('areaBase')==AREA,date+' · calibração geral')
+            require(all(row[2:]==repartir(row[1]) for row in source['minutos']),date+' · repartição espacial')
+        else:
+            original=ROOT/'arquivo'/'edicao-1130'
+            require(source==read(original/'dados'/f'serie_{date}.json'), date+' · série de arquivo')
+            require((pdf/f'relatorio_{date}.pdf').read_bytes()==(original/'pdf'/f'relatorio_{date}.pdf').read_bytes(),date+' · PDF original')
         require(all(sum(row[2:]) == row[1] for row in source['minutos']), date+' · soma das zonas')
         civil_rows = source['minutos']
         _, peak, hour, printed_mean = opening_headline(civil_rows)

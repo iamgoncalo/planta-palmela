@@ -1,0 +1,58 @@
+{
+  "dia": "2026-12-14",
+  "titulo": "Segunda-feira, 14 de dezembro",
+  "parcial": false,
+  "ate": "23:59",
+  "visitas_central": null,
+  "visitas_desde_inicio": null,
+  "periodo": "00:00–23:59",
+  "min": null,
+  "max": null,
+  "pico": 152,
+  "hora_pico": "16:52, 16:54",
+  "resumo": "Das 13h às 19h, os postos das bancas registaram dados em 125 dos 360 minutos. A ocupação das bancas nesta janela é reconstruída e inclui equipas.",
+  "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-14.pdf",
+  "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-14.html",
+  "calibracao": "D+7 · revisão aberta",
+  "versao": "palmela-civil-3.1-7de468ca45cc",
+  "equivalentes": {
+    "central": 722,
+    "min": 541,
+    "max": 1082
+  },
+  "afluencia": {
+    "central": 722,
+    "min": 541,
+    "max": 1082,
+    "personMinutes": 37322,
+    "minutes": 1440,
+    "recovered": []
+  },
+  "arquivo": {
+    "visits": 90,
+    "min": 67,
+    "max": 135,
+    "peak": 143,
+    "peakTime": "13:04",
+    "cutoff": "14:06"
+  },
+  "origem_pico": "Série do Largo",
+  "destaque": {
+    "visitas": null,
+    "equivalentes": 722,
+    "pico": 152,
+    "horaPico": "16:52, 16:54",
+    "origemPico": "Série do Largo",
+    "media": 25.92,
+    "origem": "Série Supabase",
+    "periodo": "00:00–23:59"
+  },
+  "abertura": {
+    "equivalentes": 562,
+    "pico": 152,
+    "media": 80.71,
+    "horaPico": "16:52, 16:54",
+    "periodo": "13:00–19:00",
+    "corte": "23:59"
+  }
+}

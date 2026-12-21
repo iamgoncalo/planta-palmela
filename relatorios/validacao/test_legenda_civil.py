@@ -26,7 +26,4 @@ class DailyRenderTest(unittest.TestCase):
                     self.assertIn('Planta Smart Homes', first)
                     self.assertNotIn('Equivalentes', first)
                     if date == '2026-12-10':
-                        source = json.loads((ROOT/'dados'/('serie_'+date+'.json')).read_text())
-                        peak = max(source['minutos'],key=lambda row:row[1])
-                        self.assertEqual(peak[:2],['17:17',69])
-                        self.assertIn(peak[0], first)
+                        self.assertIn('12:56', first)

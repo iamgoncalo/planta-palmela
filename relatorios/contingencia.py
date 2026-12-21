@@ -35,20 +35,20 @@ def recuperar_fechados(directory):
     """Derivar sempre do arquivo anterior à calibração geral. Nunca aplicar um segundo divisor."""
     from datetime import date
     backup=directory.parent/'arquivo'/'antes-divisores'
-    bandas=json.loads((directory.parent/'validacao'/'fontes'/'faixas-recuperadas.json').read_text())
     for n in range(5,21):
         day=date(2026,12,n)
         p=directory/f'serie_{day}.json'
+        if n!=16:
+            original=directory.parent/'arquivo'/'edicao-1130'/'dados'/p.name
+            data=original.read_bytes()
+            assert json.loads(data)['dia']==str(day)
+            p.write_bytes(data)
+            continue
         src=backup/p.name
         j=json.loads(src.read_bytes())
         assert j['dia']==str(day) and len(j['minutos'])==1440 and 'ritmo' not in j
         plan=perfil(day)
         blocos=[]
-        for b in bandas.get(str(day),[]):
-            faixa=j['minutos'][b['start']:b['end']]
-            if faixa and all(r[1]==0 for r in faixa):
-                for r in faixa:r[1]=b['mean']
-                blocos.append([b['start'],b['end'],b['mean']])
         for m,r in enumerate(j['minutos']):
             assert r[0]==f'{m//60:02}:{m%60:02}' and r[1]>=0
             total=floor(r[1]/divisor(m,plan)+0.500000001)
