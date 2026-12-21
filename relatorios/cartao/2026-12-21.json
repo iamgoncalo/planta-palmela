@@ -2,30 +2,30 @@
   "dia": "2026-12-21",
   "titulo": "Segunda-feira, 21 de dezembro",
   "parcial": true,
-  "ate": "09:07",
+  "ate": "09:36",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–09:07",
+  "periodo": "00:00–09:36",
   "min": null,
   "max": null,
   "pico": 8,
   "hora_pico": "08:14",
-  "resumo": "As zonas sem sinal seguem o perfil de 14/12. O pico foi de 8 pessoas às 08:14. Das 04h às 08h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 1 pessoa em simultâneo.",
+  "resumo": "As zonas sem sinal seguem o perfil de 14/12. Ligação à base interrompida. Apenas histórico desde 09:08. O pico foi de 8 pessoas às 08:14. Das 04h às 08h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 1 pessoa em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-21.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-21.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-5bf9c441dca5",
+  "versao": "palmela-civil-3.1-34ccad9a47c0",
   "equivalentes": {
-    "central": 9,
-    "min": 7,
-    "max": 13
+    "central": 11,
+    "min": 8,
+    "max": 16
   },
   "afluencia": {
-    "central": 9,
-    "min": 7,
-    "max": 13,
-    "personMinutes": 431,
-    "minutes": 548,
+    "central": 11,
+    "min": 8,
+    "max": 16,
+    "personMinutes": 521,
+    "minutes": 577,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 9,
+    "equivalentes": 11,
     "pico": 8,
     "horaPico": "08:14",
     "origemPico": "Série do Largo",
-    "media": 0.79,
+    "media": 0.9,
     "origem": "Série Supabase",
-    "periodo": "00:00–09:07"
+    "periodo": "00:00–09:36"
   },
   "abertura": {
     "equivalentes": null,
@@ -53,6 +53,6 @@
     "media": null,
     "horaPico": null,
     "periodo": "13:00–19:00",
-    "corte": "09:07"
+    "corte": "09:36"
   }
 }
