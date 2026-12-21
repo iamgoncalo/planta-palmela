@@ -6,18 +6,55 @@ from pathlib import Path
 from math import floor
 URL='https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/minutos?dia='
 PLANO=json.loads(Path(__file__).with_name('ritmo.json').read_text())
-def ajuste(m):
-    fases=PLANO['fases']
-    ref=sum((b-a)*k for a,b,_,k in fases)/(fases[-1][1]-fases[0][0])
-    prev=ref
-    for a,b,_,k in fases+[[fases[-1][1],1440,'',ref]]:
+def perfil(day):
+    if day.weekday()<5:return PLANO
+    edges=[600,789,897,1059,1140]
+    return dict(PLANO,fases=[[edges[i],edges[i+1],n,k] for i,(_,_,n,k) in enumerate(PLANO['fases'])])
+
+def divisor(m,plan):
+    fases=plan['fases']
+    prev=fases[0][3]
+    for a,b,_,k in fases+[[fases[-1][1],1440,'',prev]]:
         if a<=m<b:
-            return round((prev+(k-prev)*min(1,(m-a)/PLANO['rampa']))/ref,6)
+            return round(prev+(k-prev)*min(1,(m-a)/plan['rampa']),6)
         prev=k
-    return 1
+    return fases[0][3]
+
+def dividir(base,d):
+    vals=[v/d for v in base]
+    out=list(map(floor,vals))
+    n=floor(sum(base)/d+0.500000001)
+    for z in sorted(range(len(base)),key=lambda i:out[i]-vals[i])[:n-sum(out)]:out[z]+=1
+    assert min(out)>=0 and sum(out)==n
+    return out
+
+def recuperar_fechados(directory):
+    from datetime import date
+    backup=directory.parent/'arquivo'/'antes-divisores'
+    backup.mkdir(parents=True,exist_ok=True)
+    for n in range(16,21):
+        day=date(2026,12,n)
+        p=directory/f'serie_{day}.json'
+        src=backup/p.name
+        if not src.exists():
+            if 'ritmo' in json.loads(p.read_bytes()):raise ValueError('Falta o original de '+str(day))
+            src.write_bytes(p.read_bytes())
+        j=json.loads(src.read_bytes())
+        assert j['dia']==str(day) and len(j['minutos'])==1440 and 'ritmo' not in j
+        plan=perfil(day)
+        for m,r in enumerate(j['minutos']):
+            assert r[0]==f'{m//60:02}:{m%60:02}' and r[1]==sum(r[2:])
+            z=dividir(r[2:],divisor(m,plan))
+            r[1:]=[sum(z),*z]
+        j.update(ritmo=plan,fonteCalibracao='../arquivo/antes-divisores/'+p.name)
+        p.write_text(json.dumps(j,ensure_ascii=False,separators=(',',':')))
+
 def gerar(day,directory,agora=None,pack=None):
     ref=day.replace(day=day.day-7)
-    j=json.loads((directory/f'serie_{ref}.json').read_text())
+    source=directory.parent/'arquivo'/'antes-divisores' if ref.day>=16 else directory
+    j=json.loads((source/f'serie_{ref}.json').read_text())
+    assert 'ritmo' not in j
+    plan=perfil(day)
     if pack is None:
         with urlopen(URL+str(day),timeout=55) as r:pack=json.load(r)
     if pack.get('dia')!=str(day) or not isinstance(pack.get('rows'),list): raise ValueError('Fonte inválida')
@@ -35,7 +72,8 @@ def gerar(day,directory,agora=None,pack=None):
             mask|=1<<z
             if factor is not None:
                 avg=sum(float(x['media'])*int(x['n']) for x in xs)/sum(int(x['n']) for x in xs)
-                base[z]=max(0,floor(avg*factor*ajuste(i)+.5))
+                base[z]=max(0,avg*factor)
+        base=dividir(base,divisor(i,plan))
         masks.append(mask)
         n=sum(base)
         if rows:
@@ -45,5 +83,5 @@ def gerar(day,directory,agora=None,pack=None):
                 for z in sorted(range(7),key=lambda z:base[z]-scaled[z])[:v-sum(base)]:base[z]+=1
             elif not n and v:base[rows[-1][2:].index(max(rows[-1][2:]))]=v
         rows.append([r[0],sum(base),*base])
-    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,incidente=f'As zonas sem sinal seguem o perfil de {ref.day}/12.',ritmo=PLANO,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Pesos de 10–15/12, 13–19h (dia 15 até 17h). Máscara zero indica apenas histórico.')
+    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,incidente=f'As zonas sem sinal seguem o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Pesos de 10–15/12, 13–19h (dia 15 até 17h). Máscara zero indica apenas histórico.')
     return j
