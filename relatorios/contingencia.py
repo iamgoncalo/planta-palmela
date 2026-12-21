@@ -58,7 +58,16 @@ def gerar(day,directory,agora=None,pack=None):
     assert 'ritmo' not in j
     plan=perfil(day)
     if pack is None:
-        from arquivo_radio import integrar
+        from arquivo_radio import integrar,gravar_pulsos
+        momento=agora or datetime.now(timezone.utc)
+        if day==momento.date():
+            try:
+                with urlopen(URL.split('/minutos')[0]+'/pulso',timeout=8) as r:
+                    pulse=json.load(r)
+                if isinstance(pulse,dict) and isinstance(pulse.get('sensores'),list):
+                    gravar_pulsos(directory,day,momento,pulse['sensores'])
+            except (OSError,ValueError,HTTPException):
+                print('::warning::Pulso indisponível. Consultar série e arquivo.')
         for i,wait in enumerate((0,4,12)):
             if wait:sleep(wait)
             try:
@@ -68,12 +77,13 @@ def gerar(day,directory,agora=None,pack=None):
         else:
             print(f'::warning::{day} sem acesso ao rádio após três tentativas')
             cached=integrar(directory,day,agora=agora)
-            if not cached['rows']:return continuidade(day,directory,agora)
+            if not cached['rows'] and not cached['pulsos']:return continuidade(day,directory,agora)
             restored=gerar(day,directory,agora,cached)
             restored['incidente']+=' Agregados de rádio recuperados da cópia SQLite.'
             return restored
         pack=integrar(directory,day,pack,agora)
     if pack.get('dia')!=str(day) or not isinstance(pack.get('rows'),list): raise ValueError('Fonte inválida')
+    pulsos={(r['hora'],r['sensor_id']):r['media'] for r in pack.get('pulsos',[])}
     raw={(r['hora'],r['sensor_id']):r for r in pack['rows'] if r['media'] is not None and int(r['n'])>0}
     agora=agora or datetime.now(timezone.utc)
     end=min(1440,max(0,int((agora-datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc)).total_seconds()//60)))
@@ -84,6 +94,9 @@ def gerar(day,directory,agora=None,pack=None):
         for z,factor in enumerate([None,1.14783,3.49809,1.90608,5.52297,1.09967,0.69967]):
             sensor=f'PAL26-{z+1:02}'
             xs=[raw[(u[0],sensor)] for u in refrows[max(0,i-4):i+1] if (u[0],sensor) in raw]
+            # Uma média de pulso cobre apenas o seu minuto. A série de minutos prevalece.
+            if not xs and (r[0],sensor) in pulsos:
+                xs=[dict(media=pulsos[r[0],sensor],n=1)]
             if not xs:continue
             mask|=1<<z
             if factor is not None:
@@ -99,7 +112,7 @@ def gerar(day,directory,agora=None,pack=None):
                 for z in sorted(range(7),key=lambda z:base[z]-scaled[z])[:v-sum(base)]:base[z]+=1
             elif not n and v:base[rows[-1][2:].index(max(rows[-1][2:]))]=v
         rows.append([r[0],sum(base),*base])
-    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,incidente=f'As zonas sem sinal seguem o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Pesos de 10–15/12, 13–19h (dia 15 até 17h). Máscara zero indica apenas histórico.')
+    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,incidente=f'As zonas sem sinal seguem o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Pesos de 10–15/12, 13–19h (dia 15 até 17h). O pulso só substitui uma janela vazia no minuto do contacto. Máscara zero indica apenas histórico.')
     return j
 
 def continuidade(day,directory,agora=None):

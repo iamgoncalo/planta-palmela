@@ -12,6 +12,10 @@ def abrir(directory):
       dia TEXT NOT NULL, hora TEXT NOT NULL, sensor_id TEXT NOT NULL,
       media REAL NOT NULL CHECK(media>=0), n INTEGER NOT NULL CHECK(n>0),
       PRIMARY KEY(dia,hora,sensor_id)) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS pulsos(
+      dia TEXT NOT NULL, hora TEXT NOT NULL, sensor_id TEXT NOT NULL,
+      ts TEXT NOT NULL, media REAL NOT NULL CHECK(media>=0),
+      PRIMARY KEY(dia,hora,sensor_id)) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS publicado(
       dia TEXT NOT NULL,hora TEXT NOT NULL,total INTEGER NOT NULL,
       origem TEXT NOT NULL, zonas TEXT NOT NULL,
@@ -26,6 +30,26 @@ def abrir(directory):
       FROM radio GROUP BY dia,sensor_id;
     """)
     return db
+
+def gravar_pulsos(directory,day,agora,lista):
+    rows=[]
+    for item in lista:
+        try:
+            sid=item['sensor_id']
+            if not re.fullmatch(r'PAL26-0[1-7]',sid):continue
+            ts=datetime.fromisoformat(str(item['ts']).replace('Z','+00:00'))
+            if ts.tzinfo is None:continue
+            ts=ts.astimezone(timezone.utc)
+            if ts.date()!=day or not 0<=(agora-ts).total_seconds()<=300:continue
+            valor=float(item['media'])
+            if not math.isfinite(valor) or valor<0:continue
+            rows.append((str(day),ts.strftime('%H:%M'),sid,ts.strftime('%Y-%m-%dT%H:%M:%SZ'),valor))
+        except (KeyError,ValueError,TypeError,OverflowError):continue
+    with closing(abrir(directory)) as db,db:
+        db.executemany("""INSERT INTO pulsos VALUES(?,?,?,?,?)
+            ON CONFLICT(dia,hora,sensor_id) DO UPDATE SET ts=excluded.ts,media=excluded.media
+            WHERE excluded.ts>pulsos.ts""",rows)
+    print('Postos com pulso recente',len(rows))
 
 def integrar(directory,day,pack=None,agora=None):
     dia=str(day)
@@ -47,7 +71,8 @@ def integrar(directory,day,pack=None,agora=None):
             ON CONFLICT(dia,hora,sensor_id) DO UPDATE SET n=excluded.n,media=excluded.media
             WHERE excluded.n>radio.n""",rows)
         result=[dict(r) for r in db.execute('SELECT hora,sensor_id,media,n FROM radio WHERE dia=? ORDER BY hora,sensor_id',(dia,))]
-    return {'dia':dia,'rows':result}
+        pulsos=[dict(r) for r in db.execute('SELECT hora,sensor_id,media FROM pulsos WHERE dia=?',(dia,))]
+    return {'dia':dia,'rows':result,'pulsos':pulsos}
 
 def conferir(directory):
     with closing(abrir(directory)) as db,db:
@@ -84,6 +109,7 @@ def conferir(directory):
             sid=f'PAL26-0{z+1}'
             pontos={d+'T'+h+':00Z' for d,h in db.execute('SELECT dia,hora FROM radio WHERE sensor_id=?',(sid,))}
             pontos.update(d+'T'+h+':00Z' for d,h in db.execute('SELECT dia,hora FROM sinal_arquivo WHERE (postos & ?) != 0',(1<<z,)))
+            pontos.update(t for t, in db.execute('SELECT ts FROM pulsos WHERE sensor_id=?',(sid,)))
             if not pontos:continue
             tempos=sorted(datetime.fromisoformat(t.replace('Z','+00:00')) for t in pontos)[-360:]
             gaps=sorted((b-a).total_seconds()/60 for a,b in zip(tempos,tempos[1:]))
