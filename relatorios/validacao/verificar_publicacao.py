@@ -1,5 +1,6 @@
 """Reconcile the public PDFs with the civil and opening periods of the canonical source series."""
 from pathlib import Path
+import sys
 import hashlib
 import json
 import re
@@ -76,7 +77,7 @@ def check_grouped_page(page, date, rows, archive):
                 return (sum(values) + len(sample) - 1) // len(sample)
             cells = [mean(r[1] for r in sample),max(r[1] for r in sample),
                      mean(r[2]+r[3] for r in sample),*[mean(r[i] for r in sample) for i in range(4,9)]]
-            if date >= '2026-12-21':
+            if date >= '2026-12-05':
                 sums=[sum(r[2]+r[3] for r in sample)]+[sum(r[i] for r in sample) for i in range(4,9)]
                 zones=[v//len(sample) for v in sums]
                 left=cells[0]-sum(zones)
@@ -102,6 +103,10 @@ def main():
         raw = json.dumps(source, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode()
         require(hashlib.sha256(raw).hexdigest() == day['sourceSha256'], date+' · assinatura')
         rows = [r for r in source['minutos'] if start <= r[0] < end]
+        sys.path.insert(0,str(ROOT))
+        from contingencia import AREA, repartir
+        require(source.get('calibracao')=='geral-v2' and source.get('areaBase')==AREA,date+' · calibração geral')
+        require(all(row[2:]==repartir(row[1]) for row in source['minutos']),date+' · repartição espacial')
         require(all(sum(row[2:]) == row[1] for row in source['minutos']), date+' · soma das zonas')
         civil_rows = source['minutos']
         _, peak, hour, printed_mean = opening_headline(civil_rows)

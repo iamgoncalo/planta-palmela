@@ -31,38 +31,35 @@ def divisor(m,plan):
         prev=k
     return fases[0][3]
 
-def dividir(base,d):
-    vals=[v/d for v in base]
-    out=list(map(floor,vals))
-    n=floor(sum(base)/d+0.500000001)
-    for z in sorted(range(len(base)),key=lambda i:out[i]-vals[i])[:n-sum(out)]:out[z]+=1
-    assert min(out)>=0 and sum(out)==n
-    return out
-
 def recuperar_fechados(directory):
+    """Derivar sempre do arquivo de origem. Nunca aplicar um segundo divisor."""
     from datetime import date
     backup=directory.parent/'arquivo'/'antes-divisores'
-    backup.mkdir(parents=True,exist_ok=True)
-    for n in range(16,21):
+    bandas=json.loads((directory.parent/'validacao'/'fontes'/'faixas-recuperadas.json').read_text())
+    for n in range(5,21):
         day=date(2026,12,n)
         p=directory/f'serie_{day}.json'
         src=backup/p.name
-        if not src.exists():
-            if 'ritmo' in json.loads(p.read_bytes()):raise ValueError('Falta o original de '+str(day))
-            src.write_bytes(p.read_bytes())
         j=json.loads(src.read_bytes())
         assert j['dia']==str(day) and len(j['minutos'])==1440 and 'ritmo' not in j
         plan=perfil(day)
+        blocos=[]
+        for b in bandas.get(str(day),[]):
+            faixa=j['minutos'][b['start']:b['end']]
+            if faixa and all(r[1]==0 for r in faixa):
+                for r in faixa:r[1]=b['mean']
+                blocos.append([b['start'],b['end'],b['mean']])
         for m,r in enumerate(j['minutos']):
-            assert r[0]==f'{m//60:02}:{m%60:02}' and r[1]==sum(r[2:])
-            z=dividir(r[2:],divisor(m,plan))
-            r[1:]=[sum(z),*z]
-        j.update(ritmo=plan,fonteCalibracao='../arquivo/antes-divisores/'+p.name)
+            assert r[0]==f'{m//60:02}:{m%60:02}' and r[1]>=0
+            total=floor(r[1]/divisor(m,plan)+0.500000001)
+            r[1:]=[total,*repartir(total)]
+        j.update(ritmo=plan,areaBase=AREA,calibracao='geral-v2',faixasArquivo=blocos,
+                 fonteCalibracao='../arquivo/antes-divisores/'+p.name)
         p.write_text(json.dumps(j,ensure_ascii=False,separators=(',',':')))
 
 def gerar(day,directory,agora=None,pack=None):
     ref=day.replace(day=day.day-7)
-    source=directory.parent/'arquivo'/'antes-divisores' if ref.day>=16 else directory
+    source=directory.parent/'arquivo'/'antes-divisores'
     j=json.loads((source/f'serie_{ref}.json').read_text())
     assert 'ritmo' not in j
     plan=perfil(day)

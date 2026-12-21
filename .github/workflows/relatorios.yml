@@ -5,7 +5,7 @@ name: Relatórios Palmela
 on:
   push:
     branches: [main]
-    paths: ['relatorios/area-largo.json', 'relatorios/arquivo_radio.py', 'relatorios/ritmo.json', 'relatorios/atualizar_series.py', 'relatorios/pdf_afluencia.mjs', 'relatorios/contingencia.py', 'relatorios/janela.py', 'relatorios/horas_publicas.mjs', 'relatorios/web/municipal.css']
+    paths: ['relatorios/assistente.py', 'relatorios/area-largo.json', 'relatorios/arquivo_radio.py', 'relatorios/ritmo.json', 'relatorios/atualizar_series.py', 'relatorios/pdf_afluencia.mjs', 'relatorios/contingencia.py', 'relatorios/janela.py', 'relatorios/horas_publicas.mjs', 'relatorios/web/municipal.css']
   schedule:
     - cron: '7,22,37,52 * 5-23 12 *'  # Durante o festival, incluindo a madrugada (Lisboa)
     - cron: '30 8 * * *'      # 08:30 Lisboa: fecha o dia anterior («Dia completo») e abre o de hoje
@@ -78,6 +78,8 @@ jobs:
         run: python3 relatorios/validacao/verificar_publicacao.py
       - name: Guardar e conferir a base SQLite de Palmela
         run: python3 relatorios/base_palmela.py
+      - name: Conferir indicadores dos assistentes
+        run: python3 relatorios/assistente.py
       - name: Publicar
         run: |
           git config user.name "Planta Smart Homes · relatórios"

@@ -516,7 +516,7 @@ async function tick(){
   try{
     const now=new Date(),date=now.toISOString().slice(0,10),day=Number(date.slice(8));
     if(date<'2026-12-21'||date>'2026-12-23')throw Error('Fora do período de contingência');
-    const [response,profile]=await Promise.all([fetch('https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/pulso',{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('relatorios/'+(day===23?'arquivo/antes-divisores':'dados')+'/serie_2026-12-'+(day-7)+'.json',{cache:'force-cache'}).then(r=>r.json())]);
+    const [response,profile]=await Promise.all([fetch('https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/pulso',{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('relatorios/'+'arquivo/antes-divisores'+'/serie_2026-12-'+(day-7)+'.json',{cache:'force-cache'}).then(r=>r.json())]);
     if(requestedToken!==TOKEN())return;
     const radio=Array.isArray(response?.sensores)&&response.sensores.some(x=>/^PAL26-0[1-7]$/.test(x?.sensor_id))?response:null;
     const minute=now.getUTCHours()*60+now.getUTCMinutes(), fase=faseLargo(minute),base=profile.minutos[minute];
