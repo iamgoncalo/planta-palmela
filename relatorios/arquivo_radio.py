@@ -16,6 +16,11 @@ def abrir(directory):
       dia TEXT NOT NULL,hora TEXT NOT NULL,total INTEGER NOT NULL,
       origem TEXT NOT NULL, zonas TEXT NOT NULL,
       PRIMARY KEY(dia,hora)) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS sinal_arquivo(
+      dia TEXT NOT NULL, hora TEXT NOT NULL, postos INTEGER NOT NULL CHECK(postos BETWEEN 0 AND 127),
+      PRIMARY KEY(dia,hora)) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS cortes_arquivo(
+      dia TEXT PRIMARY KEY, minutos INTEGER NOT NULL, com_sinal INTEGER NOT NULL, amostras INTEGER NOT NULL);
     CREATE VIEW IF NOT EXISTS cobertura AS
       SELECT dia,sensor_id,count(*) minutos,sum(n) leituras,min(hora) inicio,max(hora) fim
       FROM radio GROUP BY dia,sensor_id;
@@ -46,6 +51,18 @@ def integrar(directory,day,pack=None,agora=None):
 
 def conferir(directory):
     with closing(abrir(directory)) as db,db:
+        # Um bit por posto, apenas no minuto observado. Nunca juntar n entre espelhos.
+        archive=json.loads((directory.parent/'cobertura-recuperada.json').read_text())
+        for day,data in archive.items():
+            masks=data['masks']
+            assert 0<len(masks)<=1440
+            db.executemany("INSERT OR IGNORE INTO sinal_arquivo VALUES(?,?,?)",
+                [(day,f'{i//60:02}:{i%60:02}',m) for i,m in enumerate(masks)])
+            db.execute("INSERT OR IGNORE INTO cortes_arquivo VALUES(?,?,?,?)",
+                (day,len(masks),sum(map(bool,masks)),data['n']))
+            check=db.execute('SELECT count(*),sum(postos>0) FROM sinal_arquivo WHERE dia=?',(day,)).fetchone()
+            assert tuple(check)==(len(masks),sum(map(bool,masks)))
+            print('Arquivo verificado',day,*check,data['n'])
         for p in sorted(directory.glob('serie_2026-12-2[0-3].json')):
             j=json.loads(p.read_text())
             for i,(hora,total,*zonas) in enumerate(j['minutos']):

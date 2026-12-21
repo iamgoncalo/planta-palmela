@@ -69,8 +69,6 @@ def gerar(day,directory,agora=None,pack=None):
             print(f'::warning::{day} sem acesso ao rádio após três tentativas')
             cached=integrar(directory,day,agora=agora)
             if not cached['rows']:return continuidade(day,directory,agora)
-            old=directory/f'serie_{day}.json'
-            if old.exists():return continuidade(day,directory,agora)
             restored=gerar(day,directory,agora,cached)
             restored['incidente']+=' Agregados de rádio recuperados da cópia SQLite.'
             return restored
