@@ -314,7 +314,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261217-v159';
-const SITE_RELEASE='20261221-radio1';
+const SITE_RELEASE='20261221-radio2';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -430,13 +430,20 @@ async function tick(){
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),LIVE?10000:25000);
   try{
-    const response=await fetch(API+'/live',{cache:'no-store',signal:controller.signal,headers:requestedToken?{'x-admin-token':requestedToken}:{}});
-    if(!response.ok)throw Error('HTTP '+response.status);
-    const d=await response.json();
+    const now=new Date(),date=now.toISOString().slice(0,10),day=Number(date.slice(8));
+    if(date<'2026-12-21'||date>'2026-12-23')throw Error('Fora do período de contingência');
+    const [radio,profile]=await Promise.all([fetch('https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/pulso',{signal:controller.signal,cache:'no-store'}).then(r=>r.json()).catch(()=>null),fetch('relatorios/dados/serie_2026-12-'+(day-7)+'.json',{cache:'force-cache'}).then(r=>r.json())]);
     if(requestedToken!==TOKEN())return;
-    if(!Number.isFinite(Date.parse(d.at)) || Math.abs(Date.now()-Date.parse(d.at))>300000 || !d.sensors?.some(s=>s.last_ts && Math.abs(Date.now()-Date.parse(s.last_ts))<300000)){
-      $('#tot').textContent='–';$('#big span').textContent='sem estimativa atual';$('#clock').textContent='Última série '+hms(d.at)+' · Lisboa';ultimaRespostaLive=-Infinity;return;
-    }
+    const minute=now.getUTCHours()*60+now.getUTCMinutes(), base=profile.minutos[minute],factors=[null,1.14783,3.49809,1.90608,5.52297,1.09967,0.69967];
+    const coords=[[38.5709829,-8.9033431,5],[38.5707353,-8.9030162,5],[38.5714019,-8.9028234,5],[38.571447,-8.9022146,5],[38.5717781,-8.9020109,4],[38.5716497,-8.9023483,5],[38.57118,-8.902677,22.5]];
+    const sensors=coords.map(([lat,lon,radius_m],i)=>{
+      const sensor_id='PAL26-0'+(i+1),x=radio?.sensores?.find(s=>s.sensor_id===sensor_id),age=x?.ts?Math.round((Date.now()-Date.parse(x.ts))/1000):null;
+      const active=age!=null&&age>=0&&age<=300&&x.media!=null&&Number.isFinite(+x.media)&&factors[i]!=null;
+      return {sensor_id,zona:profile.zonas_nomes[i].replace(/^Zona \d+ · /,''),lat,lon,radius_m,online:active,estado:active?'ligado':'sem sinal',idade_s:age,last_ts:x?.ts||null,n_leituras:x?.n_leituras||0,pessoas:active?Math.max(0,Math.round(+x.media*factors[i])):base[i+2],origem:active?'rádio':'histórico'};
+    });
+    const on=sensors.filter(s=>s.online),d={at:now.toISOString(),api:'Contingência 21–23/12',meta:{},sensors,online:on.length,n_sensores:7,aberto:minute>=780&&minute<1140,people_total_est:sensors.reduce((n,s)=>n+s.pessoas,0),zonas:sensors.map((s,i)=>({id:'Z0'+(i+1),nome:s.zona,pessoas:s.pessoas})),contingencia:true};
+    const badge=document.querySelector('[data-recovery]');
+    if(badge)badge.textContent=(radio?.sensores?on.length+' de 7 postos · '+(on.map(s=>s.sensor_id.slice(-2)).join(' · ')||'histórico'):'Só histórico')+' · Relatório';
     applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache',JSON.stringify(d))}catch(_){}}
   }catch(e){
     failN++;
@@ -488,7 +495,7 @@ function atualizarVisor(){
   if(tot.textContent!==texto)tot.textContent=texto;
   const lab=$('#big span');
   const faixa=LIVE.people_faixa;
-  const textoLab=(n===1?'pessoa':'pessoas')+'<br>no Largo';
+  const textoLab=LIVE.contingencia?(LIVE.online?'estimativa<br>parcial':'estimativa<br>histórica'):(n===1?'pessoa':'pessoas')+'<br>no Largo';
   if(lab && lab.innerHTML!==textoLab)lab.innerHTML=textoLab;
   tot.title='Última estimativa da série às '+hms(LIVE.at)+': '+(LIVE.people_total_est??'indisponível')+(faixa?' ('+faixa+')':'');
 }
@@ -498,8 +505,8 @@ function reserveNav(){const nav=$('#nav');if(!nav||innerWidth<=760)return;const 
 function placeAdminChrome(){reserveNav();const top=$('#top'),com=$('#com'),pn=$('#pn');if(!top)return;const adm=document.body.classList.contains('adm'),narrow=innerWidth<=760;if(com){if(narrow&&adm&&getComputedStyle(com).display!=='none')com.style.setProperty('top',Math.round(top.getBoundingClientRect().bottom)+8+'px','important');else com.style.removeProperty('top')}if(pn){if(narrow&&adm&&pn.classList.contains('open')){const base=com&&getComputedStyle(com).display!=='none'?com.getBoundingClientRect().bottom:top.getBoundingClientRect().bottom;pn.style.top=Math.round(base)+8+'px'}else pn.style.top=''}}
 function paintComp(){const el=$('#comp');if(!el)return;const adm=!!(isAdm()&&LIVE&&Array.isArray(LIVE.sensors));const antes=el.textContent,escondido=el.hidden;if(!adm){el.hidden=true;el.textContent='';el.className='comp';el.onclick=null;el.removeAttribute('title');el.removeAttribute('aria-label');if(!escondido)requestAnimationFrame(placeAdminChrome);return}const {on,n}=contagemLigados(LIVE);const falta=on<n;const texto=on+'/'+n+' ligados'+(falta?' · compensação ativa':'');el.hidden=false;el.textContent=texto;el.className='comp'+(falta?'':' ok');el.title=falta?'Sensores offline e ativos · Sensores › XCal':'Todos os sensores estão ligados';el.setAttribute('aria-label',texto+(falta?'. Abrir Sensores, XCal':''));el.tabIndex=falta?0:-1;el.onclick=falta?()=>{SUB='xcal';openView('sensores')}:null;if(el.textContent!==antes||escondido)requestAnimationFrame(placeAdminChrome)}
 function render(){const d=LIVE;atualizarVisor();
-  const {on,n}=contagemLigados(d);const onVis=TOKEN()?on:n;$('#onn').textContent=`${onVis}/${n}`;$('#ond').className='dot '+(onVis?'on':'pi');paintComp();
-  $('#clock').textContent=`${hms(d.at)} · Lisboa`;paintEtq();
+  const {on,n}=contagemLigados(d);const onVis=on;$('#onn').textContent=`${onVis}/${n}`;$('#ond').className='dot '+(onVis?'on':'pi');paintComp();
+  $('#clock').textContent=d.contingencia?(d.online+' de 7 · '+hms(d.at)+' · estimativa'):`${hms(d.at)} · Lisboa`;paintEtq();
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else if(SUB==='xcal')drawXCal();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
@@ -1406,7 +1413,7 @@ if(map){map.on('move',fixPills);map.on('resize',()=>{FIT_OK=false;fitLargo()})}
 <script src="version2/fluxos.js?v=20261217-v159"></script>
 <script>
 (()=>{const status=document.createElement('a');status.href='relatorios/recuperacao.html';status.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;background:white;color:#184d39;box-shadow:0 2px 12px #16362124;padding:7px 12px;border-radius:20px;font:600 12px system-ui;white-space:nowrap;text-decoration:none';document.body.appendChild(status);
-async function radio(){if(document.hidden)return;try{const r=await fetch('https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/live',{signal:AbortSignal.timeout(15000),cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();const ids=j.sensores.filter(s=>s.ts&&Math.abs(Date.now()-Date.parse(s.ts))<=300000).map(s=>s.sensor_id.slice(-2));status.textContent=ids.length+' de 7 postos · '+(ids.join(' · ')||'sem sinal recente');status.title='Amostras dos últimos 5 minutos. Abrir relatório de recuperação.'}catch{status.textContent='Receção por confirmar · Relatório'}}
-radio();setInterval(radio,60000);document.addEventListener('visibilitychange',radio)})();
+status.dataset.recovery='1';status.textContent='Relatório de recuperação';
+})();
 </script></body>
 </html>

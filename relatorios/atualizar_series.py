@@ -85,30 +85,20 @@ def main():
         if str(day)=='2026-12-20' and json.loads((directory / f'serie_{day}.json').read_text()).get('estimativa'):
             print('20/12: manter reconstrução documentada até conferência dos pacotes.')
             continue
+        if day.day<21:continue
+        from contingencia import gerar
         try:
-            series = _tentar(FALLBACK_API, day, ESPERAS_FALLBACK, 'Supabase')
-        except (OSError,ValueError):
-            if (directory / f'serie_{day}.json').exists():
-                print(f'{day}: fonte indisponível, manter arquivo')
-                continue
+            series=gerar(day,directory)
+        except (OSError,ValueError) as err:
+            print(f'{day}: falha de aquisição {err}; manter última versão')
+            if (directory / f'serie_{day}.json').exists():continue
             raise
-        rows = series['minutos']
-        if len(rows)>=30 and len({tuple(r[1:]) for r in rows[-30:]})==1:
-            print(f'{day}: sequência constante, reter para revisão')
-            continue
-        if str(day)=='2026-12-21':
-            series['incidente']='Até às 07h14, cobertura desconhecida. Zeros desse período não confirmam ausência de pessoas.'
         path = directory / f'serie_{day}.json'
-        arquivada = json.loads(path.read_text()) if path.exists() else None
-        if arquivada is not None and arquivada['ate'] > series['ate']:
-            raise ValueError(f'O corte recebido para {day} antecede o publicado.')
-        # 18/12/2026: um dia fechado (anterior a hoje) com curva real arquivada nunca é substituído por uma série
-        # degradada da API (constante, <= 8 valores únicos ou com menos de metade dos valores únicos arquivados).
-        if arquivada is not None and day < today and serie_degradada(arquivada, series):
-            print(f'AVISO {day}: a API devolveu uma série degradada '
-                  f'({valores_unicos(series)} valores únicos) para um dia fechado; mantém-se a série arquivada '
-                  f'({valores_unicos(arquivada)} valores únicos). Nada foi sobrescrito.', flush=True)
-            continue
+        if path.exists():
+            old=json.loads(path.read_text())
+            if old['ate']>series['ate'] or any(a & ~b for a,b in zip(old.get('radio5min',[]),series['radio5min'])):
+                print(f'{day}: preservar cobertura anterior')
+                continue
         temp = path.with_suffix('.tmp')
         temp.write_text(json.dumps(series, ensure_ascii=False, separators=(',', ':')))
         temp.replace(path)

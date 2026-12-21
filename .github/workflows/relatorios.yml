@@ -3,6 +3,9 @@
 # Sem chaves nem secrets: a série é pública. Horários em UTC (= hora de Lisboa em dezembro).
 name: Relatórios Palmela
 on:
+  push:
+    branches: [main]
+    paths: ['relatorios/contingencia.py']
   schedule:
     - cron: '7,22,37,52 * 5-23 12 *'  # Durante o festival, incluindo a madrugada (Lisboa)
     - cron: '30 8 * * *'      # 08:30 Lisboa: fecha o dia anterior («Dia completo») e abre o de hoje
