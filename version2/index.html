@@ -550,7 +550,7 @@ function vilaNatal(m){
    else if(/tenda|carrossel|coreto/.test(key))art='wheel';
    else if(/globo|baloico/.test(key))art='snowman';
    else if(/casa|presepio|comboio|palco|portico/.test(key))art='hut'+(key.length%4);
-   if(art)point(p,art,art==='noel'?9:4);
+   if(art)point(p,art,art==='noel'?9:key.includes('barraca')?2:4);
    if(key==='est-bosque')for(let q=-1;q<=1;q++)point([p[0]+q*.000035,p[1]],'fir'+Math.abs(q),3);
   }
   for(const [a,b,n,d] of [['sem-barraca-01','sem-barraca-06',9,1.8],['sem-rulote-01','sem-rulote-06',11,2],['est-casa-pai-natal','est-globo-neve',14,3],['est-globo-neve','est-arvore-natal',15,3],['est-coreto','sem-rulote-01',13,3],['est-tenda','est-tunel-luzes',5,1]])if(centres[a]&&centres[b])line(centres[a],centres[b],n,d);
@@ -560,6 +560,8 @@ function vilaNatal(m){
   m.addLayer({id:'ouro',type:'circle',source:'bulbs',paint:{'circle-radius':zoom(2,5,10),'circle-color':'#ffb832','circle-blur':.8,'circle-opacity':.6}});
   m.addLayer({id:'luzes',type:'circle',source:'bulbs',paint:{'circle-radius':zoom(.9,1.9,4),'circle-color':['match',['get','i'],0,'#ffec94',1,'#ec4d42','#fffce4'],'circle-stroke-width':.45,'circle-stroke-color':'#956e42'}});
   sprite('casas','ornaments',['get','id'],zoom(.23,.68,2.18),['get','order']);
+  m.setLayoutProperty('casas','icon-size',['interpolate',['exponential',1.6],['zoom'],16,.19,18.3,['match',['get','order'],9,.91,2,.36,.66],20.5,['match',['get','order'],9,2.8,2,1.31,2.15]]);
+  m.setLayoutProperty('casas','icon-offset',['match',['get','order'],9,['literal',[-10,14]],['literal',[0,0]]]);
   sprite('visitantes','ppl',['get','fig'],zoom(.34,.62,1.18),1);
   ready=true;sync();m.on('pitchend',sync);
   document.getElementById('basemap').addEventListener('click',()=>requestAnimationFrame(sync));
@@ -954,11 +956,11 @@ function drawCom(){paintModo();if(!TOKEN()){const b=$('#crs');if(b)b.innerHTML='
 
 
   {const a=COM?Date.parse(COM.desde):NaN,z=COM?Date.parse(COM.ate):NaN;$('#tlx').innerHTML=isFinite(a)&&isFinite(z)?[0,2,4].map(i=>`<span>${hm(a+(z-a)*i/4)}</span>`).join(''):''}
-  $('.cr').forEach(r=>{r.disabled=!LIVE;r.onclick=()=>pickSensor(r.dataset.id)})}
+  document.querySelectorAll('#crs .cr').forEach(r=>{r.disabled=!LIVE;r.onclick=()=>pickSensor(r.dataset.id)})}
 setTimeout(()=>{if(!LIVE&&TOKEN())drawCom()},0);
 // ---------- vistas ----------
 $$('#nav button').forEach(b=>b.onclick=()=>openView(b.dataset.v));
-function openView(v){VIEW=v;history.replaceState(null,'','#'+v);$$('#nav button').forEach(x=>x.classList.toggle('sel',x.dataset.v===v));
+function openView(v){VIEW=v;history.replaceState(null,'',location.pathname+location.search+'#'+v);$$('#nav button').forEach(x=>x.classList.toggle('sel',x.dataset.v===v));
   const pn=$('#pn');pn.classList.toggle('open',v!=='mapa');if(v==='relatorio')viewRelPub();if(v==='agenda')viewAgenda();if(v==='sensores')viewSensores();if(v==='definicoes')viewDef();if(v==='chat')viewChat();requestAnimationFrame(placeAdminChrome)}
 const head=(t,p)=>`<div class="ph"><h2>${t}<button class="x" onclick="openView('mapa')" aria-label="Fechar">✕</button></h2>${p?`<p>${p}</p>`:''}</div>`;
 // ---------- confirmação, estado e verificação (FEITA só depois de reler o servidor) ----------
@@ -1077,7 +1079,7 @@ function drawAlertasRel(b){const A=REL&&REL.alertas,ac=acoesLer(),hs=((CHK&&CHK.
 
 // ---------- sensores ----------
 const selIds=()=>!LIVE||!SEL?[]:SEL.scope==='all'?LIVE.sensors.map(s=>s.sensor_id):SEL.scope==='group'?LIVE.sensors.filter(s=>s.grupo===SEL.keys[0]).map(s=>s.sensor_id):SEL.keys;
-function pickSensor(id){SEL={scope:'sensor',keys:[id]};DRAFT={};PROF=null;openView('sensores')}
+function pickSensor(id){if(TOKEN()&&LIVE?.contingencia)SUB='status';SEL={scope:'sensor',keys:[id]};DRAFT={};PROF=null;openView('sensores')}
 function viewSensores(){if(!LIVE){$('#pn').innerHTML=head('Sensores')+'<div class="pb" id="sensor-loading" role="status">A obter dados dos sensores…</div>';return}if(!TOKEN())return viewZonasPub();if(!TOKEN()&&SUB!=='estado')SUB='estado';const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
   pn.innerHTML=head('Sensores','Ocupação do Largo · soma das 7 zonas'+(LIVE.v2&&LIVE.v2.on&&limpa24(LIVE.v2.regime_nome)?' · '+esc(limpa24(LIVE.v2.regime_nome)):''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button>${TOKEN()?`<button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="xcal" class="${SUB==='xcal'?'sel':''}">XCal</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button>`:''}</div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
   $$('.seg button').forEach(b=>b.onclick=()=>{SUB=b.dataset.s;viewSensores()});
@@ -1112,7 +1114,20 @@ const pack=XCAL||{};const emb=LIVE&&LIVE.xcalibration||{};const by={};for(const 
   b.innerHTML=`<div class="xcal" data-xcal><div class="xcal-top"><div><b>XCalibration</b><div class="nota">${esc(pack.versao||(LIVE&&LIVE.api)||'estado ao vivo')} · ${quando(pack.agora||emb.ultima_avaliacao)} (Lisboa)</div></div><button type="button" class="btn2" id="xcal-r">Atualizar</button></div>${pills?`<div class="xcal-div">${pills}${metaPill}</div>`:''}${!pack.state&&!emb.sensores?'<div class="stt wa">/xcalibration não respondeu. A mostrar o que veio em /live.</div>':''}${cards}<div class="nota">Sete sensores, do 01 ao 07. O alvo é o limiar pedido; o valor no aparelho é o que a última leitura confirmou. Hardware aplica o limiar no sensor. Software compensado corrige no cálculo enquanto o aparelho não está no alvo.</div></div>`;
   b.scrollTop=sc;const bt=$('#xcal-r');if(bt)bt.onclick=()=>{XSIG='';XCALAT=0;loadXCal(true).then(()=>{if(SUB==='xcal')paintXCal()})}}
 // ---------- estado dos sensores (ativo / por instalar, rede, calibração, alertas, firmware, duplicados) ----------
-async function drawStatus(){const b=$('#sb');b.innerHTML='<div class="stt wa">a ler o estado dos sensores…</div>';
+function estadoLargo(){
+ const b=document.getElementById('sb');if(!b)return;
+ const scroll=b.scrollTop,selected=SEL?.keys?.[0];
+ const sorted=[...LIVE.sensors].sort((a,b)=>Number(b.sensor_id===selected)-Number(a.sensor_id===selected));
+ const used=sorted.filter(s=>s.mediaRadio!=null);
+ const area=used.reduce((n,s)=>n+AREA_LARGO[Number(s.sensor_id.slice(-2))-1],0);
+ b.innerHTML='<div style="font-size:14px;line-height:1.55;padding:8px 0"><strong>'+LIVE.ativos10h+' ativos · '+contagemLigados(LIVE).on+' recentes</strong><br>'+used.length+' com média de rádio · '+(area/100).toFixed(2).replace('.',',')+' % da área</div>'+
+ sorted.map(s=>{
+   const v=estadoVisual(s);
+   return '<div data-radio="'+v.tipo+'" style="border-top:1px solid #ffffff20;padding:11px 6px;line-height:1.6;font-size:13px;'+(selected===s.sensor_id?'background:#ffffff0b;':'')+'"><strong>'+esc(s.sensor_id.slice(-2)+' · '+s.zona)+'</strong><span style="float:right;color:var(--signal)">'+esc(v.texto)+'</span><br><span style="color:#c1d4cb">Último sinal · '+esc(v.exato)+'</span><br>'+esc(s.quota)+' da área · '+(s.mediaRadio==null?'Perfil histórico':'Média de rádio')+'</div>';
+ }).join('')+'<div class="nota">Sinal recente até 5 min. O posto fica inativo após 10 h. A ocupação resulta da calibração geral do Largo.</div>';
+ b.scrollTop=scroll;
+}
+async function drawStatus(){if(TOKEN()&&LIVE?.contingencia)return estadoLargo();const b=$('#sb');b.innerHTML='<div class="stt wa">a ler o estado dos sensores…</div>';
   try{RAWD=await rawGet()}catch(e){RAWD=null}
   try{CHK=await jget('/checks?site='+BUILD)}catch(e){if(VIEW==='sensores'&&SUB==='status')b.innerHTML='<div class="stt no">Não foi possível ler o estado agora.</div>';return}
   if(!AQUIS){try{const ri=await fetch(new URL('relatorios/validacao/indicadores.json',document.baseURI),{cache:'no-store'});if(ri.ok){const dj=await ri.json();AQUIS={};for(const dd of dj.days||[]){const mb=dd.coverage&&dd.coverage.radioWindow&&dd.coverage.radioWindow.minutesByStation;if(mb)AQUIS[dd.date]=mb}}}catch(e){AQUIS=null}}   // 10 pontos 16/12 (7): aquisições por posto e dia, só para a administração
@@ -1197,7 +1212,7 @@ function pessoasLargo(){
  const b=$('#sb');if(!b)return;
  const pos=b.scrollTop;
  b.innerHTML='<div style="font-size:13px;color:var(--mu);margin:6px 0">Agora · '+esc(LIVE.fase?.nome||'Largo')+' · '+(LIVE.ativos10h+'/7 ativos · '+contagemLigados(LIVE).on+' recentes'+(LIVE.fonteFalhou?' · Contagem em recuperação':''))+'</div>'+LIVE.sensors.map(s=>'<button type="button" class="btn2" style="text-align:left;display:flex;align-items:center;justify-content:space-between;padding:11px 12px" data-posto="'+esc(s.sensor_id)+'"><span>'+esc(s.sensor_id.slice(-2)+' · '+s.zona)+'<br><small style="font-weight:400;opacity:.8">'+s.quota+' · '+esc(estadoVisual(s).texto)+' · '+esc(estadoVisual(s).quando)+'</small></span><b style="font-size:20px">'+s.pessoas+'</b></button>').join('')+'<div style="display:flex;justify-content:space-between;padding:12px"><strong>Total do Largo</strong><strong>'+ppl(LIVE.people_total_est)+'</strong></div>';
- b.querySelectorAll('[data-posto]').forEach(el=>el.onclick=()=>{SUB='calib';viewSensores()});
+ b.querySelectorAll('[data-posto]').forEach(el=>el.onclick=()=>pickSensor(el.dataset.posto));
  b.scrollTop=pos;
 }
 function drawPesos(){if(LIVE?.contingencia&&TOKEN())return pessoasLargo();const adm=!!TOKEN();const ids=LIVE.sensors.map(s=>s.sensor_id);
@@ -1212,7 +1227,7 @@ function drawPesos(){if(LIVE?.contingencia&&TOKEN())return pessoasLargo();const 
         verificar:r=>{const q=r.live.pesos_pct||{};for(const k of ids)if(q[k]!==pn[k])return `o servidor ficou com ${q[k]} % no sensor ${k.slice(-2)}`;return Object.values(q).reduce((a,v)=>a+v,0)===100?null:'a soma não deu 100 %'}});
       if(VIEW==='sensores'&&SUB==='estado')drawPesos()}})}
 async function savePesos(pesos){const el=$('#wst');if(!el)return;el.className='stt wa';el.textContent='a gravar os 7 pesos…';try{const{ok,j}=await post({pesos});el.className='stt '+(ok?'ok':'no');el.textContent=ok?'Pesos gravados ✓ (7) · soma 100 %':'Não gravado: '+(j.texto||j.error||'erro');if(ok)await tick()}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
-function updSensores(){if(TOKEN()&&LIVE?.contingencia&&SUB==='estado'&&VIEW==='sensores')return pessoasLargo();if(TOKEN()&&LIVE?.contingencia&&['calib','smart'].includes(SUB)&&!$('#sb input:focus')&&$('#sb [data-leg]')&&!$('#sb [data-preview="1"]')&&!$('#sb [data-leg]').textContent.startsWith(LIVE.at.slice(11,16)))return painelRitmo();if(!TOKEN()){if(VIEW==='sensores'&&$('#zpb'))drawZonasPub();return}if(SUB==='estado'&&$('#sb')&&!document.activeElement?.matches('input[type=range]')){const contas=contasCoerentes(LIVE),pe=pesosAtivosPct(LIVE).pef;for(const s of LIVE.sensors){const r=document.querySelector(`.sr[data-id="${s.sensor_id}"]`);if(!r)continue;const zv=zonaRealSensor(LIVE,s);r.querySelector('[data-p]').textContent=zv;r.querySelector('[data-c]').textContent=zv;r.querySelector('.n small').textContent=subTxt(s);if(!PBASE){const sh=r.querySelector('[data-share]');if(sh)sh.textContent=s.sensor_id.slice(-2)+(TOKEN()?' · '+(pe[s.sensor_id]||0)+' %':'');const wv=r.querySelector('[data-wv]');if(wv)wv.textContent=(pe[s.sensor_id]||0)+' %';r.classList.toggle('off',!!TOKEN()&&s.estado!=='ligado')}}const t=$('#stot');if(t)t.textContent=ppl(LIVE.people_total_est)}}
+function updSensores(){if(TOKEN()&&LIVE?.contingencia&&SUB==='status'&&VIEW==='sensores')return estadoLargo();if(TOKEN()&&LIVE?.contingencia&&SUB==='estado'&&VIEW==='sensores')return pessoasLargo();if(TOKEN()&&LIVE?.contingencia&&['calib','smart'].includes(SUB)&&!$('#sb input:focus')&&$('#sb [data-leg]')&&!$('#sb [data-preview="1"]')&&!$('#sb [data-leg]').textContent.startsWith(LIVE.at.slice(11,16)))return painelRitmo();if(!TOKEN()){if(VIEW==='sensores'&&$('#zpb'))drawZonasPub();return}if(SUB==='estado'&&$('#sb')&&!document.activeElement?.matches('input[type=range]')){const contas=contasCoerentes(LIVE),pe=pesosAtivosPct(LIVE).pef;for(const s of LIVE.sensors){const r=document.querySelector(`.sr[data-id="${s.sensor_id}"]`);if(!r)continue;const zv=zonaRealSensor(LIVE,s);r.querySelector('[data-p]').textContent=zv;r.querySelector('[data-c]').textContent=zv;r.querySelector('.n small').textContent=subTxt(s);if(!PBASE){const sh=r.querySelector('[data-share]');if(sh)sh.textContent=s.sensor_id.slice(-2)+(TOKEN()?' · '+(pe[s.sensor_id]||0)+' %':'');const wv=r.querySelector('[data-wv]');if(wv)wv.textContent=(pe[s.sensor_id]||0)+' %';r.classList.toggle('off',!!TOKEN()&&s.estado!=='ligado')}}const t=$('#stot');if(t)t.textContent=ppl(LIVE.people_total_est)}}
 async function post(body){const r=await fetch(API+'/sensor',{method:'POST',headers:{'content-type':'application/json','x-admin-token':TOKEN()},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return{ok:r.ok&&j.ok,j,r}}
 async function savePeso(id,v){const el=$('#wst');el.className='stt wa';el.textContent=`a gravar o peso de ${id.slice(-2)}…`;try{const{ok,j}=await post({scope:'sensor',key:id,peso:v});el.className='stt '+(ok?'ok':'no');el.textContent=ok?`Peso de ${id.slice(-2)} = ${nf(v,2)} · ${j.texto} ✓ · o total ajusta-se gradualmente`:'Não gravado: '+(j.texto||j.error||'erro')}catch(e){el.className='stt no';el.textContent='Não gravado: sem rede'}}
 function baseRow(){const cfg=Array.isArray(LIVE&&LIVE.config)?LIVE.config:[];if(SEL.scope==='all')return cfg.find(c=>c.scope==='all')||{};if(SEL.scope==='group')return cfg.find(c=>c.scope==='group'&&c.key===SEL.keys[0])||{};return cfg.find(c=>c.scope==='sensor'&&c.key===SEL.keys[0])||{}}
@@ -1419,7 +1434,7 @@ async function aplicarProp(m){if(LIVE?.contingencia){toast('no','Calibração ge
   if(motivo){m.estado='no';m.res='NÃO aplicada · '+motivo;toast('no','NÃO aplicada · '+motivo)}else{m.estado='ok';m.res='FEITA ✓ · confirmada no servidor.';toast('ok','FEITA · calibração pelo chat')}
   saveMsg();if(VIEW==='chat')viewChat()}
 function viewChat(){chatMode();const pn=$('#pn');const u=MSG.filter(m=>m.w==='u').length;const ch=(u?CHIPS1:CHIPS0).filter(s=>!MSG.some(m=>m.w==='u'&&m.t===s)&&(TOKEN()||!/sensor|alerta|peso/i.test(s))).slice(0,4);
-  pn.innerHTML=head('<span class="av">'+LEAF_SVG+'</span><span class="cht">Planta Smart Homes</span>'+(TOKEN()?'<span class="cbdg">ADMIN</span>':''),'')+`<div class="pb"><div id="msgs"></div><div class="sug">${ch.map(s=>`<button type="button" class="chip" data-ask="${s.replace(/"/g,'&quot;')}">${s}</button>`).join('')}</div><button type="button" class="btn2" id="chat-clear" style="align-self:flex-start">Apagar conversa</button></div>`;
+  pn.innerHTML=head('<span class="av" aria-hidden="true">'+LEAF_SVG+'</span><span class="cht">Planta Smart Homes</span>'+(TOKEN()?'<span class="cbdg">ADMIN</span>':''),'')+`<div class="pb"><div id="msgs"></div><div class="sug">${ch.map(s=>`<button type="button" class="chip" data-ask="${s.replace(/"/g,'&quot;')}">${s}</button>`).join('')}</div><button type="button" class="btn2" id="chat-clear" style="align-self:flex-start">Apagar conversa</button></div>`;
   const b=$('#msgs');if(!MSG.length)b.appendChild(bolha({w:'b',t:TOKEN()?'Olá! Pergunta-me quantas pessoas há, onde estão ou como estão os sensores.':'Olá! Pergunta-me quantas pessoas há, onde estão ou como foi o dia.'}));{const ul=MSG[MSG.length-1];for(const m of MSG.slice(-40))b.appendChild(bolha(m))}b.scrollTop=b.scrollHeight}
 function consultaPalmela(q,c,hoje,en=false){
   if(c?.metodo!=='geral-v2'||!Array.isArray(c.dias)||!c.dias.length||c.areaBase?.length!==7||c.areaBase.reduce((a,b)=>a+b,0)!==10000)return null;
