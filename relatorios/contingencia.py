@@ -140,7 +140,7 @@ def gerar(day,directory,agora=None,pack=None):
         masks.append(mask)
         # Mesmo resultado direto que no mapa e no assistente, sem segunda correção.
         rows.append([r[0],n,*repartir(n)])
-    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,areaBase=AREA,calibracao="geral-v2",pausa10h=pausas,incidente=f'Peso por área e atualidade da média. Na repartição, o 01 acompanha o 02 com diferença até 10%. Sem médias válidas usa-se o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Um divisor geral antes da repartição por área. O pulso só substitui uma janela vazia no minuto do contacto. A máscara pausa10h indica médias em pausa com peso linear até 10 h. Ambas a zero indicam histórico.')
+    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,areaBase=AREA,calibracao="geral-v2",pausa10h=pausas,incidente=f'Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Um divisor geral antes da repartição por área. O pulso só substitui uma janela vazia no minuto do contacto. A máscara pausa10h indica médias em pausa com peso linear até 10 h. Ambas a zero indicam histórico.')
     return j
 
 def continuidade(day,directory,agora=None):
