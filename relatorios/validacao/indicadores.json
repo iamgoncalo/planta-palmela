@@ -14658,12 +14658,12 @@
       "stage": "D+0 · preliminar",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-21.json",
-      "cutoff": "08:08",
+      "cutoff": "08:21",
       "opening": [
         "13:00",
         "19:00"
       ],
-      "sourceSha256": "01232d420ea32ead5801f0c58cdb5f72bb590f6645ed741b694d9dc57cd15bed",
+      "sourceSha256": "6db6e3c7b057afd41cc5986c2b76d7b1faeb4bc52a4d8680193529ef4f06d02e",
       "coverage": {
         "minutes": 0,
         "expected": 0,
@@ -14736,7 +14736,7 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-563fe79dd97e",
+      "revision": "palmela-civil-3.1-18571cf1a8c7",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -14744,7 +14744,7 @@
       ],
       "stability": {
         "wholeDay": {
-          "compared": 488,
+          "compared": 501,
           "gaps": 0,
           "missingBetweenSamples": 0,
           "count": 0,
@@ -14759,24 +14759,24 @@
         }
       },
       "civil": {
-        "to": "08:08",
-        "minutes": 489,
-        "expected": 489,
+        "to": "08:21",
+        "minutes": 502,
+        "expected": 502,
         "occupancy": {
-          "mean": 2.08,
-          "peak": 14,
-          "peakTime": "08:05",
-          "peakLabel": "08:05",
+          "mean": 2.49,
+          "peak": 30,
+          "peakTime": "08:14",
+          "peakLabel": "08:14",
           "peakRanges": [
             {
-              "from": "08:05",
-              "to": "08:05"
+              "from": "08:14",
+              "to": "08:14"
             }
           ],
-          "personMinutes": 1016,
+          "personMinutes": 1248,
           "initial": 1
         },
-        "current": 12,
+        "current": 11,
         "radioObservedMinutes": null,
         "radioAuditedMinutes": null,
         "visits": null,
@@ -14786,17 +14786,17 @@
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
         "stayEquivalents": {
-          "central": 20,
-          "min": 15,
-          "max": 30,
-          "personMinutes": 1016,
-          "minutes": 489
+          "central": 25,
+          "min": 19,
+          "max": 37,
+          "personMinutes": 1248,
+          "minutes": 502
         },
         "coverageAssessment": {
           "source": null,
           "auditedThrough": null,
           "minutesWithoutReceptionInAudit": null,
-          "minutesBeyondAudit": 489,
+          "minutesBeyondAudit": 502,
           "meaning": "Aquisição de pelo menos um posto por minuto. A cobertura posterior ao corte da consulta SQL é desconhecida."
         },
         "eventVisitsToCutoff": null
@@ -14837,25 +14837,25 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-fd37623a3f53",
-        "updatedAt": "2026-12-21T08:09:45Z",
+        "previousRevision": "palmela-civil-3.1-563fe79dd97e",
+        "updatedAt": "2026-12-21T08:22:24Z",
         "reason": "Atualização da série por minuto.",
         "previousValues": {
-          "cutoff": "07:49",
-          "mean": 1.81,
-          "peak": 8,
-          "exposure": 852,
-          "equivalents": 17,
-          "visits": null,
-          "auditedMinutes": null,
-          "minutesWithReception": null
-        },
-        "currentValues": {
           "cutoff": "08:08",
           "mean": 2.08,
           "peak": 14,
           "exposure": 1016,
           "equivalents": 20,
+          "visits": null,
+          "auditedMinutes": null,
+          "minutesWithReception": null
+        },
+        "currentValues": {
+          "cutoff": "08:21",
+          "mean": 2.49,
+          "peak": 30,
+          "exposure": 1248,
+          "equivalents": 25,
           "visits": null,
           "auditedMinutes": null,
           "minutesWithReception": null
@@ -14866,17 +14866,17 @@
   "event": {
     "from": "2026-12-05",
     "to": "2026-12-21",
-    "cutoff": "08:08",
+    "cutoff": "08:21",
     "visits": null,
     "unique": null,
     "daysWithVisits": 0,
     "totalDays": 17,
     "civilStayEquivalents": {
-      "central": 21996,
-      "min": 16497,
-      "max": 32994,
-      "personMinutes": 1138262,
-      "minutes": 23529
+      "central": 22000,
+      "min": 16500,
+      "max": 33000,
+      "personMinutes": 1138494,
+      "minutes": 23542
     },
     "openingStayEquivalents": {
       "central": 16354,
