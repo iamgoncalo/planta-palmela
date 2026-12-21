@@ -314,7 +314,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261217-v159';
-const SITE_RELEASE='20261221-pdf2';
+const SITE_RELEASE='20261221-pdf3';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -661,7 +661,7 @@ function drawAlertasRel(b){const A=REL&&REL.alertas,ac=acoesLer(),hs=((CHK&&CHK.
 const selIds=()=>!LIVE||!SEL?[]:SEL.scope==='all'?LIVE.sensors.map(s=>s.sensor_id):SEL.scope==='group'?LIVE.sensors.filter(s=>s.grupo===SEL.keys[0]).map(s=>s.sensor_id):SEL.keys;
 function pickSensor(id){SEL={scope:'sensor',keys:[id]};DRAFT={};PROF=null;openView('sensores')}
 function viewSensores(){if(!LIVE){$('#pn').innerHTML=head('Sensores')+'<div class="pb" id="sensor-loading" role="status">A obter dados dos sensores…</div>';return}if(!TOKEN())return viewZonasPub();if(!TOKEN()&&SUB!=='estado')SUB='estado';const pn=$('#pn');SEL=SEL||{scope:'all',keys:['*']};
-  pn.innerHTML=head('Sensores','Total do Largo = soma das 7 zonas (pessoas reais por zona)'+(LIVE.v2&&LIVE.v2.on&&limpa24(LIVE.v2.regime_nome)?' · '+esc(limpa24(LIVE.v2.regime_nome)):''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button>${TOKEN()?`<button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="xcal" class="${SUB==='xcal'?'sel':''}">XCal</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button>`:''}</div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
+  pn.innerHTML=head('Sensores','Ocupação do Largo · soma das 7 zonas'+(LIVE.v2&&LIVE.v2.on&&limpa24(LIVE.v2.regime_nome)?' · '+esc(limpa24(LIVE.v2.regime_nome)):''))+`<div class="pb"><div class="seg"><button data-s="estado" class="${SUB==='estado'?'sel':''}">Pessoas</button>${TOKEN()?`<button data-s="status" class="${SUB==='status'?'sel':''}">Estado</button><button data-s="xcal" class="${SUB==='xcal'?'sel':''}">XCal</button><button data-s="calib" class="${SUB==='calib'?'sel':''}">Calibração</button><button data-s="smart" class="${SUB==='smart'?'sel':''}">Smart</button>`:''}</div><div id="sb" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px"></div></div>`;
   $$('.seg button').forEach(b=>b.onclick=()=>{SUB=b.dataset.s;viewSensores()});
   if(SUB==='estado')drawPesos();else if(SUB==='status')drawStatus();else if(SUB==='xcal')drawXCal();else if(SUB==='smart')drawSmartV2();else{drawCalib();v2NotaCalib()}}
 
@@ -1131,12 +1131,12 @@ function viewRelPubEst(){
   const link=(key,title,sub,cls='report-day')=>'<a class="'+cls+'" style="flex:none" target="_blank" rel="noopener" href="relatorios/pdf/relatorio_'+key+'.pdf?v='+encodeURIComponent(c?.versao||Math.floor(Date.now()/60000))+'"><div class="report-title"><strong>'+esc(title)+'</strong><b>PDF</b></div><div style="font-size:12px;line-height:1.55;margin-top:5px;opacity:.84">'+esc(sub)+'</div></a>';
   let cards=link('completo','Relatório completo','5 a '+day+' de dezembro · Todos os dias','report-cover');
   cards+=link('24h','Últimas 24 horas',c?.janela||'Intervalo até ao último minuto publicado');
-  cards+=link('global','Resumo global',c?num(c.total)+' permanências · até '+day+'/12 às '+c.ate:'Afluência, médias e picos');
+  cards+=link('global','Resumo global',c?num(c.total)+' permanências · até '+day+'/12 às '+c.ate+' · Arredondamento único no total':'Afluência, médias e picos');
   cards+='<div class="nota" style="margin-top:8px">RELATÓRIOS DIÁRIOS · DEZEMBRO</div>';
   for(let i=day;i>=5;i--){
    const id='2026-12-'+String(i).padStart(2,'0'),r=c?.dias.find(x=>x.dia===id);
    let title=new Date(id+'T12:00Z').toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
-   cards+=link(id,title[0].toUpperCase()+title.slice(1),r?(r.ate==='23:59'?'':'Até '+r.ate+' · ')+num(r.total)+' presenças · Pico de '+num(r.pico)+' pessoas':'Afluência e ocupação por zona');
+   cards+=link(id,title[0].toUpperCase()+title.slice(1),r?(r.ate==='23:59'?'':'Até '+r.ate+' · ')+num(r.total)+' permanências · Pico de '+num(r.pico)+' pessoas':'Afluência e ocupação por zona');
   }
   const pos=box.scrollTop;box.innerHTML=cards;box.scrollTop=pos;
  }

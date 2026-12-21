@@ -13,7 +13,7 @@ export function hourlyPage(html, day, series, header, footer) {
     let cells;
     if (!sample.length) cells='<td colspan="8">Após o último minuto publicado</td>';
     else if (band) {
-      const area=original[day]?.zones.find(r=>r[0]===clock(start)+'–'+clock(end) && Number(r[1])===band.mean);
+      const area=original[day]?.zones.find(r=>r[0]===clock(start)+'–'+(sample.length&&sample.length<(end-start)*60?clock(Math.floor((start*60+sample.length)/60)).slice(0,3)+String(sample.length%60).padStart(2,'0'):clock(end)) && Number(r[1])===band.mean);
       if (area) cells=[band.mean,band.peak,...area.slice(2)].map(v=>'<td>'+Number(v)+'</td>').join('');
       else cells='<td>'+band.mean+'</td><td>'+band.peak+'</td><td colspan="6">Arquivo sem repartição por zona</td>';
     } else {
