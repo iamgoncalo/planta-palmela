@@ -76,6 +76,14 @@ def check_grouped_page(page, date, rows, archive):
                 return (sum(values) + len(sample) - 1) // len(sample)
             cells = [mean(r[1] for r in sample),max(r[1] for r in sample),
                      mean(r[2]+r[3] for r in sample),*[mean(r[i] for r in sample) for i in range(4,9)]]
+            if date >= '2026-12-21':
+                sums=[sum(r[2]+r[3] for r in sample)]+[sum(r[i] for r in sample) for i in range(4,9)]
+                zones=[v//len(sample) for v in sums]
+                left=cells[0]-sum(zones)
+                for i in sorted(range(6),key=lambda i:-(sums[i]%len(sample)))[:left]:
+                    zones[i]+=1
+                require(sum(zones)==cells[0] and all(abs(v-z*len(sample))<len(sample) for v,z in zip(sums,zones)),date+' · repartição por zona')
+                cells[2:]=zones
         require(line == ' '.join(map(str,[prefix,*cells])), date+' · valores por zona '+line)
     require('mercado' in page.casefold() and '01' in page and '02' in page, date+' · grupo do mercado')
 
