@@ -31,6 +31,7 @@ def repartir(total,ligar=True):
     return base
 
 def perfil(day):
+    if day.isoformat()=='2026-12-20':return {'versao': 'divisores-1', 'rampa': 10, 'fases': [[600, 789, 'Calmo', 4], [789, 897, 'Ritmado', 3.5], [897, 1059, 'Pico', 2.4], [1059, 1140, 'Pós-pico', 3.5]]}
     if day.isoformat()<'2026-12-21':
         return dict(PLANO,versao='divisores-1',fases=[[780,906,'Calmo',4],[906,978,'Ritmado',3.5],[978,1086,'Pico',2.4],[1086,1140,'Pós-pico',3.5]])
     if day.weekday()<5:return PLANO
@@ -53,6 +54,13 @@ def recuperar_fechados(directory):
     for n in range(5,21):
         day=date(2026,12,n)
         p=directory/f'serie_{day}.json'
+        if n==20:
+            import hashlib
+            data=(directory.parent/'arquivo'/'revisao-2026-12-20.json').read_bytes()
+            if hashlib.sha256(data).hexdigest()!='8f25770a19063da0d5aee4e41358bd563deac640d1c7b800969bea0d319b014a':
+                raise ValueError('Revisão de 20/12 divergente')
+            p.write_bytes(data)
+            continue
         if n!=16:
             original=directory.parent/'arquivo'/'edicao-1130'/'dados'/p.name
             data=original.read_bytes()

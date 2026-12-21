@@ -93,7 +93,7 @@ def conferir(directory):
             for i,(hora,total,*zonas) in enumerate(j['minutos']):
                 assert len(zonas)==7 and total==sum(zonas)
                 if j['dia']=='2026-12-20':
-                    origem='perfil_13' if hora>='14:43' else 'serie_publicada'
+                    origem='ajuste_manual'
                 else:
                     origem='radio_parcial' if j['radio5min'][i] else 'historico'
                 db.execute("""INSERT INTO publicado VALUES(?,?,?,?,?) ON CONFLICT(dia,hora) DO UPDATE

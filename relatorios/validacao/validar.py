@@ -132,6 +132,8 @@ def build_day(day,asof,legacy,receptions):
     l=legacy.get(ds,{})
     evidence=['Série pública por minuto e repartição por sete postos.',
               'Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.']
+    if j.get('ajusteManual'):
+        confidence=j['incidente']
     if j.get('estimativa'):
         confidence='Estimativa parcial de elevada incerteza das 14h43 às 23h59.'
         evidence.append(j['estimativa']['metodo'])

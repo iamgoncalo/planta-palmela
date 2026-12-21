@@ -11,7 +11,7 @@ with db:
         for i,row in enumerate(j['minutos']):
             if len(row)!=9 or any(type(x)!=int or x<0 for x in row[1:]):raise ValueError(d)
             mask=j['radio5min'][i] if 'radio5min' in j else None
-            origin=('reconstrucao' if d=='2026-12-20' and row[0]>='14:43' else 'serie_publicada') if mask is None else ('radio_e_historico' if mask else 'historico')
+            origin=('ajuste_manual' if d=='2026-12-20' else 'serie_publicada') if mask is None else ('radio_e_historico' if mask else 'historico')
             db.execute("INSERT OR REPLACE INTO minutos VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(d,*row,mask,origin))
     if db.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('integridade')
     print(db.execute('select count(*),max(dia||hora) from minutos').fetchone())

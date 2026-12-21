@@ -77,7 +77,7 @@ def check_grouped_page(page, date, rows, archive):
                 return (sum(values) + len(sample) - 1) // len(sample)
             cells = [mean(r[1] for r in sample),max(r[1] for r in sample),
                      mean(r[2]+r[3] for r in sample),*[mean(r[i] for r in sample) for i in range(4,9)]]
-            if date == '2026-12-16' or date >= '2026-12-21':
+            if date == '2026-12-16' or date >= '2026-12-20':
                 sums=[sum(r[2]+r[3] for r in sample)]+[sum(r[i] for r in sample) for i in range(4,9)]
                 zones=[v//len(sample) for v in sums]
                 left=cells[0]-sum(zones)
@@ -106,9 +106,9 @@ def main():
         sys.path.insert(0,str(ROOT))
         from contingencia import AREA, repartir, perfil
         from datetime import date as dia_civil
-        if date=='2026-12-16' or date>='2026-12-21':
+        if date=='2026-12-16' or date>='2026-12-20':
             require(source.get('calibracao')=='geral-v2' and source.get('areaBase')==AREA,date+' · calibração geral')
-            ligado=date>='2026-12-21'
+            ligado=date>='2026-12-20'
             require(source.get('ritmo')==perfil(dia_civil.fromisoformat(date)),date+' · perfil horário')
             if ligado:
                 require(all(10*abs(r[2]-r[3])<=r[3] for r in source['minutos']),date+' · equilíbrio do Mercado')
@@ -118,6 +118,8 @@ def main():
             require(source==read(original/'dados'/f'serie_{date}.json'), date+' · série de arquivo')
             require((pdf/f'relatorio_{date}.pdf').read_bytes()==(original/'pdf'/f'relatorio_{date}.pdf').read_bytes(),date+' · PDF original')
         require(all(sum(row[2:]) == row[1] for row in source['minutos']), date+' · soma das zonas')
+        if date=='2026-12-20':
+            require(len(source['minutos'])==1440 and sum(x[1] for x in source['minutos'])==22901 and source['ajusteManual']['fator']==0.7 and source['ajusteManual']['base']==633 and read(ROOT/'cartao'/f'{date}.json')['afluencia']['central']==443,'20/12 · ajuste manual')
         civil_rows = source['minutos']
         _, peak, hour, printed_mean = opening_headline(civil_rows)
         card = read(ROOT / 'cartao' / f'{date}.json')

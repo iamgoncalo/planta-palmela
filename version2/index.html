@@ -1856,7 +1856,7 @@ function consultaPalmela(q,c,hoje,en=false){
   const lines=[...ids].map(id=>{
     const d=dias.find(x=>x.dia===id);
     if(!d)return data(id)+(en?' · report pending.':' · relatório por publicar.');
-    return data(id)+' · '+d.ate+' · '+numero(d.total)+(en?' stay equivalents. Peak of ':' permanências equivalentes. Pico de ')+d.pico+(en?' people':' pessoas')+(d.horaPico?' · '+d.horaPico:'')+'.'+(d.origem==='blocos'?(en?' Based on archived periods.':' Com base em faixas de arquivo.'):id==='2026-12-20'?(en?' Partly reconstructed.':' Reconstrução parcial.'):'');
+    return data(id)+' · '+d.ate+' · '+numero(d.total)+(en?' stay equivalents. Peak of ':' permanências equivalentes. Pico de ')+d.pico+(en?' people':' pessoas')+(d.horaPico?' · '+d.horaPico:'')+'.'+(d.origem==='blocos'?(en?' Based on archived periods.':' Com base em faixas de arquivo.'):d.origem==='ajuste manual'?(en?' Manual adjustment of −30% from 633.':' Ajuste manual de −30% sobre 633.'):id==='2026-12-20'?(en?' Partly reconstructed.':' Reconstrução parcial.'):'');
   });
   const first=[...ids][0];
   return out(lines.join('\n'),ids.size>1?'completo':dias.some(x=>x.dia===first)?first:null);

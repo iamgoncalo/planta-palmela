@@ -82,7 +82,7 @@ def day_report(d, summary):
     day = d['date']
     script = 'pdf_inicial.mjs' if day < '2026-12-10' else 'pdf_afluencia.mjs'
     target = root/'pdf'/f'relatorio_{day}.pdf'
-    if day<'2026-12-21' and day!='2026-12-16':
+    if day<'2026-12-20' and day!='2026-12-16':
         shutil.copyfile(root/'arquivo'/'edicao-1130'/'pdf'/target.name,target)
         return title_date(day)
     subprocess.run(['node', root/script, day, target], check=True,
@@ -143,10 +143,10 @@ def render():
         d['publicVolume'] = daily_volume(day, series['minutos'])
         peak, peak_time, peak_source = pico_publico(d)
         frozen=root/'arquivo'/'edicao-1130'/'cartao'/(day+'.json')
-        summary = '' if frozen.exists() else resumo_diario(d, d['publicVolume']['central'], peak, peak_time, series['minutos'])
+        summary = '' if (day!='2026-12-20' and frozen.exists()) else resumo_diario(d, d['publicVolume']['central'], peak, peak_time, series['minutos'])
         if series.get('estimativa'): summary='Das 14h43 às 23h59 usou-se o perfil do domingo anterior. '+summary
         if series.get('incidente'): summary=series['incidente']+' '+summary
-        if frozen.exists():
+        if (day!='2026-12-20' and frozen.exists()):
             old=json.loads(frozen.read_text())
             assert (old['dia'],old['afluencia']['central'],old['pico'])==(day,d['publicVolume']['central'],peak)
             summary=old['resumo']
@@ -158,7 +158,7 @@ def render():
         card.update(pico=peak, hora_pico=peak_time, origem_pico=peak_source)
         headline = dict(visitas=v['visits'], equivalentes=v['stayEquivalents']['central'],
                         pico=peak, horaPico=peak_time, origemPico=peak_source, media=o['mean'],
-                        origem='Reconstrução parcial' if series.get('estimativa') else 'Série Supabase', periodo='00:00–'+d['cutoff'])
+                        origem='Ajuste manual' if series.get('ajusteManual') else 'Reconstrução parcial' if series.get('estimativa') else 'Série Supabase', periodo='00:00–'+d['cutoff'])
         card['destaque']=headline
         card['abertura']=dict(equivalentes=d['openingStayEquivalents']['central'], pico=d['occupancy']['peak'],
                               media=d['occupancy']['mean'], horaPico=d['occupancy'].get('peakLabel',d['occupancy']['peakTime']),
@@ -192,7 +192,7 @@ def render():
         card['afluencia']=volume
         card['resumo']=f"{fmt(volume['central'])} permanências aproximadas de todas as idades. "+card['resumo']
         card['equivalentes']={k:eq[k] for k in ('central','min','max')}
-        if any(x.get('date')=='2026-12-20' for x in subset): card['resumo']+=' Inclui reconstrução provisória de 20/12 entre 14h43 e 23h59.'
+        if any(x.get('date')=='2026-12-20' for x in subset): card['resumo']+=' Inclui o ajuste manual de 20/12 de 633 para 443 permanências.'
         writejson(cards/(key+'.json'),card);html(root/('acumulado.html' if key=='acumulado' else 'resumo.html'),short,[card['resumo']],url)
         if key=='global':html(root/'r/relatorio_global.html',short,[card['resumo']],url)
     with TemporaryDirectory() as tmp:
