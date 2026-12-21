@@ -2,30 +2,30 @@
   "dia": "2026-12-21",
   "titulo": "Segunda-feira, 21 de dezembro",
   "parcial": true,
-  "ate": "12:50",
+  "ate": "12:52",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–12:50",
+  "periodo": "00:00–12:52",
   "min": null,
   "max": null,
-  "pico": 22,
+  "pico": 17,
   "hora_pico": "12:50",
-  "resumo": "A área sem sinal usa o perfil geral de 14/12. Agregados de rádio recuperados da cópia SQLite. O pico foi de 22 pessoas às 12:50. Das 10h às 12h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 2 pessoas em simultâneo.",
+  "resumo": "A área sem sinal usa o perfil geral de 14/12. O pico foi de 17 pessoas às 12:50. Das 10h às 12h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 2 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-21.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-21.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-d5cf5d43615d",
+  "versao": "palmela-civil-3.1-72754bd23d62",
   "equivalentes": {
-    "central": 29,
-    "min": 22,
-    "max": 43
+    "central": 28,
+    "min": 21,
+    "max": 42
   },
   "afluencia": {
-    "central": 29,
-    "min": 22,
-    "max": 43,
-    "personMinutes": 1474,
-    "minutes": 771,
+    "central": 28,
+    "min": 21,
+    "max": 42,
+    "personMinutes": 1433,
+    "minutes": 773,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 29,
-    "pico": 22,
+    "equivalentes": 28,
+    "pico": 17,
     "horaPico": "12:50",
     "origemPico": "Série do Largo",
-    "media": 1.91,
+    "media": 1.85,
     "origem": "Série Supabase",
-    "periodo": "00:00–12:50"
+    "periodo": "00:00–12:52"
   },
   "abertura": {
     "equivalentes": null,
@@ -53,6 +53,6 @@
     "media": null,
     "horaPico": null,
     "periodo": "13:00–19:00",
-    "corte": "12:50"
+    "corte": "12:52"
   }
 }
