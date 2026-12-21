@@ -10,11 +10,11 @@
   "max": null,
   "pico": 118,
   "hora_pico": "16:36–16:39",
-  "resumo": "Das 14h43 às 23h59 usou-se o perfil do domingo anterior. O pico foi de 118 pessoas às 16:36–16:39. Das 15h às 17h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 29 pessoas em simultâneo.",
+  "resumo": "Das 14h43 às 23h59 usou-se o perfil do domingo anterior. O pico foi de 118 pessoas às 16:36–16:39. Das 15h às 17h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 20 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-20.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-20.html",
   "calibracao": "D+1 · primeira revisão",
-  "versao": "palmela-civil-3.1-62b247d910e6",
+  "versao": "palmela-civil-3.1-298bc423a9a2",
   "equivalentes": {
     "central": 703,
     "min": 528,

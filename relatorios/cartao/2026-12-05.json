@@ -8,25 +8,47 @@
   "periodo": "00:00–23:59",
   "min": null,
   "max": null,
-  "pico": 78,
-  "hora_pico": "15:07–17:39",
-  "resumo": "O pico foi de 78 pessoas no bloco 15:07–17:39, numa série reconstruída em blocos de 3 h.",
+  "pico": 230,
+  "hora_pico": "18:00–20:59",
+  "resumo": "O pico foi de 230 pessoas no bloco 18:00–20:59, numa série reconstruída em blocos de 3 h.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-05.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-05.html",
   "calibracao": "D+16 · revisão aberta",
-  "versao": "palmela-civil-3.1-33db93db35b1",
+  "versao": "palmela-civil-3.1-fb01bc209827",
   "equivalentes": {
-    "central": 650,
-    "min": 488,
-    "max": 975
+    "central": 1875,
+    "min": 1407,
+    "max": 2813
   },
   "afluencia": {
-    "central": 650,
-    "min": 488,
-    "max": 975,
-    "personMinutes": 33635,
+    "central": 2115,
+    "min": 1587,
+    "max": 3173,
+    "personMinutes": 109440,
     "minutes": 1440,
-    "recovered": []
+    "recovered": [
+      {
+        "start": 480,
+        "end": 600,
+        "mean": 8,
+        "sourceDate": "2026-12-05",
+        "peak": 8
+      },
+      {
+        "start": 600,
+        "end": 720,
+        "mean": 61,
+        "sourceDate": "2026-12-05",
+        "peak": 61
+      },
+      {
+        "start": 1260,
+        "end": 1440,
+        "mean": 23,
+        "sourceDate": "2026-12-05",
+        "peak": 97
+      }
+    ]
   },
   "arquivo": {
     "visits": 220,
@@ -41,19 +63,19 @@
   "origem_pico": "Série reconstruída em blocos de 3 h",
   "destaque": {
     "visitas": null,
-    "equivalentes": 650,
-    "pico": 78,
-    "horaPico": "15:07–17:39",
+    "equivalentes": 1875,
+    "pico": 230,
+    "horaPico": "18:00–20:59",
     "origemPico": "Série reconstruída em blocos de 3 h",
-    "media": 23.36,
+    "media": 67.38,
     "origem": "Série Supabase",
     "periodo": "00:00–23:59"
   },
   "abertura": {
-    "equivalentes": 490,
-    "pico": 78,
-    "media": 46.88,
-    "horaPico": "15:07–17:39",
+    "equivalentes": 1342,
+    "pico": 230,
+    "media": 128.56,
+    "horaPico": "18:00–18:59",
     "periodo": "10:00–19:00",
     "corte": "23:59"
   }
