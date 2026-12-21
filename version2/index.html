@@ -314,7 +314,7 @@ const API='https://iknjjgzmkpepzctsklod.supabase.co/functions/v1/palmela';
 const LEAF_SVG='<img src="planta_folha_av.png" alt="">';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BUILD='20261217-v159';
-const SITE_RELEASE='20261221-radio2';
+const SITE_RELEASE='20261221-radio3';
 const VID=(()=>{try{let v=localStorage.getItem('palmela_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():'v'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('palmela_vid',v)}return v}catch(e){return 'v'+Math.random().toString(36).slice(2)+Date.now().toString(36)}})();
 const CID=VID;
 let MSGK='';
@@ -397,7 +397,7 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
       bb.innerHTML='<small>'+esc(name)+'</small><span class="c tn">'+esc(op)+'</span>';
       el.title=name+' · '+op;   // público: zona e estado operacional, sem falhas de sensor
     }else{
-      const partes=[];if(s.zona)partes.push(s.zona);if(s.estado!=='ligado'){const semSinal=s.estado!=='desativado';partes.push(semSinal?'sem sinal':'desativado');if(semSinal&&zvM!=null)partes.push('est.')}   // PSF-16: valor de sensor sem sinal vem estimado pelos vizinhos
+      const partes=[];if(s.zona)partes.push(s.zona);if(s.estado!=='ligado'){const semSinal=s.estado!=='desativado';partes.push(semSinal?'sem sinal':'desativado');if(semSinal&&zvM!=null)partes.push('histórico')}   // PSF-16: valor de sensor sem sinal vem estimado pelos vizinhos
       el.querySelector('.bb').innerHTML=`<span class="dot ${s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(partes.join(' · '))}</small>`;
     }
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
@@ -449,7 +449,7 @@ async function tick(){
     failN++;
     if(failN>=2){if(!LIVE||Date.now()-Date.parse(LIVE.at)>300000)$('#tot').textContent='–';
       $('#clock').textContent=LIVE?.at?'Última atualização '+hms(LIVE.at)+' · Lisboa':'A aguardar dados';
-      const label=$('#big span');if(label)label.textContent='última estimativa';
+      const label=$('#big span');if(label)label.textContent='última atualização';
     }
   }finally{clearTimeout(timeout);busy=false}
 }
@@ -495,7 +495,7 @@ function atualizarVisor(){
   if(tot.textContent!==texto)tot.textContent=texto;
   const lab=$('#big span');
   const faixa=LIVE.people_faixa;
-  const textoLab=LIVE.contingencia?(LIVE.online?'estimativa<br>parcial':'estimativa<br>histórica'):(n===1?'pessoa':'pessoas')+'<br>no Largo';
+  const textoLab=LIVE.contingencia&&!LIVE.online?'Histórico':(n===1?'pessoa':'pessoas')+'<br>no Largo';
   if(lab && lab.innerHTML!==textoLab)lab.innerHTML=textoLab;
   tot.title='Última estimativa da série às '+hms(LIVE.at)+': '+(LIVE.people_total_est??'indisponível')+(faixa?' ('+faixa+')':'');
 }
@@ -506,7 +506,7 @@ function placeAdminChrome(){reserveNav();const top=$('#top'),com=$('#com'),pn=$(
 function paintComp(){const el=$('#comp');if(!el)return;const adm=!!(isAdm()&&LIVE&&Array.isArray(LIVE.sensors));const antes=el.textContent,escondido=el.hidden;if(!adm){el.hidden=true;el.textContent='';el.className='comp';el.onclick=null;el.removeAttribute('title');el.removeAttribute('aria-label');if(!escondido)requestAnimationFrame(placeAdminChrome);return}const {on,n}=contagemLigados(LIVE);const falta=on<n;const texto=on+'/'+n+' ligados'+(falta?' · compensação ativa':'');el.hidden=false;el.textContent=texto;el.className='comp'+(falta?'':' ok');el.title=falta?'Sensores offline e ativos · Sensores › XCal':'Todos os sensores estão ligados';el.setAttribute('aria-label',texto+(falta?'. Abrir Sensores, XCal':''));el.tabIndex=falta?0:-1;el.onclick=falta?()=>{SUB='xcal';openView('sensores')}:null;if(el.textContent!==antes||escondido)requestAnimationFrame(placeAdminChrome)}
 function render(){const d=LIVE;atualizarVisor();
   const {on,n}=contagemLigados(d);const onVis=on;$('#onn').textContent=`${onVis}/${n}`;$('#ond').className='dot '+(onVis?'on':'pi');paintComp();
-  $('#clock').textContent=d.contingencia?(d.online+' de 7 · '+hms(d.at)+' · estimativa'):`${hms(d.at)} · Lisboa`;paintEtq();
+  $('#clock').textContent=d.contingencia?(d.online+' de 7 postos · '+hms(d.at)):`${hms(d.at)} · Lisboa`;paintEtq();
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else if(SUB==='xcal')drawXCal();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
