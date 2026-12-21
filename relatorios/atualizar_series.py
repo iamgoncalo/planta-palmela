@@ -88,7 +88,7 @@ def main():
             print('20/12: manter reconstrução documentada até conferência dos pacotes.')
             continue
         if day.day<21:continue
-        from contingencia import gerar
+        from contingencia import gerar, continuidade
         try:
             series=gerar(day,directory)
         except (OSError,ValueError) as err:
@@ -101,7 +101,7 @@ def main():
             if old['ate']>series['ate'] or any(a & ~b for a,b in zip(old.get('radio5min',[]),series['radio5min'])):
                 if old.get('ritmo',{}).get('versao')!='divisores-1':raise ValueError('Fonte incompleta para recalibrar')
                 print(f'{day}: preservar cobertura anterior')
-                continue
+                series=continuidade(day,directory)
         temp = path.with_suffix('.tmp')
         temp.write_text(json.dumps(series, ensure_ascii=False, separators=(',', ':')))
         temp.replace(path)

@@ -4,6 +4,8 @@ import json
 from urllib.request import urlopen
 from pathlib import Path
 from math import floor
+from time import sleep
+from http.client import HTTPException
 URL='https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/minutos?dia='
 PLANO=json.loads(Path(__file__).with_name('ritmo.json').read_text())
 def perfil(day):
@@ -56,7 +58,15 @@ def gerar(day,directory,agora=None,pack=None):
     assert 'ritmo' not in j
     plan=perfil(day)
     if pack is None:
-        with urlopen(URL+str(day),timeout=55) as r:pack=json.load(r)
+        for i,wait in enumerate((0,4,12)):
+            if wait:sleep(wait)
+            try:
+                with urlopen(URL+str(day),timeout=20) as r:pack=json.load(r)
+                if isinstance(pack,dict) and pack.get('dia')==str(day) and isinstance(pack.get('rows'),list):break
+            except (OSError,ValueError,HTTPException):pass
+        else:
+            print(f'::warning::{day} sem acesso ao rádio após três tentativas')
+            return continuidade(day,directory,agora)
     if pack.get('dia')!=str(day) or not isinstance(pack.get('rows'),list): raise ValueError('Fonte inválida')
     raw={(r['hora'],r['sensor_id']):r for r in pack['rows'] if r['media'] is not None and int(r['n'])>0}
     agora=agora or datetime.now(timezone.utc)
@@ -84,4 +94,21 @@ def gerar(day,directory,agora=None,pack=None):
             elif not n and v:base[rows[-1][2:].index(max(rows[-1][2:]))]=v
         rows.append([r[0],sum(base),*base])
     j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,incidente=f'As zonas sem sinal seguem o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Pesos de 10–15/12, 13–19h (dia 15 até 17h). Máscara zero indica apenas histórico.')
+    return j
+
+def continuidade(day,directory,agora=None):
+    """Mantém integralmente o último corte. Apenas os novos minutos usam a semana anterior."""
+    path=directory/f'serie_{day}.json'
+    old=json.loads(path.read_text()) if path.exists() else None
+    if old and len(old['minutos'])==1440:return old
+    j=gerar(day,directory,agora,{'dia':str(day),'rows':[]})
+    n=len(old['minutos']) if old else 0
+    if old:
+        assert old['dia']==str(day) and old['ritmo']==j['ritmo']
+        if n>=len(j['minutos']):return old
+        j['minutos'][:n]=old['minutos']
+        j['radio5min'][:n]=old['radio5min']
+    start=old.get('historicoDesde') if old else None
+    j['historicoDesde']=start or j['minutos'][n][0]
+    j['incidente']+=' Ligação à base interrompida. Apenas histórico desde '+j['historicoDesde']+'.'
     return j
