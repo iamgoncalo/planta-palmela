@@ -1119,7 +1119,7 @@ function verProp(p,rel){const L=rel.live,er=[];for(const[id,v]of Object.entries(
   for(const[id,v]of Object.entries(p.raios||{})){const s=L.sensors.find(x=>x.sensor_id===id);if(!s||Math.abs(s.radius_m-v)>0.2)er.push('o raio '+id.slice(-2)+' não ficou em '+v+' m')}
   if(p.foco&&!(L.meta.foco&&L.meta.foco.sensor_id===p.foco.sensor_id))er.push('o foco do evento não ficou gravado');
   if(p.regime&&!(L.meta.regime_forcado&&L.meta.regime_forcado.id===p.regime))er.push('o regime não ficou gravado');return er}
-async function aplicarProp(m){if(!TOKEN()){m.estado='no';m.res='NÃO aplicada · só a administração pode calibrar.';saveMsg();viewChat();return}
+async function aplicarProp(m){if(LIVE?.contingencia){toast('no','Calibração geral em vigor.');return}if(!TOKEN()){m.estado='no';m.res='NÃO aplicada · só a administração pode calibrar.';saveMsg();viewChat();return}
   m.estado='run';m.res='A aplicar e a verificar no servidor…';viewChat();let motivo=null;
   try{const r=await admReq('/sensor',{proposta:m.prop.proposta});if(!r.ok)motivo=tx(r.motivo||'o servidor recusou');else{const rel=await recarregar();const er=verProp(m.prop.proposta,rel);if(er.length)motivo='o servidor não confirmou: '+er.join('; ')}}catch(e){motivo=msgErro(e)}
   if(motivo){m.estado='no';m.res='NÃO aplicada · '+motivo;toast('no','NÃO aplicada · '+motivo)}else{m.estado='ok';m.res='FEITA ✓ · confirmada no servidor.';toast('ok','FEITA · calibração pelo chat')}
@@ -1127,7 +1127,61 @@ async function aplicarProp(m){if(!TOKEN()){m.estado='no';m.res='NÃO aplicada ·
 function viewChat(){chatMode();const pn=$('#pn');const u=MSG.filter(m=>m.w==='u').length;const ch=(u?CHIPS1:CHIPS0).filter(s=>!MSG.some(m=>m.w==='u'&&m.t===s)&&(TOKEN()||!/sensor|alerta|peso/i.test(s))).slice(0,4);
   pn.innerHTML=head('<span class="av">'+LEAF_SVG+'</span><span class="cht">Assistente</span>'+(TOKEN()?'<span class="cbdg">ADMIN<span class="cbdg2"> · todos os planos e dados reais</span></span>':''),'')+`<div class="pb"><div id="msgs"></div><div class="sug">${ch.map(s=>`<button type="button" class="chip" data-ask="${s.replace(/"/g,'&quot;')}">${s}</button>`).join('')}</div><button type="button" class="btn2" id="chat-clear" style="align-self:flex-start">Apagar conversa</button></div>`;
   const b=$('#msgs');if(!MSG.length)b.appendChild(bolha({w:'b',t:TOKEN()?'Olá! Pergunta-me quantas pessoas há, onde estão ou como estão os sensores.':'Olá! Pergunta-me quantas pessoas há, onde estão ou como foi o dia.'}));{const ul=MSG[MSG.length-1];for(const m of MSG.slice((ul&&ul.rep)?-2:-6))b.appendChild(bolha(m))}b.scrollTop=b.scrollHeight}
+function consultaPalmela(q,c,hoje,en=false){
+  if(c?.metodo!=='geral-v2'||!Array.isArray(c.dias)||!c.dias.length||c.areaBase?.length!==7||c.areaBase.reduce((a,b)=>a+b,0)!==10000)return null;
+  const t=String(q).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const dias=c.dias,link=k=>'https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_'+k+'.pdf?v='+encodeURIComponent(c.versao);
+  const out=(texto,k)=>({texto,url:k?link(k):null});
+  const numero=n=>Number(n).toLocaleString(en?'en-GB':'pt-PT');
+  const data=d=>d.slice(8)+'/12';
+  const chave=n=>'2026-12-'+String(n).padStart(2,'0');
+  const dt=new Date(hoje+'T12:00Z');
+  const shift=n=>new Date(dt.getTime()+n*86400000).toISOString().slice(0,10);
+  const ids=new Set();
+  if(/\b(?:dias?|from|entre)\s+(\d{1,2})\s*(?:a|ate|e|to|and|-)\s*(\d{1,2})\b/.test(t)){const m=t.match(/\b(?:dias?|from|entre)\s+(\d{1,2})\s*(?:a|ate|e|to|and|-)\s*(\d{1,2})\b/);if(+m[1]>=5&&+m[2]<=23)for(let i=+m[1];i<=+m[2];i++)ids.add(chave(i))}
+  for(const m of t.matchAll(/\b2026-12-(\d{2})\b|\b(\d{1,2})(?:\/12(?:\/2026)?|\s+(?:de\s+)?dez(?:embro)?)\b|\b(?:dia|day|december|dec)\s+(\d{1,2})\b/g))ids.add(chave(+(m[1]||m[2]||m[3])));
+  if(/\b(ontem|yesterday)\b/.test(t))ids.add(shift(-1));
+  if(/\b(hoje|today)\b/.test(t))ids.add(hoje);
+  if(/\b(amanha|tomorrow)\b/.test(t))ids.add(shift(1));
+  if(/calibr|divisor|multiplicador|percentag|porcentag|percentage|reparti[cç]|peso[s]? (?:dos?|por)|area (?:dos?|por) posto/.test(t)){
+    const day=[...ids][0]||hoje;
+    const d=dias.find(x=>x.dia===day);
+    const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+    const fases=d?.perfil||dias.find(x=>new Date(x.dia+'T12:00Z').getUTCDay()===new Date(day+'T12:00Z').getUTCDay())?.perfil;
+    return out((en?'One divisor for the square. ':'Um divisor para todo o Largo. ')+(fases||[]).map(([a,b,n,v],i)=>fmt(a)+'–'+fmt(b)+' '+(en?['Calm','Steady','Peak','After peak'][i]:n)+' ÷ '+numero(v)).join(' · ')+(en?'\nArea shares · ':'\nRepartição por área · ')+c.areaBase.map((a,i)=>'0'+(i+1)+' '+numero(a/100)+' %').join(' · ')+(en?'. Total 100%. These are areas, not separate headcounts.':'. Total de 100 %. As zonas repartem o total por área.'),d?.dia);
+  }
+  if(/(?:ultimas?|last)\s*24\s*(?:h|horas|hours)/.test(t))return out((en?'Last 24 hours · ':'Últimas 24 horas · ')+c.janela,'24h');
+  if(/(?:agora|neste momento|right now|currently)/.test(t)&&!ids.size&&!/relator|pdf|report/.test(t))return null;
+  if(!/relator|report|pdf|afluen|visita|permanen|pico|peak|acumul|resumo|summary|balanco|quantas pessoas (?:passaram|vieram|estiveram)|attendance|visitors|total (?:de |do )?(?:dia|evento|festival)/.test(t)&&!(ids.size&&/pessoas|people|quantos|quantas/.test(t)))return null;
+  if(/(?:agenda|programa|concert|espetaculo|weather|meteorolog|recomenda|sugere|porque|why|analisa|analy[sz]e)/.test(t))return null;
+  if(!ids.size&&/global|completo|acumul|todos|festival|evento|total geral|overall|entire/.test(t))return out((en?'Festival · ':'Evento · ')+numero(c.total)+(en?' stay equivalents through ':' permanências equivalentes até ')+data(dias[0].dia)+' '+dias[0].ate+' · '+dias.length+(en?' days.':' dias.'),'completo');
+  if(!ids.size)ids.add(hoje);
+  const lines=[...ids].map(id=>{
+    const d=dias.find(x=>x.dia===id);
+    if(!d)return data(id)+(en?' · report pending.':' · relatório por publicar.');
+    return data(id)+' · '+d.ate+' · '+numero(d.total)+(en?' stay equivalents. Peak of ':' permanências equivalentes. Pico de ')+d.pico+(en?' people':' pessoas')+(d.horaPico?' · '+d.horaPico:'')+'.'+(d.origem==='blocos'?(en?' Based on archived periods.':' Com base em faixas de arquivo.'):id==='2026-12-20'?(en?' Partly reconstructed.':' Reconstrução parcial.'):'');
+  });
+  const first=[...ids][0];
+  return out(lines.join('\n'),ids.size>1?'completo':dias.some(x=>x.dia===first)?first:null);
+}
+let dadosGeral=null,revGeral=0;
+async function dadosAssistente(){
+  if(dadosGeral&&Date.now()-revGeral<30000)return dadosGeral;
+  const r=await repBusca(new URL('relatorios/assistente.json',document.baseURI).href+'?v='+Math.floor(Date.now()/30000));
+  if(r?.metodo==='geral-v2'&&r.dias?.length){dadosGeral=r;revGeral=Date.now()}
+  return dadosGeral;
+}
 async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w:'u',t:q});openView('chat');
+  const perfilChat=chatKey(),dados=await dadosAssistente();
+  if(chatKey()!==perfilChat)return;
+  const respostaGeral=consultaPalmela(q,dados,dLx(Date.now()),false);
+  if(respostaGeral){
+    MSG.push({w:'b',t:respostaGeral.texto,reportLinks:respostaGeral.url?[{name:'Abrir PDF',url:respostaGeral.url}]:[]});saveMsg();if(VIEW==='chat')viewChat();return
+  }
+  if(/(?:agora|neste momento|ao vivo|atualmente)/i.test(q)&&/pessoas|ocupa[cç]|lot[aã]|quant[oa]s|gente/i.test(q)&&LIVE?.contingencia&&Date.now()-Date.parse(LIVE.at)<300000){
+    const t=(LIVE.fonteFalhou||!LIVE.online?'Perfil histórico':'Ocupação do Largo')+' · '+LIVE.at.slice(11,16)+' · '+LIVE.people_total_est+' pessoas. '+LIVE.sensors.map(s=>s.zona+' '+s.pessoas).join(' · ')+'. Repartição por área.';
+    MSG.push({w:'b',t});saveMsg();if(VIEW==='chat')viewChat();return
+  }
   if(/^\s*(?:o\s+)?resumo\s+(?:do\s+dia|de\s+hoje|di[áa]rio)\s*[?!.]*\s*$/i.test(q)||/^\s*resumo\s*[?!.]*\s*$/i.test(q)){   // 10 pontos 16/12 (2): resumo do dia = cartão publicado do dia (mesma afluência do painel), nunca o /bot
     const id=dLx(Date.now()),R=await repGet(id),j=R&&R.c,af=j&&j.afluencia&&j.afluencia.central;
     const t=R&&Number.isFinite(af)?'Hoje, '+dmTxt(id)+(j.parcial&&j.ate?' (até às '+j.ate+')':'')+': afluência de '+nfm(af)+' presenças aproximadas'+(Number.isFinite(j.pico)?' · pico de '+nfm(j.pico)+' '+palavraPessoas(Math.round(Number(j.pico)))+(j.hora_pico&&String(j.hora_pico).split(', ').length<3?' · '+j.hora_pico:''):'')+'.'+(j.resumo?' '+j.resumo:''):'Ainda não há relatório publicado para hoje. Consulta os relatórios dos dias anteriores.';
@@ -1146,6 +1200,7 @@ async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w
     catch{t='Indicadores temporariamente indisponíveis. Consulta o PDF do dia.'}
     MSG.push({w:'b',t});saveMsg();viewChat();return
   }
+  if(LIVE?.contingencia&&CALIB_RE.test(q)){MSG.push({w:'b',t:'Está em vigor a calibração geral. As áreas de cada posto repartem o total do Largo.'});saveMsg();viewChat();return}
   if(CALIB_RE.test(q)&&/sensor|evento|foco|regime|raio|peso|tudo/i.test(q)){
     if(!TOKEN()){MSG.push({w:'b',t:'Só a administração pode calibrar pelo chat. Entra em Definições › Conta.'});saveMsg();viewChat();return}
     const tmp={w:'b',t:'A preparar a proposta…'};MSG.push(tmp);viewChat();
@@ -1177,6 +1232,10 @@ async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w
   if(!TOKEN()){const L=await respPub(q);if(L){const m={w:'b',t:pubTx(L.t)};if(L.card)m.card=L.card;if(L.rep)m.rep=L.rep;MSG.push(m);saveMsg();if(VIEW==='chat')viewChat();return}}
   const tmp={w:'b',t:'…'};MSG.push(tmp);viewChat();
   const hist=MSG.filter(m=>m&&m.t&&m.t!=='…'&&m!==tmp&&!m.prop).slice(-6).map(m=>({papel:m.w==='u'?'user':'assistente',texto:String(m.t).slice(0,500)}));
+  if(dados){
+    const base=dados.dias.map(d=>[d.dia,d.ate,d.total,d.pico]);
+    hist.push({papel:'assistente',texto:'Palmela. Lisboa. Fonte publicada. Colunas dia, corte, permanências equivalentes (não visitantes únicos), pico simultâneo. '+JSON.stringify(base)+' Total acumulado '+dados.total+'. Calibração geral 4 / 3,5 / 2,4 / 3,5. Repartição por área, sem fatores individuais.'});
+  }
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),TOKEN()?25000:8000);
   try{const r=await fetch(API+'/bot',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json',...(TOKEN()?{'x-admin-token':TOKEN()}:{})},body:JSON.stringify({q,cid:CID,historico:hist})});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(typeof j.text!=='string'||!j.text.trim())throw new Error('Resposta vazia');tmp.t=TOKEN()?tx(j.text):pubTx(j.text);
     if(!tmp.t)throw new Error('vazio');
