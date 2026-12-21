@@ -2,30 +2,30 @@
   "dia": "2026-12-21",
   "titulo": "Segunda-feira, 21 de dezembro",
   "parcial": true,
-  "ate": "18:05",
+  "ate": "21:42",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–18:05",
+  "periodo": "00:00–21:42",
   "min": null,
   "max": null,
   "pico": 78,
   "hora_pico": "17:55",
-  "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 14/12. O pico foi de 78 pessoas às 17:55. Das 15h às 17h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 9 pessoas em simultâneo.",
+  "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 14/12. O pico foi de 78 pessoas às 17:55. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 13 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-21.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-21.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-437859e445a6",
+  "versao": "palmela-civil-3.1-0379e6146ab8",
   "equivalentes": {
-    "central": 224,
-    "min": 168,
-    "max": 336
+    "central": 293,
+    "min": 220,
+    "max": 439
   },
   "afluencia": {
-    "central": 224,
-    "min": 168,
-    "max": 336,
-    "personMinutes": 11567,
-    "minutes": 1086,
+    "central": 293,
+    "min": 220,
+    "max": 439,
+    "personMinutes": 15123,
+    "minutes": 1303,
     "recovered": []
   },
   "arquivo": {
@@ -39,20 +39,20 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 224,
+    "equivalentes": 293,
     "pico": 78,
     "horaPico": "17:55",
     "origemPico": "Série do Largo",
-    "media": 10.65,
+    "media": 11.61,
     "origem": "Série Supabase",
-    "periodo": "00:00–18:05"
+    "periodo": "00:00–21:42"
   },
   "abertura": {
-    "equivalentes": 186,
+    "equivalentes": 215,
     "pico": 78,
-    "media": 31.42,
+    "media": 30.79,
     "horaPico": "17:55",
     "periodo": "13:00–19:00",
-    "corte": "18:05"
+    "corte": "21:42"
   }
 }
