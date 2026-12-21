@@ -8,6 +8,15 @@ from time import sleep
 from http.client import HTTPException
 URL='https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/minutos?dia='
 PLANO=json.loads(Path(__file__).with_name('ritmo.json').read_text())
+AREA=json.loads(Path(__file__).with_name('area-largo.json').read_text())['pontosBase']
+assert len(AREA)==7 and min(AREA)>0 and sum(AREA)==10000
+def repartir(total):
+    base=[a*total//10000 for a in AREA]
+    ordem=sorted(range(7),key=lambda z:-(AREA[z]*total%10000))
+    for z in ordem[:total-sum(base)]:base[z]+=1
+    assert sum(base)==total
+    return base
+
 def perfil(day):
     if day.weekday()<5:return PLANO
     edges=[600,789,897,1059,1140]
@@ -90,8 +99,8 @@ def gerar(day,directory,agora=None,pack=None):
     if not end:raise ValueError('Dia por iniciar')
     rows=[];masks=[];refrows=j['minutos']
     for i,r in enumerate(refrows[:end]):
-        base=r[2:].copy();mask=0
-        for z,factor in enumerate([None,1.14783,3.49809,1.90608,5.52297,1.09967,0.69967]):
+        radio=0;falta=10000;mask=0
+        for z in range(7):
             sensor=f'PAL26-{z+1:02}'
             xs=[raw[(u[0],sensor)] for u in refrows[max(0,i-4):i+1] if (u[0],sensor) in raw]
             # Uma média de pulso cobre apenas o seu minuto. A série de minutos prevalece.
@@ -99,26 +108,21 @@ def gerar(day,directory,agora=None,pack=None):
                 xs=[dict(media=pulsos[r[0],sensor],n=1)]
             if not xs:continue
             mask|=1<<z
-            if factor is not None:
-                avg=sum(float(x['media'])*int(x['n']) for x in xs)/sum(int(x['n']) for x in xs)
-                base[z]=max(0,avg*factor)
-        base=dividir(base,divisor(i,plan))
+            falta-=AREA[z]
+            radio+=sum(float(x['media'])*int(x['n']) for x in xs)/sum(int(x['n']) for x in xs)
+        n=floor((radio+r[1]*falta/10000)/divisor(i,plan)+0.500000001)
         masks.append(mask)
-        n=sum(base)
         if rows:
-            p=rows[-1][1];lim=max(1,p//5);v=max(p-lim,min(p+lim,n))
-            if n and n!=v:
-                scaled=[b*v/n for b in base];base=list(map(floor,scaled))
-                for z in sorted(range(7),key=lambda z:base[z]-scaled[z])[:v-sum(base)]:base[z]+=1
-            elif not n and v:base[rows[-1][2:].index(max(rows[-1][2:]))]=v
-        rows.append([r[0],sum(base),*base])
-    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,incidente=f'As zonas sem sinal seguem o perfil de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Pesos de 10–15/12, 13–19h (dia 15 até 17h). O pulso só substitui uma janela vazia no minuto do contacto. Máscara zero indica apenas histórico.')
+            p=rows[-1][1];lim=max(1,p//5);n=max(p-lim,min(p+lim,n))
+        rows.append([r[0],n,*repartir(n)])
+    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,areaBase=AREA,calibracao="geral-v2",incidente=f'A área sem sinal usa o perfil geral de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Um divisor geral antes da repartição por área. O pulso só substitui uma janela vazia no minuto do contacto. Máscara zero indica apenas histórico.')
     return j
 
 def continuidade(day,directory,agora=None):
     """Mantém integralmente o último corte. Apenas os novos minutos usam a semana anterior."""
     path=directory/f'serie_{day}.json'
     old=json.loads(path.read_text()) if path.exists() else None
+    if old and old.get('calibracao')!='geral-v2':raise ValueError('Requer recuperação da série original de rádio')
     if old and len(old['minutos'])==1440:return old
     j=gerar(day,directory,agora,{'dia':str(day),'rows':[]})
     n=len(old['minutos']) if old else 0
