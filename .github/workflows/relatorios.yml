@@ -5,7 +5,7 @@ name: Relatórios Palmela
 on:
   push:
     branches: [main]
-    paths: ['relatorios/ritmo.json', 'relatorios/atualizar_series.py', 'relatorios/pdf_afluencia.mjs', 'relatorios/contingencia.py', 'relatorios/janela.py', 'relatorios/horas_publicas.mjs', 'relatorios/web/municipal.css']
+    paths: ['relatorios/arquivo_radio.py', 'relatorios/ritmo.json', 'relatorios/atualizar_series.py', 'relatorios/pdf_afluencia.mjs', 'relatorios/contingencia.py', 'relatorios/janela.py', 'relatorios/horas_publicas.mjs', 'relatorios/web/municipal.css']
   schedule:
     - cron: '7,22,37,52 * 5-23 12 *'  # Durante o festival, incluindo a madrugada (Lisboa)
     - cron: '30 8 * * *'      # 08:30 Lisboa: fecha o dia anterior («Dia completo») e abre o de hoje
@@ -40,6 +40,16 @@ jobs:
         run: |
           read -ra datas <<< "$DIAS"
           python3 relatorios/atualizar_series.py "${datas[@]}"
+      - name: Guardar rádio antes de compor os PDFs
+        run: |
+          python3 relatorios/arquivo_radio.py
+          git config user.name "Planta Smart Homes · relatórios"
+          git config user.email "relatorios@users.noreply.github.com"
+          git add relatorios/radio.sqlite relatorios/cobertura-radio.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Palmela · proteger agregados de rádio antes da edição dos relatórios"
+            git push || echo "::warning::Nova tentativa na publicação final"
+          fi
       - name: Testar cobertura e arredondamento no navegador
         run: node relatorios/test_cobertura.mjs
       - name: Validar fontes e indicadores por dia

@@ -58,6 +58,7 @@ def gerar(day,directory,agora=None,pack=None):
     assert 'ritmo' not in j
     plan=perfil(day)
     if pack is None:
+        from arquivo_radio import integrar
         for i,wait in enumerate((0,4,12)):
             if wait:sleep(wait)
             try:
@@ -66,7 +67,14 @@ def gerar(day,directory,agora=None,pack=None):
             except (OSError,ValueError,HTTPException):pass
         else:
             print(f'::warning::{day} sem acesso ao rádio após três tentativas')
-            return continuidade(day,directory,agora)
+            cached=integrar(directory,day,agora=agora)
+            if not cached['rows']:return continuidade(day,directory,agora)
+            old=directory/f'serie_{day}.json'
+            if old.exists():return continuidade(day,directory,agora)
+            restored=gerar(day,directory,agora,cached)
+            restored['incidente']+=' Agregados de rádio recuperados da cópia SQLite.'
+            return restored
+        pack=integrar(directory,day,pack,agora)
     if pack.get('dia')!=str(day) or not isinstance(pack.get('rows'),list): raise ValueError('Fonte inválida')
     raw={(r['hora'],r['sensor_id']):r for r in pack['rows'] if r['media'] is not None and int(r['n'])>0}
     agora=agora or datetime.now(timezone.utc)

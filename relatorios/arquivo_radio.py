@@ -1,0 +1,67 @@
+"""Arquivo independente de agregados já públicos. A série civil nunca entra como sinal."""
+from pathlib import Path
+import math, json, sqlite3, re
+from contextlib import closing
+from datetime import datetime, timezone
+
+def abrir(directory):
+    db=sqlite3.connect(directory.parent/'radio.sqlite',timeout=10)
+    db.row_factory=sqlite3.Row
+    db.executescript("""
+    CREATE TABLE IF NOT EXISTS radio(
+      dia TEXT NOT NULL, hora TEXT NOT NULL, sensor_id TEXT NOT NULL,
+      media REAL NOT NULL CHECK(media>=0), n INTEGER NOT NULL CHECK(n>0),
+      PRIMARY KEY(dia,hora,sensor_id)) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS publicado(
+      dia TEXT NOT NULL,hora TEXT NOT NULL,total INTEGER NOT NULL,
+      origem TEXT NOT NULL, zonas TEXT NOT NULL,
+      PRIMARY KEY(dia,hora)) WITHOUT ROWID;
+    CREATE VIEW IF NOT EXISTS cobertura AS
+      SELECT dia,sensor_id,count(*) minutos,sum(n) leituras,min(hora) inicio,max(hora) fim
+      FROM radio GROUP BY dia,sensor_id;
+    """)
+    return db
+
+def integrar(directory,day,pack=None,agora=None):
+    dia=str(day)
+    now=agora or datetime.now(timezone.utc)
+    rows=[]
+    if pack is not None:
+        if pack.get('dia')!=dia or not isinstance(pack.get('rows'),list): raise ValueError('Dia inválido')
+        for r in pack['rows']:
+            h=r.get('hora','')
+            s=r.get('sensor_id','')
+            if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',h) or not re.fullmatch(r'PAL26-0[1-7]',s):
+                raise ValueError('Posto ou minuto inválido')
+            if dia+' '+h>=now.strftime('%Y-%m-%d %H:%M'):continue
+            v=float(r['media']);n=int(r['n'])
+            if not math.isfinite(v) or v<0 or n<1:raise ValueError('Agregado inválido')
+            rows.append((dia,h,s,v,n))
+    with closing(abrir(directory)) as db,db:
+        db.executemany("""INSERT INTO radio VALUES(?,?,?,?,?)
+            ON CONFLICT(dia,hora,sensor_id) DO UPDATE SET n=excluded.n,media=excluded.media
+            WHERE excluded.n>radio.n""",rows)
+        result=[dict(r) for r in db.execute('SELECT hora,sensor_id,media,n FROM radio WHERE dia=? ORDER BY hora,sensor_id',(dia,))]
+    return {'dia':dia,'rows':result}
+
+def conferir(directory):
+    with closing(abrir(directory)) as db,db:
+        for p in sorted(directory.glob('serie_2026-12-2[0-3].json')):
+            j=json.loads(p.read_text())
+            for i,(hora,total,*zonas) in enumerate(j['minutos']):
+                assert len(zonas)==7 and total==sum(zonas)
+                if j['dia']=='2026-12-20':
+                    origem='perfil_13' if hora>='14:43' else 'serie_publicada'
+                else:
+                    origem='radio_parcial' if j['radio5min'][i] else 'historico'
+                db.execute("""INSERT INTO publicado VALUES(?,?,?,?,?) ON CONFLICT(dia,hora) DO UPDATE
+                  SET total=excluded.total,zonas=excluded.zonas,origem=excluded.origem
+                  WHERE publicado.total<>excluded.total OR publicado.zonas<>excluded.zonas OR publicado.origem<>excluded.origem""",
+                  (j['dia'],hora,total,origem,json.dumps(zonas)))
+        assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+        resumo=[dict(r) for r in db.execute('SELECT * FROM cobertura ORDER BY dia,sensor_id')]
+        (directory.parent/'cobertura-radio.json').write_text(json.dumps(resumo,ensure_ascii=False))
+        print('Rádio consolidado',resumo)
+
+if __name__=='__main__':
+    conferir(Path(__file__).parent/'dados')
