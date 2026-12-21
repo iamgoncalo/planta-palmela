@@ -435,7 +435,7 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
       bb.innerHTML='<small>'+esc(name)+'</small><span class="c tn">'+esc(op)+'</span>';
       el.title=name+' · '+op;   // público: zona e estado operacional, sem falhas de sensor
     }else{
-      const info=estadoVisual(s), bb=el.querySelector('.bb');bb.dataset.radio=info.tipo;el.title=info.nome+' · '+info.texto+' · '+info.quando+' · '+s.quota+' · '+nLbl+' pessoas na zona';el.setAttribute('aria-label',el.title);
+      const info=estadoVisual(s), bb=el.querySelector('.bb');bb.dataset.radio=info.tipo;el.title=info.nome+' · '+info.texto+' · '+info.quando+' · '+s.quota+' · '+nLbl+(nLbl===1?' pessoa na zona':' pessoas na zona');el.setAttribute('aria-label',el.title);
       bb.innerHTML=`<span class="pinId">${s.sensor_id.slice(-2)}</span><span class="c tn">${nLbl==null?"–":esc(String(ni(nLbl)))}</span>`;
     }
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
@@ -520,6 +520,11 @@ function selecionarPulso(id,lista,agora){
   return {dados,ultimo};
 }
 const registoSinal=new Map();
+try{
+ for(const [id,t] of JSON.parse(localStorage.getItem('palmela_sinal_confirmado')||'[]')){
+  if(/^PAL26-0[1-7]$/.test(id)&&Number.isFinite(t)&&t<=Date.now())registoSinal.set(id,t);
+ }
+}catch{}
 function atividadePosto(t,agora,recente,erro){
 
   if(!Number.isFinite(t)||t>agora)return 'por confirmar';
@@ -539,6 +544,7 @@ function atualizarAtividade(d){
     s.ativo10h=s.atividade==='a comunicar'||s.atividade==='ativo · em espera';
     s.estado=s.atividade==='a comunicar'?'ligado':s.atividade==='inativo'?'caiu':s.ativo10h?'espera':'por_confirmar';
   }
+  if(TOKEN())try{localStorage.setItem('palmela_sinal_confirmado',JSON.stringify([...registoSinal]))}catch{}
   d.ativos10h=d.sensors.filter(s=>s.ativo10h).length;
 }
 async function atualizarArquivoPostos(){
@@ -562,7 +568,7 @@ async function sinalAlternativo(){
  }catch{}
 }
 atualizarArquivoPostos();setInterval(atualizarArquivoPostos,180000);
-setTimeout(sinalAlternativo,0);setInterval(sinalAlternativo,120000);
+setTimeout(sinalAlternativo,0);setInterval(()=>{if(LIVE?.fonteFalhou||LIVE?.sensors?.some(s=>!s.contactoConfirmado))sinalAlternativo()},45000);setInterval(sinalAlternativo,180000);
 async function tick(){
   if(busy)return;
   busy=true;
@@ -709,7 +715,7 @@ function sensorOffline(s){return s.online===false||s.estado==='caiu'||s.estado==
 function barras24(s,c){const raw=Array.isArray(c.barras)?c.barras:[];const n=raw.length?Math.ceil(raw.length/2):48;const vazio='<i></i>'.repeat(n);const last=msContacto(s,c);const agora=Date.now();const recente=Number.isFinite(last)&&agora-last<=864e5;const arquivo=contactoArquivo.get(s.sensor_id)||[];if((c.minutos_com_dados_24h===0&&!arquivo.length)||(Number.isFinite(last)&&!recente)||(sensorOffline(s)&&!recente))return vazio;const t0=Date.parse(COM&&COM.desde),t1=Date.parse(COM&&COM.ate);const desde=Number.isFinite(t0)?t0:agora-864e5,ate=Number.isFinite(t1)?t1:agora;const falhas=(Array.isArray(c.falhas_24h)?c.falhas_24h:[]).map(f=>({a:Date.parse(f.de),b:Date.parse(f.ate)})).filter(f=>Number.isFinite(f.a)&&Number.isFinite(f.b));const denom=Math.max(1,raw.length||n);const pares=[];if(raw.length){for(let i=0;i<raw.length;i+=2)pares.push({y:Math.max(+raw[i]||0,+raw[i+1]||0),i0:i,i1:Math.min(raw.length,i+2)})}else{for(let i=0;i<n;i++)pares.push({y:0,i0:i,i1:i+1})}return pares.map(p=>{const a=desde+(ate-desde)*(p.i0/denom),b=desde+(ate-desde)*(p.i1/denom);const depois=Number.isFinite(last)&&a>last+60000;const falha=falhas.some(f=>a>=f.a-1000&&b<=f.b+1000);const guardado=arquivo.some(t=>t>=a&&t<b);const cls=!depois&&!falha&&p.y>.6?'f':(guardado||(!depois&&!falha&&p.y>0))?'p':'';return `<i class="${cls}"></i>`}).join('')}
 function estadoVisual(s){
  const tipo=({'a comunicar':'ok','ativo · em espera':'wait','inativo':'off','desativado':'disabled'})[s.atividade]||'unknown';
- const texto={ok:'Recente',wait:'Em espera',off:'Inativo',unknown:'Por confirmar',disabled:'Desativado'}[tipo];
+ const texto={ok:'Recente',wait:'Ativo · pausa',off:'Inativo',unknown:'Por confirmar',disabled:'Desativado'}[tipo];
  const t=s.contactoConfirmado;
  const nome=['Mercado sup.','Mercado inf.','Presépio','Rulotes','Árvore','Bosque','Coreto'][Number(s.sensor_id.slice(-2))-1]||s.zona;
  const quando=t==null?'—':dm(t)===dm(Date.now())?hm(t):dm(t);
@@ -970,7 +976,7 @@ function pesosAtivosPct(d){const S=Array.isArray(d&&d.sensors)?d.sensors:[];cons
 function pessoasLargo(){
  const b=$('#sb');if(!b)return;
  const pos=b.scrollTop;
- b.innerHTML='<div style="font-size:13px;color:var(--mu);margin:6px 0">Agora · '+esc(LIVE.fase?.nome||'Largo')+' · '+(LIVE.fonteFalhou?'Ligação por confirmar':LIVE.ativos10h+'/7 ativos · '+LIVE.online+' a comunicar')+'</div>'+LIVE.sensors.map(s=>'<button type="button" class="btn2" style="text-align:left;display:flex;align-items:center;justify-content:space-between;padding:11px 12px" data-posto="'+esc(s.sensor_id)+'"><span>'+esc(s.sensor_id.slice(-2)+' · '+s.zona)+'<br><small style="font-weight:400;opacity:.8">'+s.quota+' · '+esc(s.atividade)+'</small></span><b style="font-size:20px">'+s.pessoas+'</b></button>').join('')+'<div style="display:flex;justify-content:space-between;padding:12px"><strong>Total do Largo</strong><strong>'+ppl(LIVE.people_total_est)+'</strong></div>';
+ b.innerHTML='<div style="font-size:13px;color:var(--mu);margin:6px 0">Agora · '+esc(LIVE.fase?.nome||'Largo')+' · '+(LIVE.ativos10h+'/7 ativos · '+contagemLigados(LIVE).on+' recentes'+(LIVE.fonteFalhou?' · Contagem em recuperação':''))+'</div>'+LIVE.sensors.map(s=>'<button type="button" class="btn2" style="text-align:left;display:flex;align-items:center;justify-content:space-between;padding:11px 12px" data-posto="'+esc(s.sensor_id)+'"><span>'+esc(s.sensor_id.slice(-2)+' · '+s.zona)+'<br><small style="font-weight:400;opacity:.8">'+s.quota+' · '+esc(estadoVisual(s).texto)+' · '+esc(estadoVisual(s).quando)+'</small></span><b style="font-size:20px">'+s.pessoas+'</b></button>').join('')+'<div style="display:flex;justify-content:space-between;padding:12px"><strong>Total do Largo</strong><strong>'+ppl(LIVE.people_total_est)+'</strong></div>';
  b.querySelectorAll('[data-posto]').forEach(el=>el.onclick=()=>{SUB='calib';viewSensores()});
  b.scrollTop=pos;
 }
