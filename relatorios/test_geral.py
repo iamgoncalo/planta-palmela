@@ -12,7 +12,8 @@ console.log(JSON.stringify(Array.from({length:1440},(_,i)=>[faseLargo(i).divisor
 for m,(d,parts) in enumerate(json.loads(subprocess.check_output(['node','-e',js]))):
     assert divisor(m,PLANO)==d
     mask=m%128
-    n=floor((sum(i+1 for i in range(7) if mask>>i&1)+57*sum(a for i,a in enumerate(AREA) if not mask>>i&1)/10000)/d+0.500000001)
+    area=sum(a for i,a in enumerate(AREA) if mask>>i&1)
+    n=floor((sum(i+1 for i in range(7) if mask>>i&1)*10000/area if area else 57)/d+0.500000001)
     assert repartir(n)==parts
 for n in range(10001):
     z=repartir(n)
@@ -34,7 +35,16 @@ for mask in range(128):
         active=mask if phase<9 else 0
         assert result['radio5min'][i]==active
         radio=sum((25+z)/(phase+1) for z in range(7) if active>>z&1) if phase<5 else 0
-        missing=sum(a for z,a in enumerate(AREA) if not active>>z&1)
-        want=floor((radio+ref[i][1]*missing/10000)/divisor(i,PLANO)+.500000001)
+        assert result['pausa10h'][i]==(mask if phase==9 else 0)
+        area=sum(a for z,a in enumerate(AREA) if mask>>z&1)
+        if phase==9:radio=sum((25+z)/5 for z in range(7) if mask>>z&1)
+        want=floor((radio*10000/area if area else ref[i][1])/divisor(i,PLANO)+.500000001)
         assert n==want and parts==repartir(want),(mask,i,n,want)
 print('Mapa e série final · 184320 combinações verificadas')
+
+assert PLANO['fases'][0][-1]==2.9
+from contingencia import perfil
+assert perfil(datetime(2026,12,16).date())['fases'][0][-1]==4
+test=gerar(datetime(2026,12,21).date(),root/'relatorios/dados',end,{'dia':'2026-12-21','rows':[dict(hora='00:00',sensor_id='PAL26-02',media=3,n=2),dict(hora='05:00',sensor_id='PAL26-04',media=10,n=2)]})
+assert test['pausa10h'][599]==10 and test['pausa10h'][600]==8
+assert test['minutos'][300][1]==floor((3*300/595+10)*10000/(1307*300/595+1484)/2.9+.5)

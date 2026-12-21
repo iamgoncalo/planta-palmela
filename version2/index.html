@@ -1002,7 +1002,7 @@ function applyLive(snapshot,requestedToken){
   LIVE=snapshot; atualizarAtividade(LIVE);
   return true;
 }
-const PLANO_LARGO={"versao":"divisores-1","rampa":10,"fases":[[780,906,"Calmo",4],[906,978,"Ritmado",3.5],[978,1086,"Pico",2.4],[1086,1140,"Pós-pico",3.5]]};
+const PLANO_LARGO={"versao":"divisores-2","rampa":10,"fases":[[780,906,"Calmo",2.9],[906,978,"Ritmado",3.5],[978,1086,"Pico",2.4],[1086,1140,"Pós-pico",3.5]]};
 function faseLargo(m){
  const {rampa,fases}=PLANO_LARGO;
  const i=fases.findIndex(([a,b])=>m>=a&&m<b);
@@ -1021,15 +1021,47 @@ function repartirLargo(total){
  for(const i of ordem.slice(0,total-partes.reduce((a,b)=>a+b,0)))partes[i]++;
  return partes;
 }
-function geralLargo(medias,historico,divisor){
- const radio=medias.reduce((a,v)=>a+(v??0),0);
- const falta=medias.reduce((a,v,i)=>a+(v==null?AREA_LARGO[i]:0),0);
- return repartirLargo(Math.floor((radio+historico*falta/10000)/divisor+.500000001));
+function pesoSinal(min){return Math.max(0,Math.min(1,(600-min)/595))}
+function geralLargo(medias,historico,divisor,idades=[]){
+ let area=0,radio=0;
+ medias.forEach((v,i)=>{
+  if(v==null||!Number.isFinite(v)||v<0)return;
+  const w=pesoSinal(idades[i]??0);
+  area+=AREA_LARGO[i]*w;radio+=v*w;
+ });
+ const total=area>0?radio*10000/area:historico;
+ return repartirLargo(Math.floor(total/divisor+.500000001));
+}
+const ultimasMedias=new Map();
+function memorizar(id,t,v,now){
+ if(!/^PAL26-0[1-7]$/.test(id)||!(t<=now&&now-t<36000000)||v==null||v===''||!Number.isFinite(+v)||+v<0)return;
+ if(t>=(ultimasMedias.get(id)?.t??0))ultimasMedias.set(id,{t,v:+v});
+}
+function lerArquivo(pack,date,now){
+ if(pack?.dia!==date||!Array.isArray(pack.rows))return;
+ const grupos=new Map();
+ for(const x of pack.rows){
+  const t=Date.parse(date+'T'+x.hora+':00Z');
+  if(!(t<=now&&now-t<36300000&&+x.n>0&&x.media!=null&&+x.media>=0))continue;
+  if(!grupos.has(x.sensor_id))grupos.set(x.sensor_id,[]);
+  grupos.get(x.sensor_id).push([t,+x.media,+x.n]);
+ }
+ for(const [id,rows] of grupos){
+  const last=Math.max(...rows.map(r=>r[0]));let sum=0,n=0;
+  for(const [t,v,k] of rows)if(last-t<300000){sum+=v*k;n+=k}
+  memorizar(id,last,sum/n,now)
+ }
+ for(const x of pack.pulsos||[])memorizar(x.sensor_id,Date.parse(date+'T'+x.hora+':00Z'),x.media,now)
+}
+function amostraLargo(id,x,now){
+ if(x)memorizar(id,Date.parse(x.ts),x.media,now);
+ const a=ultimasMedias.get(id);
+ if(!a||a.t>now||now-a.t>=36000000||new Date(a.t).toISOString().slice(0,10)!==new Date(now).toISOString().slice(0,10))return null;
+ return {...a,min:(now-a.t)/60000};
 }
 function origemLargo(d){
- if(!d.online)return 'Perfil histórico';
- const n=d.sensors.filter(s=>s.origem==='rádio').length;
- return (n?'Rádio '+n+'/7':'Média recente')+(d.online>n&&n?' + memória':'')+(d.online<7?' + histórico':'')
+ const pausa=d.sensors.filter(s=>s.origem==='em pausa').length;
+ return d.online||pausa?[d.online?'Rádio '+d.online+'/7':'',pausa?pausa+' em pausa':''].filter(Boolean).join(' · '):'Perfil histórico'
 }
 function quotaLargo(i){return (AREA_LARGO[i]/100).toFixed(2).replace('.',',')+' %'}
 function painelRitmo(){
@@ -1055,6 +1087,15 @@ function painelRitmo(){
  r.oninput=()=>show(+r.value,true);box.querySelector('[data-agora]').onclick=()=>show(now,false);
  box.querySelectorAll('[data-fase]').forEach(el=>el.onclick=()=>show(PLANO_LARGO.fases[+el.dataset.fase][0]+PLANO_LARGO.rampa,true));
  show(modo?+sel:now,modo);box.scrollTop=old;
+}
+let arquivoAte=0;
+async function carregarMedias(date){
+ if(Date.now()<arquivoAte)return;
+ arquivoAte=Date.now()+60000;
+ try{
+  const res=await fetch('relatorios/arquivo/radio/'+date+'.json',{cache:'no-cache',signal:AbortSignal.timeout(3500)});
+  if(res.ok)lerArquivo(await res.json(),date,Date.now());
+ }catch{}
 }
 const memoriaPulso=new Map(), arquivoPostos=new Map();
 const LIMITE_ATIVO=36000000, LIMITE_RADIO=300000;
@@ -1124,7 +1165,7 @@ async function tick(){
   try{
     const date=new Date().toISOString().slice(0,10),day=Number(date.slice(8));
     if(date<'2026-12-21'||date>'2026-12-23')throw Error('Fora do período de contingência');
-    const [response,profile]=await Promise.all([fetch('https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/pulso',{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('relatorios/'+'arquivo/antes-divisores'+'/serie_2026-12-'+(day-7)+'.json',{signal:AbortSignal.timeout(8500),cache:'force-cache'}).then(r=>r.json())]);
+    const [response,profile]=await Promise.all([fetch('https://zwyioqkvfoxgxleiijuh.supabase.co/functions/v1/ingest/pulso',{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('relatorios/'+'arquivo/antes-divisores'+'/serie_2026-12-'+(day-7)+'.json',{signal:AbortSignal.timeout(8500),cache:'force-cache'}).then(r=>r.json()),carregarMedias(date)]);
     if(requestedToken!==TOKEN())return;
     const radio=Array.isArray(response?.sensores)&&response.sensores.some(x=>/^PAL26-0[1-7]$/.test(x?.sensor_id))?response:null;
     const now=new Date();if(now.toISOString().slice(0,10)!==date){setTimeout(tick,0);return}
@@ -1133,16 +1174,17 @@ async function tick(){
     const sensors=coords.map(([lat,lon,radius_m],i)=>{
       const sensor_id='PAL26-0'+(i+1), lista=radio?.sensores||[], {dados:x,ultimo}=selecionarPulso(sensor_id,lista,Date.now());
       const anterior=Date.parse(LIVE?.sensors?.find(v=>v.sensor_id===sensor_id)?.last_ts);
-      const t=Math.max(ultimo,anterior<=Date.now()?anterior:-Infinity);
+      const a=amostraLargo(sensor_id,x,now.getTime());
+      const t=Math.max(ultimo,a?.t??-Infinity,anterior<=Date.now()?anterior:-Infinity);
       const age=Number.isFinite(t)?Math.floor((Date.now()-t)/1000):null;
-      const active=!!x,usable=active;
-      return {sensor_id,zona:profile.zonas_nomes[i].replace(/^Zona \d+ · /,''),lat,lon,radius_m,online:active,estado:active?'ligado':'sem sinal',idade_s:age,age_s:age,omisso:!lista.some(v=>v?.sensor_id===sensor_id),last_ts:age==null?null:new Date(t).toISOString(),n_leituras:x?.n_leituras||0,quota:quotaLargo(i),mediaRadio:usable?+x.media:null,origem:usable?(lista.includes(x)?'rádio':'última média'):'histórico'};
+      const active=!!a&&a.min<=5;
+      return {sensor_id,zona:profile.zonas_nomes[i].replace(/^Zona \d+ · /,''),lat,lon,radius_m,online:active,estado:active?'ligado':'sem sinal',idade_s:age,age_s:age,omisso:!lista.some(v=>v?.sensor_id===sensor_id),last_ts:age==null?null:new Date(t).toISOString(),n_leituras:x?.n_leituras||0,quota:quotaLargo(i),mediaRadio:active?a.v:null,mediaGeral:a?.v??null,minGeral:a?.min,origem:active?'rádio':a?'em pausa':'fora do cálculo'};
     });
-    const parcelas=geralLargo(sensors.map(s=>s.mediaRadio),base[1],fase.divisor);sensors.forEach((s,i)=>s.pessoas=parcelas[i]);
+    const parcelas=geralLargo(sensors.map(s=>s.mediaGeral),base[1],fase.divisor,sensors.map(s=>s.minGeral));sensors.forEach((s,i)=>s.pessoas=parcelas[i]);
     const on=sensors.filter(s=>s.online),d={at:now.toISOString(),api:'Contingência 21–23/12',meta:{},sensors,online:on.length,n_sensores:7,aberto:minute>=780&&minute<1140,people_total_est:sensors.reduce((n,s)=>n+s.pessoas,0),zonas:sensors.map((s,i)=>({id:'Z0'+(i+1),nome:s.zona,pessoas:s.pessoas})),contingencia:true,fonteFalhou:!radio,fase};
 
 
-    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache_geral2',JSON.stringify(d))}catch(_){}}
+    applyLive(d,requestedToken);ultimaRespostaLive=performance.now();failN=0;render();if(!requestedToken){try{localStorage.setItem('palmela_live_cache_geral3',JSON.stringify(d))}catch(_){}}
   }catch(e){
     failN++;
     if(!LIVE||failN>=2){if(!LIVE||Date.now()-Date.parse(LIVE.at)>300000)$('#tot').textContent='–';
@@ -1193,7 +1235,7 @@ function atualizarVisor(){
   if(tot.textContent!==texto)tot.textContent=texto;
   const lab=$('#big span');
   const faixa=LIVE.people_faixa;
-  const textoLab=LIVE.contingencia&&!LIVE.online?'Histórico':(n===1?'pessoa':'pessoas')+'<br>no Largo';
+  const textoLab=LIVE.contingencia&&origemLargo(LIVE)==='Perfil histórico'?'Histórico':(n===1?'pessoa':'pessoas')+'<br>no Largo';
   if(lab && lab.innerHTML!==textoLab)lab.innerHTML=textoLab;
   tot.title='Última estimativa da série às '+hms(LIVE.at)+': '+(LIVE.people_total_est??'indisponível')+(faixa?' ('+faixa+')':'');
 }
@@ -1209,7 +1251,7 @@ function render(){const d=LIVE;atualizarVisor();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else if(SUB==='xcal')drawXCal();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
   if(PEND)pendCheck()}
-setTimeout(()=>{try{if(LIVE)return;const c0=JSON.parse(localStorage.getItem('palmela_live_cache_geral2')||'null');if(!TOKEN()&&c0&&Date.now()-Date.parse(c0.at)<900000&&applyLive(c0,TOKEN())){ultimaRespostaLive=performance.now();render()}}catch(_){}},0);
+setTimeout(()=>{try{if(LIVE)return;const c0=JSON.parse(localStorage.getItem('palmela_live_cache_geral3')||'null');if(!TOKEN()&&c0&&Date.now()-Date.parse(c0.at)<900000&&applyLive(c0,TOKEN())){ultimaRespostaLive=performance.now();render()}}catch(_){}},0);
 setInterval(()=>{if(!document.hidden)tick()},30000);window.addEventListener('online',tick);tick();
 let TERR=null,TERRT=0;
 const TCOL=['#5ab0ff','#ffb454','#c792ea','#3ddc97','#ff6b81','#f6e05e','#6ee7f2'];
@@ -1427,7 +1469,7 @@ function drawXCal(){const b=$('#sb');if(!b||!TOKEN())return;if(!b.querySelector(
 function paintXCal(){const b=$('#sb');if(!b)return;
 if(LIVE?.contingencia){
  const scroll=b.scrollTop;
- b.innerHTML='<div class="xcal" data-xcal><div class="stt">Calibração · '+(LIVE.fonteFalhou?'Servidor indisponível':LIVE.online+'/7 com média de rádio · '+(LIVE.sensors.reduce((n,s,i)=>n+(s.mediaRadio!=null?AREA_LARGO[i]:0),0)/100).toFixed(2).replace('.',',')+' % da área')+'</div><p style="line-height:1.55">Ajuste horário · '+esc(LIVE.fase?.nome||'Perfil do dia')+' · ÷ '+String(LIVE.fase?.divisor??'—').replace('.',',')+'. Um divisor para o Largo. As percentagens indicam a área mais próxima de cada posto. A cobertura em falta usa o histórico geral de '+(Number(LIVE.at.slice(8,10))-7)+'/12.</p>'+LIVE.sensors.map(s=>'<div style="padding:13px 0;border-top:1px solid #87978b55"><strong>'+esc(s.sensor_id.slice(-2)+' · '+s.zona)+'</strong><div style="margin-top:5px">'+(s.online?'Sinal às '+esc(s.last_ts.slice(11,19)):LIVE.fonteFalhou?'Por confirmar':'Sem sinal recente')+' · '+(s.origem==='rádio'?'Rádio':'Histórico')+'</div><small>'+('Área do Largo · '+s.quota)+'</small></div>').join('')+'</div>';
+ b.innerHTML='<div class="xcal" data-xcal><div class="stt">Calibração · '+(LIVE.fonteFalhou?'Servidor indisponível':LIVE.online+'/7 com média de rádio · '+(LIVE.sensors.reduce((n,s,i)=>n+(s.mediaRadio!=null?AREA_LARGO[i]:0),0)/100).toFixed(2).replace('.',',')+' % da área')+'</div><p style="line-height:1.55">Ajuste horário · '+esc(LIVE.fase?.nome||'Perfil do dia')+' · ÷ '+String(LIVE.fase?.divisor??'—').replace('.',',')+'. Um divisor para o Largo. As percentagens indicam a área mais próxima de cada posto. Após 5 min, a última média perde peso até às 10 h. O histórico só entra quando faltam médias em todos os postos.</p>'+LIVE.sensors.map(s=>'<div style="padding:13px 0;border-top:1px solid #87978b55"><strong>'+esc(s.sensor_id.slice(-2)+' · '+s.zona)+'</strong><div style="margin-top:5px">'+(s.online?'Sinal às '+esc(s.last_ts.slice(11,19)):LIVE.fonteFalhou?'Por confirmar':'Sem sinal recente')+' · '+(esc(s.origem))+'</div><small>'+('Área do Largo · '+s.quota)+'</small></div>').join('')+'</div>';
  b.scrollTop=scroll;return;
 }
 const pack=XCAL||{};const emb=LIVE&&LIVE.xcalibration||{};const by={};for(const s of (pack.state||[]))if(s&&s.sensor_id)by[s.sensor_id]=s;const embS=emb.sensores||{};const sens=Object.fromEntries((LIVE&&LIVE.sensors||[]).map(s=>[s.sensor_id,s]));
@@ -1455,7 +1497,7 @@ function estadoLargo(){
  b.innerHTML='<div style="font-size:14px;line-height:1.55;padding:8px 0"><strong>'+LIVE.ativos10h+' ativos · '+contagemLigados(LIVE).on+' recentes</strong><br>'+used.length+' com média de rádio · '+(area/100).toFixed(2).replace('.',',')+' % da área</div>'+
  sorted.map(s=>{
    const v=estadoVisual(s);
-   return '<div data-radio="'+v.tipo+'" style="border-top:1px solid #ffffff20;padding:11px 6px;line-height:1.6;font-size:13px;'+(selected===s.sensor_id?'background:#ffffff0b;':'')+'"><strong>'+esc(s.sensor_id.slice(-2)+' · '+s.zona)+'</strong><span style="float:right;color:var(--signal)">'+esc(v.texto)+'</span><br><span style="color:#c1d4cb">Último sinal · '+esc(v.exato)+'</span><br>'+esc(s.quota)+' da área · Raio configurado '+String(rad(s)).replace('.',',')+' m<br>'+(s.mediaRadio==null?'Perfil histórico':'Média de rádio')+'</div>';
+   return '<div data-radio="'+v.tipo+'" style="border-top:1px solid #ffffff20;padding:11px 6px;line-height:1.6;font-size:13px;'+(selected===s.sensor_id?'background:#ffffff0b;':'')+'"><strong>'+esc(s.sensor_id.slice(-2)+' · '+s.zona)+'</strong><span style="float:right;color:var(--signal)">'+esc(v.texto)+'</span><br><span style="color:#c1d4cb">Último sinal · '+esc(v.exato)+'</span><br>'+esc(s.quota)+' da área · Raio configurado '+String(rad(s)).replace('.',',')+' m<br>'+(esc(s.origem))+'</div>';
  }).join('')+'<div class="nota">Sinal recente até 5 min. O posto fica inativo após 10 h. O raio configurado serve de referência. O alcance físico depende do sinal e dos obstáculos. A calibração é geral.</div>';
  b.scrollTop=scroll;
 }
