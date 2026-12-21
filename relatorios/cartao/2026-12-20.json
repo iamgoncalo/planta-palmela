@@ -9,22 +9,22 @@
   "min": null,
   "max": null,
   "pico": 313,
-  "hora_pico": "14:42–23:59",
-  "resumo": "O pico foi de 313 pessoas às 14:42–23:59.",
+  "hora_pico": "14:42",
+  "resumo": "Aproximação provisória das 14h43 às 23h59 com base no domingo anterior. Incerteza elevada. O pico foi de 313 pessoas às 14:42. Das 15h às 17h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 47 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-20.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-20.html",
   "calibracao": "D+1 · primeira revisão",
-  "versao": "palmela-civil-3.1-c92cf4ebe55d",
+  "versao": "palmela-civil-3.1-fc80be13746b",
   "equivalentes": {
-    "central": 4111,
-    "min": 3083,
-    "max": 6166
+    "central": 2179,
+    "min": 1634,
+    "max": 3268
   },
   "afluencia": {
-    "central": 4111,
-    "min": 3083,
-    "max": 6166,
-    "personMinutes": 212704,
+    "central": 2179,
+    "min": 1634,
+    "max": 3268,
+    "personMinutes": 112713,
     "minutes": 1440,
     "recovered": []
   },
@@ -39,20 +39,27 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 4111,
+    "equivalentes": 2179,
     "pico": 313,
-    "horaPico": "14:42–23:59",
+    "horaPico": "14:42",
     "origemPico": "Série do Largo",
-    "media": 147.71,
-    "origem": "Série Supabase",
+    "media": 78.27,
+    "origem": "Reconstrução parcial",
     "periodo": "00:00–23:59"
   },
   "abertura": {
-    "equivalentes": 2258,
+    "equivalentes": 1871,
     "pico": 313,
-    "media": 216.34,
-    "horaPico": "14:42–18:59",
+    "media": 179.29,
+    "horaPico": "14:42",
     "periodo": "10:00–19:00",
     "corte": "23:59"
+  },
+  "estimativa": {
+    "de": "14:43",
+    "ate": "23:59",
+    "minutos": 557,
+    "metodo": "Domingo 13/12, média móvel centrada de 31 minutos por zona, ajustada pela razão de pessoas-minuto das 12:42 às 14:41 (21268/22818). Transição linear de 15 minutos. Incerteza elevada. Distribuição espacial simulada.",
+    "origem": "../arquivo/2026-12-20-congelada.json"
   }
 }
