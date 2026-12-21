@@ -397,7 +397,7 @@ function drawMap(){const d=LIVE;if(!d||!map)return;const sel=selIds();
       bb.innerHTML='<small>'+esc(name)+'</small><span class="c tn">'+esc(op)+'</span>';
       el.title=name+' · '+op;   // público: zona e estado operacional, sem falhas de sensor
     }else{
-      const partes=[];if(s.zona)partes.push(s.zona);if(s.estado!=='ligado'){const semSinal=s.estado!=='desativado';partes.push(s.atividade||'por confirmar');if(semSinal&&zvM!=null)partes.push('histórico')}   // PSF-16: valor de sensor sem sinal vem estimado pelos vizinhos
+      const partes=[];if(s.zona)partes.push(s.zona);if(s.estado==='ligado'&&s.origem!=='rádio')partes.push(s.origem||'por confirmar');if(s.estado!=='ligado'){const semSinal=s.estado!=='desativado';partes.push(s.atividade||'por confirmar');if(semSinal&&zvM!=null)partes.push('histórico')}   // PSF-16: valor de sensor sem sinal vem estimado pelos vizinhos
       el.querySelector('.bb').innerHTML=`<span class="dot ${s.estado==='ligado'?'on':s.estado==='caiu'?'cai':'pi'}"></span>${s.sensor_id.slice(-2)} <span class="c tn">${String(ni(nLbl))}</span><small>${esc(partes.join(' · '))}</small>`;
     }
     if(!(DRAFT.lat&&SEL?.keys?.[0]===s.sensor_id))m.setLngLat([s.lon,s.lat])}
@@ -496,7 +496,7 @@ async function atualizarArquivoPostos(){
     const r=await fetch('relatorios/postos.json',{cache:'no-cache',signal:AbortSignal.timeout(6000)});
     if(!r.ok)return;
     for(const x of await r.json())if(/^PAL26-0[1-7]$/.test(x.id)&&Date.parse(x.ultimo)<=Date.now())arquivoPostos.set(x.id,x);
-    if(LIVE){atualizarAtividade(LIVE);paintComp();drawCom()}
+    if(LIVE){atualizarAtividade(LIVE);paintComp();drawCom();drawMap()}
   }catch{}
 }
 atualizarArquivoPostos();setInterval(atualizarArquivoPostos,900000);
@@ -634,7 +634,7 @@ function carregarArquivoCom(){
       });
     }
     for(const a of contactoArquivo.values())a.sort((x,y)=>x-y);
-    atualizarAtividade(LIVE);paintComp();drawCom();
+    atualizarAtividade(LIVE);paintComp();drawCom();drawMap();
   }).catch(()=>{setTimeout(()=>{pedidoArquivo=false},60000)});
 }
 function msContacto(s,c){
