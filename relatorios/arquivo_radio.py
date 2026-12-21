@@ -78,6 +78,18 @@ def conferir(directory):
         assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
         resumo=[dict(r) for r in db.execute('SELECT * FROM cobertura ORDER BY dia,sensor_id')]
         (directory.parent/'cobertura-radio.json').write_text(json.dumps(resumo,ensure_ascii=False))
+        # Cadência observada por posto. Atrasos informativos independentes do limite de 10 h.
+        postos=[]
+        for z in range(7):
+            sid=f'PAL26-0{z+1}'
+            pontos={d+'T'+h+':00Z' for d,h in db.execute('SELECT dia,hora FROM radio WHERE sensor_id=?',(sid,))}
+            pontos.update(d+'T'+h+':00Z' for d,h in db.execute('SELECT dia,hora FROM sinal_arquivo WHERE (postos & ?) != 0',(1<<z,)))
+            if not pontos:continue
+            tempos=sorted(datetime.fromisoformat(t.replace('Z','+00:00')) for t in pontos)[-360:]
+            gaps=sorted((b-a).total_seconds()/60 for a,b in zip(tempos,tempos[1:]))
+            limite=min(60,max(5,math.ceil(2*gaps[math.ceil(.9*len(gaps))-1]))) if len(gaps)>=20 else None
+            postos.append(dict(id=sid,ultimo=max(pontos),alerta_min=limite))
+        (directory.parent/'postos.json').write_text(json.dumps(postos,ensure_ascii=False))
         print('Rádio consolidado',resumo)
 
 if __name__=='__main__':

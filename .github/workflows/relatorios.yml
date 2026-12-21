@@ -45,7 +45,7 @@ jobs:
           python3 relatorios/arquivo_radio.py
           git config user.name "Planta Smart Homes · relatórios"
           git config user.email "relatorios@users.noreply.github.com"
-          git add relatorios/radio.sqlite relatorios/cobertura-radio.json
+          git add relatorios/radio.sqlite relatorios/cobertura-radio.json relatorios/postos.json
           if ! git diff --cached --quiet; then
             git commit -m "Palmela · proteger agregados de rádio antes da edição dos relatórios"
             git push || echo "::warning::Nova tentativa na publicação final"
