@@ -506,8 +506,13 @@ function visitaLargo(T){
 
  const [cx,cz]=L.metric([-8.90146,38.56581]),hill=group(base,cx,0,cz);
  for(let j=0;j<7;j++)obj(hill,new T.CylinderGeometry(146-j*12,165-j*12,15,20),['#547358','#6e8958','#78875f','#7f925f','#a29c70','#8a875e','#a6a47b'][j],0,6+j*13,0,1,1,.77);
- for(let i=0;i<195;i++){const a=i*2.39,r=64+random(i)*90;
-  S(hill,['#405c3e','#49694f','#537b46','#607e50'][i%4],Math.cos(a)*r,89-(r-64)*.86,Math.sin(a)*r*.77,14,12,14)}
+ for(let i=1;i<=1150;i++){
+   const a=i*2.39996,r=69+random(i)*95,x=Math.cos(a)*r,z=Math.sin(a)*r*.77;
+   const y=Math.min(91.4,91-(r-74)*1.07),size=6+random(i+87)*10;
+   const rock=Math.sin(a*7+r*.045)>.69;
+   if(rock){B(hill,['#d5bb94','#ceb08b','#a69574'][i%3],x,y-2,z,size,size*.8,size*.85,a,.25);continue}
+   S(hill,['#214c3b','#375834','#588050','#446635','#678644'][i%5],x,y-1,z,size,size*.95,size)
+ }
  const fort=group(hill,0,90,0);
  function wall(x,z,l,h,a){
    const b=group(fort,x,0,z,a);
@@ -530,6 +535,22 @@ function visitaLargo(T){
     for(let k=0;k<11;k++)for(let y of [8,14]){B(g,cream,k*4-20,y,17+a*6.05,2.25,3.6,.3);B(g,'#463f37',k*4-20,y,17+a*6.27,1.68,3,.18)}
   }}
  B(fort,stone,-4,1,-45,72,8,6);B(fort,cream,-4,5,-45,74,.9,7);
+ for(let i=0;i<85;i++){
+  const x=random(i+2)*105-52,z=-32-random(i+45)*15;
+  if(z<-40&&x>-42&&x<33)continue;
+  S(fort,['#264831','#486232','#58784b'][i%3],x,2,z,7,5+random(i)*6,6)
+ }
+ for(let i=-12;i<=12;i++){
+  B(fort,ash,i*2.7,1,-48.08,.56,1.05,.24);
+  if(i%4===0)B(fort,stone,i*2.7,-1,-48.68,1.55,11,1.6)
+ }
+ for(let i=0;i<13;i++)F(fort,'#224631',-32+random(i+19)*50,6,-29-random(i)*5,3.8,10+random(i)*8,3.8);
+ for(let i=0;i<2;i++){
+  const wing=group(fort,30-i*67,0,-10+i*18);
+  B(wing,cream,0,6,0,12,12,14);
+  for(let a of [-1,1])B(wing,roof,0,13,3.6*a,13,1,8).rotation.x=.32*a;
+  for(let a of [-3,0,3])B(wing,dark,a,8,-7.12,1.25,2.4,.28)
+ }
  base.updateMatrixWorld(true);const batches=new Map();
  base.traverse(o=>{if(!o.isMesh)return;let k=o.material.uuid+o.geometry.uuid;if(!batches.has(k))batches.set(k,[]);batches.get(k).push(o)});
  for(const arr of batches.values()){let o=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length);arr.forEach((v,i)=>o.setMatrixAt(i,v.matrixWorld));o.receiveShadow=true;o.castShadow=!arr[0].material.isMeshBasicMaterial;wor.add(o)}
@@ -564,7 +585,7 @@ function visitaLargo(T){
  function sync(){
   const data=LIVE?.sensors||[],nums=data.map(s=>Math.max(0,Math.round(s.pessoas||0)));
   const total=nums.reduce((a,b)=>a+b,0);
-  info.textContent=LIVE?total+' no Largo · '+LIVE.at.slice(11,16)+(LIVE.fonteFalhou||!LIVE.online?' · Histórico':' · '+LIVE.online+'/7 com média de rádio'):'A aguardar contagem';
+  info.textContent=LIVE?total+' no Largo · '+LIVE.at.slice(11,16)+(' · '+origemLargo(LIVE)):'A aguardar contagem';
   if(prior===nums.join())return;prior=nums.join();
   const old=people[focus]?.id;people=[];choose.replaceChildren();
   nums.forEach((n,k)=>{
@@ -1005,6 +1026,11 @@ function geralLargo(medias,historico,divisor){
  const falta=medias.reduce((a,v,i)=>a+(v==null?AREA_LARGO[i]:0),0);
  return repartirLargo(Math.floor((radio+historico*falta/10000)/divisor+.500000001));
 }
+function origemLargo(d){
+ if(!d.online)return 'Perfil histórico';
+ const n=d.sensors.filter(s=>s.origem==='rádio').length;
+ return (n?'Rádio '+n+'/7':'Média recente')+(d.online>n&&n?' + memória':'')+(d.online<7?' + histórico':'')
+}
 function quotaLargo(i){return (AREA_LARGO[i]/100).toFixed(2).replace('.',',')+' %'}
 function painelRitmo(){
  const box=$('#sb');if(!box||!LIVE?.contingencia)return;
@@ -1178,7 +1204,7 @@ function placeAdminChrome(){reserveNav();const top=$('#top'),com=$('#com'),pn=$(
 function paintComp(){const el=$('#comp');if(!el)return;const adm=!!(isAdm()&&LIVE&&Array.isArray(LIVE.sensors));const antes=el.textContent,escondido=el.hidden;if(!adm){el.hidden=true;el.textContent='';el.className='comp';el.onclick=null;el.removeAttribute('title');el.removeAttribute('aria-label');if(!escondido)requestAnimationFrame(placeAdminChrome);return}const {on,n}=contagemLigados(LIVE);const falta=on<n;const texto=LIVE.ativos10h+'/'+n+' ativos · '+on+' recentes';el.hidden=false;el.textContent=texto;el.className='comp'+(falta?'':' ok');el.title=falta?'Ativo durante 10 h após o último contacto · Rádio recente até 5 min':'Todos com sinal nos últimos 5 min';el.setAttribute('aria-label',texto+(falta?'. Abrir Sensores, XCal':''));el.tabIndex=falta?0:-1;el.onclick=falta?()=>{SUB='xcal';openView('sensores')}:null;if(el.textContent!==antes||escondido)requestAnimationFrame(placeAdminChrome)}
 function render(){const d=LIVE;atualizarVisor();
   const {on,n}=contagemLigados(d);const onVis=on;$('#onn').textContent=d.fonteFalhou?'–':`${onVis}/${n}`;$('#ond').className='dot '+(onVis?'on':'pi');paintComp();
-  $('#clock').textContent=d.fonteFalhou?'Contagem em recuperação':d.contingencia?((d.online?'Contagem':'Histórico')+' · '+hms(d.at)):`${hms(d.at)} · Lisboa`;paintEtq();
+  $('#clock').textContent=d.contingencia?(origemLargo(d)+' · '+hms(d.at)):`${hms(d.at)} · Lisboa`;paintEtq();
   drawMap();drawCom();drawCoverageSummary();drawCob();terrSet();
   if(VIEW==='sensores'){if($('#sensor-loading'))viewSensores();else if(SUB==='xcal')drawXCal();else updSensores()}
   if(DEFTAB==='meta'&&LIVE.meta&&$('#dbody')?.dataset.metaRules==='waiting'&&!$('#m-cal')?.disabled)drawMeta();
@@ -1800,7 +1826,7 @@ async function ask(q){q=String(q||'').trim();if(!q)return;chatMode();MSG.push({w
     MSG.push({w:'b',t:respostaGeral.texto,reportLinks:respostaGeral.url?[{name:'Abrir PDF',url:respostaGeral.url}]:[]});saveMsg();if(VIEW==='chat')viewChat();return
   }
   if(/(?:agora|neste momento|ao vivo|atualmente)/i.test(q)&&/pessoas|ocupa[cç]|lot[aã]|quant[oa]s|gente/i.test(q)&&LIVE?.contingencia&&Date.now()-Date.parse(LIVE.at)<300000){
-    const t=(LIVE.fonteFalhou||!LIVE.online?'Perfil histórico':'Ocupação do Largo')+' · '+LIVE.at.slice(11,16)+' · '+LIVE.people_total_est+' pessoas. '+LIVE.sensors.map(s=>s.zona+' '+s.pessoas).join(' · ')+'. Repartição por área.';
+    const t=(origemLargo(LIVE))+' · '+LIVE.at.slice(11,16)+' · '+LIVE.people_total_est+' pessoas. '+LIVE.sensors.map(s=>s.zona+' '+s.pessoas).join(' · ')+'. Repartição por área.';
     MSG.push({w:'b',t});saveMsg();if(VIEW==='chat')viewChat();return
   }
   if(/^\s*(?:o\s+)?resumo\s+(?:do\s+dia|de\s+hoje|di[áa]rio)\s*[?!.]*\s*$/i.test(q)||/^\s*resumo\s*[?!.]*\s*$/i.test(q)){   // 10 pontos 16/12 (2): resumo do dia = cartão publicado do dia (mesma afluência do painel), nunca o /bot
