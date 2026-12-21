@@ -140,7 +140,7 @@ def render():
         d['publicVolume'] = daily_volume(day, series['minutos'])
         peak, peak_time, peak_source = pico_publico(d)
         summary = resumo_diario(d, d['publicVolume']['central'], peak, peak_time, series['minutos'])
-        if series.get('estimativa'): summary='Estimativa provisória das 14h43 às 23h59 com base no domingo anterior. Incerteza elevada. '+summary
+        if series.get('estimativa'): summary='Aproximação provisória das 14h43 às 23h59 com base no domingo anterior. Incerteza elevada. '+summary
         if series.get('incidente'): summary=series['incidente']+' '+summary
         title=day_report(d, dict(attendance=d['publicVolume']['central'], summary=summary, peak=peak, time=peak_time));url=base+'pdf/relatorio_'+day+'.pdf';o=d['civil']['occupancy'];v=d['civil']
         card=dict(dia=day,titulo=title,parcial=bool(d.get('partial',d['stage'].startswith('D+0'))),ate=d['cutoff'],visitas_central=v.get('visits'),visitas_desde_inicio=cumulative,periodo='00:00–'+d['cutoff'],min=(v.get('independentVisitsRange') or [None,None])[0],max=(v.get('independentVisitsRange') or [None,None])[1],pico=o['peak'],hora_pico=o.get('peakTime'),resumo=caption(d)+' Equivalentes civis de permanência: '+fmt(v['stayEquivalents']['central'])+'.',url_pdf=url,url_vista=base+'m/'+day+'.html',calibracao=d['stage'],versao=d['revision'])

@@ -35,5 +35,5 @@ def gerar(day,directory,agora=None,pack=None):
                 for z in sorted(range(7),key=lambda z:base[z]-scaled[z])[:v-sum(base)]:base[z]+=1
             elif not n and v:base[rows[-1][2:].index(max(rows[-1][2:]))]=v
         rows.append([r[0],sum(base),*base])
-    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,incidente=f'Estimativa provisória. Rádio em 02–07 quando disponível e perfil de {ref.day}/12 nas lacunas. Alta incerteza.',radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Pesos de 10–15/12, 13–19h (dia 15 até 17h). Máscara zero indica apenas histórico.')
+    j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,incidente=f'Valores provisórios. Leituras recentes e, nas falhas, perfil de {ref.day}/12. Incerteza elevada.',radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Pesos de 10–15/12, 13–19h (dia 15 até 17h). Máscara zero indica apenas histórico.')
     return j
