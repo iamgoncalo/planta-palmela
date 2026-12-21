@@ -66,9 +66,13 @@ def gerar(day,directory,agora=None,pack=None):
     if pack is None:
         from arquivo_radio import integrar,gravar_pulsos
         momento=agora or datetime.now(timezone.utc)
+        # Agregados públicos já fechados, deduplicados por dia, minuto e posto.
+        saved=directory.parent/'arquivo'/'radio'/f'{day}.json'
+        if saved.exists():
+            integrar(directory,day,json.loads(saved.read_text()),agora=momento)
         if day==momento.date():
             try:
-                with urlopen(URL.split('/minutos')[0]+'/pulso',timeout=8) as r:
+                with urlopen(URL.split('/minutos')[0]+'/pulso',timeout=18) as r:
                     pulse=json.load(r)
                 if isinstance(pulse,dict) and isinstance(pulse.get('sensores'),list):
                     gravar_pulsos(directory,day,momento,pulse['sensores'])
@@ -77,7 +81,7 @@ def gerar(day,directory,agora=None,pack=None):
         for i,wait in enumerate((0,4,12)):
             if wait:sleep(wait)
             try:
-                with urlopen(URL+str(day),timeout=20) as r:pack=json.load(r)
+                with urlopen(URL+str(day),timeout=42) as r:pack=json.load(r)
                 if isinstance(pack,dict) and pack.get('dia')==str(day) and isinstance(pack.get('rows'),list):break
             except (OSError,ValueError,HTTPException):pass
         else:
@@ -109,8 +113,7 @@ def gerar(day,directory,agora=None,pack=None):
             radio+=sum(float(x['media'])*int(x['n']) for x in xs)/sum(int(x['n']) for x in xs)
         n=floor((radio+r[1]*falta/10000)/divisor(i,plan)+0.500000001)
         masks.append(mask)
-        if rows:
-            p=rows[-1][1];lim=max(1,p//5);n=max(p-lim,min(p+lim,n))
+        # Mesmo resultado direto que no mapa e no assistente, sem segunda correção.
         rows.append([r[0],n,*repartir(n)])
     j.update(dia=str(day),ate=str(day)+'T'+rows[-1][0]+':00.000Z',minutos=rows,areaBase=AREA,calibracao="geral-v2",incidente=f'A área sem sinal usa o perfil geral de {ref.day}/12.',ritmo=plan,radio5min=masks,metodoRadio='Bits 0–6 por posto com amostra nos cinco minutos anteriores, incluindo o minuto indicado. Um divisor geral antes da repartição por área. O pulso só substitui uma janela vazia no minuto do contacto. Máscara zero indica apenas histórico.')
     return j
