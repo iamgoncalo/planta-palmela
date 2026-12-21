@@ -23,6 +23,19 @@ export function hourlyPage(html, day, series, header, footer) {
     }
     return '<tr><td style="white-space:nowrap">'+clock(start)+'–'+clock(end)+'</td>'+cells+'</tr>';
   }).join('');
-  const page='<section class="page">'+header+'<div class="ttl s"><h1>Ocupação por faixa e zona</h1><p>'+day.split('-').reverse().join('/')+' · Dados até '+series.minutos.at(-1)[0]+' · Hora de Lisboa</p></div><p class="lead">Mercado 01 + 02 reúne as bancas dos dois setores. Cada valor indica quantas pessoas estavam nessa zona em simultâneo, em média. O total de visitantes distintos das bancas exige uma contagem de entradas.</p><table class="tz" style="width:100%;font-size:9pt"><thead><tr>'+labels.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><p class="nota">O pico é o maior valor simultâneo do Largo. Cada média usa os minutos abrangidos até à hora indicada. As médias são arredondadas por zona.</p>'+footer(2)+'</section>';
+  const samples=series.minutos;
+  const ceiling=Math.max(1,...samples.map(r=>r[1]));
+  const cols=Array.from({length:96},(_,i)=>{
+    const part=samples.slice(i*15,i*15+15);
+    if(!part.length)return '';
+    const v=part.reduce((s,r)=>s+r[1],0)/part.length,h=92*v/ceiling;
+    return '<rect x="'+(i*7)+'" y="'+(96-h)+'" width="5.6" height="'+h+'" rx="1" fill="'+(day==='2026-12-20'&&i>=59?'#b7894d':'#53785d')+'"/>';
+  }).join('');
+  const count=series.radio5min?.filter(x=>x>0).length;
+  const source=day==='2026-12-20'?'Das 14h43 às 23h59, a curva usa o perfil do domingo anterior.':series.radio5min?
+    'Em '+count+' de '+samples.length+' minutos houve sinal de pelo menos um posto nos cinco minutos anteriores. As restantes zonas seguem o histórico.':
+    day<'2026-12-10'?'A instalação foi progressiva. A curva apresenta a série original. A tabela inclui os períodos recuperados do arquivo.':'As barras mostram médias de 15 minutos. As horas após o corte ficam em branco.';
+  const graph='<div style="border-top:1px solid #bdc9bc;margin-top:8mm;padding-top:4mm"><h2>Ocupação ao longo do dia</h2><p class="lead">Médias de 15 minutos · Pico do dia de '+Math.max(...samples.map(r=>r[1]))+' pessoas</p><svg viewBox="0 0 672 100" style="width:100%;height:28mm;display:block" preserveAspectRatio="none"><path d="M0 4H672M0 50H672M0 96H672" stroke="#d7dfd4" fill="none"/>'+cols+'</svg><div style="display:flex;justify-content:space-between;font-size:9pt;color:#485e4d;margin-top:3px">'+[0,3,6,9,12,15,18,21,24].map(h=>'<span>'+h+'h</span>').join('')+'</div><p style="font-size:9pt;line-height:1.45;margin-top:5mm;color:#425945">'+source+'</p></div>';
+  const page='<section class="page">'+header+'<div class="ttl s"><h1>Ocupação por faixa e zona</h1><p>'+day.split('-').reverse().join('/')+' · Dados até '+series.minutos.at(-1)[0]+' · Hora de Lisboa</p></div><p class="lead">Mercado 01 + 02 reúne as bancas dos dois setores. Cada valor indica quantas pessoas estavam nessa zona em simultâneo, em média. O total de visitantes distintos das bancas exige uma contagem de entradas.</p><table class="tz" style="width:100%;font-size:9pt"><thead><tr>'+labels.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><p class="nota">O pico é o maior valor simultâneo do Largo. Cada média usa os minutos abrangidos até à hora indicada. As médias são arredondadas por zona.</p>'+graph+footer(2)+'</section>';
   return html.replace(/<section class="page">(?:(?!<section class="page">)[\s\S])*?<\/section>(?=(?:<\/body>)?<\/html>)/,page);
 }

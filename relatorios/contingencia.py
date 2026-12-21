@@ -9,7 +9,7 @@ def gerar(day,directory,agora=None,pack=None):
     ref=day.replace(day=day.day-7)
     j=json.loads((directory/f'serie_{ref}.json').read_text())
     if pack is None:
-        with urlopen(URL+str(day),timeout=65) as r:pack=json.load(r)
+        with urlopen(URL+str(day),timeout=55) as r:pack=json.load(r)
     if pack.get('dia')!=str(day) or not isinstance(pack.get('rows'),list): raise ValueError('Fonte inválida')
     raw={(r['hora'],r['sensor_id']):r for r in pack['rows'] if r['media'] is not None and int(r['n'])>0}
     agora=agora or datetime.now(timezone.utc)

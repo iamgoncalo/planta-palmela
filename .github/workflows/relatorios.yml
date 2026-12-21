@@ -5,7 +5,7 @@ name: Relatórios Palmela
 on:
   push:
     branches: [main]
-    paths: ['relatorios/contingencia.py']
+    paths: ['relatorios/contingencia.py', 'relatorios/janela.py', 'relatorios/horas_publicas.mjs', 'relatorios/web/municipal.css']
   schedule:
     - cron: '7,22,37,52 * 5-23 12 *'  # Durante o festival, incluindo a madrugada (Lisboa)
     - cron: '30 8 * * *'      # 08:30 Lisboa: fecha o dia anterior («Dia completo») e abre o de hoje
@@ -55,6 +55,7 @@ jobs:
           "$RUNNER_TEMP/municipal-pdf/bin/pip" install --quiet reportlab
           "$RUNNER_TEMP/municipal-pdf/bin/python" relatorios/publicar_validados.py
           python3 relatorios/global_ao_minuto.py
+          "$RUNNER_TEMP/municipal-pdf/bin/python" relatorios/janela.py
           google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer --print-to-pdf="$PWD/relatorios/validacao/validacao-municipal.pdf" "file://$PWD/relatorios/validacao/camara.html"
           pdftotext relatorios/validacao/validacao-municipal.pdf "$RUNNER_TEMP/municipal.txt"
           grep -q 'Protocolo de visita' "$RUNNER_TEMP/municipal.txt"
