@@ -104,10 +104,15 @@ def main():
         require(hashlib.sha256(raw).hexdigest() == day['sourceSha256'], date+' · assinatura')
         rows = [r for r in source['minutos'] if start <= r[0] < end]
         sys.path.insert(0,str(ROOT))
-        from contingencia import AREA, repartir
+        from contingencia import AREA, repartir, perfil
+        from datetime import date as dia_civil
         if date=='2026-12-16' or date>='2026-12-21':
             require(source.get('calibracao')=='geral-v2' and source.get('areaBase')==AREA,date+' · calibração geral')
-            require(all(row[2:]==repartir(row[1]) for row in source['minutos']),date+' · repartição espacial')
+            ligado=date>='2026-12-21'
+            require(source.get('ritmo')==perfil(dia_civil.fromisoformat(date)),date+' · perfil horário')
+            if ligado:
+                require(all(10*abs(r[2]-r[3])<=r[3] for r in source['minutos']),date+' · equilíbrio do Mercado')
+            require(all(row[2:]==repartir(row[1],ligar=ligado) for row in source['minutos']),date+' · repartição espacial')
         else:
             original=ROOT/'arquivo'/'edicao-1130'
             require(source==read(original/'dados'/f'serie_{date}.json'), date+' · série de arquivo')
