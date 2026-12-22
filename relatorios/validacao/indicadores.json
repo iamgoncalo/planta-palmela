@@ -1,10 +1,10 @@
 {
   "method": "palmela-civil-3.1",
-  "reviewDate": "2026-12-21",
+  "reviewDate": "2026-12-22",
   "days": [
     {
       "date": "2026-12-05",
-      "stage": "D+16 · revisão aberta",
+      "stage": "D+17 · revisão aberta",
       "confidence": "Instalação progressiva até 9/12 inclusive. A reconstrução histórica depende da cobertura de cada posto.",
       "source": "relatorios/dados/serie_2026-12-05.json",
       "cutoff": "23:59",
@@ -359,7 +359,7 @@
         "mean": 45,
         "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-05.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-civil-3.1-fb01bc209827",
+      "revision": "palmela-civil-3.1-da64c39bb886",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -512,15 +512,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-33db93db35b1",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto. Revisão da cobertura auditada.",
+        "previousRevision": "palmela-civil-3.1-fb01bc209827",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 23.36,
-          "peak": 78,
-          "exposure": 33635,
-          "equivalents": 650,
+          "mean": 67.38,
+          "peak": 230,
+          "exposure": 97020,
+          "equivalents": 1875,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 596
@@ -539,7 +539,7 @@
     },
     {
       "date": "2026-12-06",
-      "stage": "D+15 · revisão aberta",
+      "stage": "D+16 · revisão aberta",
       "confidence": "Instalação progressiva até 9/12 inclusive. A reconstrução histórica depende da cobertura de cada posto.",
       "source": "relatorios/dados/serie_2026-12-06.json",
       "cutoff": "23:59",
@@ -894,7 +894,7 @@
         "mean": 72,
         "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-06.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-civil-3.1-f3ba51f331c4",
+      "revision": "palmela-civil-3.1-931728be0653",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1047,15 +1047,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-0105d86a9921",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto. Revisão da cobertura auditada.",
+        "previousRevision": "palmela-civil-3.1-f3ba51f331c4",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 21.93,
-          "peak": 74,
-          "exposure": 31580,
-          "equivalents": 611,
+          "mean": 66.12,
+          "peak": 229,
+          "exposure": 95220,
+          "equivalents": 1840,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1093
@@ -1074,7 +1074,7 @@
     },
     {
       "date": "2026-12-07",
-      "stage": "D+14 · revisão aberta",
+      "stage": "D+15 · revisão aberta",
       "confidence": "Instalação progressiva até 9/12 inclusive. A reconstrução histórica depende da cobertura de cada posto.",
       "source": "relatorios/dados/serie_2026-12-07.json",
       "cutoff": "23:59",
@@ -1377,7 +1377,7 @@
         "mean": 43,
         "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-07.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-civil-3.1-3cf7c794d2c5",
+      "revision": "palmela-civil-3.1-97096ab044ef",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -1541,15 +1541,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-2f0ab9b7d74a",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-3cf7c794d2c5",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 9.74,
-          "peak": 59,
-          "exposure": 14029,
-          "equivalents": 272,
+          "mean": 28.0,
+          "peak": 142,
+          "exposure": 40320,
+          "equivalents": 780,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1131
@@ -1568,7 +1568,7 @@
     },
     {
       "date": "2026-12-08",
-      "stage": "D+13 · revisão aberta",
+      "stage": "D+14 · revisão aberta",
       "confidence": "Instalação progressiva até 9/12 inclusive. A reconstrução histórica depende da cobertura de cada posto.",
       "source": "relatorios/dados/serie_2026-12-08.json",
       "cutoff": "23:59",
@@ -1923,7 +1923,7 @@
         "mean": 106,
         "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-08.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-civil-3.1-39abc4333fdd",
+      "revision": "palmela-civil-3.1-e8bc2bf036a1",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -2076,15 +2076,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-c5de2621e5a2",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-39abc4333fdd",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 21.53,
-          "peak": 95,
-          "exposure": 30997,
-          "equivalents": 599,
+          "mean": 66.5,
+          "peak": 229,
+          "exposure": 95760,
+          "equivalents": 1851,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 916
@@ -2103,7 +2103,7 @@
     },
     {
       "date": "2026-12-09",
-      "stage": "D+12 · revisão aberta",
+      "stage": "D+13 · revisão aberta",
       "confidence": "Instalação progressiva até 9/12 inclusive. A reconstrução histórica depende da cobertura de cada posto.",
       "source": "relatorios/dados/serie_2026-12-09.json",
       "cutoff": "23:59",
@@ -2415,7 +2415,7 @@
         "mean": 57,
         "meanSource": "2e282c1:relatorios/pdf/relatorio_2026-12-09.pdf · página 1 · Ocupação média"
       },
-      "revision": "palmela-civil-3.1-31a085203df7",
+      "revision": "palmela-civil-3.1-7c1412e77040",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -2939,15 +2939,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-22c39b3d8e2c",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-31a085203df7",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 9.07,
-          "peak": 54,
-          "exposure": 13055,
-          "equivalents": 253,
+          "mean": 25.9,
+          "peak": 129,
+          "exposure": 37300,
+          "equivalents": 721,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 709
@@ -2966,7 +2966,7 @@
     },
     {
       "date": "2026-12-10",
-      "stage": "D+11 · revisão aberta",
+      "stage": "D+12 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-10.json",
       "cutoff": "23:59",
@@ -3281,7 +3281,7 @@
         "peakTime": "12:56",
         "cutoff": "24:00"
       },
-      "revision": "palmela-civil-3.1-e45f5bfecd64",
+      "revision": "palmela-civil-3.1-3313e9afdfa6",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -5162,15 +5162,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-7208c1bf1131",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-e45f5bfecd64",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 10.38,
-          "peak": 69,
-          "exposure": 14943,
-          "equivalents": 289,
+          "mean": 35.13,
+          "peak": 182,
+          "exposure": 50592,
+          "equivalents": 978,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1200
@@ -5189,7 +5189,7 @@
     },
     {
       "date": "2026-12-11",
-      "stage": "D+10 · revisão aberta",
+      "stage": "D+11 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-11.json",
       "cutoff": "23:59",
@@ -5494,7 +5494,7 @@
         "peakTime": "18:32",
         "cutoff": "24:00"
       },
-      "revision": "palmela-civil-3.1-8e82081dd921",
+      "revision": "palmela-civil-3.1-ea17b88c17a9",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -7284,15 +7284,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-55dd74e6b437",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-8e82081dd921",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 16.24,
-          "peak": 106,
-          "exposure": 23389,
-          "equivalents": 452,
+          "mean": 55.27,
+          "peak": 370,
+          "exposure": 79583,
+          "equivalents": 1538,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1410
@@ -7311,7 +7311,7 @@
     },
     {
       "date": "2026-12-12",
-      "stage": "D+9 · revisão aberta",
+      "stage": "D+10 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-12.json",
       "cutoff": "23:59",
@@ -7670,7 +7670,7 @@
         "peakTime": "17:07",
         "cutoff": "24:00"
       },
-      "revision": "palmela-civil-3.1-dd4c5cd62aac",
+      "revision": "palmela-civil-3.1-eabf3bdeced0",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -9061,15 +9061,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-ad81a1d99711",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-dd4c5cd62aac",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 25.03,
-          "peak": 137,
-          "exposure": 36049,
-          "equivalents": 697,
+          "mean": 80.28,
+          "peak": 329,
+          "exposure": 115604,
+          "equivalents": 2234,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1429
@@ -9088,7 +9088,7 @@
     },
     {
       "date": "2026-12-13",
-      "stage": "D+8 · revisão aberta",
+      "stage": "D+9 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-13.json",
       "cutoff": "23:59",
@@ -9452,7 +9452,7 @@
         "peakTime": "17:45",
         "cutoff": "24:00"
       },
-      "revision": "palmela-civil-3.1-d86571ba9fbf",
+      "revision": "palmela-civil-3.1-88975f0f868a",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -10990,15 +10990,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-a10a42241f26",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto. Revisão da cobertura auditada.",
+        "previousRevision": "palmela-civil-3.1-d86571ba9fbf",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 26.81,
-          "peak": 147,
-          "exposure": 38604,
-          "equivalents": 746,
+          "mean": 82.7,
+          "peak": 380,
+          "exposure": 119095,
+          "equivalents": 2302,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1421
@@ -11017,7 +11017,7 @@
     },
     {
       "date": "2026-12-14",
-      "stage": "D+7 · revisão aberta",
+      "stage": "D+8 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-14.json",
       "cutoff": "23:59",
@@ -11332,7 +11332,7 @@
         "peakTime": "13:04",
         "cutoff": "14:06"
       },
-      "revision": "palmela-civil-3.1-7de468ca45cc",
+      "revision": "palmela-civil-3.1-b471d77ba936",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -12283,15 +12283,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-f74a073edf70",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-7de468ca45cc",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 7.97,
-          "peak": 63,
-          "exposure": 11478,
-          "equivalents": 222,
+          "mean": 25.92,
+          "peak": 152,
+          "exposure": 37322,
+          "equivalents": 722,
           "visits": null,
           "auditedMinutes": 1440,
           "minutesWithReception": 1409
@@ -12310,7 +12310,7 @@
     },
     {
       "date": "2026-12-15",
-      "stage": "D+6 · revisão aberta",
+      "stage": "D+7 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-15.json",
       "cutoff": "23:59",
@@ -12614,7 +12614,7 @@
         "peakTime": "10:31",
         "cutoff": "10:51"
       },
-      "revision": "palmela-civil-3.1-4e488469c9c1",
+      "revision": "palmela-civil-3.1-c6d073d1b1e7",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -12722,15 +12722,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-c0403e40c0e8",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-4e488469c9c1",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 10.38,
-          "peak": 66,
-          "exposure": 14953,
-          "equivalents": 289,
+          "mean": 34.36,
+          "peak": 230,
+          "exposure": 49476,
+          "equivalents": 957,
           "visits": null,
           "auditedMinutes": 1040,
           "minutesWithReception": 1017
@@ -12749,7 +12749,7 @@
     },
     {
       "date": "2026-12-16",
-      "stage": "D+5 · revisão aberta",
+      "stage": "D+6 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-16.json",
       "cutoff": "23:59",
@@ -12979,7 +12979,7 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-8d1d57dcbf0e",
+      "revision": "palmela-civil-3.1-f15230546a9b",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir."
@@ -13295,9 +13295,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-7e762586c7f0",
-        "updatedAt": "2026-12-21T11:57:32Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-8d1d57dcbf0e",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 3.37,
@@ -13322,7 +13322,7 @@
     },
     {
       "date": "2026-12-17",
-      "stage": "D+4 · revisão aberta",
+      "stage": "D+5 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-17.json",
       "cutoff": "23:59",
@@ -13548,7 +13548,7 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-b484e460a923",
+      "revision": "palmela-civil-3.1-0e20098e7dbd",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir."
@@ -13874,9 +13874,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-61503f7dda2d",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-b484e460a923",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 6.71,
@@ -13901,7 +13901,7 @@
     },
     {
       "date": "2026-12-18",
-      "stage": "D+3 · revisão aberta",
+      "stage": "D+4 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-18.json",
       "cutoff": "23:59",
@@ -14131,7 +14131,7 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-d2eef2b0d35e",
+      "revision": "palmela-civil-3.1-eecf2806c16d",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir."
@@ -14744,9 +14744,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-2629fa743d66",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-d2eef2b0d35e",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 14.94,
@@ -14771,7 +14771,7 @@
     },
     {
       "date": "2026-12-19",
-      "stage": "D+2 · revisão de cobertura",
+      "stage": "D+3 · revisão aberta",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-19.json",
       "cutoff": "23:59",
@@ -15052,7 +15052,7 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-41accfa603a2",
+      "revision": "palmela-civil-3.1-91f98f8cf5d4",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir."
@@ -15427,9 +15427,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-206b2f87af10",
-        "updatedAt": "2026-12-21T12:29:36Z",
-        "reason": "Atualização da série por minuto.",
+        "previousRevision": "palmela-civil-3.1-41accfa603a2",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 18.7,
@@ -15454,7 +15454,7 @@
     },
     {
       "date": "2026-12-20",
-      "stage": "D+1 · primeira revisão",
+      "stage": "D+2 · revisão de cobertura",
       "confidence": "Ajuste manual de menos 30 por cento sobre as 633 permanências recalculadas.",
       "source": "relatorios/dados/serie_2026-12-20.json",
       "cutoff": "23:59",
@@ -15743,7 +15743,7 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-206ae4d82f64",
+      "revision": "palmela-civil-3.1-10fbc592f4c5",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -16123,15 +16123,15 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-298bc423a9a2",
-        "updatedAt": "2026-12-21T15:55:26Z",
-        "reason": "Atualização da série por minuto. Revisão das referências de evidência.",
+        "previousRevision": "palmela-civil-3.1-206ae4d82f64",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Revisão do estado de calibração.",
         "previousValues": {
           "cutoff": "23:59",
-          "mean": 25.26,
-          "peak": 118,
-          "exposure": 36368,
-          "equivalents": 703,
+          "mean": 15.9,
+          "peak": 97,
+          "exposure": 22901,
+          "equivalents": 443,
           "visits": null,
           "auditedMinutes": null,
           "minutesWithReception": null
@@ -16150,15 +16150,15 @@
     },
     {
       "date": "2026-12-21",
-      "stage": "D+0 · preliminar",
+      "stage": "D+1 · primeira revisão",
       "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
       "source": "relatorios/dados/serie_2026-12-21.json",
-      "cutoff": "21:42",
+      "cutoff": "23:59",
       "opening": [
         "13:00",
         "19:00"
       ],
-      "sourceSha256": "a2f6d83218be54bcbd5f66071c2cbcbd65cc97c08e051337303f36a1066584dc",
+      "sourceSha256": "c814dda619d5ba0639213956c2e5ad26b873e2495a8ce9c52ae8468a31c6b4e4",
       "coverage": {
         "minutes": 360,
         "expected": 360,
@@ -16376,7 +16376,7 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-0379e6146ab8",
+      "revision": "palmela-civil-3.1-abacdce5875f",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
@@ -16384,10 +16384,10 @@
       ],
       "stability": {
         "wholeDay": {
-          "compared": 1302,
+          "compared": 1439,
           "gaps": 0,
           "missingBetweenSamples": 0,
-          "count": 52,
+          "count": 53,
           "violations": [
             {
               "time": "07:16",
@@ -16752,6 +16752,13 @@
               "current": 7,
               "change": 2,
               "allowed": 1
+            },
+            {
+              "time": "23:46",
+              "previous": 3,
+              "current": 1,
+              "change": -2,
+              "allowed": 1
             }
           ]
         },
@@ -16870,11 +16877,11 @@
         }
       },
       "civil": {
-        "to": "21:42",
-        "minutes": 1303,
-        "expected": 1303,
+        "to": "23:59",
+        "minutes": 1440,
+        "expected": 1440,
         "occupancy": {
-          "mean": 11.61,
+          "mean": 10.85,
           "peak": 78,
           "peakTime": "17:55",
           "peakLabel": "17:55",
@@ -16884,10 +16891,10 @@
               "to": "17:55"
             }
           ],
-          "personMinutes": 15123,
+          "personMinutes": 15630,
           "initial": 0
         },
-        "current": 5,
+        "current": 1,
         "radioObservedMinutes": null,
         "radioAuditedMinutes": null,
         "visits": null,
@@ -16897,17 +16904,17 @@
         "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
         "from": "00:00",
         "stayEquivalents": {
-          "central": 293,
-          "min": 220,
-          "max": 439,
-          "personMinutes": 15123,
-          "minutes": 1303
+          "central": 303,
+          "min": 227,
+          "max": 454,
+          "personMinutes": 15630,
+          "minutes": 1440
         },
         "coverageAssessment": {
           "source": null,
           "auditedThrough": null,
           "minutesWithoutReceptionInAudit": null,
-          "minutesBeyondAudit": 1303,
+          "minutesBeyondAudit": 1440,
           "meaning": "Aquisição de pelo menos um posto por minuto. A cobertura posterior ao corte da consulta SQL é desconhecida."
         },
         "eventVisitsToCutoff": null
@@ -16948,25 +16955,229 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-437859e445a6",
-        "updatedAt": "2026-12-21T21:43:13Z",
-        "reason": "Atualização da série por minuto. Revisão da cobertura auditada.",
+        "previousRevision": "palmela-civil-3.1-0379e6146ab8",
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Atualização da série por minuto. Revisão do estado de calibração.",
         "previousValues": {
-          "cutoff": "18:05",
-          "mean": 10.65,
-          "peak": 78,
-          "exposure": 11567,
-          "equivalents": 224,
-          "visits": null,
-          "auditedMinutes": null,
-          "minutesWithReception": null
-        },
-        "currentValues": {
           "cutoff": "21:42",
           "mean": 11.61,
           "peak": 78,
           "exposure": 15123,
           "equivalents": 293,
+          "visits": null,
+          "auditedMinutes": null,
+          "minutesWithReception": null
+        },
+        "currentValues": {
+          "cutoff": "23:59",
+          "mean": 10.85,
+          "peak": 78,
+          "exposure": 15630,
+          "equivalents": 303,
+          "visits": null,
+          "auditedMinutes": null,
+          "minutesWithReception": null
+        }
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "stage": "D+0 · preliminar",
+      "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
+      "source": "relatorios/dados/serie_2026-12-22.json",
+      "cutoff": "02:53",
+      "opening": [
+        "13:00",
+        "19:00"
+      ],
+      "sourceSha256": "ebd8ec0c51f8575fdb5725a2a056af163dec08d3bfd5412aa35df6d677a79685",
+      "coverage": {
+        "minutes": 0,
+        "expected": 0,
+        "stationUptime": null,
+        "radio": null
+      },
+      "occupancy": {
+        "mean": null,
+        "peak": null,
+        "peakTime": null,
+        "peakLabel": null,
+        "peakRanges": [],
+        "personMinutes": null,
+        "initial": null
+      },
+      "workers": {
+        "value": null,
+        "range": null
+      },
+      "visitors": {
+        "simultaneous": null,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null
+      },
+      "zones": [
+        {
+          "id": "Z01",
+          "name": "Mercado superior",
+          "mean": null
+        },
+        {
+          "id": "Z02",
+          "name": "Mercado inferior",
+          "mean": null
+        },
+        {
+          "id": "Z03",
+          "name": "Presépio",
+          "mean": null
+        },
+        {
+          "id": "Z04",
+          "name": "Rulotes",
+          "mean": null
+        },
+        {
+          "id": "Z05",
+          "name": "Árvore de Natal",
+          "mean": null
+        },
+        {
+          "id": "Z06",
+          "name": "Bosque",
+          "mean": null
+        },
+        {
+          "id": "Z07",
+          "name": "Coreto",
+          "mean": null
+        }
+      ],
+      "periods": [],
+      "scenarios": [],
+      "legacy": {
+        "visits": null,
+        "min": null,
+        "max": null,
+        "peak": null,
+        "peakTime": null,
+        "cutoff": null
+      },
+      "revision": "palmela-civil-3.1-d49ab6758677",
+      "evidence": [
+        "Série pública por minuto e repartição por sete postos.",
+        "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
+        "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 15/12."
+      ],
+      "stability": {
+        "wholeDay": {
+          "compared": 173,
+          "gaps": 0,
+          "missingBetweenSamples": 0,
+          "count": 0,
+          "violations": []
+        },
+        "opening": {
+          "compared": 0,
+          "gaps": 0,
+          "missingBetweenSamples": 0,
+          "count": 0,
+          "violations": []
+        }
+      },
+      "civil": {
+        "to": "02:53",
+        "minutes": 174,
+        "expected": 174,
+        "occupancy": {
+          "mean": 0.81,
+          "peak": 2,
+          "peakTime": "00:05",
+          "peakLabel": "00:05–00:08, 00:39–00:42",
+          "peakRanges": [
+            {
+              "from": "00:05",
+              "to": "00:08"
+            },
+            {
+              "from": "00:39",
+              "to": "00:42"
+            }
+          ],
+          "personMinutes": 141,
+          "initial": 0
+        },
+        "current": 1,
+        "radioObservedMinutes": null,
+        "radioAuditedMinutes": null,
+        "visits": null,
+        "unique": null,
+        "dwellMinutes": null,
+        "workers": null,
+        "visitsReason": "O rádio mede ocupação de todas as pessoas. Faltam entradas de visitantes verificadas no dia civil.",
+        "from": "00:00",
+        "stayEquivalents": {
+          "central": 3,
+          "min": 3,
+          "max": 5,
+          "personMinutes": 141,
+          "minutes": 174
+        },
+        "coverageAssessment": {
+          "source": null,
+          "auditedThrough": null,
+          "minutesWithoutReceptionInAudit": null,
+          "minutesBeyondAudit": 174,
+          "meaning": "Aquisição de pelo menos um posto por minuto. A cobertura posterior ao corte da consulta SQL é desconhecida."
+        },
+        "eventVisitsToCutoff": null
+      },
+      "installationPhase": "Instalação concluída segundo a Planta; cobertura conforme receção",
+      "openingStayEquivalents": {
+        "central": null,
+        "min": null,
+        "max": null,
+        "personMinutes": 0,
+        "minutes": 0
+      },
+      "indicators": {
+        "occupancy": {
+          "kind": "estimativa do modelo",
+          "confidence": "Ocupação modelada; erro absoluto por validar no terreno.",
+          "uncertainty": "Erro por aferir com contagem independente."
+        },
+        "workers": {
+          "kind": "não identificado",
+          "confidence": "Sem escala municipal por turno e zona."
+        },
+        "visitors": {
+          "kind": "não identificado",
+          "confidence": "O sinal rádio não classifica visitantes e equipas."
+        },
+        "unique": {
+          "kind": "não identificado",
+          "confidence": "Sem referência independente para reentradas."
+        },
+        "dwell": {
+          "kind": "pressuposto de cenário",
+          "confidence": "Sem amostra longitudinal de permanências."
+        },
+        "scenarios": {
+          "kind": "análise de sensibilidade, todas as funções",
+          "confidence": "Hipóteses de permanência e renovação não aferidas."
+        }
+      },
+      "revisionInfo": {
+        "previousRevision": null,
+        "updatedAt": "2026-12-22T02:54:21Z",
+        "reason": "Primeira edição.",
+        "previousValues": null,
+        "currentValues": {
+          "cutoff": "02:53",
+          "mean": 0.81,
+          "peak": 2,
+          "exposure": 141,
+          "equivalents": 3,
           "visits": null,
           "auditedMinutes": null,
           "minutesWithReception": null
@@ -16976,18 +17187,18 @@
   ],
   "event": {
     "from": "2026-12-05",
-    "to": "2026-12-21",
-    "cutoff": "21:42",
+    "to": "2026-12-22",
+    "cutoff": "02:53",
     "visits": null,
     "unique": null,
     "daysWithVisits": 0,
-    "totalDays": 17,
+    "totalDays": 18,
     "civilStayEquivalents": {
-      "central": 17745,
-      "min": 13309,
-      "max": 26617,
-      "personMinutes": 918266,
-      "minutes": 24343
+      "central": 17757,
+      "min": 13318,
+      "max": 26636,
+      "personMinutes": 918914,
+      "minutes": 24654
     },
     "openingStayEquivalents": {
       "central": 13131,
