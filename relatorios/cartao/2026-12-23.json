@@ -2,30 +2,30 @@
   "dia": "2026-12-23",
   "titulo": "Quarta-feira, 23 de dezembro",
   "parcial": true,
-  "ate": "02:49",
+  "ate": "09:13",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–02:49",
+  "periodo": "00:00–09:13",
   "min": null,
   "max": null,
-  "pico": 2,
-  "hora_pico": "00:11–00:21, 00:55–00:57, 01:55",
-  "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12. O pico foi de 2 pessoas em 3 intervalos entre 00:11 e 01:55.",
+  "pico": 3,
+  "hora_pico": "09:00, 09:02–09:03",
+  "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12. O pico foi de 3 pessoas às 09:00 e às 09:02–09:03. Das 00h às 04h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 0 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-23.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-23.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-5fdd9e444ef5",
+  "versao": "palmela-civil-3.1-ee2719a209b2",
   "equivalentes": {
-    "central": 4,
-    "min": 3,
-    "max": 6
+    "central": 14,
+    "min": 10,
+    "max": 20
   },
   "afluencia": {
-    "central": 4,
-    "min": 3,
-    "max": 6,
-    "personMinutes": 185,
-    "minutes": 170,
+    "central": 14,
+    "min": 10,
+    "max": 20,
+    "personMinutes": 686,
+    "minutes": 554,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 4,
-    "pico": 2,
-    "horaPico": "00:11–00:21, 00:55–00:57, 01:55",
+    "equivalentes": 14,
+    "pico": 3,
+    "horaPico": "09:00, 09:02–09:03",
     "origemPico": "Série do Largo",
-    "media": 1.09,
+    "media": 1.24,
     "origem": "Série Supabase",
-    "periodo": "00:00–02:49"
+    "periodo": "00:00–09:13"
   },
   "abertura": {
     "equivalentes": null,
@@ -53,6 +53,6 @@
     "media": null,
     "horaPico": null,
     "periodo": "13:00–19:00",
-    "corte": "02:49"
+    "corte": "09:13"
   }
 }
