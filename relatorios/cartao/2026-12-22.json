@@ -1,11 +1,11 @@
 {
   "dia": "2026-12-22",
   "titulo": "Terça-feira, 22 de dezembro",
-  "parcial": true,
-  "ate": "22:22",
+  "parcial": false,
+  "ate": "23:59",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–22:22",
+  "periodo": "00:00–23:59",
   "min": null,
   "max": null,
   "pico": 95,
@@ -13,19 +13,19 @@
   "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 15/12. O pico foi de 95 pessoas às 17:54. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 15 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-22.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-22.html",
-  "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-9e8c980012f7",
+  "calibracao": "D+1 · primeira revisão",
+  "versao": "palmela-civil-3.1-5b70fc216689",
   "equivalentes": {
-    "central": 332,
-    "min": 249,
-    "max": 498
+    "central": 342,
+    "min": 256,
+    "max": 512
   },
   "afluencia": {
-    "central": 332,
-    "min": 249,
-    "max": 498,
-    "personMinutes": 17154,
-    "minutes": 1343,
+    "central": 342,
+    "min": 256,
+    "max": 512,
+    "personMinutes": 17651,
+    "minutes": 1440,
     "recovered": []
   },
   "arquivo": {
@@ -39,13 +39,13 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 332,
+    "equivalentes": 342,
     "pico": 95,
     "horaPico": "17:54",
     "origemPico": "Série do Largo",
-    "media": 12.77,
+    "media": 12.26,
     "origem": "Série Supabase",
-    "periodo": "00:00–22:22"
+    "periodo": "00:00–23:59"
   },
   "abertura": {
     "equivalentes": 249,
@@ -53,6 +53,6 @@
     "media": 35.76,
     "horaPico": "17:54",
     "periodo": "13:00–19:00",
-    "corte": "22:22"
+    "corte": "23:59"
   }
 }
