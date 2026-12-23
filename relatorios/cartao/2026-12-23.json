@@ -2,30 +2,30 @@
   "dia": "2026-12-23",
   "titulo": "Quarta-feira, 23 de dezembro",
   "parcial": true,
-  "ate": "15:54",
+  "ate": "16:42",
   "visitas_central": null,
   "visitas_desde_inicio": null,
-  "periodo": "00:00–15:54",
+  "periodo": "00:00–16:42",
   "min": null,
   "max": null,
-  "pico": 6,
-  "hora_pico": "12:32–12:34, 12:39–12:55, 15:29–15:54",
-  "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12. O pico foi de 6 pessoas em 3 intervalos entre 12:32 e 15:54. Das 12h às 15h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 2 pessoas em simultâneo.",
+  "pico": 11,
+  "hora_pico": "16:28–16:42",
+  "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12. O pico foi de 11 pessoas às 16:28–16:42. Das 12h às 15h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 2 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-23.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-23.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-4896706f9c7e",
+  "versao": "palmela-civil-3.1-12acf9585e88",
   "equivalentes": {
-    "central": 41,
-    "min": 31,
-    "max": 61
+    "central": 48,
+    "min": 36,
+    "max": 72
   },
   "afluencia": {
-    "central": 41,
-    "min": 31,
-    "max": 61,
-    "personMinutes": 2086,
-    "minutes": 955,
+    "central": 48,
+    "min": 36,
+    "max": 72,
+    "personMinutes": 2465,
+    "minutes": 1003,
     "recovered": []
   },
   "arquivo": {
@@ -39,20 +39,20 @@
   "origem_pico": "Série do Largo",
   "destaque": {
     "visitas": null,
-    "equivalentes": 41,
-    "pico": 6,
-    "horaPico": "12:32–12:34, 12:39–12:55, 15:29–15:54",
+    "equivalentes": 48,
+    "pico": 11,
+    "horaPico": "16:28–16:42",
     "origemPico": "Série do Largo",
-    "media": 2.18,
+    "media": 2.46,
     "origem": "Série Supabase",
-    "periodo": "00:00–15:54"
+    "periodo": "00:00–16:42"
   },
   "abertura": {
-    "equivalentes": 15,
-    "pico": 6,
-    "media": 4.41,
-    "horaPico": "15:29–15:54",
+    "equivalentes": 23,
+    "pico": 11,
+    "media": 5.16,
+    "horaPico": "16:28–16:42",
     "periodo": "13:00–19:00",
-    "corte": "15:54"
+    "corte": "16:42"
   }
 }
