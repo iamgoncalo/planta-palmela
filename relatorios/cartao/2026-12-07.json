@@ -13,8 +13,8 @@
   "resumo": "Das 13h às 19h, os postos das bancas registaram dados em 0 dos 360 minutos. A ocupação das bancas nesta janela é reconstruída e inclui equipas.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-07.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-07.html",
-  "calibracao": "D+16 · revisão aberta",
-  "versao": "palmela-civil-3.1-e88024c045de",
+  "calibracao": "D+17 · revisão aberta",
+  "versao": "palmela-civil-3.1-faf63cd22c0c",
   "equivalentes": {
     "central": 780,
     "min": 585,
