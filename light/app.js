@@ -657,16 +657,14 @@ async function renderRelatorios() {
   panelBody.innerHTML = `<button type="button" class="rep live" id="r24"><span><strong>Últimas 24 h (até agora)</strong><small data-janela>${esc(legenda24())}</small></span><b class="pdf">PDF</b></button>
     <a class="rep" id="rcompleto" target="_blank" rel="noopener noreferrer"><span><small>VIVA O NATAL</small><strong>Relatório completo</strong></span><b class="pdf">PDF</b></a>
     <div id="rdias"><p class="stt">A abrir os relatórios…</p></div><p class="stt" id="rel-st"></p>`;
-  const externo = API + '/relatorio.pdf?estilo=completo&modo=externo';
   const completo = $('rcompleto');
-  completo.href = externo;
+  completo.href = '../relatorios/pdf/relatorio_completo.pdf';
   $('r24').addEventListener('click', () => {
-    const url = API + '/relatorio.pdf?estilo=completo&modo=' + (adm ? 'interno' : 'externo') + '&janela=24h';
-    abrirPdf(url, 'ultimas-24h.pdf');
+    abrirPdf('../relatorios/pdf/relatorio_24h.pdf', 'ultimas-24h.pdf');
   });
   let cat = null;
   try {
-    const r = await fetch(API + '/v15-relatorios', {cache: 'no-store'});
+    const r = await fetch('../relatorios/catalogo.json', {cache: 'no-store'});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     cat = await r.json();
   } catch { cat = null; }
@@ -676,28 +674,15 @@ async function renderRelatorios() {
     box.innerHTML = '<p class="stt">Não foi possível ler os relatórios agora. O PDF completo continua disponível.</p>';
     return;
   }
-  const pdfs = (Array.isArray(cat.relatorios) ? cat.relatorios : []).filter(x => x && x.url && String(x.formato || 'application/pdf').toLowerCase().includes('pdf') && !/\.html?(?:$|\?)/i.test(String(x.url)));
-  const pub = pdfs.filter(x => x.acesso !== 'administrador');
-  const ext = pub.find(x => x.id === 'externo-consolidado') || pub.find(x => /modo=externo/.test(String(x.url)) && !x.dia);
-  if (ext) completo.href = absUrl(ext.url);
-  const dias = pub.filter(x => x !== ext && /^\d{4}-\d{2}-\d{2}$/.test(String(x.dia || '')) && x.dia <= hoje).sort((a, b) => String(b.dia).localeCompare(String(a.dia)));
-  const interno = adm ? pdfs.find(x => x.id === 'interno-consolidado') : null;
-  box.innerHTML = (interno ? `<button type="button" class="rep" data-interno="${esc(absUrl(interno.url))}"><span><strong>${esc(interno.titulo || 'Relatório interno')}</strong><small>modo=interno · só ADMIN</small></span><b class="pdf">PDF</b></button>` : '')
-    + '<h3>Relatórios diários</h3>'
+  const dias = (Array.isArray(cat.dias) ? cat.dias : []).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(String(x.dia || '')) && x.dia <= hoje && x.dia <= '2026-12-23').sort((a, b) => String(b.dia).localeCompare(String(a.dia)));
+  box.innerHTML = '<h3>Relatórios diários</h3>'
     + dias.map(x => {
-      const href = absUrl(x.url || (API + '/relatorio.pdf?estilo=completo&dia=' + x.dia));
-      const curso = x.dia === hoje ? '<span class="curso">EM CURSO</span>' : '';
+      const href = '../relatorios/pdf/relatorio_' + x.dia + '.pdf';
       const bits = [];
-      if (Number.isFinite(+x.presencas)) bits.push(`<span><b>${nf(x.presencas)}</b>Total 24 h</span>`);
-      if (Number.isFinite(+x.pico)) bits.push(`<span><b>${nf(x.pico)}</b>Pico${x.hora_pico ? ' · ' + esc(x.hora_pico) : ''}</span>`);
-      const internoDia = adm ? `<button type="button" class="pdf" data-interno="${esc(API + '/relatorio.pdf?estilo=completo&dia=' + x.dia + '&modo=interno')}">Interno</button>` : '';
-      return `<div class="rep"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer"><strong>${esc(x.titulo || dmTxt(x.dia))}</strong>${curso}<span class="rep-values">${bits.join('')}</span></a><span class="rep-actions">${internoDia}<a class="pdf" href="${esc(href)}" target="_blank" rel="noopener noreferrer">PDF</a></span></div>`;
+      if (Number.isFinite(+x.total)) bits.push(`<span><b>${nf(x.total)}</b>Presenças</span>`);
+      if (Number.isFinite(+x.pico)) bits.push(`<span><b>${nf(x.pico)}</b>Pico</span>`);
+      return `<div class="rep"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer"><strong>${esc(dmTxt(x.dia))}</strong><span class="rep-values">${bits.join('')}</span></a><span class="rep-actions"><a class="pdf" href="${esc(href)}" target="_blank" rel="noopener noreferrer">PDF</a></span></div>`;
     }).join('');
-  box.querySelectorAll('[data-interno]').forEach(b => b.addEventListener('click', ev => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    abrirPdf(b.dataset.interno, 'relatorio-interno.pdf');
-  }));
 }
 
 async function renderAgenda() {

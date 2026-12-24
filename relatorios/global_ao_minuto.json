@@ -1,8 +1,8 @@
 {
   "dia": "2026-12-23",
   "ate": "23:59",
-  "parcial": false,
+  "parcial": true,
   "minutos_validos": 1440,
   "paginas": 39,
-  "sha256": "2f42fb809ccfd2183878da74661daaf42966f440696d58380f62bebaeeafadc0"
+  "sha256": "23ab31801043b34664541f6626f63754eb3471f47ea25c119f4e7b4a3d88a1af"
 }

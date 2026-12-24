@@ -1,7 +1,7 @@
 {
   "dia": "2026-12-23",
   "titulo": "Quarta-feira, 23 de dezembro",
-  "parcial": false,
+  "parcial": true,
   "ate": "23:59",
   "visitas_central": null,
   "visitas_desde_inicio": null,
@@ -13,8 +13,8 @@
   "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12. O pico foi de 50 pessoas às 18:13. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 4 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-23.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-23.html",
-  "calibracao": "D+1 · primeira revisão",
-  "versao": "palmela-civil-3.1-91b8d332d024",
+  "calibracao": "D+0 · preliminar",
+  "versao": "palmela-civil-3.1-b3d8d43cbad5",
   "equivalentes": {
     "central": 126,
     "min": 94,

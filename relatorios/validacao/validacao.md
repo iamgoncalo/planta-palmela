@@ -1,6 +1,6 @@
 # Validação da afluência · Viva o Natal
 
-Revisão de 2026-12-24 · palmela-civil-3.1.
+Revisão de 2026-12-23 · palmela-civil-3.1.
 
 ## Dia civil e total desde a abertura do evento
 
@@ -31,27 +31,27 @@ No recorte histórico, o balanço agregado a 45 minutos dá 172.8, contra um mí
 Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por pessoa. Bancas, receções de rádio e zonas de cobertura não equivalem a trabalhadores, pessoas ou entradas. A incerteza de calibração e a sobreposição de aparelhos não têm distribuição validada por contagem independente. O intervalo dos cenários é apenas sensibilidade ao pressuposto de permanência. Visitantes únicos exigem referência independente sobre reentradas.
 
 ## Auditoria diária
-| Dia | Corte | Minutos de abertura disponíveis / previstos até ao corte | Pico canónico na abertura | Pico arquivado | Visitas legadas | Cenário global 45 min |
+| Dia | Corte | Minutos de abertura disponíveis / previstos até ao corte | Pico canónico no dia civil | Pico arquivado | Visitas legadas | Cenário global 45 min |
 |---|---|---:|---:|---:|---:|---:|
-| 2026-12-05 | 23:59 | 540 / 540 | 230 | 136 | 220 | 1750.6 |
-| 2026-12-06 | 23:59 | 540 / 540 | 229 | 150 | 760 | 1712.7 |
-| 2026-12-07 | 23:59 | 360 / 360 | 142 | 91 | 280 | 650.5 |
-| 2026-12-08 | 23:59 | 540 / 540 | 229 | 274 | 1140 | 1724.6 |
-| 2026-12-09 | 23:59 | 360 / 360 | 129 | 222 | 400 | 589.0 |
-| 2026-12-10 | 23:59 | 360 / 360 | 166 | 182 | 593 | 2135.1 |
-| 2026-12-11 | 23:59 | 360 / 360 | 370 | 370 | 1037 | 3426.5 |
-| 2026-12-12 | 23:59 | 540 / 540 | 329 | 329 | 1836 | 4779.2 |
-| 2026-12-13 | 23:59 | 540 / 540 | 380 | 380 | 1964 | 5258.0 |
-| 2026-12-14 | 23:59 | 360 / 360 | 152 | 143 | 90 | 1466.0 |
-| 2026-12-15 | 23:59 | 360 / 360 | 230 | 16 | 0 | 2011.0 |
-| 2026-12-16 | 23:59 | 360 / 360 | 21 | None | None | 194.9 |
-| 2026-12-17 | 23:59 | 360 / 360 | 66 | None | None | 449.9 |
-| 2026-12-18 | 23:59 | 360 / 360 | 78 | None | None | 718.3 |
-| 2026-12-19 | 23:59 | 540 / 540 | 86 | None | None | 1344.6 |
-| 2026-12-20 | 23:59 | 540 / 540 | 97 | None | None | 816.3 |
-| 2026-12-21 | 23:59 | 360 / 360 | 78 | None | None | 551.7 |
-| 2026-12-22 | 23:59 | 360 / 360 | 95 | None | None | 547.0 |
-| 2026-12-23 | 23:59 | 360 / 360 | 50 | None | None | 149.5 |
+| 2026-12-05 | 23:59 | 540 / 540 | 230 · 18:00–20:59 | 136 | 220 | 1750.6 |
+| 2026-12-06 | 23:59 | 540 / 540 | 229 · 18:00–20:59 | 150 | 760 | 1712.7 |
+| 2026-12-07 | 23:59 | 360 / 360 | 142 · 18:00–20:59 | 91 | 280 | 650.5 |
+| 2026-12-08 | 23:59 | 540 / 540 | 229 · 18:00–20:59 | 274 | 1140 | 1724.6 |
+| 2026-12-09 | 23:59 | 360 / 360 | 129 · 18:00–20:59 | 222 | 400 | 589.0 |
+| 2026-12-10 | 23:59 | 360 / 360 | 182 · 12:56 | 182 | 593 | 2135.1 |
+| 2026-12-11 | 23:59 | 360 / 360 | 370 · 18:32 | 370 | 1037 | 3426.5 |
+| 2026-12-12 | 23:59 | 540 / 540 | 329 · 17:07 | 329 | 1836 | 4779.2 |
+| 2026-12-13 | 23:59 | 540 / 540 | 380 · 17:45 | 380 | 1964 | 5258.0 |
+| 2026-12-14 | 23:59 | 360 / 360 | 152 · 16:52, 16:54 | 143 | 90 | 1466.0 |
+| 2026-12-15 | 23:59 | 360 / 360 | 230 · 15:49 | 16 | 0 | 2011.0 |
+| 2026-12-16 | 23:59 | 360 / 360 | 21 · 15:48–15:49, 17:15–17:16 | None | None | 194.9 |
+| 2026-12-17 | 23:59 | 360 / 360 | 66 · 17:17 | None | None | 449.9 |
+| 2026-12-18 | 23:59 | 360 / 360 | 78 · 16:49 | None | None | 718.3 |
+| 2026-12-19 | 23:59 | 540 / 540 | 86 · 17:47 | None | None | 1344.6 |
+| 2026-12-20 | 23:59 | 540 / 540 | 97 · 16:14–16:15, 16:25 | None | None | 816.3 |
+| 2026-12-21 | 23:59 | 360 / 360 | 78 · 17:55 | None | None | 551.7 |
+| 2026-12-22 | 23:59 | 360 / 360 | 95 · 17:54 | None | None | 547.0 |
+| 2026-12-23 | 23:59 | 360 / 360 | 50 · 18:13 | None | None | 149.5 |
 
 ## Estabilidade da série por minuto
 Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.
@@ -81,25 +81,25 @@ Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receçã
 
 ### Motivo das diferenças por dia
 
-- **2026-12-05** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 10:00 às 19:00, houve receção de pelo menos um posto em 387/540 minutos.
-- **2026-12-06** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 10:00 às 19:00, houve receção de pelo menos um posto em 423/540 minutos.
-- **2026-12-07** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 13:00 às 19:00, houve receção de pelo menos um posto em 233/360 minutos.
-- **2026-12-08** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 10:00 às 19:00, houve receção de pelo menos um posto em 506/540 minutos.
-- **2026-12-09** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. Das 13:00 às 19:00, houve receção de pelo menos um posto em 293/360 minutos.
-- **2026-12-10** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 360/360 minutos.
-- **2026-12-11** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 13:00 às 19:00, houve receção de pelo menos um posto em 334/360 minutos.
-- **2026-12-12** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 529/540 minutos.
-- **2026-12-13** — Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 530/540 minutos.
-- **2026-12-14** — Cartão arquivado até 14:06; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 19:00, houve receção de pelo menos um posto em 347/360 minutos.
-- **2026-12-15** — Cartão arquivado até 10:51; extração atual até 23:59. O novo pico é restrito à abertura. Das 13:00 às 17:20, houve receção de pelo menos um posto em 256/260 minutos.
-- **2026-12-16** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
-- **2026-12-17** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
-- **2026-12-18** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
-- **2026-12-19** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
-- **2026-12-20** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
-- **2026-12-21** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
-- **2026-12-22** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
-- **2026-12-23** — O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.
+- **2026-12-05** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. As faixas recuperadas de 05 a 09/12 entram no total do dia civil. Das 10:00 às 19:00, houve receção de pelo menos um posto em 387/540 minutos.
+- **2026-12-06** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. As faixas recuperadas de 05 a 09/12 entram no total do dia civil. Das 10:00 às 19:00, houve receção de pelo menos um posto em 423/540 minutos.
+- **2026-12-07** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. As faixas recuperadas de 05 a 09/12 entram no total do dia civil. Das 13:00 às 19:00, houve receção de pelo menos um posto em 233/360 minutos.
+- **2026-12-08** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. As faixas recuperadas de 05 a 09/12 entram no total do dia civil. Das 10:00 às 19:00, houve receção de pelo menos um posto em 506/540 minutos.
+- **2026-12-09** — O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. As faixas recuperadas de 05 a 09/12 entram no total do dia civil. Das 13:00 às 19:00, houve receção de pelo menos um posto em 293/360 minutos.
+- **2026-12-10** — Pico reproduzido no dia civil; o total legado de visitas permanece apenas como referência histórica. Das 13:00 às 19:00, houve receção de pelo menos um posto em 360/360 minutos.
+- **2026-12-11** — Pico reproduzido no dia civil; o total legado de visitas permanece apenas como referência histórica. Das 13:00 às 19:00, houve receção de pelo menos um posto em 334/360 minutos.
+- **2026-12-12** — Pico reproduzido no dia civil; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 529/540 minutos.
+- **2026-12-13** — Pico reproduzido no dia civil; o total legado de visitas permanece apenas como referência histórica. Das 10:00 às 19:00, houve receção de pelo menos um posto em 530/540 minutos.
+- **2026-12-14** — Cartão arquivado até 14:06; extração atual até 23:59. O pico publicado é o da série do dia civil. Das 13:00 às 19:00, houve receção de pelo menos um posto em 347/360 minutos.
+- **2026-12-15** — Cartão arquivado até 10:51; extração atual até 23:59. O pico publicado é o da série do dia civil. Das 13:00 às 17:20, houve receção de pelo menos um posto em 256/260 minutos.
+- **2026-12-16** — O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.
+- **2026-12-17** — O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.
+- **2026-12-18** — O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.
+- **2026-12-19** — O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.
+- **2026-12-20** — O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.
+- **2026-12-21** — O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.
+- **2026-12-22** — O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.
+- **2026-12-23** — O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.
 
 Os arquivos anteriores a 10/12 usavam reconstruções históricas dos relatórios. Os restantes arquivos podem ter cortes parciais ou picos fora da abertura. A comparação diária não interpreta essas diferenças como novas pessoas. Os arquivos originais permanecem no histórico Git (cartões de referência 2e282c1).
 D+0 preliminar; D+1 primeira revisão; D+2 cobertura e consistência; D+3 a D+5 elegível para consolidação após validação independente e cobertura demonstrada. Sem esses elementos o indicador permanece aberto, mesmo depois de D+5. Cada revisão recebe versão, corte, fonte e assinatura do conteúdo; revisões posteriores podem incorporar novas provas.
@@ -110,11 +110,11 @@ Testes executados: ordenação e unicidade, horário de Lisboa e carimbo de cort
 Os equivalentes convertem exposição modelada de todas as pessoas em permanências de 45 minutos e aplicam o fator histórico de 1,15. As hipóteses de 60 e 30 minutos definem o intervalo de sensibilidade. Os totais correntes são calculados a partir da exposição agregada antes do arredondamento. Uma janela sem minutos não produz estimativa. O arquivo soma os inteiros que constavam de cada relatório original, com as respetivas definições e cortes.
 | Dia | Arquivo (intervalo) | Corte do arquivo | Equivalentes dia civil (intervalo) | Equivalentes abertura (intervalo) |
 |---|---|---|---|---|
-| 2026-12-05 | 220 (180–290) | Hora sem registo | 1875 (1407–2813) | 1342 (1007–2013) |
-| 2026-12-06 | 760 (640–970) | Hora sem registo | 1840 (1380–2760) | 1309 (982–1964) |
-| 2026-12-07 | 280 (230–350) | Hora sem registo | 780 (585–1169) | 450 (338–675) |
-| 2026-12-08 | 1140 (940–1420) | Hora sem registo | 1851 (1388–2776) | 1320 (990–1980) |
-| 2026-12-09 | 400 (320–500) | Hora sem registo | 721 (541–1082) | 407 (306–611) |
+| 2026-12-05 | 220 (180–290) | Hora sem registo | 2115 (1587–3173) | 1483 (1113–2225) |
+| 2026-12-06 | 760 (640–970) | Hora sem registo | 1977 (1483–2966) | 1409 (1057–2114) |
+| 2026-12-07 | 280 (230–350) | Hora sem registo | 906 (680–1359) | 501 (376–752) |
+| 2026-12-08 | 1140 (940–1420) | Hora sem registo | 2063 (1547–3094) | 1503 (1127–2254) |
+| 2026-12-09 | 400 (320–500) | Hora sem registo | 862 (646–1292) | 475 (356–712) |
 | 2026-12-10 | 593 (445–890) | 24:00 | 978 (734–1467) | 594 (446–891) |
 | 2026-12-11 | 1037 (777–1555) | 24:00 | 1538 (1154–2307) | 1037 (778–1555) |
 | 2026-12-12 | 1836 (1377–2753) | 24:00 | 2234 (1676–3351) | 1836 (1377–2754) |
@@ -129,4 +129,5 @@ Os equivalentes convertem exposição modelada de todas as pessoas em permanênc
 | 2026-12-21 | Sem valor | Hora sem registo | 303 (227–454) | 215 (161–322) |
 | 2026-12-22 | Sem valor | Hora sem registo | 342 (256–512) | 249 (187–374) |
 | 2026-12-23 | Sem valor | Hora sem registo | 126 (94–188) | 61 (46–91) |
-| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 18221 (13666–27331) | 13440 (10080–20160) |
+| Total dos períodos disponíveis | 8320 (6449–11809) | Cortes individuais | 19077 (14308–28615) | 13983 (10487–20974) |
+Cada dia é arredondado por excesso separadamente: a soma dos dias dá 19 086. O total de 19 077 é calculado a partir da soma de todos os minutos de todos os dias e só depois arredondado por excesso, uma única vez.

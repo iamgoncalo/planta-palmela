@@ -130,6 +130,16 @@ def main():
             (rows, day['occupancy'], day['openingStayEquivalents'], card['abertura'], 'abertura')):
             eq, high, when, _ = opening_headline(sample)
             exposure = sum(r[1] for r in sample)
+            by_minute={int(r[0][:2])*60+int(r[0][3:]):r[1] for r in civil_rows}
+            window_start=int(sample[0][0][:2])*60+int(sample[0][0][3:]) if sample else 0
+            window_end=(int(sample[-1][0][:2])*60+int(sample[-1][0][3:])+1) if sample else 0
+            recovered=0
+            for band in archive.get(date,[]):
+                span=range(band['start'], band['end'])
+                if all(by_minute.get(t)==0 for t in span):
+                    recovered += sum(band['mean'] for t in span if window_start <= t < window_end)
+            exposure += recovered
+            eq = (100 * exposure + 5174) // 5175 if sample else None
             mean = round(exposure / len(sample), 2) if sample else None
             require((metrics['mean'], metrics['peak'], metrics['peakTime'], stay['central']) ==
                     (mean, high, when, eq), date+' · série '+label)
