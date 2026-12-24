@@ -37,6 +37,22 @@ def clock(m):
     return f'{m // 60:02}:{m % 60:02}'
 
 
+def recovered_extra(day, data, start_min, end_min):
+    """Faixas recuperadas de 05–09/12: só entram quando a série publicada está a zero nesses minutos."""
+    archive = read(SOURCES/'faixas-recuperadas.json')
+    by_minute = {minute(r[0]): r[1] for r in data}
+    extra = 0
+    recovered = []
+    for band in archive.get(day, []):
+        minutes = range(band['start'], band['end'])
+        if minutes and all(by_minute.get(t) == 0 for t in minutes):
+            overlap = [t for t in minutes if start_min <= t < end_min]
+            if overlap:
+                extra += len(overlap) * band['mean']
+                recovered.append(band)
+    return extra, recovered
+
+
 def scenario(rows, dwell, staff=0):
     """Right-censored census. Physical inference conditional on complete consecutive modelled stocks."""
     stock = [r[1] - staff for r in rows]
@@ -177,7 +193,13 @@ def build_day(day,asof,legacy,receptions):
     if field_data and field_data.get('date') != ds:
         raise ValueError('Censo civil de outra data')
     result['civil'] = civil_summary(data,mask_hex,summarize,minute,field_data)
-    result['civil']['stayEquivalents']=equivalents(sum(r[1] for r in data),len(data))
+    extra, recovered = recovered_extra(ds, data, 0, minute(cutoff)+1)
+    if extra:
+        occ_c = result['civil']['occupancy']
+        occ_c['personMinutes'] = (occ_c['personMinutes'] or 0) + extra
+        occ_c['mean'] = round(occ_c['personMinutes']/len(data), 2)
+        result['civil']['recovered'] = recovered
+    result['civil']['stayEquivalents']=equivalents((result['civil']['occupancy']['personMinutes'] or 0), len(data))
     civil=result['civil']
     audited=civil['radioAuditedMinutes']
     civil['coverageAssessment']={
@@ -207,7 +229,12 @@ def build_day(day,asof,legacy,receptions):
             review['calibrationReason'] = 'Faltam contagens de pessoas independentes e simultâneas nas bancas.'
             review['localStations'] = {key: window['minutesByStation'][key] for key in ('PAL26-01','PAL26-02')}
         result['evidence'].append('Observação de Ana Filipa Rodrigues confirmada na comunicação municipal de 15/12: mercado pouco movimentado em 14/12, 13h00–19h00; perceção de maior afluência em 7/12. Comparação qualitativa localizada, sem contagem simultânea. Nenhum ganho foi ajustado por esta observação.')
-    result['openingStayEquivalents']=equivalents(sum(r[1] for r in rows),len(rows))
+    extra_open, recovered_open = recovered_extra(ds, data, start, stop)
+    if extra_open and rows:
+        result['occupancy']['personMinutes'] = (result['occupancy']['personMinutes'] or 0) + extra_open
+        result['occupancy']['mean'] = round(result['occupancy']['personMinutes']/len(rows), 2)
+        result['recoveredOpening'] = recovered_open
+    result['openingStayEquivalents']=equivalents(sum(r[1] for r in rows)+extra_open, len(rows))
     oldcut=result['legacy']['cutoff']
     # Preserve missing cutoffs for the reconstructed reports of 5–9 December.
     if oldcut:
@@ -221,7 +248,7 @@ def build_day(day,asof,legacy,receptions):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--as-of',type=date.fromisoformat,default=datetime.now(TZ).date());asof=parser.parse_args().as_of
-    start=date(2026,12,5);end=min(asof,date(2026,12,23))
+    start=date(2026,12,5);end=min(asof,date(2026,12,23));asof=end
     legacy=read(SOURCES/'legacy.json')
     radio_file=SOURCES/'cobertura_recepcao.json'
     receptions=read(radio_file)['days'] if radio_file.exists() else {}
@@ -248,9 +275,10 @@ def main():
            'Para a análise de sensibilidade, o modelo alternativo atribui o crescimento líquido a entradas e o decréscimo líquido a saídas. Em cada par de minutos, min(Va,Vb) lugares podem mudar de ocupante com probabilidade 1−exp(−1/d). Visitas de cenário = V(inicial) + soma dos aumentos positivos + soma dos lugares sobrepostos × probabilidade. A distribuição exponencial e a hipótese de até uma substituição por minuto são hipóteses, testadas com médias 30, 45 e 60. A trajetória suavizada pode transformar ruído em entradas e ocultar fluxos simultâneos. Os resultados incluem todos os papéis no cenário S=0. Não são contagens reais nem limites estatísticos para o festival.',
            f"No recorte histórico, o balanço agregado a 45 minutos dá {r['pooled']}, contra um mínimo algébrico de {r['minimumPath']} na trajetória modelada incluindo os presentes às 13:00. O cenário de substituição a 45 minutos dá {r['visits']} presenças/visitas de todas as funções. Só uma amostra de entradas, permanências e turnos pode selecionar entre os modelos.",
            'Uma escala municipal por zona e minuto permitiria subtrair equipas uma vez por pessoa. Bancas, receções de rádio e zonas de cobertura não equivalem a trabalhadores, pessoas ou entradas. A incerteza de calibração e a sobreposição de aparelhos não têm distribuição validada por contagem independente. O intervalo dos cenários é apenas sensibilidade ao pressuposto de permanência. Visitantes únicos exigem referência independente sobre reentradas.',
-           '## Auditoria diária','| Dia | Corte | Minutos de abertura disponíveis / previstos até ao corte | Pico canónico na abertura | Pico arquivado | Visitas legadas | Cenário global 45 min |','|---|---|---:|---:|---:|---:|---:|']
+           '## Auditoria diária','| Dia | Corte | Minutos de abertura disponíveis / previstos até ao corte | Pico canónico no dia civil | Pico arquivado | Visitas legadas | Cenário global 45 min |','|---|---|---:|---:|---:|---:|---:|']
     for d in days:
-        sc=d['scenarios'];audit.append(f"| {d['date']} | {d['cutoff']} | {d['coverage']['minutes']} / {d['coverage']['expected']} | {d['occupancy']['peak']} | {d['legacy']['peak']} | {d['legacy']['visits']} | {sc[1]['visits'] if sc else 'Sem janela comparável'} |")
+        sc=d['scenarios']; peak_pub=d['civil']['occupancy']; peak_txt=f"{peak_pub['peak']}" + (f" · {peak_pub.get('peakLabel') or peak_pub.get('peakTime')}" if peak_pub.get('peakTime') else '')
+        audit.append(f"| {d['date']} | {d['cutoff']} | {d['coverage']['minutes']} / {d['coverage']['expected']} | {peak_txt} | {d['legacy']['peak']} | {d['legacy']['visits']} | {sc[1]['visits'] if sc else 'Sem janela comparável'} |")
     audit+=['','## Estabilidade da série por minuto',
             'Uma transição viola o limite quando a diferença absoluta supera o maior valor entre uma pessoa e 20% da ocupação do minuto anterior, arredondados por defeito. Com zero pessoas admite-se um passo de uma pessoa. A auditoria compara apenas amostras consecutivas do mesmo dia; reporta separadamente as lacunas entre amostras e a janela de abertura.',
             '| Dia | Saltos / pares civis | Saltos / pares na abertura | Minutos em lacunas interiores da série |',
@@ -260,11 +288,11 @@ def main():
         audit.append(f"| {d['date']} | {full['count']} / {full['compared']} | {op['count']} / {op['compared']} | {full['missingBetweenSamples']} |")
     audit+=['','Entre 5 e 9 de dezembro, os patamares da reconstrução e as lacunas de receção limitam a interpretação de cada variação como movimento de pessoas. Uma linha preenchida pelo modelo pode coexistir com um minuto sem receção de rádio. Os horários, valores consecutivos e limites de cada salto ficam em indicadores.json. Os testes preservam a série de origem.','','### Motivo das diferenças por dia','']
     for d in days:
-        ds=d['date']; old=d['legacy']; oc=d['occupancy']
-        if ds<'2026-12-10':reason='O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença.'
-        elif old['cutoff'] and old['cutoff']<'23:59' and old['cutoff']!=d['cutoff']:reason=f"Cartão arquivado até {old['cutoff']}; extração atual até {d['cutoff']}. O novo pico é restrito à abertura."
-        elif old['peak']!=oc['peak']:reason='O cartão procurava o pico em todo o dia civil; esta revisão considera só os minutos de abertura.'
-        else:reason='Pico reproduzido na abertura; o total legado de visitas permanece apenas como referência histórica.'
+        ds=d['date']; old=d['legacy']; oc=d['civil']['occupancy']
+        if ds<'2026-12-10':reason='O arquivo agregava faixas e reconstruções do primeiro período; a API atual recalcula a série com outro modelo. Não existe contagem independente que arbitre a diferença. As faixas recuperadas de 05 a 09/12 entram no total do dia civil.'
+        elif old['cutoff'] and old['cutoff']<'23:59' and old['cutoff']!=d['cutoff']:reason=f"Cartão arquivado até {old['cutoff']}; extração atual até {d['cutoff']}. O pico publicado é o da série do dia civil."
+        elif old['peak']!=oc['peak']:reason='O cartão procurava o pico em todo o dia civil; esta revisão usa o pico da série publicada no dia civil.'
+        else:reason='Pico reproduzido no dia civil; o total legado de visitas permanece apenas como referência histórica.'
         window=d['coverage'].get('radioWindow')
         if window:
             reason+=f" Das {window['from']} às {window['to']}, houve receção de pelo menos um posto em {window['minutesWithPackets']}/{window['expected']} minutos."
@@ -294,13 +322,14 @@ def main():
         'primaryPeriod':'days[].civil: dia civil de Lisboa até ao corte da edição.',
         'openingFilter':'days[].occupancy e days[].zones: abertura oficial até ao corte.',
         'exposure':'Soma da ocupação por minuto disponível, em pessoas·minuto.',
-        'stayEquivalents':'Exposição / 45 / 1,15, por excesso. Unidade de permanência de referência.',
+        'stayEquivalents':'Exposição / 45 / 1,15, por excesso, incluindo as faixas recuperadas de 05 a 09/12. Unidade de permanência de referência.',
         'visits':'Entradas comprovadas no período; null quando a fonte independente é insuficiente.',
         'unique':'Pessoas distintas após deduplicação independente; null quando não apuradas.',
         'minuteSeries':'../dados/serie_AAAA-MM-DD.json: total do Largo e Z01 a Z07.',
         'municipalValidation':'camara.html'}
     event=results['event']
     event['civilStayEquivalents']=sum_equivalents(d['civil']['stayEquivalents'] for d in days)
+    event['somaDias']=sum(d['civil']['stayEquivalents']['central'] or 0 for d in days)
     event['openingStayEquivalents']=sum_equivalents(d['openingStayEquivalents'] for d in days)
     archived=[d for d in days if d['legacy']['visits'] is not None]
     historical={k:sum(d['legacy'][k] for d in archived) if archived and all(d['legacy'][k] is not None for d in archived) else None for k in ('visits','min','max')}
@@ -316,6 +345,11 @@ def main():
         a=d['legacy']
         audit.append(f"| {d['date']} | {format_range(a,'visits')} | {a['cutoff'] or 'Hora sem registo'} | {format_range(d['civil']['stayEquivalents'])} | {format_range(d['openingStayEquivalents'])} |")
     audit.append(f"| Total dos períodos disponíveis | {format_range(historical,'visits')} | Cortes individuais | {format_range(event['civilStayEquivalents'])} | {format_range(event['openingStayEquivalents'])} |")
+    soma_dias=event['somaDias']; volume=event['civilStayEquivalents']['central']
+    if soma_dias!=volume:
+        def number(n):
+            return f'{n:,}'.replace(',', ' ')
+        audit.append("Cada dia é arredondado por excesso separadamente: a soma dos dias dá "+number(soma_dias)+". O total de "+number(volume)+" é calculado a partir da soma de todos os minutos de todos os dias e só depois arredondado por excesso, uma única vez.")
     for d in days:d['revision'] += '-'+digest(d)[:12]
     (ROOT/'validacao.md').write_text('\n\n'.join(audit[:audit.index('## Auditoria diária')])+ '\n\n'+'\n'.join(audit[audit.index('## Auditoria diária'):])+'\n')
     history=ROOT/'revisoes.jsonl'

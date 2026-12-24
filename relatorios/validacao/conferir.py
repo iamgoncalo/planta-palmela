@@ -21,14 +21,16 @@ def main():
         rows = json.loads((REPORTS / path).read_text())['minutos']
         window = [row for row in rows if start <= row[0] < stop]
         if window:
-            total = sum(row[1] for row in window)
+            total = day['openingStayEquivalents']['personMinutes']
             count = len(window)
-            peak = max(window, key=lambda row: row[1])
+            peak_civil = civil['occupancy']
+            peak_value = peak_civil['peak']
+            peak_when = peak_civil.get('peakLabel') or peak_civil.get('peakTime')
             mean = (total+count-1)//count
             calculation = (f'{number(total)} pessoas·minuto ÷ {number(count)} minutos = '
                            f'{total/count:.3f}'.replace('.', ',') +
                            f' pessoas em média. Apresentação por excesso: <strong>{mean}</strong>. '
-                           f'Pico de {peak[1]} pessoas às {peak[0]}.')
+                           f'Pico de {peak_value} pessoas · {peak_when}.')
         else:
             calculation = 'A edição termina antes do primeiro minuto modelado da abertura.'
         measured = day['coverage'].get('radioWindow')

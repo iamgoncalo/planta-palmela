@@ -13,12 +13,12 @@
   "resumo": "Das 13h às 19h, os postos das bancas registaram dados em 0 dos 360 minutos. A ocupação das bancas nesta janela é reconstruída e inclui equipas.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-07.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-07.html",
-  "calibracao": "D+17 · revisão aberta",
-  "versao": "palmela-civil-3.1-faf63cd22c0c",
+  "calibracao": "D+16 · revisão aberta",
+  "versao": "palmela-civil-3.1-eb34deec496d",
   "equivalentes": {
-    "central": 780,
-    "min": 585,
-    "max": 1169
+    "central": 906,
+    "min": 680,
+    "max": 1359
   },
   "afluencia": {
     "central": 906,
@@ -70,18 +70,18 @@
   "origem_pico": "Série reconstruída em blocos de 3 h",
   "destaque": {
     "visitas": null,
-    "equivalentes": 780,
+    "equivalentes": 906,
     "pico": 142,
     "horaPico": "18:00–20:59",
     "origemPico": "Série reconstruída em blocos de 3 h",
-    "media": 28.0,
+    "media": 32.54,
     "origem": "Série Supabase",
     "periodo": "00:00–23:59"
   },
   "abertura": {
-    "equivalentes": 450,
+    "equivalentes": 501,
     "pico": 142,
-    "media": 64.67,
+    "media": 72.0,
     "horaPico": "18:00–18:59",
     "periodo": "13:00–19:00",
     "corte": "23:59"

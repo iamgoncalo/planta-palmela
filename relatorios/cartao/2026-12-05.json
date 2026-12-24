@@ -13,12 +13,12 @@
   "resumo": "O pico foi de 230 pessoas no bloco 18:00–20:59, numa série reconstruída em blocos de 3 h.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-05.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-05.html",
-  "calibracao": "D+19 · revisão aberta",
-  "versao": "palmela-civil-3.1-46333f349074",
+  "calibracao": "D+18 · revisão aberta",
+  "versao": "palmela-civil-3.1-bf935b8279d2",
   "equivalentes": {
-    "central": 1875,
-    "min": 1407,
-    "max": 2813
+    "central": 2115,
+    "min": 1587,
+    "max": 3173
   },
   "afluencia": {
     "central": 2115,
@@ -63,18 +63,18 @@
   "origem_pico": "Série reconstruída em blocos de 3 h",
   "destaque": {
     "visitas": null,
-    "equivalentes": 1875,
+    "equivalentes": 2115,
     "pico": 230,
     "horaPico": "18:00–20:59",
     "origemPico": "Série reconstruída em blocos de 3 h",
-    "media": 67.38,
+    "media": 76.0,
     "origem": "Série Supabase",
     "periodo": "00:00–23:59"
   },
   "abertura": {
-    "equivalentes": 1342,
+    "equivalentes": 1483,
     "pico": 230,
-    "media": 128.56,
+    "media": 142.11,
     "horaPico": "18:00–18:59",
     "periodo": "10:00–19:00",
     "corte": "23:59"

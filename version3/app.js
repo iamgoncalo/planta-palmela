@@ -15,7 +15,7 @@ const state = {
   vista:'3d', luz:'dia', luzLock:true, lang:'pt', zona:null, painel:'mapa',
   flows:defaultFlows(), live:null, sample:null, shown:{}, total:null, min:null, max:null,
   offline:false, source:'', receivedAt:0, baseline:null, near:null, stars:{have:0, total:7},
-  rtab:'v15', stab:'conta', agenda:null, agendaDay:'', days:[], v15:null, apis:null, alerts:null,
+  rtab:'pdf', stab:'conta', agenda:null, agendaDay:'', days:[], v15:null, apis:null, alerts:null,
   chat:{pt:[], en:[]}, draft:'', confirm:null, notice:'', weights:{}
 };
 
@@ -403,7 +403,7 @@ async function meteoLoop() {
 function openPanel(id) {
   state.painel = id;
   if (id === 'agenda' && !state.agenda) loadAgenda();
-  if (id === 'relatorios' || (id === 'definicoes' && state.stab === 'construtor')) { loadDays(); loadV15(); }
+  if (id === 'relatorios' || (id === 'definicoes' && state.stab === 'construtor')) { loadDays(); }
   writeUrl();
   refreshChrome();
 }
@@ -444,10 +444,9 @@ function zonesBody() {
 }
 
 function reportsBody() {
-  const tabs = ['v15', 'pdf', 'build'].map(id => `<button type="button" data-rtab="${id}" class="${state.rtab === id ? 'on' : ''}">${esc(t(id === 'v15' ? 'tabV15' : id === 'pdf' ? 'tabPdf' : 'tabBuild'))}</button>`).join('');
+  const tabs = ['pdf', 'build'].map(id => `<button type="button" data-rtab="${id}" class="${state.rtab === id ? 'on' : ''}">${esc(t(id === 'pdf' ? 'tabPdf' : 'tabBuild'))}</button>`).join('');
   let body = '';
-  if (state.rtab === 'v15') body = v15Body();
-  else if (state.rtab === 'pdf') body = pdfBody();
+  if (state.rtab === 'pdf') body = pdfBody();
   else body = builderBody();
   return `<p class="note">${esc(t('reportsLead'))}</p><div class="tabs">${tabs}</div>${body}`;
 }
@@ -545,12 +544,7 @@ async function loadDays() {
   if (state.painel === 'relatorios' || state.stab === 'construtor') renderPanel();
 }
 async function loadV15() {
-  try {
-    const r = await fetch(API + '/v15-relatorios', {cache:'no-store'});
-    if (!r.ok) throw new Error('v15');
-    state.v15 = await r.json();
-  } catch { state.v15 = state.v15 || {relatorios:[]}; }
-  if (state.painel === 'relatorios') renderPanel();
+  state.v15 = {relatorios:[]};
 }
 
 function loadThread() {
@@ -777,7 +771,7 @@ document.addEventListener('click', async e => {
   if (stab) {
     state.stab = stab.dataset.stab; state.notice = '';
     if (state.stab === 'ferramentas') loadAdminExtras();
-    if (state.stab === 'construtor') { loadDays(); loadV15(); }
+    if (state.stab === 'construtor') { loadDays(); }
     renderPanel(); return;
   }
   const dayBtn = e.target.closest('[data-day]');
@@ -956,7 +950,7 @@ setInterval(() => { if (!document.hidden) { stepVisor(); paintCounts(); } }, 250
 poll();
 meteoLoop();
 if (state.painel === 'agenda') loadAgenda();
-if (state.painel === 'relatorios' || state.painel === 'definicoes') { loadDays(); loadV15(); }
+if (state.painel === 'relatorios' || state.painel === 'definicoes') { loadDays(); }
 window.addEventListener('resize', () => { applyStatic(); renderPanel(); });
 
 window.__palmelaV3 = {

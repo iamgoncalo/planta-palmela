@@ -25,7 +25,8 @@ for d in reversed(days[:2]):
         t=datetime.fromisoformat(d['dia']+'T'+r[0])
         if start<=t<end:rows.append((t,r,j['radio5min'][i] if 'radio5min' in j else None))
 assert len(rows)==1440 and all(t==start+timedelta(minutes=i) and r[1]==sum(r[2:]) for i,(t,r,m) in enumerate(rows))
-label=start.strftime('%d/%m %H:%M')+' – '+end.strftime('%d/%m %H:%M')
+fim=end-timedelta(minutes=1)
+label=start.strftime('%d/%m %H:%M')+' – '+fim.strftime('%d/%m %H:%M')
 dest=R/'pdf/relatorio_24h.pdf'
 c=Canvas(str(dest),pagesize=A4);c.setTitle('Palmela | Últimas 24 horas | '+label)
 ink='#172F29';sage='#517361';muted='#52665F';paper='#FBFAF5'
