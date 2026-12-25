@@ -10,11 +10,11 @@
   "max": null,
   "pico": 50,
   "hora_pico": "18:13",
-  "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12. O pico foi de 50 pessoas às 18:13. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 4 pessoas em simultâneo.",
+  "resumo": "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12. Agregados de rádio recuperados da cópia SQLite. O pico foi de 50 pessoas às 18:13. Das 17h às 19h, a faixa de maior ocupação média do Largo, as bancas do mercado tiveram em média 4 pessoas em simultâneo.",
   "url_pdf": "https://iamgoncalo.github.io/planta-palmela/relatorios/pdf/relatorio_2026-12-23.pdf",
   "url_vista": "https://iamgoncalo.github.io/planta-palmela/relatorios/m/2026-12-23.html",
   "calibracao": "D+0 · preliminar",
-  "versao": "palmela-civil-3.1-b3d8d43cbad5",
+  "versao": "palmela-civil-3.1-3a3e00736bdd",
   "equivalentes": {
     "central": 126,
     "min": 94,

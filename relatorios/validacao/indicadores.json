@@ -16325,7 +16325,7 @@
         "13:00",
         "19:00"
       ],
-      "sourceSha256": "c814dda619d5ba0639213956c2e5ad26b873e2495a8ce9c52ae8468a31c6b4e4",
+      "sourceSha256": "1a78122a123278a791b930d7722cc3650f2e6389143a02578542c2726301d4ac",
       "coverage": {
         "minutes": 360,
         "expected": 360,
@@ -16543,11 +16543,11 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-9f9399affd1a",
+      "revision": "palmela-civil-3.1-d35f3183aaf6",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
-        "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 14/12."
+        "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 14/12. Agregados de rádio recuperados da cópia SQLite."
       ],
       "stability": {
         "wholeDay": {
@@ -17122,9 +17122,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-16c38cbf9e51",
-        "updatedAt": "2026-12-24T19:30:09Z",
-        "reason": "Revisão do estado de calibração.",
+        "previousRevision": "palmela-civil-3.1-9f9399affd1a",
+        "updatedAt": "2026-12-25T07:35:55Z",
+        "reason": "Atualização da série por minuto. Revisão das referências de evidência.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 10.85,
@@ -17157,7 +17157,7 @@
         "13:00",
         "19:00"
       ],
-      "sourceSha256": "ecf9fb2ec9f5c385d01dcb6d54fa7d602faf17465c567850bdd7f5454a1917be",
+      "sourceSha256": "d39ca6c3e382c1166610f21f3f756527c9a51e209b85409572fcdabe93457f90",
       "coverage": {
         "minutes": 360,
         "expected": 360,
@@ -17383,11 +17383,11 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-5b70fc216689",
+      "revision": "palmela-civil-3.1-e00b188a4df2",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
-        "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 15/12."
+        "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 15/12. Agregados de rádio recuperados da cópia SQLite."
       ],
       "stability": {
         "wholeDay": {
@@ -17598,9 +17598,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-44963c4c7603",
-        "updatedAt": "2026-12-24T19:30:09Z",
-        "reason": "Revisão do estado de calibração.",
+        "previousRevision": "palmela-civil-3.1-5b70fc216689",
+        "updatedAt": "2026-12-25T07:35:55Z",
+        "reason": "Atualização da série por minuto. Revisão das referências de evidência.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 12.26,
@@ -17633,7 +17633,7 @@
         "13:00",
         "19:00"
       ],
-      "sourceSha256": "7e2ee19586073783bef1051ed16cfc08402ac8becdd0e4da99f4e6c323cf3e17",
+      "sourceSha256": "1a838b768031cfcba60c8d4a014c44fcc0bd6f958146df260c09ca3e7546bff2",
       "coverage": {
         "minutes": 360,
         "expected": 360,
@@ -17855,11 +17855,11 @@
         "peakTime": null,
         "cutoff": null
       },
-      "revision": "palmela-civil-3.1-b3d8d43cbad5",
+      "revision": "palmela-civil-3.1-3a3e00736bdd",
       "evidence": [
         "Série pública por minuto e repartição por sete postos.",
         "Consulta municipal de 15/12: inclui atividades profissionais; escala e permanências individuais por medir.",
-        "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12."
+        "Peso por área e atualidade da média. As duas zonas do Mercado diferem no máximo dez por cento. Sem médias válidas usa-se o perfil de 16/12. Agregados de rádio recuperados da cópia SQLite."
       ],
       "stability": {
         "wholeDay": {
@@ -18203,9 +18203,9 @@
         }
       },
       "revisionInfo": {
-        "previousRevision": "palmela-civil-3.1-91b8d332d024",
-        "updatedAt": "2026-12-24T19:30:09Z",
-        "reason": "Revisão do estado de calibração.",
+        "previousRevision": "palmela-civil-3.1-b3d8d43cbad5",
+        "updatedAt": "2026-12-25T07:35:55Z",
+        "reason": "Atualização da série por minuto. Revisão das referências de evidência.",
         "previousValues": {
           "cutoff": "23:59",
           "mean": 4.5,
