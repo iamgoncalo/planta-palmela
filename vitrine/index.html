@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Viva o Natal 2026 · Palmela · Contagem de pessoas · Planta Smart Homes</title>
+<meta name="description" content="Viva o Natal 2026, Largo de São João, Palmela: 19 077 presenças de 05 a 23/12, contadas só com sensores. Planta Smart Homes.">
+<link rel="icon" href="assets/planta_logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/largo_sao_joao.jpg" as="image" media="(min-width:641px)">
+<style>
+@font-face{font-family:Inter;src:url('fonts/Inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+:root{
+  --bg:#fbfaf6; --paper:#ffffff; --ink:#162316; --muted:#5d675d; --line:#e3e6df;
+  --green:#3d6e3f; --green-d:#2c5230; --green-s:#e8f0e6; --gold:#b8893a; --gold-s:#f6ecd8;
+  --red:#a23b3b; --serif:'Instrument Serif',ui-serif,Georgia,serif;
+  --shadow:0 1px 2px rgba(22,35,22,.03),0 18px 44px -24px rgba(22,35,22,.22);
+  --r:28px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--green-d)}
+button{font:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.num{font-variant-numeric:tabular-nums}
+.dia-m,.fm{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.dia-l{display:none}.dia-m{display:inline}}
+
+/* topo, como no site */
+.top{position:sticky;top:0;z-index:30;background:rgba(251,250,246,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(22,35,22,.06)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:80px;gap:16px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.brand img.logo{height:50px;width:auto}
+.brand .sep{width:1px;height:38px;background:var(--line)}
+.brand img.brasao{height:52px;width:auto}
+.brand .vila{font-size:13px;line-height:1.25;color:var(--muted)}
+.brand .vila b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+nav.top-nav{display:flex;gap:6px;align-items:center}
+nav.top-nav a{padding:8px 10px;text-decoration:none;color:rgba(22,35,22,.7);font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;transition:color .2s}
+nav.top-nav a:hover{color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:13px 26px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;transition:transform .25s,background .25s,box-shadow .25s}
+.pill.pri{background:var(--green);color:#fefcf4;box-shadow:0 30px 80px -20px rgba(44,82,48,.45)}
+.pill.pri:hover{background:var(--green-d);transform:translateY(-1px)}
+.pill.ghost{background:#fff;color:var(--ink);border-color:rgba(255,255,255,.6)}
+.pill.ghost:hover{transform:translateY(-1px)}
+.top .pill{padding:9px 20px;font-size:13px}
+
+/* hero escuro, em cartão arredondado como o do site */
+.hero{padding:22px 0 8px}
+.hero-card{position:relative;max-width:1560px;margin:0 auto;width:calc(100% - 48px);border-radius:36px;overflow:hidden;background:#0f1a12;color:#fff;min-height:640px;display:flex;align-items:flex-end;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-2;background:#1b2a1e url('assets/largo_sao_joao.jpg') center 58%/cover no-repeat;transform:scale(1.04);animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.1)}}
+.hero-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,16,10,.86) 0%,rgba(8,16,10,.62) 45%,rgba(8,16,10,.28) 100%),linear-gradient(0deg,rgba(8,16,10,.78) 0%,rgba(8,16,10,.1) 55%)}
+.hero-in{width:100%;padding:72px 64px 56px;display:grid;grid-template-columns:1.25fr .9fr;gap:40px;align-items:end}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--green);font-weight:600}
+.hero .eyebrow{color:#b9d8a8}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#9ccb86}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.6vw,84px);line-height:.98;letter-spacing:-.02em;margin:20px 0 18px;color:#fff}
+h1 em{font-style:italic;color:#9ccb86}
+.lead{font-size:19px;color:rgba(255,255,255,.84);max-width:620px;margin:0}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero-num{justify-self:end;width:100%;max-width:420px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;padding:30px 32px 26px}
+.hero-num .big{font-family:var(--serif);font-size:clamp(84px,8.4vw,132px);line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.hero-num .l{margin-top:14px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#b9d8a8;font-weight:600}
+.hero-num .s{margin-top:8px;font-size:14px;color:rgba(255,255,255,.74)}
+.hero-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.hero-chips div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 12px}
+.hero-chips b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.hero-chips span{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.hero-cap{position:absolute;right:26px;top:22px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+
+/* kpis e destaques */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+.kpi{background:linear-gradient(180deg,#f4f8f1,#eef4eb);border:1px solid rgba(61,110,63,.12);border-radius:var(--r);padding:26px 26px 22px;position:relative;overflow:hidden}
+.kpi .v{font-family:var(--serif);font-weight:400;font-size:64px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--green)}
+.kpi .l{margin-top:12px;font-weight:600;font-size:15px}
+.kpi .s{margin-top:4px;font-size:13.5px;color:var(--muted);text-wrap:pretty}
+.kpi .tag2{position:absolute;right:20px;top:20px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);font-weight:600}
+.nota-media{margin:14px 2px 0;font-size:13.5px;color:var(--muted)}
+
+/* secções */
+section{padding:72px 0 24px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.sec-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,4vw,60px);line-height:1.02;margin:10px 0 0;letter-spacing:-.02em}
+.sec-head h2 em{font-style:italic;color:var(--green)}
+.sec-head p{margin:0;color:var(--muted);max-width:460px;font-size:15px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* revelação ao fazer scroll */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* gráfico por dia */
+.graf{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.graf .card{padding:24px 24px 16px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.card-title h3{margin:0;font-size:16px;font-weight:600}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.bar{cursor:pointer}
+.bar rect.b{transition:opacity .2s, fill .2s;transform-box:fill-box;transform-origin:50% 100%}
+.bar:hover rect.b{opacity:.8}
+.bar:focus{outline:none}
+.bar:focus-visible rect.b{stroke:var(--gold);stroke-width:2}
+.grow rect.b{animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.daynav{display:flex;align-items:center;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.btn:hover{background:var(--green-s);border-color:#cfe0cc}
+.btn:disabled{opacity:.35;cursor:default}
+.seg{display:inline-flex;background:#f0f1ec;border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer;color:var(--muted);font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dia-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 6px}
+.dia-stats div{background:#f8f9f5;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.dia-stats .v{font-family:var(--serif);font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--green)}
+.dia-stats .l{font-size:12px;color:var(--muted);margin-top:2px}
+.dia-nota{font-size:12.5px;color:var(--muted);margin:8px 2px 4px;min-height:18px}
+.tip{position:fixed;pointer-events:none;background:#162316;color:#fff;font-size:12.5px;padding:7px 10px;border-radius:10px;opacity:0;transition:opacity .1s;z-index:40;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+
+/* mapa */
+.mapa{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.mapa .card{padding:18px}
+#mapaSvg{width:100%;height:auto;display:block;border-radius:18px;background:#f3f1ea}
+.zona-shape{cursor:pointer;transition:fill-opacity .12s linear,stroke-width .15s}
+.zona-shape:focus{outline:none}
+.zona-shape:focus-visible{stroke:#162316;stroke-width:3}
+.player{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:20px;background:#f6f7f3;border:1px solid var(--line)}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 14px 30px -14px rgba(44,82,48,.7);transition:transform .2s,background .2s}
+.play:hover{background:var(--green-d);transform:scale(1.04)}
+.play svg{display:block}
+.dsel{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.tl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tl input[type=range]{width:100%;accent-color:var(--green);margin:0;height:22px;cursor:pointer}
+.tl .ticks{display:flex;justify-content:space-between;font-size:10.5px;color:#8a918b;padding:0 2px}
+.clock{font-family:var(--serif);font-size:34px;line-height:1;font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+.clock small{display:block;font-family:Inter,sans-serif;font-size:11.5px;color:var(--muted);margin-top:4px;letter-spacing:.02em}
+.zonas-lista{display:flex;flex-direction:column;gap:8px}
+.zrow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:left;width:100%;transition:border-color .2s,background .2s}
+.zrow:hover{border-color:#cfe0cc}
+.zrow[aria-pressed=true]{border-color:var(--green);background:var(--green-s)}
+.zrow .zid{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px}
+.zrow .zn{font-weight:600;font-size:14.5px}
+.zrow .zb{height:6px;border-radius:3px;background:#eceee8;margin-top:6px;overflow:hidden}
+.zrow .zb i{display:block;height:100%;border-radius:3px;transition:width .25s}
+.zrow .zv{text-align:right;font-variant-numeric:tabular-nums}
+.zrow .zv b{font-family:var(--serif);font-weight:400;font-size:28px;color:var(--green)}
+.zrow .zv span{display:block;font-size:12px;color:var(--muted)}
+.zdet{margin-top:12px;padding:14px 16px;border-radius:16px;background:#f8f9f5;border:1px solid var(--line);font-size:14px}
+.zdet b{font-weight:600}
+.mapa-nota{font-size:13px;color:var(--muted);margin:12px 2px 0}
+.live-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;padding:14px 16px;border-radius:18px;background:linear-gradient(145deg,#234a2a,#3d6e3f);color:#fff}
+.live-total span{font-size:13px;color:rgba(255,255,255,.82)}
+.live-total b{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.seg.full{display:flex;margin-bottom:10px}
+.seg.full button{flex:1}
+
+/* tabela */
+.tabela-card{overflow:hidden}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{position:sticky;top:0;background:#f8f9f5;text-align:right;font-weight:600;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:14px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th:first-child,tbody td:first-child,tfoot td:first-child{text-align:left}
+tbody td,tfoot td{padding:11px 16px;text-align:right;border-bottom:1px solid #eef0ea;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f8f9f5}
+tbody tr.sel{background:var(--green-s)}
+tbody td.barcell{width:26%}
+.minib{height:8px;border-radius:4px;background:linear-gradient(90deg,#3d6e3f,#7faa78);min-width:2px}
+tr.pico-max td{font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--gold-s);color:#7a5a1e;margin-left:6px;font-weight:600;vertical-align:1px}
+tfoot td{background:#f8f9f5;font-weight:600;border-bottom:0}
+.tbl-nota{padding:14px 18px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+
+/* método */
+.metodo{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.m{padding:26px 24px;background:#f7f7f3;border:1px solid rgba(22,35,22,.05);border-radius:24px}
+.m .ic{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--green-d);margin-bottom:16px;border:1px solid var(--line)}
+.m h3{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.1}
+.m p{margin:0;font-size:14px;color:#46524b}
+
+/* relatórios */
+.rel{display:grid;grid-template-columns:1fr 1.25fr 1.05fr;gap:16px}
+.rel .card{padding:24px}
+.rel h3{margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:26px}
+.rel .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+.dl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);font-size:14px;margin-top:8px;background:#fff;transition:background .2s,border-color .2s}
+.dl:hover{border-color:#cfe0cc;background:var(--green-s)}
+.dl .pdf{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--red);background:#f8eaea;padding:3px 7px;border-radius:6px}
+.dias-dl{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:8px}
+.dias-dl a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;background:#fff;font-variant-numeric:tabular-nums;transition:background .2s}
+.dias-dl a small{font-weight:400;color:var(--muted);font-size:11px}
+.dias-dl a:hover{background:var(--green-s);border-color:#cfe0cc}
+.rel-bloco{margin-top:16px}
+.rel-bloco h3{margin:0 0 2px;font-size:24px}
+
+footer{border-top:1px solid var(--line);padding:40px 0 48px;margin-top:64px;background:#fff}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}
+footer img{height:52px;width:auto}
+footer p{margin:0;font-size:13px;color:var(--muted);max-width:780px}
+footer p b{color:var(--ink)}
+
+@media (max-width:1024px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .graf,.mapa{grid-template-columns:1fr}
+  .metodo{grid-template-columns:1fr 1fr}
+  .rel{grid-template-columns:1fr}
+  .hero-in{grid-template-columns:1fr;padding:56px 40px 40px;gap:28px}
+  .hero-num{justify-self:start;max-width:520px}
+  nav.top-nav a{letter-spacing:.12em;padding:8px 6px}
+}
+@media (max-width:760px){
+  nav.top-nav{display:none}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .top .wrap{height:68px}
+  .brand img.logo{height:40px}
+  .brand img.brasao{height:44px}
+  .brand .vila{display:none}
+  .top .pill{display:none}
+  .hero{padding:12px 0 4px}
+  .hero-card{width:calc(100% - 24px);border-radius:26px;min-height:0}
+  .hero-bg{background-image:url('assets/largo_sao_joao_m.jpg')}
+  .hero-card:before{background:linear-gradient(180deg,rgba(8,16,10,.55) 0%,rgba(8,16,10,.78) 45%,rgba(8,16,10,.9) 100%)}
+  .hero-in{padding:64px 20px 20px;gap:18px}
+  .hero h1{font-size:42px;margin:14px 0 12px}
+  .hero-cta{margin-top:20px;gap:10px}
+  .hero-num{padding:18px 18px 16px}
+  .hero-num .big{font-size:76px}
+  .hero-chips{margin-top:14px}
+  .hero-cap{right:18px;top:16px;font-size:10px}
+  .lead{font-size:16px}
+  .hero-num{padding:22px 20px 20px;border-radius:22px}
+  .hero-chips b{font-size:26px}
+  .hero-cta .pill{padding:12px 20px}
+  .kpis{grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .kpi{padding:18px 16px 16px;border-radius:20px}
+  .kpi .v{font-size:44px}
+  .kpi .tag2{display:none}
+  section{padding:48px 0 12px}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .graf .card,.mapa .card{padding:16px 14px}
+  .dia-stats .v{font-size:26px}
+  .metodo{grid-template-columns:1fr}
+  .dias-dl{grid-template-columns:repeat(5,1fr)}
+  .player{grid-template-columns:auto 1fr auto;gap:10px;padding:10px}
+  .player .dsel{grid-column:1 / -1;width:100%}
+  .clock{font-size:28px;min-width:76px}
+  tbody td.barcell,thead th.barcell{display:none}
+  thead th:last-child,tbody td:last-child,tfoot td:last-child{display:none}
+  tbody td:first-child{white-space:nowrap}
+  thead th,tbody td,tfoot td{padding:9px 4px;font-size:12px}
+  thead th{font-size:10px;letter-spacing:.04em}
+  tfoot td:first-child,tbody td:nth-child(5),tfoot td:nth-child(5){white-space:normal}
+  tfoot td:nth-child(5){font-size:11.5px}
+  .tag{display:none}
+  .fl{display:none}.fm{display:inline}
+  .card-title{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .rv{opacity:1;transform:none}
+  .hero-bg{animation:none;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="#topo">
+      <img class="logo" src="assets/planta_logo.svg" alt="Planta Smart Homes" width="64" height="50">
+      <span class="sep"></span>
+      <img class="brasao" src="assets/brasao_palmela.png" alt="Brasão da Vila de Palmela" width="49" height="52">
+      <div class="vila"><b>Vila de Palmela</b>Viva o Natal 2026</div>
+    </a>
+    <nav class="top-nav" aria-label="Secções">
+      <a href="#destaques">Destaques</a><a href="#dias">Por dia</a><a href="#zonas">Zonas</a><a href="#tabela">Tabela</a><a href="#metodo">Como medimos</a><a href="#relatorios">Relatórios</a>
+    </nav>
+    <a class="pill pri" href="#relatorios">Descarregar relatórios</a>
+  </div>
+</div>
+
+<header class="hero" id="topo">
+  <div class="hero-card">
+    <div class="hero-bg" role="img" aria-label="Largo de São João, em Palmela, antes da montagem do festival"></div>
+    <div class="hero-cap">Largo de São João · Palmela</div>
+    <div class="hero-in">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>Viva o Natal 2026 · Palmela · Planta Smart Homes</div>
+        <h1>O Largo de São João,<br>contado <em>só com sensores</em>,<br>durante 19 dias.</h1>
+        <p class="lead">De 5 a 23 de dezembro de 2026, sete sensores LilyGO LoRa32 acompanharam a ocupação do Largo, hora a hora. Aqui estão todos os números publicados pela plataforma da Planta Smart Homes.</p>
+        <div class="hero-cta">
+          <a class="pill pri" href="#zonas">Ver o recinto a respirar</a>
+          <a class="pill ghost" href="#dias">Os 19 dias →</a>
+        </div>
+      </div>
+      <div class="hero-num">
+        <div class="big num" id="countTotal" data-to="19077">19 077</div>
+        <div class="l">presenças de 05 a 23/12</div>
+        <div class="s">Total publicado pela plataforma, com a metodologia de 21/12.</div>
+        <div class="hero-chips">
+          <div><b>19</b><span>dias</span></div>
+          <div><b>380</b><span>pico</span></div>
+          <div><b>7</b><span>zonas</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="destaques" style="padding-top:26px">
+  <div class="wrap">
+    <div class="kpis" id="kpis">
+      <div class="kpi rv"><span class="tag2">Dia mais forte</span><div class="v num" id="kForte">2 302</div><div class="l" id="kForteL">presenças no domingo, 13/12</div><div class="s" id="kForteS"></div></div>
+      <div class="kpi rv" style="--d:.08s"><span class="tag2">Pico máximo</span><div class="v num">380</div><div class="l">pessoas em simultâneo no Largo</div><div class="s">Domingo, 13/12, às 17:45.</div></div>
+      <div class="kpi rv" style="--d:.16s"><span class="tag2">Feriado</span><div class="v num" id="kFer">2 063</div><div class="l">presenças na terça-feira, 08/12</div><div class="s" id="kFerS"></div></div>
+      <div class="kpi rv" style="--d:.24s"><span class="tag2">Fim de semana</span><div class="v num" id="kFds">2,2×</div><div class="l">mais presenças por dia ao fim de semana</div><div class="s" id="kFdsS"></div></div>
+    </div>
+    <p class="nota-media">Média diária calculada sobre o total oficial: 19 077 ÷ 19 = 1 004,1 presenças por dia. A soma dos dias dá 19 086, porque cada dia é arredondado à parte e o total só uma vez; sobre essa soma, a média seria 1 004,5. Fim de semana = sábados e domingos (6 dias); dias úteis = segunda a sexta (13 dias, incluindo o feriado de 08/12).</p>
+  </div>
+</section>
+
+<section id="dias">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="eyebrow"><span class="dot"></span>Dia a dia</div><h2>Presenças por dia <em>e a curva de cada dia</em></h2></div>
+      <p>Clica num dia do gráfico, ou usa as setas, para ver a ocupação desse dia ao longo das 24 horas. Passa o rato pela curva para ler cada minuto.</p>
+    </div>
+    <div class="graf">
+      <div class="card rv">
+        <div class="card-title"><h3>Presenças por dia · 05 a 23/12</h3><div class="legend"><span><i style="background:#3d6e3f"></i>Dias úteis</span><span><i style="background:#c79a4b"></i>Fins de semana e feriado</span></div></div>
+        <svg class="chart" id="barras" viewBox="0 0 720 400" role="group" aria-label="Presenças por dia"></svg>
+      </div>
+      <div class="card rv" style="--d:.1s">
+        <div class="card-title">
+          <h3 id="diaTitulo">Domingo, 13/12</h3>
+          <div class="daynav">
+            <div class="seg" role="group" aria-label="Resolução da curva"><button type="button" id="resMin" aria-pressed="true">Minuto a minuto</button><button type="button" id="resHora" aria-pressed="false">Hora a hora</button></div>
+            <button class="btn" type="button" id="diaAnt" aria-label="Dia anterior">‹</button>
+            <button class="btn" type="button" id="diaSeg" aria-label="Dia seguinte">›</button>
+          </div>
+        </div>
+        <div class="dia-stats">
+          <div><div class="v num" id="diaPres">2 302</div><div class="l">presenças no dia</div></div>
+          <div><div class="v num" id="diaPico">380</div><div class="l">pessoas no pico</div></div>
+          <div><div class="v num" id="diaHora">17:45</div><div class="l">hora do pico</div></div>
+        </div>
+        <svg class="chart" id="curva" viewBox="0 0 640 330" role="img" aria-label="Ocupação ao longo do dia"></svg>
+        <p class="dia-nota" id="diaNota"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="zonas">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="eyebrow"><span class="dot"></span>O recinto</div><h2>As 7 zonas do Largo, <em>a respirar ao longo do dia</em></h2></div>
+      <p>Carrega em reproduzir para ver a ocupação de cada zona, minuto a minuto, ou arrasta a linha do tempo. Clica numa zona para a destacar.</p>
+    </div>
+    <div class="mapa">
+      <div class="card rv">
+        <svg id="mapaSvg" viewBox="0 0 900 560" role="group" aria-label="Mapa do Largo de São João com as 7 zonas"></svg>
+        <div class="player" role="group" aria-label="Reprodução da ocupação ao longo do dia">
+          <button class="play" type="button" id="playBtn" aria-label="Reproduzir o dia" aria-pressed="false"></button>
+          <select class="dsel" id="playDia" aria-label="Dia a reproduzir"></select>
+          <div class="tl">
+            <input type="range" id="playRange" min="0" max="1439" step="1" value="1065" aria-label="Minuto do dia">
+            <div class="ticks" aria-hidden="true"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>
+          </div>
+          <div class="clock num" id="playClock" aria-live="off">17:45<small id="playClockD">domingo, 13/12</small></div>
+        </div>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <div class="seg full" role="group" aria-label="Vista das zonas"><button type="button" id="vistaTempo" aria-pressed="true">Ao longo do dia</button><button type="button" id="vistaResumo" aria-pressed="false">Resumo dos 19 dias</button></div>
+        <div id="painelTempo">
+          <div class="live-total"><span id="liveLbl">pessoas no Largo às 17:45</span><b class="num" id="liveTotal">380</b></div>
+          <div class="zonas-lista" id="zonasTempo"></div>
+        </div>
+        <div id="painelResumo" hidden>
+          <div class="seg" role="group" aria-label="Métrica das zonas" style="margin-bottom:10px"><button type="button" id="metPres" aria-pressed="true">Presenças</button><button type="button" id="metMedia" aria-pressed="false">Ocupação média</button><button type="button" id="metPico" aria-pressed="false">Pico</button></div>
+          <div class="zonas-lista" id="zonasLista"></div>
+        </div>
+        <div class="zdet" id="zdet"></div>
+      </div>
+    </div>
+    <p class="mapa-nota" id="mapaNota">A reprodução usa a série publicada, minuto a minuto, com a ocupação de cada zona. De 05 a 09/12, a série publicada está reconstruída em blocos de 3 horas, por isso as zonas mudam em patamares. As presenças por zona do resumo são uma repartição estimada: as presenças de cada dia foram divididas pelas zonas na proporção da ocupação publicada de cada zona, e a soma das sete zonas é igual à soma dos dias (19 086). De 05 a 09/12, os períodos recuperados não têm repartição por zona publicada e foram divididos pela mesma proporção das zonas desse dia. A ocupação média e o pico de cada zona vêm diretamente da série publicada. Mapa: geometria das zonas da plataforma; fundo © OpenStreetMap.</p>
+  </div>
+</section>
+
+<section id="tabela">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="eyebrow"><span class="dot"></span>Todos os números</div><h2>Tabela <em>dos 19 dias</em></h2></div>
+      <p>Clica numa linha para ver a curva desse dia.</p>
+    </div>
+    <div class="card tabela-card rv">
+      <div class="tbl-wrap">
+        <table id="tbl">
+          <thead><tr><th>Dia</th><th>Presenças</th><th class="barcell"></th><th>Pico (pessoas)</th><th>Hora do pico</th><th>Relatório</th></tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <div class="tbl-nota">Cada dia é arredondado à parte, por isso a soma dos dias dá 19 086. O total oficial, 19 077, é arredondado uma única vez. De 05 a 09/12, a hora do pico é dada pelo bloco de 3 horas da série publicada. Horas separadas por vírgula indicam que o mesmo pico se repetiu.</div>
+    </div>
+  </div>
+</section>
+
+<section id="metodo">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="eyebrow"><span class="dot"></span>Como medimos</div><h2>Sensores, contagens agregadas <em>e privacidade</em></h2></div>
+    </div>
+    <div class="metodo">
+      <div class="m rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg></div><h3>Sete sensores LilyGO</h3><p>Um sensor LilyGO LoRa32 em cada uma das 7 zonas do Largo, a medir a ocupação durante as 24 horas de cada dia.</p></div>
+      <div class="m rv" style="--d:.08s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7z"/></svg></div><h3>Sem identificar pessoas</h3><p>Só se guardam contagens agregadas por zona e por minuto. Não se identificam nem se seguem pessoas, e não se guardam endereços de dispositivos. Cumpre o RGPD.</p></div>
+      <div class="m rv" style="--d:.16s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Metodologia de 21/12</h3><p>Os números seguem a metodologia publicada pela plataforma a 21/12/2026. As presenças aproximam as pessoas que estiveram no Largo, incluindo equipas e regressos.</p></div>
+      <div class="m rv" style="--d:.24s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 5-6"/></svg></div><h3>Arredondamento</h3><p>Cada dia é arredondado à parte: a soma dos dias dá 19 086. O total de 19 077 é calculado sobre todos os minutos e arredondado uma só vez.</p></div>
+    </div>
+    <p class="mapa-nota">Os sensores informam. As decisões de segurança são sempre do responsável do evento.</p>
+  </div>
+</section>
+
+<section id="relatorios">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="eyebrow"><span class="dot"></span>Relatórios</div><h2>Descarregar <em>os relatórios</em></h2></div>
+      <p>Todos os relatórios cobrem apenas 05 a 23/12/2026.</p>
+    </div>
+    <div class="rel">
+      <div class="card rv">
+        <h3>Relatórios oficiais da plataforma</h3><p class="sub">Publicados em iamgoncalo.github.io/planta-palmela</p>
+        <a class="dl" href="relatorios/relatorio_completo.pdf"><span>Relatório completo · 05 a 23/12</span><span class="pdf">PDF</span></a>
+        <a class="dl" href="relatorios/relatorio_global.pdf"><span>Relatório global</span><span class="pdf">PDF</span></a>
+        <a class="dl" href="relatorios/relatorio_acumulado.pdf"><span>Totais de todos os dias</span><span class="pdf">PDF</span></a>
+      </div>
+      <div class="card rv" style="--d:.08s">
+        <h3>Relatórios finais da Planta Smart Homes</h3><p class="sub">Versão final, só de 05 a 23/12</p>
+        <a class="dl" href="relatorios/Planta_Palmela_Relatorio_Externo_Final_05-23dez.pdf"><span>Relatório final externo</span><span class="pdf">PDF</span></a>
+        <a class="dl" href="relatorios/Planta_Palmela_Relatorio_Interno_Final_05-23dez.pdf"><span>Relatório final interno</span><span class="pdf">PDF</span></a>
+        <div class="rel-bloco"><h3>Diários finais</h3><p class="sub">Um por dia</p><div class="dias-dl" id="dlFinais"></div></div>
+      </div>
+      <div class="card rv" style="--d:.16s">
+        <h3>Diários oficiais da plataforma</h3><p class="sub">Um por dia, de 05 a 23/12</p>
+        <div class="dias-dl" id="dlOficiais"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/planta_logo.svg" alt="Planta Smart Homes" width="67" height="52">
+    <p><b>Planta Smart Homes</b> · Viva o Natal 2026, Largo de São João, Palmela. Fonte dos dados: plataforma da Planta Smart Homes (relatórios publicados de Palmela), metodologia de 21/12/2026, dados até 23/12 às 23:59, hora de Lisboa. Página preparada a 31/12/2026. Fotografia do Largo antes da montagem do festival. Mapa de fundo © OpenStreetMap.</p>
+  </div>
+</footer>
+<div class="tip" id="tip" role="status"></div>
+
+<script src="dados/palmela.js"></script>
+<script src="dados/zonas_minuto.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.PALMELA, ZM = window.PALMELA_ZONAS || {};
+var fmt = function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' '); };
+var fmt1 = function(n){ return n.toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1}); };
+var NS='http://www.w3.org/2000/svg';
+var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a){e.setAttribute(k,a[k]);}if(p)p.appendChild(e);return e;}
+var tip=document.getElementById('tip');
+function showTip(html,x,y){tip.innerHTML=html;tip.style.opacity=1;var w=tip.offsetWidth;tip.style.left=Math.min(window.innerWidth-w-8,Math.max(8,x+14))+'px';tip.style.top=(y-42)+'px';}
+function hideTip(){tip.style.opacity=0;}
+var ZC=['#3f7d55','#6aa077','#c0564a','#d08a3c','#b8893a','#4f7f9a','#7a5f9e'];
+var sel=13, res='min', selZona=null, metrica='presencas';
+var horasExtra={14:'16:52, 16:54',16:'15:48–15:49, 17:15–17:16',20:'16:14–16:15, 16:25'};
+function horaPicoTxt(d){return horasExtra[d.d]||d.horaPico;}
+function byDay(n){return D.dias.filter(function(x){return x.d===n;})[0];}
+function hhmm(m){m=Math.max(0,Math.min(1439,Math.round(m)));var h=Math.floor(m/60),mm=m%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* ---------- destaques calculados ---------- */
+(function(){
+  var forte=D.dias.reduce(function(a,b){return b.presencas>a.presencas?b:a;});
+  document.getElementById('kForte').textContent=fmt(forte.presencas);
+  document.getElementById('kForteL').textContent='presenças n'+(/^[sd]/.test(forte.semana)?'o ':'a ')+forte.semana+', '+forte.data;
+  var ord=D.dias.slice().sort(function(a,b){return b.presencas-a.presencas;});
+  document.getElementById('kForteS').textContent='Seguiu-se '+ord[1].semana+', '+ord[1].data+', com '+fmt(ord[1].presencas)+'. Pico do dia: '+fmt(forte.pico)+' pessoas.';
+  var fer=D.dias.filter(function(d){return d.feriado;})[0];
+  var utSF=D.dias.filter(function(d){return !(d.semana==='sábado'||d.semana==='domingo') && !d.feriado;});
+  var mUtSF=utSF.reduce(function(s,d){return s+d.presencas;},0)/utSF.length;
+  if(fer){
+    document.getElementById('kFer').textContent=fmt(fer.presencas);
+    document.getElementById('kFerS').textContent=fmt1(fer.presencas/mUtSF)+'× a média dos dias úteis sem feriado ('+fmt(mUtSF)+' por dia). Pico: '+fmt(fer.pico)+' pessoas.';
+  }
+  var fds=D.dias.filter(function(d){return d.semana==='sábado'||d.semana==='domingo';});
+  var ut=D.dias.filter(function(d){return !(d.semana==='sábado'||d.semana==='domingo');});
+  var mF=fds.reduce(function(s,d){return s+d.presencas;},0)/fds.length, mU=ut.reduce(function(s,d){return s+d.presencas;},0)/ut.length;
+  document.getElementById('kFds').textContent=fmt1(mF/mU)+'×';
+  document.getElementById('kFdsS').textContent='Média de '+fmt(mF)+' por dia ao fim de semana ('+fds.length+' dias) contra '+fmt(mU)+' nos dias úteis ('+ut.length+' dias).';
+})();
+
+/* ---------- contagem do total ---------- */
+(function(){
+  var e=document.getElementById('countTotal'), to=+e.dataset.to;
+  if(RM){ e.textContent=fmt(to); return; }
+  var t0=null, dur=1900;
+  e.textContent='0';
+  function step(t){ if(t0===null) t0=t; var p=Math.min(1,(t-t0)/dur); var k=1-Math.pow(1-p,4); e.textContent=fmt(to*k); if(p<1) requestAnimationFrame(step); else e.textContent=fmt(to); }
+  requestAnimationFrame(step);
+})();
+
+/* ---------- revelação ao scroll ---------- */
+(function(){
+  var els=document.querySelectorAll('.rv');
+  if(RM || !('IntersectionObserver' in window)){ Array.prototype.forEach.call(els,function(x){x.classList.add('in');}); return; }
+  var io=new IntersectionObserver(function(en){en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target);} });},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  Array.prototype.forEach.call(els,function(x){io.observe(x);});
+})();
+
+/* ---------- barras por dia ---------- */
+var B=document.getElementById('barras'), barrasAnimadas=false;
+function drawBarras(){
+  while(B.firstChild)B.removeChild(B.firstChild);
+  var W=720,H=400,L=48,Rr=12,T=30,Bt=58, iw=W-L-Rr, ih=H-T-Bt;
+  var max=2500;
+  for(var g=0; g<=max; g+=500){
+    var y=T+ih-(g/max)*ih;
+    el('line',{x1:L,x2:W-Rr,y1:y,y2:y,stroke:g?'#eceee8':'#d9ddd4','stroke-width':1},B);
+    var t=el('text',{x:L-8,y:y+4,'text-anchor':'end','font-size':12,fill:'#7a827c','font-family':'Inter'},B); t.textContent=fmt(g);
+  }
+  var media=D.total/D.nDias, ym=T+ih-(media/max)*ih;
+  el('line',{x1:L,x2:W-Rr,y1:ym,y2:ym,stroke:'#b8893a','stroke-width':1.4,'stroke-dasharray':'5 5'},B);
+  var tm=el('text',{x:W-Rr,y:ym-6,'text-anchor':'end','font-size':12,fill:'#8a6626','font-family':'Inter'},B); tm.textContent='média 1 004';
+  var n=D.dias.length, step=iw/n, bw=Math.min(24,step*0.62);
+  D.dias.forEach(function(d,i){
+    var x=L+step*i+(step-bw)/2, h=(d.presencas/max)*ih, y=T+ih-h;
+    var wk = d.semana==='sábado'||d.semana==='domingo'||d.feriado;
+    var g=el('g',{'class':'bar',tabindex:0,role:'button','aria-label':d.data+': '+fmt(d.presencas)+' presenças','aria-pressed':d.d===sel?'true':'false','data-d':d.d,style:'--i:'+i},B);
+    el('rect',{x:L+step*i,y:T,width:step,height:ih+Bt-20,fill:'transparent'},g);
+    var r=el('rect',{'class':'b',x:x,y:y,width:bw,height:h,rx:5,fill:wk?'#c79a4b':'#3d6e3f'},g);
+    if(d.d===sel){r.setAttribute('fill',wk?'#9c7228':'#234a2a'); el('rect',{x:x-3,y:y-3,width:bw+6,height:h+3,rx:7,fill:'none',stroke:'#162316','stroke-width':1.5,'stroke-opacity':.55},g);}
+    else r.setAttribute('opacity','.88');
+    var pv=D.dias[i-1], nx=D.dias[i+1];
+    var vy=y-7;
+    if(pv && Math.abs(pv.presencas-d.presencas)/max*ih < 16 && pv.presencas>=d.presencas) vy=y-22;
+    if(nx && Math.abs(nx.presencas-d.presencas)/max*ih < 16 && nx.presencas>d.presencas) vy=y-22;
+    var v=el('text',{x:x+bw/2,y:vy,'text-anchor':'middle','font-size':11,fill:d.d===sel?'#162316':'#4d5751','font-weight':d.d===sel?700:500,'font-family':'Inter'},g); v.textContent=fmt(d.presencas);
+    var lb=el('text',{x:x+bw/2,y:T+ih+20,'text-anchor':'middle','font-size':12,fill:d.d===sel?'#162316':'#667069','font-weight':d.d===sel?700:500,'font-family':'Inter'},g); lb.textContent=d.data.slice(0,2);
+    var sw=el('text',{x:x+bw/2,y:T+ih+35,'text-anchor':'middle','font-size':10.5,fill:'#8a918b','font-family':'Inter'},g); sw.textContent=d.semana.slice(0,3)+(d.feriado?' · fer.':'');
+    function tipf(ev){showTip('<b>'+d.semana+', '+d.data+'</b><br>'+fmt(d.presencas)+' presenças · pico '+fmt(d.pico)+' às '+horaPicoTxt(d),ev.clientX,ev.clientY);}
+    g.addEventListener('mousemove',tipf); g.addEventListener('mouseleave',hideTip);
+    g.addEventListener('click',function(){hideTip();selectDay(d.d);});
+    g.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectDay(d.d);} if(ev.key==='ArrowRight'){ev.preventDefault();selectDay(Math.min(23,d.d+1),true);} if(ev.key==='ArrowLeft'){ev.preventDefault();selectDay(Math.max(5,d.d-1),true);} });
+  });
+  var ax=el('text',{x:L,y:H-4,'font-size':11.5,fill:'#8a918b','font-family':'Inter'},B); ax.textContent='dezembro de 2026';
+  if(!barrasAnimadas && !RM){ B.classList.add('grow'); barrasAnimadas=true; setTimeout(function(){B.classList.remove('grow');},2200); }
+}
+
+/* ---------- curva do dia ---------- */
+var C=document.getElementById('curva');
+function drawCurva(){
+  while(C.firstChild)C.removeChild(C.firstChild);
+  var d=byDay(sel);
+  var W=640,H=330,L=42,Rr=14,T=22,Bt=40, iw=W-L-Rr, ih=H-T-Bt;
+  var pts;
+  if(res==='min'){ pts=d.serie.map(function(v,i){return [i,v];}); }
+  else { pts=d.hora.map(function(v,h){return [h*60+30,v];}); }
+  var mx=Math.max.apply(null,pts.map(function(p){return p[1];}));
+  var top=Math.max(50, Math.ceil(mx/50)*50);
+  var X=function(m){return L+(m/1439)*iw;};
+  var Y=function(v){return T+ih-(v/top)*ih;};
+  var ticks=top<=100?25:50;
+  for(var g=0; g<=top; g+=ticks){
+    var y=Y(g);
+    el('line',{x1:L,x2:W-Rr,y1:y,y2:y,stroke:g?'#eceee8':'#d9ddd4'},C);
+    var t=el('text',{x:L-8,y:y+4,'text-anchor':'end','font-size':12,fill:'#7a827c','font-family':'Inter'},C); t.textContent=fmt(g);
+  }
+  for(var h=0; h<=24; h+=3){
+    var x=X(Math.min(h*60,1439));
+    var tx=el('text',{x:x,y:T+ih+22,'text-anchor':h===0?'start':(h===24?'end':'middle'),'font-size':12,fill:'#7a827c','font-family':'Inter'},C); tx.textContent=(h<10?'0':'')+h+'h';
+  }
+  var defs=el('defs',{},C), lg=el('linearGradient',{id:'grad',x1:0,y1:0,x2:0,y2:1},defs);
+  el('stop',{offset:'0%','stop-color':'#3d6e3f','stop-opacity':.32},lg); el('stop',{offset:'100%','stop-color':'#3d6e3f','stop-opacity':.02},lg);
+  if(res==='min'){
+    var line=pts.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);}).join(' ');
+    el('path',{d:line+' L'+X(1439).toFixed(1)+' '+Y(0)+' L'+X(0).toFixed(1)+' '+Y(0)+' Z',fill:'url(#grad)'},C);
+    el('path',{d:line,fill:'none',stroke:'#2c5230','stroke-width':1.8,'stroke-linejoin':'round'},C);
+  } else {
+    var bw=iw/24*0.66;
+    pts.forEach(function(p){
+      var x=X(p[0])-bw/2, y=Y(p[1]);
+      el('rect',{x:x,y:y,width:bw,height:Math.max(0,Y(0)-y),rx:3,fill:'#3d6e3f',opacity:.85},C);
+    });
+  }
+  var hp=d.horasPicoSerie[0], hpm=parseInt(hp.slice(0,2))*60+parseInt(hp.slice(3));
+  var px=X(hpm), py=Y(d.pico);
+  el('circle',{cx:px,cy:py,r:6,fill:'#b8893a',stroke:'#fff','stroke-width':2.5},C);
+  var anchor = px>W-150?'end':'start';
+  var lab=el('text',{x:px+(anchor==='end'?-10:10),y:Math.max(T+12,py-12),'text-anchor':anchor,'font-size':12.5,'font-weight':600,fill:'#7a5a1e','font-family':'Inter'},C);
+  lab.textContent='pico '+fmt(d.pico)+' · '+horaPicoTxt(d);
+  var hv=el('line',{x1:0,x2:0,y1:T,y2:T+ih,stroke:'#162316','stroke-opacity':.25,visibility:'hidden'},C);
+  var hc=el('circle',{r:4,fill:'#234a2a',stroke:'#fff','stroke-width':2,visibility:'hidden'},C);
+  var ov=el('rect',{x:L,y:T,width:iw,height:ih,fill:'transparent'},C);
+  function pos(ev){var r=C.getBoundingClientRect();var sx=(ev.clientX-r.left)/r.width*W;var m=(sx-L)/iw*1439;return Math.max(0,Math.min(1439,Math.round(m)));}
+  ov.addEventListener('mousemove',function(ev){
+    var m=pos(ev), v, txt;
+    if(res==='min'){ v=d.serie[m]; txt=hhmm(m); }
+    else { var hh=Math.min(23,Math.floor(m/60)); v=d.hora[hh]; m=hh*60+30; txt=(hh<10?'0':'')+hh+'h–'+(hh+1<10?'0':'')+(hh+1)+'h'; }
+    hv.setAttribute('x1',X(m));hv.setAttribute('x2',X(m));hv.setAttribute('visibility','visible');
+    hc.setAttribute('cx',X(m));hc.setAttribute('cy',Y(v));hc.setAttribute('visibility','visible');
+    showTip('<b>'+txt+'</b> · '+fmt1(v).replace(',0','')+' pessoas'+(res==='hora'?' em média':''),ev.clientX,ev.clientY);
+  });
+  ov.addEventListener('mouseleave',function(){hv.setAttribute('visibility','hidden');hc.setAttribute('visibility','hidden');hideTip();});
+  var yl=el('text',{x:L,y:12,'font-size':11.5,fill:'#8a918b','font-family':'Inter'},C); yl.textContent='pessoas em simultâneo';
+}
+
+function selectDay(n,focus){
+  sel=n; var d=byDay(n);
+  document.getElementById('diaTitulo').textContent=cap(d.semana)+', '+d.data+(d.feriado?' · feriado':'');
+  document.getElementById('diaPres').textContent=fmt(d.presencas);
+  document.getElementById('diaPico').textContent=fmt(d.pico);
+  document.getElementById('diaHora').textContent=horaPicoTxt(d);
+  var nota='';
+  if(d.blocos) nota='De 05 a 09/12, a série publicada está reconstruída em blocos de 3 horas, por isso a curva aparece em patamares. As presenças do dia incluem períodos recuperados do arquivo.';
+  else if(n===20) nota='O dia 20/12 inclui o ajuste manual de 633 para 443 presenças.';
+  document.getElementById('diaNota').textContent=nota;
+  document.getElementById('diaAnt').disabled = n<=5;
+  document.getElementById('diaSeg').disabled = n>=23;
+  drawBarras(); drawCurva();
+  Array.prototype.forEach.call(document.querySelectorAll('#tbl tbody tr'),function(tr){tr.classList.toggle('sel',+tr.dataset.d===n);});
+  if(focus){var b=document.querySelector('.bar[data-d="'+n+'"]'); if(b) b.focus();}
+}
+document.getElementById('diaAnt').addEventListener('click',function(){if(sel>5)selectDay(sel-1);});
+document.getElementById('diaSeg').addEventListener('click',function(){if(sel<23)selectDay(sel+1);});
+document.getElementById('resMin').addEventListener('click',function(){res='min';this.setAttribute('aria-pressed','true');document.getElementById('resHora').setAttribute('aria-pressed','false');drawCurva();});
+document.getElementById('resHora').addEventListener('click',function(){res='hora';this.setAttribute('aria-pressed','true');document.getElementById('resMin').setAttribute('aria-pressed','false');drawCurva();});
+
+/* ---------- mapa ---------- */
+var M=document.getElementById('mapaSvg');
+function pathOf(rings){return rings.map(function(r){return r.map(function(p,i){return (i?'L':'M')+p[0]+' '+p[1];}).join(' ')+' Z';}).join(' ');}
+function lineOf(rings){return rings.map(function(r){return r.map(function(p,i){return (i?'L':'M')+p[0]+' '+p[1];}).join(' ');}).join(' ');}
+function centroid(ring){var x=0,y=0;ring.forEach(function(p){x+=p[0];y+=p[1];});return [x/ring.length,y/ring.length];}
+var LBL={5:[16,-16],6:[-18,4]};
+var shapes={}, labels={}, halos={};
+function buildMap(){
+  var mp=D.mapa;
+  var xs=[],ys=[];
+  mp.largo.forEach(function(r){r.forEach(function(p){xs.push(p[0]);ys.push(p[1]);});});
+  var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs),miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys);
+  var padx=(maxx-minx)*0.22, pady=(maxy-miny)*0.20;
+  minx-=padx;maxx+=padx;miny-=pady;maxy+=pady;
+  var W=900,H=560, s=Math.min(W/(maxx-minx),H/(maxy-miny));
+  var ox=(W-(maxx-minx)*s)/2, oy=(H-(maxy-miny)*s)/2;
+  var proj=function(p){return [ox+(p[0]-minx)*s, oy+(p[1]-miny)*s];};
+  function P(rings){return rings.map(function(r){return r.map(proj);});}
+  M.setAttribute('viewBox','0 0 '+W+' '+H);
+  var defs=el('defs',{},M);
+  mp.zonas.forEach(function(z){
+    var rg=el('radialGradient',{id:'halo'+z.id},defs);
+    el('stop',{offset:'0%','stop-color':ZC[z.id-1],'stop-opacity':.55},rg);
+    el('stop',{offset:'70%','stop-color':ZC[z.id-1],'stop-opacity':.18},rg);
+    el('stop',{offset:'100%','stop-color':ZC[z.id-1],'stop-opacity':0},rg);
+  });
+  el('rect',{x:0,y:0,width:W,height:H,fill:'#f3f1ea'},M);
+  mp.verde.forEach(function(r){el('path',{d:pathOf(P(r)),fill:'#e1eadb'},M);});
+  mp.vias.forEach(function(r){el('path',{d:lineOf(P(r)),fill:'none',stroke:'#ffffff','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'},M);});
+  mp.edificios.forEach(function(b){
+    el('path',{d:pathOf(P(b.aneis)),fill:'#e6e1d6',stroke:'#d6d0c2','stroke-width':1},M);
+    if(b.nome){var c=centroid(P(b.aneis)[0]); if(c[0]>0&&c[0]<W&&c[1]>0&&c[1]<H){var t=el('text',{x:c[0],y:c[1]+4,'text-anchor':'middle','font-size':11.5,fill:'#8a8578','font-family':'Inter'},M); t.textContent=b.nome.replace(' de Palmela','');}}
+  });
+  el('path',{d:pathOf(P(mp.largo)),fill:'#fbfaf6',stroke:'#cfc8b8','stroke-width':1.5},M);
+  mp.coisas.forEach(function(c){el('path',{d:pathOf(P(c.aneis)),fill:'#ffffff','fill-opacity':.55,stroke:'#b9b2a3','stroke-width':.8,'stroke-dasharray':'2 2'},M);});
+  var haloLayer=el('g',{'pointer-events':'none'},M);
+  mp.zonas.forEach(function(z){
+    var rings=P(z.aneis), c=centroid(rings[0]);
+    var rad=0; rings[0].forEach(function(p){rad=Math.max(rad,Math.hypot(p[0]-c[0],p[1]-c[1]));});
+    halos[z.id]={e:el('circle',{cx:c[0],cy:c[1],r:(rad*1.35).toFixed(1),fill:'url(#halo'+z.id+')',opacity:0},haloLayer),c:c,r:rad};
+  });
+  mp.zonas.forEach(function(z){
+    var rings=P(z.aneis);
+    var p=el('path',{'class':'zona-shape',d:pathOf(rings),fill:ZC[z.id-1],'fill-opacity':.28,stroke:ZC[z.id-1],'stroke-width':2,tabindex:0,role:'button','data-z':z.id,'aria-label':'Zona '+z.id+' · '+z.nome},M);
+    shapes[z.id]=p;
+    var c=centroid(rings[0]);
+    var g=el('g',{'pointer-events':'none'},M);
+    var off=LBL[z.id]||[0,-12];
+    el('circle',{cx:c[0]+off[0],cy:c[1]+off[1],r:13,fill:ZC[z.id-1],stroke:'#fff','stroke-width':2},g);
+    var t=el('text',{x:c[0]+off[0],y:c[1]+off[1]+4.5,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#fff','font-family':'Inter'},g); t.textContent=z.id;
+    labels[z.id]=el('text',{x:c[0]+off[0],y:c[1]+off[1]+31,'text-anchor':'middle','font-size':14,'font-weight':600,fill:'#162316','font-family':'Inter','paint-order':'stroke',stroke:'#fff','stroke-width':3,id:'zv'+z.id},g);
+    p.addEventListener('click',function(){selectZona(z.id);});
+    p.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectZona(z.id);}});
+    p.addEventListener('mousemove',function(ev){
+      var zz=D.zonas[z.id-1];
+      if(vista==='tempo'){ var v=zoneAt(playDia,z.id-1,Math.round(playT)); showTip('<b>Zona 0'+z.id+' · '+zz.nome+'</b><br>'+fmt(v)+' pessoas às '+hhmm(playT)+' · '+byDay(playDia).data,ev.clientX,ev.clientY); }
+      else showTip('<b>Zona 0'+z.id+' · '+zz.nome+'</b><br>'+fmt(zz.presencas)+' presenças ('+fmt1(zz.pct)+' %)',ev.clientX,ev.clientY);
+    });
+    p.addEventListener('mouseleave',hideTip);
+  });
+}
+
+/* ---------- resumo das zonas ---------- */
+function metricVal(z){ if(metrica==='presencas') return {v:fmt(z.presencas),s:fmt1(z.pct)+' %',raw:z.presencas}; if(metrica==='media') return {v:fmt1(z.media),s:'pessoas em média',raw:z.media}; return {v:fmt(z.pico),s:'pessoas no pico',raw:z.pico}; }
+function renderZonas(){
+  var L=document.getElementById('zonasLista'); L.innerHTML='';
+  var max=Math.max.apply(null,D.zonas.map(function(z){return metricVal(z).raw;}));
+  D.zonas.forEach(function(z){
+    var mv=metricVal(z);
+    var b=document.createElement('button'); b.type='button'; b.className='zrow'; b.dataset.z=z.id; b.setAttribute('aria-pressed',selZona===z.id?'true':'false');
+    b.innerHTML='<span class="zid" style="background:'+ZC[z.id-1]+'">'+z.id+'</span><span><span class="zn">'+z.nome+'</span><span class="zb"><i style="width:'+(100*mv.raw/max).toFixed(1)+'%;background:'+ZC[z.id-1]+'"></i></span></span><span class="zv"><b>'+mv.v+'</b><span>'+mv.s+'</span></span>';
+    b.addEventListener('click',function(){selectZona(z.id);});
+    L.appendChild(b);
+  });
+  if(vista==='resumo') paintResumo(max);
+  detailText();
+}
+function paintResumo(max){
+  if(max===undefined) max=Math.max.apply(null,D.zonas.map(function(z){return metricVal(z).raw;}));
+  D.zonas.forEach(function(z){
+    var mv=metricVal(z);
+    labels[z.id].textContent = metrica==='presencas'? fmt(z.presencas) : mv.v;
+    var sh=shapes[z.id];
+    sh.setAttribute('fill-opacity', selZona===null ? (0.16+0.5*mv.raw/max).toFixed(2) : (selZona===z.id?'.62':'.14'));
+    sh.setAttribute('stroke-width', selZona===z.id?3.5:2);
+    halos[z.id].e.setAttribute('opacity',0);
+  });
+}
+function detailText(){
+  var det=document.getElementById('zdet');
+  if(selZona===null){
+    if(vista==='tempo'){ var d=byDay(playDia); det.innerHTML='Cada zona fica mais intensa quando tem mais pessoas. Às <b>'+hhmm(playT)+'</b> de '+d.semana+', '+d.data+', estavam <b>'+fmt(d.serie[Math.round(playT)])+'</b> pessoas no Largo.'; }
+    else det.innerHTML='A zona com mais presenças foi a <b>Zona 04 · Rulotes</b>, com cerca de 4 824 presenças (25,3 % da soma dos dias).';
+  }
+  else { var z=D.zonas[selZona-1]; det.innerHTML='<b>Zona 0'+z.id+' · '+z.nome+'</b><br>Cerca de '+fmt(z.presencas)+' presenças ('+fmt1(z.pct)+' % da soma dos dias) · ocupação média de '+fmt1(z.media)+' pessoas · pico de '+fmt(z.pico)+' pessoas · '+fmt(z.noPicoGlobal)+' pessoas no momento do pico do Largo (13/12, 17:45).'; }
+}
+function selectZona(id){ selZona = selZona===id ? null : id; if(vista==='resumo') renderZonas(); else { buildTempoList(); paintTempo(true); detailText(); } }
+[['metPres','presencas'],['metMedia','media'],['metPico','pico']].forEach(function(p){
+  document.getElementById(p[0]).addEventListener('click',function(){metrica=p[1];['metPres','metMedia','metPico'].forEach(function(id){document.getElementById(id).setAttribute('aria-pressed',id===p[0]?'true':'false');});renderZonas();});
+});
+
+/* ---------- reprodução ao longo do dia ---------- */
+var vista='tempo', playDia=13, playT=17*60+45, playing=false, raf=null, lastTs=null, shown=null;
+var zMaxAll=D.zonas.map(function(z){return Math.max(1,z.pico);});
+function zoneAt(d,i,m){ var a=ZM[String(d)]; if(!a) return 0; m=Math.max(0,Math.min(1439,m)); var m0=Math.floor(m), m1=Math.min(1439,m0+1), f=m-m0; return a[i][m0]*(1-f)+a[i][m1]*f; }
+var ICON_PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+var ICON_PAUSE='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+var playBtn=document.getElementById('playBtn'), playRange=document.getElementById('playRange'), playSel=document.getElementById('playDia');
+function setPlayIcon(){ playBtn.innerHTML=playing?ICON_PAUSE:ICON_PLAY; playBtn.setAttribute('aria-label',playing?'Pausar':'Reproduzir o dia'); playBtn.setAttribute('aria-pressed',playing?'true':'false'); }
+D.dias.forEach(function(d){ var o=document.createElement('option'); o.value=d.d; o.textContent=d.data+' · '+d.semana+(d.feriado?' (feriado)':''); playSel.appendChild(o); });
+playSel.value=String(playDia);
+function buildTempoList(){
+  var L=document.getElementById('zonasTempo'); L.innerHTML='';
+  D.zonas.forEach(function(z){
+    var b=document.createElement('button'); b.type='button'; b.className='zrow'; b.dataset.z=z.id; b.setAttribute('aria-pressed',selZona===z.id?'true':'false');
+    b.innerHTML='<span class="zid" style="background:'+ZC[z.id-1]+'">'+z.id+'</span><span><span class="zn">'+z.nome+'</span><span class="zb"><i style="background:'+ZC[z.id-1]+'"></i></span></span><span class="zv"><b>0</b><span>pessoas agora</span></span>';
+    b.addEventListener('click',function(){selectZona(z.id);});
+    L.appendChild(b);
+  });
+}
+var lastPaintKey='';
+function paintTempo(force){
+  if(vista!=='tempo') return;
+  var m=Math.round(playT), key=playDia+':'+playT.toFixed(2)+':'+selZona;
+  if(!force && key===lastPaintKey) return; lastPaintKey=key;
+  var d=byDay(playDia);
+  var breath = (RM||!playing) ? 1 : 1+0.06*Math.sin(performance.now()/520);
+  D.zonas.forEach(function(z,i){
+    var v=zoneAt(playDia,i,playT);
+    var k=Math.min(1, v/zMaxAll[i]);
+    var op=0.10+0.72*Math.pow(k,0.8);
+    if(selZona!==null && selZona!==z.id) op*=0.45;
+    var sh=shapes[z.id];
+    sh.setAttribute('fill-opacity', op.toFixed(3));
+    sh.setAttribute('stroke-width', selZona===z.id?3.5:2);
+    labels[z.id].textContent=fmt(v);
+    var h=halos[z.id];
+    h.e.setAttribute('opacity', (k*(selZona!==null && selZona!==z.id?0.35:0.9)).toFixed(3));
+    var rr=h.r*(0.9+0.75*k)*breath;
+    h.e.setAttribute('r', rr.toFixed(1));
+  });
+  var rows=document.querySelectorAll('#zonasTempo .zrow');
+  var vals=D.zonas.map(function(z,i){return zoneAt(playDia,i,playT);});
+  var mx=Math.max(1,Math.max.apply(null,vals));
+  Array.prototype.forEach.call(rows,function(r,i){
+    r.querySelector('.zv b').textContent=fmt(vals[i]);
+    r.querySelector('.zb i').style.width=(100*vals[i]/mx).toFixed(1)+'%';
+    r.setAttribute('aria-pressed',selZona===+r.dataset.z?'true':'false');
+  });
+  document.getElementById('liveTotal').textContent=fmt(d.serie[m]);
+  document.getElementById('liveLbl').textContent='pessoas no Largo às '+hhmm(m)+' · '+d.data;
+  var pc=document.getElementById('playClock'); pc.firstChild.nodeValue=hhmm(m);
+  document.getElementById('playClockD').textContent=d.semana+', '+d.data;
+  playRange.value=String(m);
+  playRange.setAttribute('aria-valuetext',hhmm(m)+', '+fmt(d.serie[m])+' pessoas no Largo');
+  if(selZona===null) detailText();
+}
+var SPEED=1440/26; // um dia em cerca de 26 segundos
+function tick(ts){
+  if(!playing) return;
+  if(lastTs!==null){ playT += (ts-lastTs)/1000*SPEED; }
+  lastTs=ts;
+  if(playT>=1439){ playT=1439; paintTempo(); stop(); return; }
+  paintTempo();
+  raf=requestAnimationFrame(tick);
+}
+function play(){ if(vista!=='tempo') setVista('tempo'); if(playT>=1439) playT=0; playing=true; lastTs=null; setPlayIcon(); raf=requestAnimationFrame(tick); }
+function stop(){ playing=false; if(raf) cancelAnimationFrame(raf); raf=null; setPlayIcon(); paintTempo(true); }
+playBtn.addEventListener('click',function(){ playing?stop():play(); });
+playRange.addEventListener('input',function(){ if(playing) stop(); playT=+this.value; paintTempo(true); });
+playSel.addEventListener('change',function(){ playDia=+this.value; paintTempo(true); });
+function setVista(v){
+  vista=v;
+  document.getElementById('vistaTempo').setAttribute('aria-pressed',v==='tempo'?'true':'false');
+  document.getElementById('vistaResumo').setAttribute('aria-pressed',v==='resumo'?'true':'false');
+  document.getElementById('painelTempo').hidden = v!=='tempo';
+  document.getElementById('painelResumo').hidden = v!=='resumo';
+  if(v==='resumo'){ if(playing) stop(); renderZonas(); } else { buildTempoList(); paintTempo(true); }
+  detailText();
+}
+document.getElementById('vistaTempo').addEventListener('click',function(){setVista('tempo');});
+document.getElementById('vistaResumo').addEventListener('click',function(){setVista('resumo');});
+// respiração suave do halo enquanto reproduz; começa sozinha quando o mapa entra no ecrã (exceto com movimento reduzido)
+(function(){
+  var started=false;
+  function breathe(){ if(playing && !RM) paintTempo(); requestAnimationFrame(breathe); }
+  if(!RM) requestAnimationFrame(breathe);
+  var target=document.getElementById('zonas');
+  if(RM || !('IntersectionObserver' in window)) return;
+  var io=new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting && !started){ started=true; io.disconnect(); setTimeout(function(){ if(!playing && vista==='tempo'){ playT=0; play(); } }, 700); } }); },{threshold:.35});
+  io.observe(target);
+})();
+document.addEventListener('visibilitychange',function(){ if(document.hidden && playing) stop(); });
+
+/* ---------- tabela ---------- */
+function buildTable(){
+  var tb=document.querySelector('#tbl tbody'), tf=document.querySelector('#tbl tfoot');
+  var max=Math.max.apply(null,D.dias.map(function(d){return d.presencas;}));
+  D.dias.forEach(function(d){
+    var tr=document.createElement('tr'); tr.dataset.d=d.d; if(d.d===13) tr.className='pico-max';
+    tr.innerHTML='<td><span class="dia-l">'+d.data+' · '+d.semana+'</span><span class="dia-m">'+d.data+' · '+d.semana.slice(0,3)+'</span>'+(d.feriado?'<span class="tag">feriado</span>':'')+(d.d===13?'<span class="tag">maior pico</span>':'')+'</td><td>'+fmt(d.presencas)+'</td><td class="barcell"><div class="minib" style="width:'+(100*d.presencas/max).toFixed(1)+'%"></div></td><td>'+fmt(d.pico)+'</td><td>'+horaPicoTxt(d)+'</td><td><a href="relatorios/relatorio_2026-12-'+d.data.slice(0,2)+'.pdf">PDF</a></td>';
+    tr.addEventListener('click',function(ev){ if(ev.target.tagName==='A') return; selectDay(d.d); document.getElementById('dias').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); });
+    tb.appendChild(tr);
+  });
+  tf.innerHTML='<tr><td><span class="fl">Soma dos dias</span><span class="fm">Soma dos dias</span></td><td>19 086</td><td class="barcell"></td><td></td><td></td><td></td></tr><tr><td><span class="fl">Total 05–23/12 (plataforma)</span><span class="fm">Total 05–23/12</span></td><td>19 077</td><td class="barcell"></td><td>380</td><td>13/12 · 17:45</td><td></td></tr>';
+}
+
+/* ---------- downloads ---------- */
+(function(){
+  var a=document.getElementById('dlOficiais'), b=document.getElementById('dlFinais');
+  D.dias.forEach(function(d){
+    var dd=d.data.slice(0,2);
+    a.insertAdjacentHTML('beforeend','<a href="relatorios/relatorio_2026-12-'+dd+'.pdf">'+dd+'/12<small>PDF</small></a>');
+    b.insertAdjacentHTML('beforeend','<a href="relatorios/diarios_finais/Planta_Palmela_2026-12-'+dd+'_Final.pdf">'+dd+'/12<small>PDF</small></a>');
+  });
+})();
+
+buildMap(); buildTable(); buildTempoList(); renderZonas(); selectDay(13); paintTempo(true);
+})();
+</script>
+</body>
+</html>
